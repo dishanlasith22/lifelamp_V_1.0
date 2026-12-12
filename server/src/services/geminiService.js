@@ -150,7 +150,8 @@ export async function generateJson(p) {
         meta,
       });
     } catch (err) {
-      logger.warn({ purpose: p.purpose, status: err?.status, name: err?.name }, 'Gemini call failed');
+      // The API error message is safe to log (it never contains the key or user content).
+      logger.warn({ purpose: p.purpose, model: p.model, status: err?.status, name: err?.name, detail: String(err?.message ?? '').slice(0, 300) }, 'Gemini call failed');
       return { ok: false, reason: 'error' };
     }
     if (out.blocked) return { ok: false, reason: 'safety_block' };

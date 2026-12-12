@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+// A real model id like 'gemini-3.5-flash-lite', not a description such as 'Flash-Lite model'.
+const modelId = z
+  .string()
+  .trim()
+  .regex(/^$|^[a-z0-9][a-z0-9._/-]*$/, { error: 'must be a Gemini model id, e.g. gemini-3.5-flash-lite (see .env.example)' })
+  .optional()
+  .default('');
+
 const bool = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
 
 // DECISION: Gemini and Pi API keys are required in production but optional in development/test,
@@ -17,10 +25,10 @@ const schema = z
     SUPABASE_STORAGE_BUCKET: z.string().default('intent-photos'),
 
     GEMINI_API_KEY: z.string().optional().default(''),
-    GEMINI_MODEL_CHAT: z.string().optional().default(''),
-    GEMINI_MODEL_ARTICLE: z.string().optional().default(''),
-    GEMINI_MODEL_MODERATION: z.string().optional().default(''),
-    GEMINI_EMBEDDING_MODEL: z.string().optional().default(''),
+    GEMINI_MODEL_CHAT: modelId,
+    GEMINI_MODEL_ARTICLE: modelId,
+    GEMINI_MODEL_MODERATION: modelId,
+    GEMINI_EMBEDDING_MODEL: modelId,
     GEMINI_TIMEOUT_MS: z.coerce.number().int().positive().default(20000),
     GEMINI_DAILY_GLOBAL_CALL_CAP: z.coerce.number().int().positive().default(5000),
 
