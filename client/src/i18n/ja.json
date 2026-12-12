@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "あなたの人生のためのパーソナル AI ガイド"
+  },
+  "nav": {
+    "home": "ホーム",
+    "chatShort": "チャット",
+    "plan": "ライフプラン",
+    "findShort": "さがす",
+    "wallet": "ウォレット",
+    "reminders": "リマインダー",
+    "categories": "マイカテゴリー",
+    "signOut": "サインアウト"
+  },
+  "landing": {
+    "heroTitle": "あなたの人生のためのパーソナル AI ガイド",
+    "signIn": "Pi でサインイン",
+    "privacyNote": "メールアドレスも電話番号も不要。Pi アカウントだけでサインインできます。",
+    "rolesTitle": "ひとりの相棒、6つの役割",
+    "feedTitle": "今日の LifeLamp"
+  },
+  "common": {
+    "loading": "読み込み中…",
+    "retry": "もう一度試す",
+    "continue": "続ける",
+    "back": "戻る"
+  },
+  "language": {
+    "label": "言語"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp は成人向けです",
+      "confirm": "18歳以上であることを確認します"
+    }
+  },
+  "categories": {
+    "title": "人生のカテゴリーを選ぶ"
+  },
+  "roles": {
+    "friend": {
+      "name": "友だち"
+    },
+    "assistant": {
+      "name": "パーソナルアシスタント"
+    },
+    "teacher": {
+      "name": "先生"
+    },
+    "parent": {
+      "name": "親"
+    },
+    "mentor": {
+      "name": "メンター"
+    },
+    "doctor": {
+      "name": "ヘルスガイド"
+    }
+  }
+}

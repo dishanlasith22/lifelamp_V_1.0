@@ -1,0 +1,219 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "Your personal AI guide for life"
+  },
+  "nav": {
+    "home": "Home",
+    "chat": "Chat with LifeLamp",
+    "chatShort": "Chat",
+    "plan": "Life plan",
+    "find": "Find things",
+    "findShort": "Find",
+    "reminders": "Reminders",
+    "wallet": "Wallet",
+    "categories": "My categories",
+    "profile": "Profile",
+    "privacy": "What LifeLamp knows",
+    "admin": "Admin",
+    "signOut": "Sign out",
+    "menu": "Menu",
+    "notifications": "Notifications",
+    "search": "Search",
+    "searchPlaceholder": "Search lessons",
+    "mainNav": "Main navigation",
+    "points": "{{count}} points"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "error": "Something went wrong.",
+    "networkError": "Can't reach LifeLamp. Check your connection and try again.",
+    "save": "Save",
+    "continue": "Continue",
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "optional": "optional",
+    "comingSoon": "Coming soon",
+    "comingSoonBody": "This part of LifeLamp is being built and will open soon.",
+    "readMore": "Read more",
+    "showLess": "Show less",
+    "sources": "Theory & sources",
+    "theory": "Theory",
+    "todayAction": "Today's small action",
+    "backHome": "Back to home"
+  },
+  "landing": {
+    "heroTitle": "Your personal AI guide for life",
+    "heroSubtitle": "Knowledge, reminders, health, career and values: short lessons made for you and grounded in real theories.",
+    "signIn": "Sign in with Pi",
+    "privacyNote": "No email, no phone number. Sign in with your Pi account only.",
+    "rolesTitle": "One companion, six roles",
+    "feedTitle": "Today on LifeLamp",
+    "feedSubtitle": "Theory-backed lessons. Never opinions or hot takes.",
+    "feedEmpty": "Fresh lessons are being prepared. Check back soon.",
+    "gateTitle": "Get lessons made for you",
+    "gateBody": "Sign in with Pi to get lessons for your age, life situation and goals, plus a companion who remembers what matters to you.",
+    "howTitle": "How LifeLamp works",
+    "how1Title": "Chat",
+    "how1Body": "Talk about what is on your mind, in your own language.",
+    "how2Title": "Learn",
+    "how2Body": "Get short lessons for what you want to improve.",
+    "how3Title": "Grow",
+    "how3Body": "Take small actions and watch your life plan grow."
+  },
+  "roles": {
+    "friend": { "name": "Friend", "desc": "Listens and helps you find a practical solution." },
+    "assistant": { "name": "Personal assistant", "desc": "Reminds you of things you might forget." },
+    "teacher": { "name": "Teacher", "desc": "Finds your gaps and explains them simply." },
+    "parent": { "name": "Parent", "desc": "Teaches values, manners and responsibilities." },
+    "mentor": { "name": "Mentor", "desc": "Helps you do your job well and grow your career." },
+    "doctor": { "name": "Health guide", "desc": "Trusted general health guidance. Not a diagnosis." }
+  },
+  "pi": {
+    "openTitle": "Open LifeLamp in Pi Browser",
+    "openBody": "Pi sign-in works only inside the Pi Browser app. Open this link in Pi Browser, or scan the code with your phone.",
+    "openLink": "Open in Pi Browser",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "getPiBrowser": "Don't have Pi Browser? Get it from your app store.",
+    "signingIn": "Signing you in…",
+    "signInFailed": "Pi sign-in didn't complete. Please try again.",
+    "devTitle": "Developer sign-in",
+    "devBody": "Development mode only. Uses a mock Pi user.",
+    "devUsername": "Test username",
+    "devSignIn": "Sign in as test user"
+  },
+  "footer": {
+    "about": "About",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "points": "Points policy",
+    "contact": "Contact",
+    "rights": "© {{year}} LifeLamp. Educational guidance only, not professional advice."
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "onboarding": {
+    "title": "Set up LifeLamp",
+    "step": "Step {{current}} of {{total}}",
+    "ageGate": {
+      "title": "LifeLamp is for adults",
+      "body": "LifeLamp is for people aged 18 and over.",
+      "confirm": "I confirm I am 18 or older",
+      "decline": "I'm under 18",
+      "blockedTitle": "Sorry, LifeLamp is for adults only",
+      "blockedBody": "LifeLamp is designed for people aged 18 and over, so we haven't kept any of your details. If you ever need help, please talk to a trusted adult, teacher or a local helpline."
+    },
+    "ageBand": {
+      "title": "Which age group are you in?",
+      "subtitle": "We use only your age group, never your date of birth.",
+      "repick": "Our age groups have changed. Please choose yours again."
+    },
+    "situation": {
+      "title": "What best describes your life right now?",
+      "subtitle": "You can change this anytime."
+    },
+    "field": {
+      "titleStudy": "What do you study?",
+      "titleWork": "What field do you work in?",
+      "subtitle": "Only a broad field. We never ask for your school or employer.",
+      "skip": "Skip this"
+    },
+    "about": {
+      "title": "A little about you",
+      "gender": "Gender",
+      "country": "Country",
+      "countryPlaceholder": "Choose your country",
+      "region": "District or city",
+      "regionNone": "Prefer not to say",
+      "regionHint": "Only used to find nearby help later. Never your exact location.",
+      "language": "Language",
+      "genders": {
+        "male": "Male",
+        "female": "Female",
+        "other": "Other",
+        "prefer_not_to_say": "Prefer not to say"
+      }
+    },
+    "terms": {
+      "title": "Your privacy",
+      "p1": "We never ask for your name, phone number, email or address.",
+      "p2": "Your chats help pick lessons for you. You can see and delete what LifeLamp learns anytime.",
+      "p3": "LifeLamp gives general guidance, not medical, legal or financial advice.",
+      "p4": "Points you buy with Pi are app credits only. They can't be withdrawn or transferred.",
+      "accept": "I agree to the Terms and Privacy policy",
+      "readTerms": "Read the terms"
+    },
+    "finish": "Finish",
+    "saving": "Saving…",
+    "required": "Please choose an option to continue."
+  },
+  "categories": {
+    "title": "Choose your life categories",
+    "editTitle": "My categories",
+    "subtitle": "Your feed draws lessons from the categories you choose.",
+    "counter": "{{used}} of {{limit}} free categories used",
+    "changesLeft": "{{count}} changes left this month",
+    "recommended": "Recommended for you",
+    "all": "Browse all",
+    "searchPlaceholder": "Search categories",
+    "add": "Add",
+    "added": "Added",
+    "remove": "Remove",
+    "alwaysOn": "Always on · free",
+    "paused": "Paused",
+    "lessons": "{{count}} lessons",
+    "noResults": "No categories match your search.",
+    "limitTitle": "All free slots used",
+    "limitBody": "Extra categories will cost {{cost}} points per week. Paid slots are coming soon; for now, remove one to add another.",
+    "changeLimit": "You've reached this month's change limit. You can change categories again later.",
+    "continueToFeed": "Continue to my feed",
+    "pickAtLeastOne": "Pick at least one category to get started."
+  },
+  "home": {
+    "welcome": "Welcome, {{name}}",
+    "feedSoonTitle": "Your personal feed is getting ready",
+    "feedSoonBody": "Lessons for your categories will appear here. Meanwhile, here are a few to start with.",
+    "yourCategories": "Your categories",
+    "editCategories": "Edit"
+  },
+  "rail": {
+    "today": "Today",
+    "noReminders": "No reminders for today.",
+    "usage": "This week",
+    "usageSoon": "Usage meters arrive with the wallet.",
+    "recommended": "Recommended categories",
+    "seeAll": "See all"
+  },
+  "info": {
+    "about": {
+      "title": "About LifeLamp",
+      "body": "LifeLamp is a smart, AI-built knowledge companion. Every lesson is grounded in established theories, research, laws and safety standards, and chosen for you. It works in 20 languages and in every country, and you sign in only with Pi Network."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "body": "We store only what is needed: your Pi username, age group (not your date of birth), life situation and broad field, gender, country, optional district, language and timezone. We never collect names, phone numbers, emails, addresses or exact locations. Voice is turned into text and the audio is never stored. You can see and delete what LifeLamp learns about you, export your data, or delete your account."
+    },
+    "terms": {
+      "title": "Terms",
+      "body": "LifeLamp is for adults aged 18 and over. It offers general educational guidance and is not a doctor, lawyer, therapist or financial adviser. Always consult a qualified professional for specific advice. Do not use LifeLamp to share prohibited items or harmful content."
+    },
+    "points": {
+      "title": "Points policy",
+      "body": "Points are closed-loop LifeLamp credits bought with Pi. They can be spent only inside LifeLamp, cannot be transferred between users, cannot be withdrawn or converted back to Pi, and are non-refundable. Feed lessons within the daily limit are always free, and safety and crisis support is never charged."
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "Questions or problems? After signing in, use Report or the in-app contact form. We never ask for your personal email or phone number."
+    }
+  }
+}

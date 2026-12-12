@@ -7,7 +7,7 @@ export default [
   { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**'] },
   js.configs.recommended,
   {
-    files: ['server/**/*.js', 'scripts/**/*.mjs'],
+    files: ['server/**/*.js', '**/scripts/**/*.mjs', '*.config.js'],
     languageOptions: { globals: { ...globals.node }, sourceType: 'module' },
   },
   {
@@ -24,6 +24,10 @@ export default [
       'react/react-in-jsx-scope': 'off',
       'react/prop-types': 'off',
     },
+  },
+  {
+    files: ['client/src/test/**', '**/*.test.{js,jsx}'],
+    languageOptions: { globals: { ...globals.vitest, ...globals.node } },
   },
   { rules: { 'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }] } },
 ];

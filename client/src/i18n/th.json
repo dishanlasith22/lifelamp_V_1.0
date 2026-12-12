@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "ผู้นำทางชีวิตด้วย AI ส่วนตัวของคุณ"
+  },
+  "nav": {
+    "home": "หน้าแรก",
+    "chatShort": "แชท",
+    "plan": "แผนชีวิต",
+    "findShort": "ค้นหา",
+    "wallet": "กระเป๋าเงิน",
+    "reminders": "การแจ้งเตือน",
+    "categories": "หมวดหมู่ของฉัน",
+    "signOut": "ออกจากระบบ"
+  },
+  "landing": {
+    "heroTitle": "ผู้นำทางชีวิตด้วย AI ส่วนตัวของคุณ",
+    "signIn": "ลงชื่อเข้าใช้ด้วย Pi",
+    "privacyNote": "ไม่ต้องใช้อีเมลหรือเบอร์โทรศัพท์ ลงชื่อเข้าใช้ด้วยบัญชี Pi เท่านั้น",
+    "rolesTitle": "เพื่อนคู่ใจหนึ่งเดียว หกบทบาท",
+    "feedTitle": "วันนี้บน LifeLamp"
+  },
+  "common": {
+    "loading": "กำลังโหลด…",
+    "retry": "ลองอีกครั้ง",
+    "continue": "ดำเนินการต่อ",
+    "back": "ย้อนกลับ"
+  },
+  "language": {
+    "label": "ภาษา"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp สำหรับผู้ใหญ่",
+      "confirm": "ฉันยืนยันว่าฉันอายุ 18 ปีขึ้นไป"
+    }
+  },
+  "categories": {
+    "title": "เลือกหมวดหมู่ชีวิตของคุณ"
+  },
+  "roles": {
+    "friend": {
+      "name": "เพื่อน"
+    },
+    "assistant": {
+      "name": "ผู้ช่วยส่วนตัว"
+    },
+    "teacher": {
+      "name": "ครู"
+    },
+    "parent": {
+      "name": "พ่อแม่"
+    },
+    "mentor": {
+      "name": "พี่เลี้ยง"
+    },
+    "doctor": {
+      "name": "ผู้แนะนำสุขภาพ"
+    }
+  }
+}

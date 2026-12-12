@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "Dein persönlicher KI-Begleiter fürs Leben"
+  },
+  "nav": {
+    "home": "Start",
+    "chatShort": "Chat",
+    "plan": "Lebensplan",
+    "findShort": "Finden",
+    "wallet": "Wallet",
+    "reminders": "Erinnerungen",
+    "categories": "Meine Kategorien",
+    "signOut": "Abmelden"
+  },
+  "landing": {
+    "heroTitle": "Dein persönlicher KI-Begleiter fürs Leben",
+    "signIn": "Mit Pi anmelden",
+    "privacyNote": "Keine E-Mail, keine Telefonnummer. Anmeldung nur mit deinem Pi-Konto.",
+    "rolesTitle": "Ein Begleiter, sechs Rollen",
+    "feedTitle": "Heute auf LifeLamp"
+  },
+  "common": {
+    "loading": "Wird geladen…",
+    "retry": "Erneut versuchen",
+    "continue": "Weiter",
+    "back": "Zurück"
+  },
+  "language": {
+    "label": "Sprache"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp ist für Erwachsene",
+      "confirm": "Ich bestätige, dass ich 18 Jahre oder älter bin"
+    }
+  },
+  "categories": {
+    "title": "Wähle deine Lebenskategorien"
+  },
+  "roles": {
+    "friend": {
+      "name": "Freund"
+    },
+    "assistant": {
+      "name": "Persönlicher Assistent"
+    },
+    "teacher": {
+      "name": "Lehrer"
+    },
+    "parent": {
+      "name": "Elternteil"
+    },
+    "mentor": {
+      "name": "Mentor"
+    },
+    "doctor": {
+      "name": "Gesundheitsguide"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "Ang iyong personal na AI gabay sa buhay"
+  },
+  "nav": {
+    "home": "Home",
+    "chatShort": "Chat",
+    "plan": "Plano sa buhay",
+    "findShort": "Hanapin",
+    "wallet": "Wallet",
+    "reminders": "Mga paalala",
+    "categories": "Aking mga kategorya",
+    "signOut": "Mag-sign out"
+  },
+  "landing": {
+    "heroTitle": "Ang iyong personal na AI gabay sa buhay",
+    "signIn": "Mag-sign in gamit ang Pi",
+    "privacyNote": "Walang email, walang numero ng telepono. Mag-sign in gamit lang ang iyong Pi account.",
+    "rolesTitle": "Isang kasama, anim na tungkulin",
+    "feedTitle": "Ngayon sa LifeLamp"
+  },
+  "common": {
+    "loading": "Naglo-load…",
+    "retry": "Subukan muli",
+    "continue": "Magpatuloy",
+    "back": "Bumalik"
+  },
+  "language": {
+    "label": "Wika"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "Ang LifeLamp ay para sa mga nasa hustong gulang",
+      "confirm": "Kinukumpirma kong ako ay 18 taong gulang o higit pa"
+    }
+  },
+  "categories": {
+    "title": "Piliin ang iyong mga kategorya sa buhay"
+  },
+  "roles": {
+    "friend": {
+      "name": "Kaibigan"
+    },
+    "assistant": {
+      "name": "Personal na assistant"
+    },
+    "teacher": {
+      "name": "Guro"
+    },
+    "parent": {
+      "name": "Magulang"
+    },
+    "mentor": {
+      "name": "Mentor"
+    },
+    "doctor": {
+      "name": "Gabay sa kalusugan"
+    }
+  }
+}

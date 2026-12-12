@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "Votre guide personnel IA pour la vie"
+  },
+  "nav": {
+    "home": "Accueil",
+    "chatShort": "Discussion",
+    "plan": "Plan de vie",
+    "findShort": "Trouver",
+    "wallet": "Portefeuille",
+    "reminders": "Rappels",
+    "categories": "Mes catégories",
+    "signOut": "Se déconnecter"
+  },
+  "landing": {
+    "heroTitle": "Votre guide personnel IA pour la vie",
+    "signIn": "Se connecter avec Pi",
+    "privacyNote": "Ni e-mail, ni numéro de téléphone. Connexion avec votre compte Pi uniquement.",
+    "rolesTitle": "Un compagnon, six rôles",
+    "feedTitle": "Aujourd’hui sur LifeLamp"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "continue": "Continuer",
+    "back": "Retour"
+  },
+  "language": {
+    "label": "Langue"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp est réservé aux adultes",
+      "confirm": "Je confirme avoir 18 ans ou plus"
+    }
+  },
+  "categories": {
+    "title": "Choisissez vos catégories de vie"
+  },
+  "roles": {
+    "friend": {
+      "name": "Ami"
+    },
+    "assistant": {
+      "name": "Assistant personnel"
+    },
+    "teacher": {
+      "name": "Enseignant"
+    },
+    "parent": {
+      "name": "Parent"
+    },
+    "mentor": {
+      "name": "Mentor"
+    },
+    "doctor": {
+      "name": "Guide santé"
+    }
+  }
+}

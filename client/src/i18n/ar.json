@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "مرشدك الشخصي بالذكاء الاصطناعي للحياة"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "chatShort": "الدردشة",
+    "plan": "خطة الحياة",
+    "findShort": "ابحث",
+    "wallet": "المحفظة",
+    "reminders": "التذكيرات",
+    "categories": "فئاتي",
+    "signOut": "تسجيل الخروج"
+  },
+  "landing": {
+    "heroTitle": "مرشدك الشخصي بالذكاء الاصطناعي للحياة",
+    "signIn": "سجّل الدخول باستخدام Pi",
+    "privacyNote": "لا بريد إلكتروني ولا رقم هاتف. سجّل الدخول بحساب Pi فقط.",
+    "rolesTitle": "رفيق واحد وستة أدوار",
+    "feedTitle": "اليوم على LifeLamp"
+  },
+  "common": {
+    "loading": "جارٍ التحميل…",
+    "retry": "حاول مرة أخرى",
+    "continue": "متابعة",
+    "back": "رجوع"
+  },
+  "language": {
+    "label": "اللغة"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp مخصص للبالغين",
+      "confirm": "أؤكد أن عمري 18 عامًا أو أكثر"
+    }
+  },
+  "categories": {
+    "title": "اختر فئات حياتك"
+  },
+  "roles": {
+    "friend": {
+      "name": "صديق"
+    },
+    "assistant": {
+      "name": "مساعد شخصي"
+    },
+    "teacher": {
+      "name": "معلّم"
+    },
+    "parent": {
+      "name": "أحد الوالدين"
+    },
+    "mentor": {
+      "name": "موجّه"
+    },
+    "doctor": {
+      "name": "مرشد صحي"
+    }
+  }
+}

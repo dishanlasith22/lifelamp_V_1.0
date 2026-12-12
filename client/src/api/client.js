@@ -1,0 +1,64 @@
+const BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+const TOKEN_KEY = 'll_token';
+
+export class ApiError extends Error {
+  constructor(status, code, message, details) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+export const tokenStore = {
+  get: () => {
+    try {
+      return localStorage.getItem(TOKEN_KEY);
+    } catch {
+      return null;
+    }
+  },
+  set: (t) => {
+    try {
+      if (t) localStorage.setItem(TOKEN_KEY, t);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+  },
+};
+
+/**
+ * JSON fetch wrapper for the LifeLamp API. Never talks to Gemini, Pi Platform or Supabase directly.
+ * @returns {Promise<any>}
+ */
+export async function api(path, { method = 'GET', body, signal } = {}) {
+  const token = tokenStore.get();
+  let res;
+  try {
+    res = await fetch(`${BASE}/api${path}`, {
+      method,
+      signal,
+      headers: {
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    throw new ApiError(0, 'NETWORK', 'Network error');
+  }
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const e = data?.error ?? {};
+    if (res.status === 401 && token) {
+      tokenStore.set(null);
+      window.dispatchEvent(new Event('ll:unauthorized'));
+    }
+    const { code, message, ...details } = e;
+    throw new ApiError(res.status, code ?? 'HTTP_ERROR', message ?? res.statusText, details);
+  }
+  return data;
+}

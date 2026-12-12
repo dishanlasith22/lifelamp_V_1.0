@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "당신의 삶을 위한 개인 AI 가이드"
+  },
+  "nav": {
+    "home": "홈",
+    "chatShort": "채팅",
+    "plan": "인생 계획",
+    "findShort": "찾기",
+    "wallet": "지갑",
+    "reminders": "알림",
+    "categories": "내 카테고리",
+    "signOut": "로그아웃"
+  },
+  "landing": {
+    "heroTitle": "당신의 삶을 위한 개인 AI 가이드",
+    "signIn": "Pi로 로그인",
+    "privacyNote": "이메일도 전화번호도 필요 없습니다. Pi 계정으로만 로그인하세요.",
+    "rolesTitle": "하나의 동반자, 여섯 가지 역할",
+    "feedTitle": "오늘의 LifeLamp"
+  },
+  "common": {
+    "loading": "불러오는 중…",
+    "retry": "다시 시도",
+    "continue": "계속",
+    "back": "뒤로"
+  },
+  "language": {
+    "label": "언어"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp는 성인을 위한 서비스입니다",
+      "confirm": "만 18세 이상임을 확인합니다"
+    }
+  },
+  "categories": {
+    "title": "삶의 카테고리를 선택하세요"
+  },
+  "roles": {
+    "friend": {
+      "name": "친구"
+    },
+    "assistant": {
+      "name": "개인 비서"
+    },
+    "teacher": {
+      "name": "선생님"
+    },
+    "parent": {
+      "name": "부모"
+    },
+    "mentor": {
+      "name": "멘토"
+    },
+    "doctor": {
+      "name": "건강 가이드"
+    }
+  }
+}

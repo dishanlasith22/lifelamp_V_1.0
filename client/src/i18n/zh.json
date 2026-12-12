@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "你的个人 AI 人生向导"
+  },
+  "nav": {
+    "home": "首页",
+    "chatShort": "聊天",
+    "plan": "人生规划",
+    "findShort": "查找",
+    "wallet": "钱包",
+    "reminders": "提醒",
+    "categories": "我的类别",
+    "signOut": "退出登录"
+  },
+  "landing": {
+    "heroTitle": "你的个人 AI 人生向导",
+    "signIn": "使用 Pi 登录",
+    "privacyNote": "无需邮箱，无需手机号。仅使用你的 Pi 账户登录。",
+    "rolesTitle": "一个伙伴，六种角色",
+    "feedTitle": "今日 LifeLamp"
+  },
+  "common": {
+    "loading": "加载中…",
+    "retry": "重试",
+    "continue": "继续",
+    "back": "返回"
+  },
+  "language": {
+    "label": "语言"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp 仅面向成年人",
+      "confirm": "我确认我已年满 18 岁"
+    }
+  },
+  "categories": {
+    "title": "选择你的生活类别"
+  },
+  "roles": {
+    "friend": {
+      "name": "朋友"
+    },
+    "assistant": {
+      "name": "个人助理"
+    },
+    "teacher": {
+      "name": "老师"
+    },
+    "parent": {
+      "name": "家长"
+    },
+    "mentor": {
+      "name": "导师"
+    },
+    "doctor": {
+      "name": "健康向导"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "Pemandu AI pribadi untuk hidupmu"
+  },
+  "nav": {
+    "home": "Beranda",
+    "chatShort": "Obrolan",
+    "plan": "Rencana hidup",
+    "findShort": "Cari",
+    "wallet": "Dompet",
+    "reminders": "Pengingat",
+    "categories": "Kategori saya",
+    "signOut": "Keluar"
+  },
+  "landing": {
+    "heroTitle": "Pemandu AI pribadi untuk hidupmu",
+    "signIn": "Masuk dengan Pi",
+    "privacyNote": "Tanpa email, tanpa nomor telepon. Masuk hanya dengan akun Pi.",
+    "rolesTitle": "Satu pendamping, enam peran",
+    "feedTitle": "Hari ini di LifeLamp"
+  },
+  "common": {
+    "loading": "Memuat…",
+    "retry": "Coba lagi",
+    "continue": "Lanjutkan",
+    "back": "Kembali"
+  },
+  "language": {
+    "label": "Bahasa"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp untuk orang dewasa",
+      "confirm": "Saya menyatakan berusia 18 tahun atau lebih"
+    }
+  },
+  "categories": {
+    "title": "Pilih kategori hidupmu"
+  },
+  "roles": {
+    "friend": {
+      "name": "Teman"
+    },
+    "assistant": {
+      "name": "Asisten pribadi"
+    },
+    "teacher": {
+      "name": "Guru"
+    },
+    "parent": {
+      "name": "Orang tua"
+    },
+    "mentor": {
+      "name": "Mentor"
+    },
+    "doctor": {
+      "name": "Pemandu kesehatan"
+    }
+  }
+}

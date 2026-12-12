@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "Ваш личный ИИ-гид по жизни"
+  },
+  "nav": {
+    "home": "Главная",
+    "chatShort": "Чат",
+    "plan": "План жизни",
+    "findShort": "Найти",
+    "wallet": "Кошелёк",
+    "reminders": "Напоминания",
+    "categories": "Мои категории",
+    "signOut": "Выйти"
+  },
+  "landing": {
+    "heroTitle": "Ваш личный ИИ-гид по жизни",
+    "signIn": "Войти через Pi",
+    "privacyNote": "Без почты и номера телефона. Вход только через аккаунт Pi.",
+    "rolesTitle": "Один спутник, шесть ролей",
+    "feedTitle": "Сегодня в LifeLamp"
+  },
+  "common": {
+    "loading": "Загрузка…",
+    "retry": "Попробовать снова",
+    "continue": "Продолжить",
+    "back": "Назад"
+  },
+  "language": {
+    "label": "Язык"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp — для взрослых",
+      "confirm": "Подтверждаю, что мне 18 лет или больше"
+    }
+  },
+  "categories": {
+    "title": "Выберите свои жизненные категории"
+  },
+  "roles": {
+    "friend": {
+      "name": "Друг"
+    },
+    "assistant": {
+      "name": "Личный помощник"
+    },
+    "teacher": {
+      "name": "Учитель"
+    },
+    "parent": {
+      "name": "Родитель"
+    },
+    "mentor": {
+      "name": "Наставник"
+    },
+    "doctor": {
+      "name": "Гид по здоровью"
+    }
+  }
+}

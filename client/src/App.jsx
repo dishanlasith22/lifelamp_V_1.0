@@ -1,0 +1,85 @@
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useAuth } from './lib/auth.jsx';
+import { AppShell } from './components/layout/AppShell.jsx';
+import { ErrorState, FullPageSpinner } from './components/ui/States.jsx';
+import Landing from './pages/Landing.jsx';
+import Onboarding, { AgeBlocked } from './pages/Onboarding.jsx';
+import Categories from './pages/Categories.jsx';
+import Home from './pages/Home.jsx';
+import InfoPage from './pages/InfoPage.jsx';
+import ComingSoon from './pages/ComingSoon.jsx';
+import NotFound from './pages/NotFound.jsx';
+
+/** Signed in + session loaded. `onboarded` additionally requires a complete profile. */
+function Guard({ children, onboarded = true }) {
+  const { isSignedIn, session, sessionLoading, sessionError, refetchSession } = useAuth();
+  const location = useLocation();
+  if (!isSignedIn) return <Navigate to="/" replace state={{ from: location.pathname }} />;
+  if (sessionLoading) return <FullPageSpinner />;
+  if (sessionError || !session) {
+    return (
+      <div className="mx-auto max-w-md p-6">
+        <ErrorState error={sessionError} onRetry={() => refetchSession()} />
+      </div>
+    );
+  }
+  if (onboarded && session.onboardingRequired) return <Navigate to="/onboarding" replace />;
+  if (!onboarded && !session.onboardingRequired && !session.ageBandRepick) return <Navigate to="/home" replace />;
+  return children;
+}
+
+/** Landing for visitors; signed-in users go straight to their feed (or onboarding). */
+function Root() {
+  const { isSignedIn, session, sessionLoading } = useAuth();
+  if (!isSignedIn) return <Landing />;
+  if (sessionLoading) return <FullPageSpinner />;
+  if (!session) return <Landing />;
+  return <Navigate to={session.onboardingRequired ? '/onboarding' : '/home'} replace />;
+}
+
+export default function App() {
+  return (
+    <>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-card focus:p-2">
+        Skip to content
+      </a>
+      <Routes>
+        <Route path="/" element={<Root />} />
+        <Route path="/about" element={<InfoPage page="about" />} />
+        <Route path="/privacy-policy" element={<InfoPage page="privacy" />} />
+        <Route path="/terms" element={<InfoPage page="terms" />} />
+        <Route path="/points-policy" element={<InfoPage page="points" />} />
+        <Route path="/contact" element={<InfoPage page="contact" />} />
+        <Route path="/age-blocked" element={<AgeBlocked />} />
+
+        <Route
+          path="/onboarding"
+          element={
+            <Guard onboarded={false}>
+              <Onboarding />
+            </Guard>
+          }
+        />
+
+        <Route
+          element={
+            <Guard>
+              <AppShell />
+            </Guard>
+          }
+        >
+          <Route path="/home" element={<Home />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/chat" element={<ComingSoon titleKey="nav.chat" />} />
+          <Route path="/plan" element={<ComingSoon titleKey="nav.plan" />} />
+          <Route path="/find" element={<ComingSoon titleKey="nav.find" />} />
+          <Route path="/reminders" element={<ComingSoon titleKey="nav.reminders" />} />
+          <Route path="/wallet" element={<ComingSoon titleKey="nav.wallet" />} />
+          <Route path="/privacy" element={<ComingSoon titleKey="nav.privacy" />} />
+        </Route>
+
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  );
+}

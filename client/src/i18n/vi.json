@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "Người hướng dẫn AI cá nhân cho cuộc sống của bạn"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "chatShort": "Trò chuyện",
+    "plan": "Kế hoạch cuộc sống",
+    "findShort": "Tìm kiếm",
+    "wallet": "Ví",
+    "reminders": "Lời nhắc",
+    "categories": "Danh mục của tôi",
+    "signOut": "Đăng xuất"
+  },
+  "landing": {
+    "heroTitle": "Người hướng dẫn AI cá nhân cho cuộc sống của bạn",
+    "signIn": "Đăng nhập bằng Pi",
+    "privacyNote": "Không email, không số điện thoại. Chỉ đăng nhập bằng tài khoản Pi.",
+    "rolesTitle": "Một người bạn đồng hành, sáu vai trò",
+    "feedTitle": "Hôm nay trên LifeLamp"
+  },
+  "common": {
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "continue": "Tiếp tục",
+    "back": "Quay lại"
+  },
+  "language": {
+    "label": "Ngôn ngữ"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp dành cho người lớn",
+      "confirm": "Tôi xác nhận tôi từ 18 tuổi trở lên"
+    }
+  },
+  "categories": {
+    "title": "Chọn các danh mục cuộc sống của bạn"
+  },
+  "roles": {
+    "friend": {
+      "name": "Bạn bè"
+    },
+    "assistant": {
+      "name": "Trợ lý cá nhân"
+    },
+    "teacher": {
+      "name": "Giáo viên"
+    },
+    "parent": {
+      "name": "Cha mẹ"
+    },
+    "mentor": {
+      "name": "Người cố vấn"
+    },
+    "doctor": {
+      "name": "Hướng dẫn sức khỏe"
+    }
+  }
+}

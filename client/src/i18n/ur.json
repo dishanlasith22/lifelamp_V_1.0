@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LifeLamp",
+    "tagline": "آپ کی زندگی کے لیے ذاتی AI رہنما"
+  },
+  "nav": {
+    "home": "ہوم",
+    "chatShort": "چیٹ",
+    "plan": "زندگی کا منصوبہ",
+    "findShort": "تلاش کریں",
+    "wallet": "والیٹ",
+    "reminders": "یاد دہانیاں",
+    "categories": "میری کیٹیگریز",
+    "signOut": "سائن آؤٹ"
+  },
+  "landing": {
+    "heroTitle": "آپ کی زندگی کے لیے ذاتی AI رہنما",
+    "signIn": "Pi کے ساتھ سائن ان کریں",
+    "privacyNote": "نہ ای میل، نہ فون نمبر۔ صرف اپنے Pi اکاؤنٹ سے سائن ان کریں۔",
+    "rolesTitle": "ایک ساتھی، چھ کردار",
+    "feedTitle": "آج LifeLamp پر"
+  },
+  "common": {
+    "loading": "لوڈ ہو رہا ہے…",
+    "retry": "دوبارہ کوشش کریں",
+    "continue": "جاری رکھیں",
+    "back": "واپس"
+  },
+  "language": {
+    "label": "زبان"
+  },
+  "onboarding": {
+    "ageGate": {
+      "title": "LifeLamp بالغوں کے لیے ہے",
+      "confirm": "میں تصدیق کرتا/کرتی ہوں کہ میری عمر 18 سال یا اس سے زیادہ ہے"
+    }
+  },
+  "categories": {
+    "title": "اپنی زندگی کی کیٹیگریز منتخب کریں"
+  },
+  "roles": {
+    "friend": {
+      "name": "دوست"
+    },
+    "assistant": {
+      "name": "ذاتی معاون"
+    },
+    "teacher": {
+      "name": "استاد"
+    },
+    "parent": {
+      "name": "والدین"
+    },
+    "mentor": {
+      "name": "سرپرست"
+    },
+    "doctor": {
+      "name": "صحت رہنما"
+    }
+  }
+}

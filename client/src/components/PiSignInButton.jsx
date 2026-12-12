@@ -1,0 +1,49 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Button } from './ui/Button.jsx';
+import { OpenInPiBrowserPanel } from './OpenInPiBrowserPanel.jsx';
+import { useAuth } from '../lib/auth.jsx';
+import { canUsePi } from '../pi/piSdk.js';
+
+export function PiSignInButton({ size = 'md', className = '' }) {
+  const { t } = useTranslation();
+  const { signInWithPi } = useAuth();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [showPanel, setShowPanel] = useState(false);
+
+  const onClick = async () => {
+    setError(null);
+    if (!canUsePi()) {
+      setShowPanel(true);
+      return;
+    }
+    setBusy(true);
+    try {
+      const me = await signInWithPi();
+      navigate(me.onboardingRequired ? '/onboarding' : '/home');
+    } catch (err) {
+      if (err?.code === 'PI_UNAVAILABLE') setShowPanel(true);
+      else setError(t('pi.signInFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Button size={size} className={className} onClick={onClick} loading={busy}>
+        <span aria-hidden className="text-lg leading-none">π</span>
+        {busy ? t('pi.signingIn') : t('landing.signIn')}
+      </Button>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
+          {error}
+        </p>
+      )}
+      <OpenInPiBrowserPanel open={showPanel} onClose={() => setShowPanel(false)} />
+    </>
+  );
+}
