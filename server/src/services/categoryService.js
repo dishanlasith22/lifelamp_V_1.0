@@ -5,7 +5,12 @@ import { getSetting } from './settingsService.js';
 /** Add always-on categories (personal_growth) for a user; safe to call repeatedly. */
 export async function ensureAlwaysFreeCategories(userId) {
   const cats = unwrap(
-    await db().from('life_categories').select('id').eq('is_free_always', true).eq('active', true).is('deleted_at', null),
+    await db()
+      .from('life_categories')
+      .select('id')
+      .eq('is_free_always', true)
+      .eq('active', true)
+      .is('deleted_at', null),
   );
   for (const c of cats) {
     const { error } = await db().rpc('add_user_category', { p_user_id: userId, p_category_id: c.id });
@@ -30,12 +35,19 @@ export async function getCatalog(userId) {
     db().rpc('user_category_modes', { p_user_id: userId }).then(unwrap),
     db()
       .from('life_categories')
-      .select('id, key, parent_id, labels, descriptions, icon, is_free_always, sort_order, category_topics(count)')
+      .select(
+        'id, key, parent_id, labels, descriptions, icon, is_free_always, sort_order, category_topics(count)',
+      )
       .eq('active', true)
       .is('deleted_at', null)
       .order('sort_order')
       .then(unwrap),
-    db().from('user_categories').select('category_id, status').eq('user_id', userId).is('removed_at', null).then(unwrap),
+    db()
+      .from('user_categories')
+      .select('category_id, status')
+      .eq('user_id', userId)
+      .is('removed_at', null)
+      .then(unwrap),
     getUsage(userId),
   ]);
   const modeById = new Map(modes.map((m) => [m.category_id, m.mode]));
@@ -62,7 +74,9 @@ export async function getMyCategories(userId) {
   const rows = unwrap(
     await db()
       .from('user_categories')
-      .select('category_id, slot_source, status, added_at, life_categories(key, labels, icon, is_free_always)')
+      .select(
+        'category_id, slot_source, status, added_at, life_categories(key, labels, icon, is_free_always)',
+      )
       .eq('user_id', userId)
       .is('removed_at', null)
       .order('added_at'),

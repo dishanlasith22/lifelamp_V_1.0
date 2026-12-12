@@ -1,0 +1,42 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { ah } from '../utils/asyncHandler.js';
+import { deleteKey, listKeys, setMuted } from '../services/growthKeyService.js';
+import { updateUser } from '../services/userService.js';
+
+// "What LifeLamp knows about me" (Objective 2 transparency & control).
+const router = Router();
+const topicKey = z.string().regex(/^[a-z0-9_]{2,80}$/);
+
+router.get(
+  '/growth-keys',
+  ah(async (req, res) => res.json({ keys: await listKeys(req.auth.userId) })),
+);
+
+router.patch(
+  '/growth-keys/:topicKey',
+  ah(async (req, res) => {
+    const { muted } = z.object({ muted: z.boolean() }).parse(req.body);
+    await setMuted(req.auth.userId, topicKey.parse(req.params.topicKey), muted);
+    res.json({ keys: await listKeys(req.auth.userId) });
+  }),
+);
+
+router.delete(
+  '/growth-keys/:topicKey',
+  ah(async (req, res) => {
+    await deleteKey(req.auth.userId, topicKey.parse(req.params.topicKey));
+    res.json({ keys: await listKeys(req.auth.userId) });
+  }),
+);
+
+router.patch(
+  '/me/auto-tagging',
+  ah(async (req, res) => {
+    const { enabled } = z.object({ enabled: z.boolean() }).parse(req.body);
+    const user = await updateUser(req.auth.userId, { auto_tagging_enabled: enabled });
+    res.json({ autoTaggingEnabled: user.auto_tagging_enabled });
+  }),
+);
+
+export default router;

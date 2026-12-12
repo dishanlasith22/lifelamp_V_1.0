@@ -30,8 +30,8 @@ describe('onboardingState', () => {
   });
 
   it('requires the 18+ confirmation', () => {
-    expect(onboardingState({ ...complete, adult_confirmed_at: null }, new Set(['band-1'])).onboardingRequired).toBe(
-      true,
-    );
+    expect(
+      onboardingState({ ...complete, adult_confirmed_at: null }, new Set(['band-1'])).onboardingRequired,
+    ).toBe(true);
   });
 });

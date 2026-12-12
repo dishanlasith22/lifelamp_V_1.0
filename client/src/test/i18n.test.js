@@ -11,7 +11,11 @@ const raw = import.meta.glob('../i18n/*.json', { eager: true, import: 'default' 
 const files = Object.fromEntries(
   Object.entries(raw).map(([path, json]) => [path.match(/([\w-]+)\.json$/)[1], flatten(json)]),
 );
-const vars = (s) => [...String(s).matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join();
+const vars = (s) =>
+  [...String(s).matchAll(/\{\{(\w+)\}\}/g)]
+    .map((m) => m[1])
+    .sort()
+    .join();
 
 describe('i18n', () => {
   it('ships all 20 language files', () => {

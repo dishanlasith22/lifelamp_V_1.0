@@ -35,11 +35,23 @@ function CategoryRow({ c, lang, onAdd, onRemove, busy }) {
             <Check className="size-4" aria-hidden /> {t('categories.added')}
           </span>
         ) : c.added ? (
-          <Button variant="secondary" size="sm" onClick={() => onRemove(c)} loading={busy} aria-label={`${t('categories.remove')}: ${pickLabel(c.labels, lang)}`}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => onRemove(c)}
+            loading={busy}
+            aria-label={`${t('categories.remove')}: ${pickLabel(c.labels, lang)}`}
+          >
             <X className="size-4" aria-hidden /> {t('categories.remove')}
           </Button>
         ) : (
-          <Button variant="soft" size="sm" onClick={() => onAdd(c)} loading={busy} aria-label={`${t('categories.add')}: ${pickLabel(c.labels, lang)}`}>
+          <Button
+            variant="soft"
+            size="sm"
+            onClick={() => onAdd(c)}
+            loading={busy}
+            aria-label={`${t('categories.add')}: ${pickLabel(c.labels, lang)}`}
+          >
             <Plus className="size-4" aria-hidden /> {t('categories.add')}
           </Button>
         )}
@@ -99,7 +111,9 @@ export default function Categories() {
       list = list.filter((c) => c.recommended || c.added);
     }
     // Added first, then recommended, then catalog order.
-    return [...list].sort((a, b) => Number(b.added) - Number(a.added) || Number(b.recommended) - Number(a.recommended));
+    return [...list].sort(
+      (a, b) => Number(b.added) - Number(a.added) || Number(b.recommended) - Number(a.recommended),
+    );
   }, [categories, query, tab, lang]);
 
   const pickedAny = categories.some((c) => c.added && !c.alwaysOn);
@@ -114,7 +128,9 @@ export default function Categories() {
       {usage && (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="min-w-48 flex-1">
-            <p className="font-semibold">{t('categories.counter', { used: usage.used, limit: usage.freeLimit })}</p>
+            <p className="font-semibold">
+              {t('categories.counter', { used: usage.used, limit: usage.freeLimit })}
+            </p>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" aria-hidden>
               <div
                 className="h-full bg-brand-600"
@@ -144,7 +160,10 @@ export default function Categories() {
         </div>
         <label className="relative flex-1">
           <span className="sr-only">{t('categories.searchPlaceholder')}</span>
-          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
           <input
             type="search"
             value={query}
@@ -156,7 +175,10 @@ export default function Categories() {
       </div>
 
       {notice && (
-        <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+        <p
+          role="alert"
+          className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
+        >
           {notice}
         </p>
       )}
@@ -182,7 +204,11 @@ export default function Categories() {
         <div className="sticky bottom-20 z-10 lg:bottom-4">
           <Card className="flex flex-col items-center gap-2 p-3 shadow-lg sm:flex-row sm:justify-between">
             {!pickedAny && <p className="text-sm text-muted">{t('categories.pickAtLeastOne')}</p>}
-            <Button className="w-full sm:ms-auto sm:w-auto" disabled={!pickedAny} onClick={() => navigate('/home')}>
+            <Button
+              className="w-full sm:ms-auto sm:w-auto"
+              disabled={!pickedAny}
+              onClick={() => navigate('/home')}
+            >
               {t('categories.continueToFeed')}
             </Button>
           </Card>

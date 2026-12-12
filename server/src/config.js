@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-const bool = z
-  .enum(['true', 'false', '1', '0'])
-  .transform((v) => v === 'true' || v === '1');
+const bool = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
 
 // DECISION: Gemini and Pi API keys are required in production but optional in development/test,
 // so M1 (no AI, no payments) can run locally. Features that need them fail with a clear error.
@@ -34,14 +32,20 @@ const schema = z
       .string()
       .optional()
       .default('')
-      .transform((s) => s.split(',').map((x) => x.trim()).filter(Boolean)),
+      .transform((s) =>
+        s
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean),
+      ),
   })
   .superRefine((c, ctx) => {
     if (c.NODE_ENV !== 'production') return;
     for (const key of ['GEMINI_API_KEY', 'GEMINI_MODEL_CHAT', 'GEMINI_MODEL_ARTICLE', 'PI_API_KEY']) {
       if (!c[key]) ctx.addIssue({ code: 'custom', path: [key], message: 'required in production' });
     }
-    if (c.PI_SANDBOX) ctx.addIssue({ code: 'custom', path: ['PI_SANDBOX'], message: 'must be false in production' });
+    if (c.PI_SANDBOX)
+      ctx.addIssue({ code: 'custom', path: ['PI_SANDBOX'], message: 'must be false in production' });
   });
 
 /** Parse env vars; throws with a readable list of problems. */

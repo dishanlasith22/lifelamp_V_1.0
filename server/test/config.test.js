@@ -19,8 +19,12 @@ describe('config', () => {
   });
 
   it('enables dev login only in development + sandbox', () => {
-    expect(loadConfig({ ...baseEnv, NODE_ENV: 'development', PI_SANDBOX: 'true' }).devLoginEnabled).toBe(true);
-    expect(loadConfig({ ...baseEnv, NODE_ENV: 'development', PI_SANDBOX: 'false' }).devLoginEnabled).toBe(false);
+    expect(loadConfig({ ...baseEnv, NODE_ENV: 'development', PI_SANDBOX: 'true' }).devLoginEnabled).toBe(
+      true,
+    );
+    expect(loadConfig({ ...baseEnv, NODE_ENV: 'development', PI_SANDBOX: 'false' }).devLoginEnabled).toBe(
+      false,
+    );
     expect(loadConfig({ ...baseEnv, NODE_ENV: 'test', PI_SANDBOX: 'true' }).devLoginEnabled).toBe(false);
     const prod = loadConfig({
       ...baseEnv,

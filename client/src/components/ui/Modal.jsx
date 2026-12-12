@@ -27,7 +27,11 @@ export function Modal({ open, onClose, title, children }) {
         <h2 id="modal-title" className="text-lg font-semibold">
           {title}
         </h2>
-        <button onClick={onClose} className="rounded-lg p-1 text-muted hover:bg-subtle" aria-label={t('common.close')}>
+        <button
+          onClick={onClose}
+          className="rounded-lg p-1 text-muted hover:bg-subtle"
+          aria-label={t('common.close')}
+        >
           <X className="size-5" />
         </button>
       </div>

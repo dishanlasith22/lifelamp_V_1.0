@@ -12,6 +12,9 @@ import publicRoutes from './routes/public.routes.js';
 import profileRoutes from './routes/profile.routes.js';
 import categoriesRoutes from './routes/categories.routes.js';
 import rolesRoutes from './routes/roles.routes.js';
+import chatRoutes from './routes/chat.routes.js';
+import growthKeysRoutes from './routes/growthKeys.routes.js';
+import remindersRoutes from './routes/reminders.routes.js';
 
 export async function createApp() {
   const config = getConfig();
@@ -27,8 +30,12 @@ export async function createApp() {
       allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
-  app.use(express.json({ limit: '100kb' }));
-  if (config.NODE_ENV !== 'test') app.use(pinoHttp({ logger, autoLogging: { ignore: (r) => r.url === '/api/health' } }));
+  // Voice fallback uploads base64 audio (≈1.5 MB max); every other route keeps a small body limit.
+  const smallJson = express.json({ limit: '100kb' });
+  const audioJson = express.json({ limit: '2mb' });
+  app.use((req, res, next) => (req.path === '/api/chat/transcribe' ? audioJson : smallJson)(req, res, next));
+  if (config.NODE_ENV !== 'test')
+    app.use(pinoHttp({ logger, autoLogging: { ignore: (r) => r.url === '/api/health' } }));
 
   const api = express.Router();
 
@@ -48,6 +55,9 @@ export async function createApp() {
   api.use(profileRoutes);
   api.use(categoriesRoutes);
   api.use(rolesRoutes);
+  api.use(chatRoutes);
+  api.use(growthKeysRoutes);
+  api.use(remindersRoutes);
 
   app.use('/api', api);
   app.use(notFound);

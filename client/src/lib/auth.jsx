@@ -79,7 +79,16 @@ export function AuthProvider({ children }) {
       devSignIn,
       signOut,
     }),
-    [token, session.data, session.isPending, session.error, session.refetch, signInWithPi, devSignIn, signOut],
+    [
+      token,
+      session.data,
+      session.isPending,
+      session.error,
+      session.refetch,
+      signInWithPi,
+      devSignIn,
+      signOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

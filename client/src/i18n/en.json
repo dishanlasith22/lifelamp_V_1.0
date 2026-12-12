@@ -64,12 +64,30 @@
     "how3Body": "Take small actions and watch your life plan grow."
   },
   "roles": {
-    "friend": { "name": "Friend", "desc": "Listens and helps you find a practical solution." },
-    "assistant": { "name": "Personal assistant", "desc": "Reminds you of things you might forget." },
-    "teacher": { "name": "Teacher", "desc": "Finds your gaps and explains them simply." },
-    "parent": { "name": "Parent", "desc": "Teaches values, manners and responsibilities." },
-    "mentor": { "name": "Mentor", "desc": "Helps you do your job well and grow your career." },
-    "doctor": { "name": "Health guide", "desc": "Trusted general health guidance. Not a diagnosis." }
+    "friend": {
+      "name": "Friend",
+      "desc": "Listens and helps you find a practical solution."
+    },
+    "assistant": {
+      "name": "Personal assistant",
+      "desc": "Reminds you of things you might forget."
+    },
+    "teacher": {
+      "name": "Teacher",
+      "desc": "Finds your gaps and explains them simply."
+    },
+    "parent": {
+      "name": "Parent",
+      "desc": "Teaches values, manners and responsibilities."
+    },
+    "mentor": {
+      "name": "Mentor",
+      "desc": "Helps you do your job well and grow your career."
+    },
+    "doctor": {
+      "name": "Health guide",
+      "desc": "Trusted general health guidance. Not a diagnosis."
+    }
   },
   "pi": {
     "openTitle": "Open LifeLamp in Pi Browser",
@@ -192,7 +210,8 @@
     "usage": "This week",
     "usageSoon": "Usage meters arrive with the wallet.",
     "recommended": "Recommended categories",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "todayEmpty": "Nothing due today."
   },
   "info": {
     "about": {
@@ -215,5 +234,91 @@
       "title": "Contact",
       "body": "Questions or problems? After signing in, use Report or the in-app contact form. We never ask for your personal email or phone number."
     }
+  },
+  "chat": {
+    "title": "Chat with LifeLamp",
+    "placeholder": "Type your message…",
+    "send": "Send",
+    "auto": "Auto",
+    "roleLabel": "Who should answer?",
+    "empty": "Hi! What is on your mind today? You can ask me anything, in your own language.",
+    "thinking": "LifeLamp is thinking…",
+    "disclaimer": "LifeLamp is an AI. It gives general guidance, not medical, legal or financial advice.",
+    "freeLeft": "{{count}} free messages left this week",
+    "learned": "Noted: {{topic}}",
+    "outOfFree": "You've used this week's free messages and don't have enough points.",
+    "topUp": "Top up with Pi",
+    "clear": "Clear chat",
+    "clearConfirm": "Delete this conversation? What LifeLamp learned stays until you delete it in Privacy.",
+    "error": "Your message wasn't sent. Please try again.",
+    "startVoice": "Speak your message",
+    "stopVoice": "Stop recording",
+    "listening": "Listening…",
+    "voiceError": "Couldn't hear that. Please try again or type.",
+    "saveReminder": "Save reminder?",
+    "reminderSaved": "Reminder saved",
+    "findNearMe": "Find this near me?",
+    "addCategory": "Want to add {{category}}?",
+    "addCategoryFree": "{{count}} free slot left",
+    "addCategoryPaid": "Add it for {{cost}} points/week",
+    "add": "Add",
+    "dismiss": "Not now"
+  },
+  "crisis": {
+    "title": "You are not alone",
+    "body": "If you are in danger, call your local emergency number now. These services can help right away:",
+    "trusted": "Talk to someone you trust now: a family member, a friend or a neighbour.",
+    "call": "Call {{number}}",
+    "directory": "Find a helpline in your country",
+    "unverified": "Numbers are being verified. If one does not work, call your local emergency number."
+  },
+  "reminders": {
+    "title": "Reminders",
+    "add": "Add reminder",
+    "text": "What should I remind you about?",
+    "date": "Date",
+    "time": "Time",
+    "repeat": "Repeat",
+    "repeats": {
+      "none": "Does not repeat",
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month",
+      "yearly": "Every year"
+    },
+    "save": "Save",
+    "empty": "No reminders yet. Add one here, or ask LifeLamp in chat to remind you.",
+    "upcoming": "Upcoming",
+    "done": "Done",
+    "markDone": "Mark done",
+    "snooze": "Snooze 1 hour",
+    "delete": "Delete",
+    "today": "Today",
+    "fromChat": "From chat",
+    "overdue": "Due"
+  },
+  "bell": {
+    "title": "Notifications",
+    "empty": "No notifications yet.",
+    "reminderDue": "Reminder: {{text}}",
+    "markAllRead": "Mark all as read"
+  },
+  "privacy": {
+    "title": "What LifeLamp knows about me",
+    "intro": "From your chats, LifeLamp notes topics to pick lessons for you. Only you can see this list. You can mute or delete anything.",
+    "autoTagging": "Learn from my chats",
+    "autoTaggingHelp": "When off, LifeLamp will not note new topics from your chats.",
+    "empty": "Nothing noted yet.",
+    "signals": {
+      "weakness": "Working on",
+      "interest": "Interested in",
+      "goal": "Goal"
+    },
+    "strength": "mentioned {{count}} times",
+    "mute": "Don't track",
+    "unmute": "Track again",
+    "muted": "Not tracked",
+    "delete": "Delete",
+    "chatRetention": "Chat messages are deleted automatically after 30 days."
   }
 }

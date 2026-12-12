@@ -15,6 +15,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "@supabase/supabase-js": "^2.120.0",
     "cors": "^2.8.6",
     "express": "^5.3.0",

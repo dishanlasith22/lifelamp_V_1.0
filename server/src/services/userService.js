@@ -8,7 +8,9 @@ const USER_COLUMNS =
   'reputation_score, status, suspended_until, created_at';
 
 export async function getUserById(id) {
-  return unwrap(await db().from('users').select(USER_COLUMNS).eq('id', id).is('deleted_at', null).maybeSingle());
+  return unwrap(
+    await db().from('users').select(USER_COLUMNS).eq('id', id).is('deleted_at', null).maybeSingle(),
+  );
 }
 
 /**

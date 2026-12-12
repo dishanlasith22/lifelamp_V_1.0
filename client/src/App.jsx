@@ -9,6 +9,9 @@ import Home from './pages/Home.jsx';
 import InfoPage from './pages/InfoPage.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Chat from './pages/Chat.jsx';
+import Reminders from './pages/Reminders.jsx';
+import Privacy from './pages/Privacy.jsx';
 
 /** Signed in + session loaded. `onboarded` additionally requires a complete profile. */
 function Guard({ children, onboarded = true }) {
@@ -24,7 +27,8 @@ function Guard({ children, onboarded = true }) {
     );
   }
   if (onboarded && session.onboardingRequired) return <Navigate to="/onboarding" replace />;
-  if (!onboarded && !session.onboardingRequired && !session.ageBandRepick) return <Navigate to="/home" replace />;
+  if (!onboarded && !session.onboardingRequired && !session.ageBandRepick)
+    return <Navigate to="/home" replace />;
   return children;
 }
 
@@ -40,7 +44,10 @@ function Root() {
 export default function App() {
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-card focus:p-2">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-card focus:p-2"
+      >
         Skip to content
       </a>
       <Routes>
@@ -70,12 +77,12 @@ export default function App() {
         >
           <Route path="/home" element={<Home />} />
           <Route path="/categories" element={<Categories />} />
-          <Route path="/chat" element={<ComingSoon titleKey="nav.chat" />} />
+          <Route path="/chat" element={<Chat />} />
           <Route path="/plan" element={<ComingSoon titleKey="nav.plan" />} />
           <Route path="/find" element={<ComingSoon titleKey="nav.find" />} />
-          <Route path="/reminders" element={<ComingSoon titleKey="nav.reminders" />} />
+          <Route path="/reminders" element={<Reminders />} />
           <Route path="/wallet" element={<ComingSoon titleKey="nav.wallet" />} />
-          <Route path="/privacy" element={<ComingSoon titleKey="nav.privacy" />} />
+          <Route path="/privacy" element={<Privacy />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

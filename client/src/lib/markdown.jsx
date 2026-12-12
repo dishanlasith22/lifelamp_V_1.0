@@ -12,7 +12,11 @@ function inline(text) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     const tok = m[0];
     parts.push(
-      tok.startsWith('**') ? <strong key={i++}>{tok.slice(2, -2)}</strong> : <em key={i++}>{tok.slice(1, -1)}</em>,
+      tok.startsWith('**') ? (
+        <strong key={i++}>{tok.slice(2, -2)}</strong>
+      ) : (
+        <em key={i++}>{tok.slice(1, -1)}</em>
+      ),
     );
     last = m.index + tok.length;
   }
@@ -21,7 +25,9 @@ function inline(text) {
 }
 
 export function Markdown({ text }) {
-  const blocks = String(text ?? '').trim().split(/\n{2,}/);
+  const blocks = String(text ?? '')
+    .trim()
+    .split(/\n{2,}/);
   return (
     <div className="space-y-3 leading-relaxed">
       {blocks.map((block, bi) => {
@@ -29,14 +35,18 @@ export function Markdown({ text }) {
         if (lines.every((l) => /^\s*[-*]\s+/.test(l))) {
           return (
             <ul key={bi} className="list-disc space-y-1 ps-5">
-              {lines.map((l, li) => <li key={li}>{inline(l.replace(/^\s*[-*]\s+/, ''))}</li>)}
+              {lines.map((l, li) => (
+                <li key={li}>{inline(l.replace(/^\s*[-*]\s+/, ''))}</li>
+              ))}
             </ul>
           );
         }
         if (lines.every((l) => /^\s*\d+\.\s+/.test(l))) {
           return (
             <ol key={bi} className="list-decimal space-y-1 ps-5">
-              {lines.map((l, li) => <li key={li}>{inline(l.replace(/^\s*\d+\.\s+/, ''))}</li>)}
+              {lines.map((l, li) => (
+                <li key={li}>{inline(l.replace(/^\s*\d+\.\s+/, ''))}</li>
+              ))}
             </ol>
           );
         }

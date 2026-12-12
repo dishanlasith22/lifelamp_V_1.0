@@ -14,7 +14,7 @@ initPi();
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: (count, err) => (err?.status ?? 0) >= 500 || err?.status === 0 ? count < 2 : false,
+      retry: (count, err) => ((err?.status ?? 0) >= 500 || err?.status === 0 ? count < 2 : false),
       refetchOnWindowFocus: false,
     },
   },

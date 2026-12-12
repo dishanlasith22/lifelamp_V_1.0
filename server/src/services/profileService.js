@@ -52,7 +52,8 @@ export async function saveProfile(userId, input, existingUser) {
     throw new AppError(400, 'INVALID_PROFILE', message, { field });
   };
 
-  if (!ageGroups.some((g) => g.id === p.ageGroupId)) bad('ageGroupId', 'Please choose an available age group.');
+  if (!ageGroups.some((g) => g.id === p.ageGroupId))
+    bad('ageGroupId', 'Please choose an available age group.');
   const situation = situations.find((s) => s.key === p.lifeSituation);
   if (!situation) bad('lifeSituation', 'Please choose a life situation.');
   if (!countries.some((c) => c.code === p.country)) bad('country', 'Please choose a country.');
@@ -65,7 +66,9 @@ export async function saveProfile(userId, input, existingUser) {
     return id;
   };
   // A field is only kept when the chosen situation asks for it.
-  const studyFieldId = situation.asks_study_field ? checkField(p.studyFieldId, 'study', 'studyFieldId') : null;
+  const studyFieldId = situation.asks_study_field
+    ? checkField(p.studyFieldId, 'study', 'studyFieldId')
+    : null;
   const workFieldId = situation.asks_work_field ? checkField(p.workFieldId, 'work', 'workFieldId') : null;
 
   let region = null;

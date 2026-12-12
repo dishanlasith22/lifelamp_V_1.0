@@ -11,7 +11,9 @@ const make = (limit) =>
     legacyHeaders: false,
     keyGenerator,
     handler: (_req, res) =>
-      res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Too many requests, slow down a little.' } }),
+      res
+        .status(429)
+        .json({ error: { code: 'RATE_LIMITED', message: 'Too many requests, slow down a little.' } }),
   });
 
 export const generalLimiter = make(60);

@@ -4,7 +4,9 @@ export const endpoints = {
   // auth
   authPi: (accessToken) => api('/auth/pi', { method: 'POST', body: { accessToken } }),
   // Dev-only mock login; removed from production builds (import.meta.env.DEV is false there).
-  authDev: import.meta.env.DEV ? (username) => api('/auth/dev', { method: 'POST', body: { username } }) : undefined,
+  authDev: import.meta.env.DEV
+    ? (username) => api('/auth/dev', { method: 'POST', body: { username } })
+    : undefined,
   // profile
   me: () => api('/me'),
   onboardingOptions: () => api('/onboarding/options'),
@@ -21,6 +23,23 @@ export const endpoints = {
   languages: () => api('/languages'),
   countries: () => api('/countries'),
   regions: (country) => api(`/countries/${country}/regions`),
+  // chat (M2)
+  chatMessages: () => api('/chat/messages'),
+  sendChat: (body) => api('/chat/message', { method: 'POST', body }),
+  clearChat: () => api('/chat/messages', { method: 'DELETE' }),
+  transcribe: (audio, mimeType) => api('/chat/transcribe', { method: 'POST', body: { audio, mimeType } }),
+  // growth keys / privacy
+  growthKeys: () => api('/growth-keys'),
+  muteKey: (key, muted) => api(`/growth-keys/${key}`, { method: 'PATCH', body: { muted } }),
+  deleteKey: (key) => api(`/growth-keys/${key}`, { method: 'DELETE' }),
+  setAutoTagging: (enabled) => api('/me/auto-tagging', { method: 'PATCH', body: { enabled } }),
+  // reminders & notifications
+  reminders: () => api('/reminders'),
+  createReminder: (body) => api('/reminders', { method: 'POST', body }),
+  updateReminder: (id, body) => api(`/reminders/${id}`, { method: 'PATCH', body }),
+  deleteReminder: (id) => api(`/reminders/${id}`, { method: 'DELETE' }),
+  notifications: () => api('/notifications'),
+  markNotificationsRead: (ids) => api('/notifications/read', { method: 'POST', body: ids ? { ids } : {} }),
   // payments (incomplete-payment handler is wired fully in M4)
   incompletePayment: (payment) => api('/payments/incomplete', { method: 'POST', body: { payment } }),
 };

@@ -1,8 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
-  Briefcase, CalendarCheck, GraduationCap, HeartHandshake, Home as HomeIcon, MessageCircle, ShieldCheck,
-  Sprout, Stethoscope, BookOpenCheck,
+  Briefcase,
+  CalendarCheck,
+  GraduationCap,
+  HeartHandshake,
+  Home as HomeIcon,
+  MessageCircle,
+  ShieldCheck,
+  Sprout,
+  Stethoscope,
+  BookOpenCheck,
 } from 'lucide-react';
 import { PublicHeader } from '../components/PublicHeader.jsx';
 import { Footer } from '../components/Footer.jsx';

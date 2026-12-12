@@ -7,6 +7,7 @@ import { Icon } from '../components/ui/Icon.jsx';
 import { CardSkeleton } from '../components/ui/Skeleton.jsx';
 import { ErrorState } from '../components/ui/States.jsx';
 import { ArticleCard } from '../components/ArticleCard.jsx';
+import { TodayReminders } from '../components/TodayReminders.jsx';
 import { endpoints } from '../api/endpoints.js';
 import { useAuth } from '../lib/auth.jsx';
 import { pickLabel } from '../lib/languages.js';
@@ -25,11 +26,15 @@ export default function Home() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('home.welcome', { name: session?.user?.piUsername ?? '' })}</h1>
+      <TodayReminders />
 
       <Card className="p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">{t('home.yourCategories')}</h2>
-          <Link to="/categories" className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-200">
+          <Link
+            to="/categories"
+            className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-200"
+          >
             {t('home.editCategories')}
           </Link>
         </div>

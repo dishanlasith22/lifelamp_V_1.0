@@ -6,8 +6,14 @@ import { addCategory, getCatalog, getMyCategories, removeCategory } from '../ser
 const router = Router();
 const uuid = z.string().uuid();
 
-router.get('/categories', ah(async (req, res) => res.json(await getCatalog(req.auth.userId))));
-router.get('/me/categories', ah(async (req, res) => res.json(await getMyCategories(req.auth.userId))));
+router.get(
+  '/categories',
+  ah(async (req, res) => res.json(await getCatalog(req.auth.userId))),
+);
+router.get(
+  '/me/categories',
+  ah(async (req, res) => res.json(await getMyCategories(req.auth.userId))),
+);
 
 router.post(
   '/me/categories',

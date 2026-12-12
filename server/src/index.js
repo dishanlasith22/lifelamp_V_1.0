@@ -1,6 +1,8 @@
 import { getConfig } from './config.js';
 import { logger } from './logger.js';
 import { createApp } from './app.js';
+import { startDueRemindersJob } from './jobs/dueReminders.js';
+import { startPurgeOldChatsJob } from './jobs/purgeOldChats.js';
 
 let config;
 try {
@@ -11,4 +13,6 @@ try {
 }
 
 const app = await createApp();
+startDueRemindersJob();
+startPurgeOldChatsJob();
 app.listen(config.PORT, () => logger.info(`LifeLamp API listening on :${config.PORT} (${config.NODE_ENV})`));

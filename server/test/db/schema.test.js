@@ -71,13 +71,17 @@ describe('migrations & seeds', () => {
 describe('age bands', () => {
   it('rejects a band starting below 18', async () => {
     await expect(
-      db.query(`insert into age_groups (key, min_age, max_age, labels, sort_order) values ('16-17',16,17,'{}',0)`),
+      db.query(
+        `insert into age_groups (key, min_age, max_age, labels, sort_order) values ('16-17',16,17,'{}',0)`,
+      ),
     ).rejects.toThrow();
   });
 
   it('rejects an overlapping active band but allows it once the old band is inactive', async () => {
     await expect(
-      db.query(`insert into age_groups (key, min_age, max_age, labels, sort_order) values ('20-24',20,24,'{}',0)`),
+      db.query(
+        `insert into age_groups (key, min_age, max_age, labels, sort_order) values ('20-24',20,24,'{}',0)`,
+      ),
     ).rejects.toThrow();
     await db.query(`insert into age_groups (key, min_age, max_age, labels, sort_order, active)
                     values ('20-24b',20,24,'{}',0,false)`);

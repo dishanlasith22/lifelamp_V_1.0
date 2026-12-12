@@ -35,7 +35,9 @@ export function PiSignInButton({ size = 'md', className = '' }) {
   return (
     <>
       <Button size={size} className={className} onClick={onClick} loading={busy}>
-        <span aria-hidden className="text-lg leading-none">π</span>
+        <span aria-hidden className="text-lg leading-none">
+          π
+        </span>
         {busy ? t('pi.signingIn') : t('landing.signIn')}
       </Button>
       {error && (

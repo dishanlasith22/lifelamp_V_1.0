@@ -31,7 +31,9 @@ function ChoiceList({ name, options, value, onChange, columns = 1 }) {
           <label
             key={o.value}
             className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${
-              checked ? 'border-brand-600 bg-brand-50 dark:bg-brand-800/30' : 'border-line bg-card hover:bg-subtle'
+              checked
+                ? 'border-brand-600 bg-brand-50 dark:bg-brand-800/30'
+                : 'border-line bg-card hover:bg-subtle'
             }`}
           >
             <input
@@ -52,7 +54,8 @@ function ChoiceList({ name, options, value, onChange, columns = 1 }) {
 
 function FieldSelect({ label, fields, scope, value, onChange, lang, noneLabel }) {
   const parents = fields.filter((f) => !f.parent_id && (f.scope === scope || f.scope === 'both'));
-  const children = (id) => fields.filter((f) => f.parent_id === id && (f.scope === scope || f.scope === 'both'));
+  const children = (id) =>
+    fields.filter((f) => f.parent_id === id && (f.scope === scope || f.scope === 'both'));
   return (
     <label className="block">
       <span className="mb-1 block font-medium">{label}</span>
@@ -86,9 +89,21 @@ export default function Onboarding() {
   const { session, signOut } = useAuth();
   const user = session?.user;
 
-  const options = useQuery({ queryKey: ['onboardingOptions'], queryFn: endpoints.onboardingOptions, staleTime: 5 * 60_000 });
-  const countries = useQuery({ queryKey: ['countries'], queryFn: endpoints.countries, staleTime: 30 * 60_000 });
-  const languages = useQuery({ queryKey: ['languages'], queryFn: endpoints.languages, staleTime: 30 * 60_000 });
+  const options = useQuery({
+    queryKey: ['onboardingOptions'],
+    queryFn: endpoints.onboardingOptions,
+    staleTime: 5 * 60_000,
+  });
+  const countries = useQuery({
+    queryKey: ['countries'],
+    queryFn: endpoints.countries,
+    staleTime: 30 * 60_000,
+  });
+  const languages = useQuery({
+    queryKey: ['languages'],
+    queryFn: endpoints.languages,
+    staleTime: 30 * 60_000,
+  });
 
   const [adultChecked, setAdultChecked] = useState(Boolean(user?.adultConfirmed));
   const [termsChecked, setTermsChecked] = useState(Boolean(user?.termsAccepted));
@@ -209,7 +224,10 @@ export default function Onboarding() {
             aria-valuemax={steps.length}
             aria-valuenow={stepIndex + 1}
           >
-            <div className="h-full bg-brand-600 transition-all" style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} />
+            <div
+              className="h-full bg-brand-600 transition-all"
+              style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }}
+            />
           </div>
         </div>
 
@@ -251,7 +269,10 @@ export default function Onboarding() {
                 columns={2}
                 value={form.ageGroupId}
                 onChange={(v) => set({ ageGroupId: v })}
-                options={options.data.ageGroups.map((g) => ({ value: g.id, label: pickLabel(g.labels, lang) }))}
+                options={options.data.ageGroups.map((g) => ({
+                  value: g.id,
+                  label: pickLabel(g.labels, lang),
+                }))}
               />
             </div>
           )}
@@ -265,7 +286,10 @@ export default function Onboarding() {
                 columns={2}
                 value={form.lifeSituation}
                 onChange={(v) => set({ lifeSituation: v })}
-                options={options.data.lifeSituations.map((s) => ({ value: s.key, label: pickLabel(s.labels, lang) }))}
+                options={options.data.lifeSituations.map((s) => ({
+                  value: s.key,
+                  label: pickLabel(s.labels, lang),
+                }))}
               />
             </div>
           )}
@@ -273,7 +297,9 @@ export default function Onboarding() {
           {step === 'field' && (
             <div className="space-y-4">
               <h1 className="text-2xl font-bold">
-                {situation?.asks_study_field ? t('onboarding.field.titleStudy') : t('onboarding.field.titleWork')}
+                {situation?.asks_study_field
+                  ? t('onboarding.field.titleStudy')
+                  : t('onboarding.field.titleWork')}
               </h1>
               <p className="text-muted">{t('onboarding.field.subtitle')}</p>
               {situation?.asks_study_field && (
@@ -332,7 +358,8 @@ export default function Onboarding() {
               {form.country && (regions.data?.regions?.length ?? 0) > 0 && (
                 <label className="block">
                   <span className="mb-1 block font-medium">
-                    {t('onboarding.about.region')} <span className="font-normal text-muted">({t('common.optional')})</span>
+                    {t('onboarding.about.region')}{' '}
+                    <span className="font-normal text-muted">({t('common.optional')})</span>
                   </span>
                   <select
                     value={form.region ?? ''}
@@ -376,7 +403,12 @@ export default function Onboarding() {
                   <li key={k}>{t(`onboarding.terms.${k}`)}</li>
                 ))}
               </ul>
-              <a href="/terms" target="_blank" rel="noreferrer" className="inline-block text-sm font-medium text-brand-700 underline dark:text-brand-200">
+              <a
+                href="/terms"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block text-sm font-medium text-brand-700 underline dark:text-brand-200"
+              >
                 {t('onboarding.terms.readTerms')}
               </a>
               <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line px-4 py-3">
@@ -406,7 +438,11 @@ export default function Onboarding() {
               <span />
             )}
             <Button onClick={next} disabled={!canContinue} loading={save.isPending}>
-              {isLast ? (save.isPending ? t('onboarding.saving') : t('onboarding.finish')) : t('common.continue')}
+              {isLast
+                ? save.isPending
+                  ? t('onboarding.saving')
+                  : t('onboarding.finish')
+                : t('common.continue')}
             </Button>
           </div>
           {!canContinue && step !== 'gate' && step !== 'terms' && (
@@ -422,7 +458,10 @@ export default function Onboarding() {
 export function AgeBlocked() {
   const { t } = useTranslation();
   return (
-    <main id="main" className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6 text-center">
+    <main
+      id="main"
+      className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6 text-center"
+    >
       <Logo />
       <h1 className="text-2xl font-bold">{t('onboarding.ageGate.blockedTitle')}</h1>
       <p className="text-muted">{t('onboarding.ageGate.blockedBody')}</p>

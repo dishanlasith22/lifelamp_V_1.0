@@ -14,7 +14,10 @@ const user = {
 };
 vi.mock('../src/services/userService.js', async (orig) => ({
   ...(await orig()),
-  upsertPiUser: vi.fn(async (identity) => ({ user: { ...user, pi_uid: identity.uid, pi_username: identity.username }, isNew: true })),
+  upsertPiUser: vi.fn(async (identity) => ({
+    user: { ...user, pi_uid: identity.uid, pi_username: identity.username },
+    isNew: true,
+  })),
   getUserById: vi.fn(async () => user),
   updateUser: vi.fn(async (_id, patch) => ({ ...user, ...patch })),
 }));
@@ -29,7 +32,9 @@ vi.mock('../src/services/lookupService.js', () => ({
   getFields: vi.fn(async () => []),
   getRoles: vi.fn(async () => []),
 }));
-vi.mock('../src/services/walletService.js', () => ({ getWalletSummary: vi.fn(async () => ({ balance: 0 })) }));
+vi.mock('../src/services/walletService.js', () => ({
+  getWalletSummary: vi.fn(async () => ({ balance: 0 })),
+}));
 vi.mock('../src/services/publicFeedService.js', () => ({
   getPublicFeed: vi.fn(async (lang) => [{ id: 'a1', title: 'Two-minute rule', language: lang }]),
 }));
@@ -82,7 +87,9 @@ describe('health & public', () => {
   });
 
   it('rejects a forged JWT', async () => {
-    const res = await request(await makeApp()).get('/api/me').set('Authorization', 'Bearer abc.def.ghi');
+    const res = await request(await makeApp())
+      .get('/api/me')
+      .set('Authorization', 'Bearer abc.def.ghi');
     expect(res.status).toBe(401);
   });
 });
@@ -90,7 +97,9 @@ describe('health & public', () => {
 describe('POST /api/auth/pi', () => {
   it('rejects an invalid Pi token', async () => {
     vi.stubGlobal('fetch', piResponse(401, { error: 'invalid' }));
-    const res = await request(await makeApp()).post('/api/auth/pi').send({ accessToken: 'bad-token-123' });
+    const res = await request(await makeApp())
+      .post('/api/auth/pi')
+      .send({ accessToken: 'bad-token-123' });
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('PI_TOKEN_INVALID');
     expect(upsertPiUser).not.toHaveBeenCalled();
@@ -116,13 +125,22 @@ describe('POST /api/auth/pi', () => {
   });
 
   it('returns 502 when Pi is unreachable', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('network'); }));
-    const res = await request(await makeApp()).post('/api/auth/pi').send({ accessToken: 'good-token-123' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('network');
+      }),
+    );
+    const res = await request(await makeApp())
+      .post('/api/auth/pi')
+      .send({ accessToken: 'good-token-123' });
     expect(res.status).toBe(502);
   });
 
   it('validates the body', async () => {
-    const res = await request(await makeApp()).post('/api/auth/pi').send({});
+    const res = await request(await makeApp())
+      .post('/api/auth/pi')
+      .send({});
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
@@ -130,7 +148,9 @@ describe('POST /api/auth/pi', () => {
 
 describe('dev login', () => {
   it('does not exist outside development + sandbox', async () => {
-    const res = await request(await makeApp({ NODE_ENV: 'test' })).post('/api/auth/dev').send({});
+    const res = await request(await makeApp({ NODE_ENV: 'test' }))
+      .post('/api/auth/dev')
+      .send({});
     expect([401, 404]).toContain(res.status);
     expect(upsertPiUser).not.toHaveBeenCalled();
   });

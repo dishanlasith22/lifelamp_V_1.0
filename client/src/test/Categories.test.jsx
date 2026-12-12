@@ -21,7 +21,10 @@ describe('Categories page', () => {
 
   it('shows the free slot counter and opens the limit dialog on 402', async () => {
     mockFetch({
-      '/me/categories': { __status: 402, body: { error: { code: 'CATEGORY_LIMIT_REACHED', message: 'limit', weeklyCost: 20 } } },
+      '/me/categories': {
+        __status: 402,
+        body: { error: { code: 'CATEGORY_LIMIT_REACHED', message: 'limit', weeklyCost: 20 } },
+      },
       '/categories': {
         categories: [cat('pg', { alwaysOn: true, added: true }), cat('a', { added: true }), cat('b')],
         usage: { used: 3, freeLimit: 3, paidSlots: 0, changesLeft: 4 },

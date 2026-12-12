@@ -28,13 +28,20 @@ export const getLanguages = () =>
 
 export const getCountries = () =>
   cached('countries', async () =>
-    unwrap(await db().from('countries').select('code, names, default_language').eq('active', true).order('code')),
+    unwrap(
+      await db().from('countries').select('code, names, default_language').eq('active', true).order('code'),
+    ),
   );
 
 export const getRegions = (country) =>
   cached(`regions:${country}`, async () =>
     unwrap(
-      await db().from('regions').select('code, names').eq('country', country).eq('active', true).order('code'),
+      await db()
+        .from('regions')
+        .select('code, names')
+        .eq('country', country)
+        .eq('active', true)
+        .order('code'),
     ),
   );
 
@@ -82,6 +89,10 @@ export async function getActiveAgeGroupIds() {
 }
 
 export async function getOnboardingOptions() {
-  const [ageGroups, lifeSituations, fields] = await Promise.all([getAgeGroups(), getLifeSituations(), getFields()]);
+  const [ageGroups, lifeSituations, fields] = await Promise.all([
+    getAgeGroups(),
+    getLifeSituations(),
+    getFields(),
+  ]);
   return { ageGroups, lifeSituations, fields };
 }

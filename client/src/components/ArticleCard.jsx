@@ -20,7 +20,9 @@ export function ArticleCard({ article, locked = false, footer = null }) {
     <Card as="article" className="overflow-hidden">
       <div className="p-5">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${DISCIPLINE_STYLE}`}>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${DISCIPLINE_STYLE}`}
+          >
             <BookOpen className="size-3.5" aria-hidden />
             {String(article.discipline ?? '').replace(/_/g, ' ')}
           </span>
@@ -66,7 +68,10 @@ export function ArticleCard({ article, locked = false, footer = null }) {
                 <span>
                   <span className="font-semibold text-ink">{t('common.theory')}:</span> {article.theory_name}
                 </span>
-                <ChevronDown className={`size-4 shrink-0 transition-transform ${showSources ? 'rotate-180' : ''}`} aria-hidden />
+                <ChevronDown
+                  className={`size-4 shrink-0 transition-transform ${showSources ? 'rotate-180' : ''}`}
+                  aria-hidden
+                />
               </button>
               {showSources && refs.length > 0 && (
                 <ul className="mt-2 space-y-1 text-sm text-muted">

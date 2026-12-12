@@ -35,7 +35,10 @@ function DevSignInPanel() {
   };
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-dashed border-amber-400 bg-amber-50 p-4 text-start dark:bg-amber-950/30">
+    <form
+      onSubmit={submit}
+      className="rounded-2xl border border-dashed border-amber-400 bg-amber-50 p-4 text-start dark:bg-amber-950/30"
+    >
       <p className="flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-200">
         <Wrench className="size-4" aria-hidden /> {t('pi.devTitle')}
       </p>
@@ -54,7 +57,11 @@ function DevSignInPanel() {
           {t('pi.devSignIn')}
         </Button>
       </div>
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

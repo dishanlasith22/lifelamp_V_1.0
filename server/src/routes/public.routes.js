@@ -12,7 +12,14 @@ router.get(
   '/public/feed',
   publicLimiter,
   ah(async (req, res) => {
-    const { lang } = z.object({ lang: z.string().regex(/^[a-z]{2,3}$/).default('en') }).parse(req.query);
+    const { lang } = z
+      .object({
+        lang: z
+          .string()
+          .regex(/^[a-z]{2,3}$/)
+          .default('en'),
+      })
+      .parse(req.query);
     res.set('Cache-Control', 'public, max-age=300');
     res.json({ articles: await getPublicFeed(lang) });
   }),
@@ -40,7 +47,10 @@ router.get(
   '/countries/:code/regions',
   publicLimiter,
   ah(async (req, res) => {
-    const code = z.string().regex(/^[A-Z]{2}$/).parse(req.params.code.toUpperCase());
+    const code = z
+      .string()
+      .regex(/^[A-Z]{2}$/)
+      .parse(req.params.code.toUpperCase());
     res.set('Cache-Control', 'public, max-age=300');
     res.json({ regions: await getRegions(code) });
   }),

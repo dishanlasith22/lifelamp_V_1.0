@@ -50,6 +50,8 @@ export async function piAuthenticate() {
   initPi();
   const auth = window.Pi.authenticate(['username', 'payments'], onIncompletePaymentFound);
   // Outside the Pi Browser the SDK can hang forever; time out and show the "open in Pi Browser" panel.
-  const timeout = new Promise((_, reject) => setTimeout(() => reject(new PiUnavailableError()), AUTH_TIMEOUT_MS));
+  const timeout = new Promise((_, reject) =>
+    setTimeout(() => reject(new PiUnavailableError()), AUTH_TIMEOUT_MS),
+  );
   return Promise.race([auth, timeout]);
 }

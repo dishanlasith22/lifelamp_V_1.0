@@ -12,7 +12,10 @@ export default function InfoPage({ page }) {
     <div className="flex min-h-screen flex-col">
       <PublicHeader showSignIn={false} />
       <main id="main" className="mx-auto w-full max-w-[680px] flex-1 px-4 py-8">
-        <Link to="/" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline dark:text-brand-200">
+        <Link
+          to="/"
+          className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline dark:text-brand-200"
+        >
           <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden /> {t('common.backHome')}
         </Link>
         <Card className="p-6">

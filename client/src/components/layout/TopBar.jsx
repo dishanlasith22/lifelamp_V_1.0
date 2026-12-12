@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Bell, Coins, LogOut, Search, ShieldCheck, UserRound } from 'lucide-react';
+import { Coins, LogOut, Search, ShieldCheck, UserRound } from 'lucide-react';
+import { ReminderBell } from '../ReminderBell.jsx';
 import { Logo } from '../Logo.jsx';
 import { ThemeToggle } from '../ThemeToggle.jsx';
 import { LanguageSwitcher } from '../LanguageSwitcher.jsx';
@@ -30,9 +31,7 @@ export function TopBar() {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [bellOpen, setBellOpen] = useState(false);
   const menuRef = useOutsideClose(menuOpen, setMenuOpen);
-  const bellRef = useOutsideClose(bellOpen, setBellOpen);
   const balance = session?.wallet?.balance ?? 0;
   const username = session?.user?.piUsername ?? '';
 
@@ -49,7 +48,10 @@ export function TopBar() {
         <form onSubmit={onSearch} className="ms-2 hidden max-w-xs flex-1 md:block" role="search">
           <label className="relative block">
             <span className="sr-only">{t('nav.search')}</span>
-            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+            <Search
+              className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+              aria-hidden
+            />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -69,21 +71,7 @@ export function TopBar() {
             {balance.toLocaleString(i18n.language)}
           </Link>
 
-          <div className="relative" ref={bellRef}>
-            <button
-              onClick={() => setBellOpen((v) => !v)}
-              className="inline-flex size-10 items-center justify-center rounded-xl text-muted hover:bg-subtle"
-              aria-label={t('nav.notifications')}
-              aria-expanded={bellOpen}
-            >
-              <Bell className="size-5" />
-            </button>
-            {bellOpen && (
-              <div className="absolute end-0 mt-2 w-72 rounded-2xl border border-line bg-card p-4 text-sm text-muted shadow-lg">
-                {t('rail.noReminders')}
-              </div>
-            )}
-          </div>
+          <ReminderBell />
 
           <ThemeToggle />
 
@@ -98,7 +86,10 @@ export function TopBar() {
               {username.slice(0, 1).toUpperCase() || <UserRound className="size-5" />}
             </button>
             {menuOpen && (
-              <div role="menu" className="absolute end-0 mt-2 w-64 rounded-2xl border border-line bg-card p-2 shadow-lg">
+              <div
+                role="menu"
+                className="absolute end-0 mt-2 w-64 rounded-2xl border border-line bg-card p-2 shadow-lg"
+              >
                 <p className="truncate px-3 py-2 text-sm font-semibold">@{username}</p>
                 <div className="px-3 py-2">
                   <LanguageSwitcher
@@ -106,7 +97,12 @@ export function TopBar() {
                     onChange={(lang) => endpoints.setLanguage(lang).catch(() => {})}
                   />
                 </div>
-                <Link role="menuitem" to="/privacy" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-subtle">
+                <Link
+                  role="menuitem"
+                  to="/privacy"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-subtle"
+                >
                   <ShieldCheck className="size-4" aria-hidden /> {t('nav.privacy')}
                 </Link>
                 <button
