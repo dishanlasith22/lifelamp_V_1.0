@@ -1,0 +1,26 @@
+{
+  "name": "lifelamp",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": ["server", "client"],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm:dev -w server\" \"npm:dev -w client\"",
+    "build": "npm run build -w client",
+    "test": "npm test -w server && npm test -w client",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "db:bundle": "node scripts/bundleSql.mjs",
+    "db:test": "npm run test:db -w server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react": "^7.37.2",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2"
+  },
+  "engines": { "node": ">=20" }
+}
