@@ -1559,7 +1559,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 **Status:** M0 ✅, M1 ✅ and M2 ✅ (see "Implementation decisions" below). Next: M3.
 
 **Implementation decisions (M0–M1)** — keep this list current:
-- **Migrations**: `0001_init.sql` (all Section 6 tables, RLS on every table), `0002_category_functions.sql` (`add_user_category`, `remove_user_category`, `user_category_modes`, `user_category_usage`, `user_category_changes_30d`, `setting_int`, age-band range guard trigger), `0003_rls_policies.sql` (policies, skipped when the `auth` schema is absent). Seeds live in `supabase/seed/` in the order of `supabase/seed_order.txt`; `npm run db:bundle` builds `supabase/dist/setup.sql`.
+- **Migrations**: `0005_service_role_grants.sql` grants the service role explicit table/sequence/function access (newer Supabase projects don't auto-grant; anon/authenticated get no table grants). `0001_init.sql` (all Section 6 tables, RLS on every table), `0002_category_functions.sql` (`add_user_category`, `remove_user_category`, `user_category_modes`, `user_category_usage`, `user_category_changes_30d`, `setting_int`, age-band range guard trigger), `0003_rls_policies.sql` (policies, skipped when the `auth` schema is absent). Seeds live in `supabase/seed/` in the order of `supabase/seed_order.txt`; `npm run db:bundle` builds `supabase/dist/setup.sql`.
 - **SQL tests** run the real migrations + seeds in-memory with PGlite (`server/test/db`). Route tests mock services (no real Supabase/Pi/Gemini).
 - `users` gained `ai_daily_cap` and `ai_blocked` (Section 13 per-user AI controls).
 - **Change limit**: adds within 24h of account creation (onboarding picks) do not count toward `category_change_limit_per_30d`.
