@@ -113,6 +113,35 @@ async function callWithRetry(args) {
   }
 }
 
+/**
+ * Primary model first. If it is overloaded or out of quota (429 / 5xx / timeout) and a fallback
+ * model is given, try the fallback once. A 429 skips the same-model retry (quota won't recover in 1 s).
+ * Returns the call output plus the model that produced it.
+ */
+async function callWithFallback(args, fallbackModel) {
+  if (!fallbackModel || fallbackModel === args.model) {
+    return { ...(await callWithRetry(args)), model: args.model };
+  }
+  try {
+    return { ...(await callOnce(args)), model: args.model };
+  } catch (err) {
+    if (!isRetryable(err)) throw err;
+    if (err?.status !== 429) {
+      await sleep(800 + Math.random() * 400);
+      try {
+        return { ...(await callOnce(args)), model: args.model };
+      } catch (err2) {
+        if (!isRetryable(err2)) throw err2;
+      }
+    }
+    logger.info(
+      { purpose: args.meta.purpose, from: args.model, to: fallbackModel },
+      'Gemini fallback model used',
+    );
+    return { ...(await callOnce({ ...args, model: fallbackModel })), model: fallbackModel };
+  }
+}
+
 function parseJson(text) {
   const cleaned = String(text)
     .trim()
@@ -126,8 +155,8 @@ function parseJson(text) {
  * can use a safe fallback. Throws AiUnavailableError when AI is switched off or capped.
  * @param {{ purpose: string, model: string, systemPrompt: string, userContent: string,
  *   responseSchema: object, zodSchema: import('zod').ZodTypeAny, userId?: string|null,
- *   aiRole?: string|null, promptVersion?: string }} p
- * @returns {Promise<{ ok: true, data: any } | { ok: false, reason: 'safety_block'|'invalid_json'|'error' }>}
+ *   aiRole?: string|null, promptVersion?: string, timeoutMs?: number, fallbackModel?: string }} p
+ * @returns {Promise<{ ok: true, data: any, model: string } | { ok: false, reason: 'safety_block'|'invalid_json'|'error' }>}
  */
 export async function generateJson(p) {
   await assertAiAllowed(p.userId);
@@ -138,18 +167,23 @@ export async function generateJson(p) {
     prompt_version: p.promptVersion ?? null,
   };
   let contents = [{ role: 'user', parts: [{ text: p.userContent }] }];
+  let usedModel = p.model;
 
   for (let attempt = 0; attempt < 2; attempt++) {
     let out;
     try {
-      out = await callWithRetry({
-        model: p.model,
-        systemPrompt: p.systemPrompt,
-        contents,
-        responseSchema: p.responseSchema,
-        meta,
-        timeoutMs: p.timeoutMs,
-      });
+      out = await callWithFallback(
+        {
+          model: attempt === 0 ? p.model : usedModel,
+          systemPrompt: p.systemPrompt,
+          contents,
+          responseSchema: p.responseSchema,
+          meta,
+          timeoutMs: p.timeoutMs,
+        },
+        attempt === 0 ? p.fallbackModel : null,
+      );
+      usedModel = out.model;
     } catch (err) {
       // The API error message is safe to log (it never contains the key or user content).
       logger.warn(
@@ -166,7 +200,7 @@ export async function generateJson(p) {
     }
     if (out.blocked) return { ok: false, reason: 'safety_block' };
     try {
-      return { ok: true, data: p.zodSchema.parse(parseJson(out.text)) };
+      return { ok: true, data: p.zodSchema.parse(parseJson(out.text)), model: usedModel };
     } catch {
       // Second attempt: ask the model to fix its JSON.
       contents = [

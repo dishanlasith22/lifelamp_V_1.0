@@ -49,7 +49,7 @@ const startOfUtcDay = () => {
 };
 
 /** Real Gemini calls today (unknown_key bookkeeping rows excluded), optionally only some purposes. */
-export async function countCallsToday(userId = null, purposes = null) {
+export async function countCallsToday(userId = null, purposes = null, { successOnly = false } = {}) {
   let q = db()
     .from('ai_call_log')
     .select('id', { count: 'exact', head: true })
@@ -57,6 +57,7 @@ export async function countCallsToday(userId = null, purposes = null) {
     .neq('purpose', 'unknown_key');
   if (userId) q = q.eq('user_id', userId);
   if (purposes) q = q.in('purpose', purposes);
+  if (successOnly) q = q.eq('success', true);
   const { count, error } = await q;
   if (error) throw error;
   return count ?? 0;

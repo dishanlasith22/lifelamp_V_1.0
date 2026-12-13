@@ -118,7 +118,8 @@ export async function getTodayFeed(userId) {
 async function startMisses(user, misses) {
   if (!misses.length) return 0;
   const budget = Number(await getSetting('free_daily_article_generations', 3));
-  const used = await countCallsToday(user.id, ['article', 'translation']);
+  // Only successful calls use the budget: an overloaded model must not cost the user their lessons.
+  const used = await countCallsToday(user.id, ['article', 'translation'], { successOnly: true });
   let left = Math.max(0, budget - used);
   let visible = 0;
   for (const c of misses) {

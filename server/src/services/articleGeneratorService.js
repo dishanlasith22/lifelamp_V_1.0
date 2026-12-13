@@ -133,6 +133,9 @@ export async function generateArticle(k, { userId = null } = {}) {
       zodSchema: articleZod,
       // Long-form generation runs in the background; give it room instead of timing out and paying twice.
       timeoutMs: 60_000,
+      // DECISION: if the article model is overloaded or out of quota, fall back to the fast chat model
+      // (tested: valid, theory-backed output) instead of leaving users without lessons.
+      fallbackModel: getConfig().GEMINI_MODEL_CHAT,
       userId,
       promptVersion: gen.PROMPT_VERSION,
     });
@@ -166,7 +169,7 @@ export async function generateArticle(k, { userId = null } = {}) {
       action_step: a.action_step,
       dimension_tags: [...new Set(a.dimension_tags)],
       status: review ? 'draft' : 'approved',
-      generated_by_model: model,
+      generated_by_model: result.model ?? model,
       prompt_version: gen.PROMPT_VERSION,
     });
   });

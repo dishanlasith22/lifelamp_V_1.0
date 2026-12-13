@@ -1602,6 +1602,9 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - **Article reports** go back to review (status → draft) after 1 report for sensitive content, `report_suspend_threshold` (3) distinct reporters otherwise. Approving dismisses open reports; rejecting actions them.
 - **Admin (minimal, M3)**: `/admin` page (lazy-loaded) with review queue tabs (draft / reported / approved / rejected) for moderators+, and pre-generation (category × bands × language × lesson, GLOBAL/'any' keys, country-sensitive topics skipped, cost preview from `ai_model_pricing`, one run at a time) for admins+. Every change writes `audit_log`.
 - **Timeouts**: article generation 60 s, translation 45 s (background work; avoids paying twice on timeout + retry).
+- **Fallback model**: `generateJson({ fallbackModel })` tries the fallback once when the primary is overloaded or out of quota (429 → straight to fallback; 5xx/timeout → one primary retry first). Article generation falls back to `GEMINI_MODEL_CHAT`; the model that actually wrote the row is stored in `generated_by_model`.
+- **Per-user generation budget counts only successful calls**, so model outages don't use up a user's lessons.
+- **Model choice (tested Dec 2026 on a free key)**: the `flash` models were overloaded or slow (≈50–60 s, frequent 503/429); `gemini-3.5-flash-lite` produced valid, theory-backed articles with real sources in ≈3 s, so it is the default for chat, articles and moderation.
 - Not built: "Save" on cards (no table in the spec).
 
 **M2 — Companion Chat (Objective 2) ★ core loop**

@@ -44,7 +44,7 @@ beforeEach(() => {
 describe('geminiService.generateJson', () => {
   it('returns parsed data and logs tokens for every call', async () => {
     setGeminiClient({ models: { generateContent: vi.fn(async () => reply('{"a":1}')) } });
-    expect(await generateJson(args)).toEqual({ ok: true, data: { a: 1 } });
+    expect(await generateJson(args)).toEqual({ ok: true, data: { a: 1 }, model: 'm' });
     expect(logAiCall).toHaveBeenCalledWith(
       expect.objectContaining({
         user_id: 'u1',
@@ -62,7 +62,7 @@ describe('geminiService.generateJson', () => {
       .mockRejectedValueOnce(Object.assign(new Error('rate'), { status: 429 }))
       .mockResolvedValueOnce(reply('{"a":2}'));
     setGeminiClient({ models: { generateContent: gen } });
-    expect(await generateJson(args)).toEqual({ ok: true, data: { a: 2 } });
+    expect(await generateJson(args)).toEqual({ ok: true, data: { a: 2 }, model: 'm' });
     expect(gen).toHaveBeenCalledTimes(2);
     expect(logAiCall).toHaveBeenCalledTimes(2);
     expect(logAiCall.mock.calls[0][0]).toMatchObject({ success: false, error_code: '429' });
@@ -97,5 +97,33 @@ describe('geminiService.generateJson', () => {
     countCallsToday.mockResolvedValueOnce(100);
     await expect(generateJson(args)).rejects.toMatchObject({ reason: 'global_cap' });
     expect(gen).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the fallback model on quota errors (no same-model retry on 429)', async () => {
+    const gen = vi.fn(async ({ model }) => {
+      if (model === 'm') throw Object.assign(new Error('quota'), { status: 429 });
+      return reply('{"a":3}');
+    });
+    setGeminiClient({ models: { generateContent: gen } });
+    expect(await generateJson({ ...args, fallbackModel: 'lite' })).toEqual({
+      ok: true,
+      data: { a: 3 },
+      model: 'lite',
+    });
+    expect(gen.mock.calls.map((c) => c[0].model)).toEqual(['m', 'lite']);
+    expect(logAiCall.mock.calls.map((c) => [c[0].model, c[0].success])).toEqual([
+      ['m', false],
+      ['lite', true],
+    ]);
+  });
+
+  it('on 503 retries the primary once, then falls back', async () => {
+    const gen = vi.fn(async ({ model }) => {
+      if (model === 'm') throw Object.assign(new Error('busy'), { status: 503 });
+      return reply('{"a":4}');
+    });
+    setGeminiClient({ models: { generateContent: gen } });
+    expect((await generateJson({ ...args, fallbackModel: 'lite' })).model).toBe('lite');
+    expect(gen.mock.calls.map((c) => c[0].model)).toEqual(['m', 'm', 'lite']);
   });
 });
