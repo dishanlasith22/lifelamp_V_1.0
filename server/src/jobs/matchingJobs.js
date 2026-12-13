@@ -1,18 +1,28 @@
 import { db } from '../db.js';
 import { logger } from '../logger.js';
 
-// Hourly: expire intents after 30 days; purge finished match rooms after match_chat_retention_days
-// unless a report on the room is open (Section 6.9).
+// Hourly maintenance: expire intents after 30 days; purge finished match rooms after
+// match_chat_retention_days unless a report is open (Section 6.9); purge old notifications;
+// lift suspensions whose end date has passed.
+const JOBS = [
+  'expire_intents',
+  'purge_match_messages',
+  'purge_old_notifications',
+  'lift_expired_suspensions',
+];
+
 async function run(fn) {
   const { data, error } = await db().rpc(fn);
   if (error) throw error;
-  if (data) logger.info({ job: fn, rows: data }, 'matching job');
+  if (data) logger.info({ job: fn, rows: data }, 'maintenance job');
 }
 
 export function startMatchingJobs() {
   const tick = () =>
-    Promise.all([run('expire_intents'), run('purge_match_messages')]).catch((err) =>
-      logger.error({ err, job: 'matching' }, 'job failed'),
+    Promise.all(
+      JOBS.map((fn) =>
+        run(fn).catch((err) => logger.error({ err: err.message ?? err, job: fn }, 'job failed')),
+      ),
     );
   setTimeout(tick, 20_000).unref();
   setInterval(tick, 60 * 60_000).unref();

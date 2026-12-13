@@ -11,20 +11,55 @@
     "wallet": "지갑",
     "reminders": "알림",
     "categories": "내 카테고리",
-    "signOut": "로그아웃"
+    "signOut": "로그아웃",
+    "chat": "LifeLamp와 대화하기",
+    "find": "찾아보기",
+    "profile": "프로필",
+    "privacy": "LifeLamp가 아는 것",
+    "admin": "관리자",
+    "menu": "메뉴",
+    "notifications": "알림",
+    "search": "검색",
+    "searchPlaceholder": "레슨 검색",
+    "mainNav": "메인 내비게이션",
+    "points": "{{count}} 포인트"
   },
   "landing": {
     "heroTitle": "당신의 삶을 위한 개인 AI 가이드",
     "signIn": "Pi로 로그인",
     "privacyNote": "이메일도 전화번호도 필요 없습니다. Pi 계정으로만 로그인하세요.",
     "rolesTitle": "하나의 동반자, 여섯 가지 역할",
-    "feedTitle": "오늘의 LifeLamp"
+    "feedTitle": "오늘의 LifeLamp",
+    "heroSubtitle": "지식, 알림, 건강, 커리어, 가치관: 실존 이론을 바탕으로 당신을 위해 만들어진 짧은 레슨.",
+    "feedSubtitle": "이론에 기반한 레슨. 의견이나 자극적인 주장 없음.",
+    "feedEmpty": "새로운 레슨을 준비 중입니다. 곧 다시 확인해 주세요.",
+    "gateTitle": "나만의 맞춤 레슨 받기",
+    "gateBody": "Pi로 로그인하여 연령, 삶의 상황, 목표에 맞는 레슨을 받고, 당신에게 중요한 것을 기억하는 동반자를 만나보세요.",
+    "howTitle": "LifeLamp 이용 방법",
+    "how1Title": "대화",
+    "how1Body": "편한 언어로 고민을 이야기해 보세요.",
+    "how2Title": "학습",
+    "how2Body": "개선하고 싶은 부분에 대한 짧은 레슨을 받으세요.",
+    "how3Title": "성장",
+    "how3Body": "작은 행동을 실천하고 인생 계획이 성장하는 것을 지켜보세요."
   },
   "common": {
     "loading": "불러오는 중…",
     "retry": "다시 시도",
     "continue": "계속",
-    "back": "뒤로"
+    "back": "뒤로",
+    "error": "문제가 발생했습니다.",
+    "networkError": "LifeLamp에 연결할 수 없습니다. 연결을 확인하고 다시 시도해 주세요.",
+    "save": "저장",
+    "cancel": "취소",
+    "close": "닫기",
+    "optional": "선택 사항",
+    "readMore": "더 보기",
+    "showLess": "간단히 보기",
+    "sources": "이론 및 출처",
+    "theory": "이론",
+    "todayAction": "오늘의 작은 실천",
+    "backHome": "홈으로 돌아가기"
   },
   "language": {
     "label": "언어"
@@ -32,30 +67,701 @@
   "onboarding": {
     "ageGate": {
       "title": "LifeLamp는 성인을 위한 서비스입니다",
-      "confirm": "만 18세 이상임을 확인합니다"
-    }
+      "confirm": "만 18세 이상임을 확인합니다",
+      "body": "LifeLamp는 만 18세 이상만 이용할 수 있어요.",
+      "decline": "만 18세 미만이에요",
+      "blockedTitle": "죄송해요, LifeLamp는 성인 전용이에요",
+      "blockedBody": "LifeLamp는 만 18세 이상을 위해 설계되어 회원님의 정보가 저장되지 않았어요. 도움이 필요하다면 신뢰할 수 있는 성인, 선생님 또는 지역 상담 핫라인에 문의해 주세요."
+    },
+    "title": "LifeLamp 설정",
+    "step": "{{total}}단계 중 {{current}}단계",
+    "ageBand": {
+      "title": "어느 연령대에 속하시나요?",
+      "subtitle": "생년월일은 수집하지 않고 연령대만 활용해요.",
+      "repick": "연령대 기준이 변경되었어요. 연령대를 다시 선택해 주세요."
+    },
+    "situation": {
+      "title": "요즘 회원님의 상황을 가장 잘 나타내는 것은 무엇인가요?",
+      "subtitle": "언제든지 변경할 수 있어요."
+    },
+    "field": {
+      "titleStudy": "어떤 공부를 하고 계시나요?",
+      "titleWork": "어떤 분야에서 일하시나요?",
+      "subtitle": "넓은 분야만 선택해요. 학교나 직장 이름은 절대 묻지 않아요.",
+      "skip": "건너뛰기"
+    },
+    "about": {
+      "title": "회원님에 대해 알려주세요",
+      "gender": "성별",
+      "country": "국가",
+      "countryPlaceholder": "국가 선택",
+      "region": "구/군 또는 도시",
+      "regionNone": "밝히고 싶지 않음",
+      "regionHint": "나중에 주변 도움을 찾을 때만 사용되며 정확한 위치는 수집하지 않아요.",
+      "language": "언어",
+      "genders": {
+        "male": "남성",
+        "female": "여성",
+        "other": "기타",
+        "prefer_not_to_say": "밝히고 싶지 않음"
+      }
+    },
+    "terms": {
+      "title": "개인정보 보호",
+      "p1": "이름, 전화번호, 이메일, 주소는 절대 묻지 않아요.",
+      "p2": "대화 내용은 맞춤 레슨 추천에 사용돼요. LifeLamp가 학습한 내용은 언제든지 확인하고 삭제할 수 있어요.",
+      "p3": "LifeLamp는 일반적인 조언을 제공하며 의료, 법률, 재무 자문은 제공하지 않아요.",
+      "p4": "Pi로 구매한 포인트는 앱 크레딧 전용이에요. 현금화하거나 전송할 수 없어요.",
+      "accept": "이용약관 및 개인정보 처리방침에 동의합니다",
+      "readTerms": "약관 읽기"
+    },
+    "finish": "완료",
+    "saving": "저장 중…",
+    "required": "계속하려면 옵션을 선택해 주세요."
   },
   "categories": {
-    "title": "삶의 카테고리를 선택하세요"
+    "title": "삶의 카테고리를 선택하세요",
+    "editTitle": "내 카테고리",
+    "subtitle": "선택한 카테고리를 바탕으로 피드 레슨이 구성돼요.",
+    "counter": "무료 카테고리 {{limit}}개 중 {{used}}개 사용 중",
+    "changesLeft": "이번 달 변경 횟수 {{count}}회 남음",
+    "recommended": "추천 카테고리",
+    "all": "전체 보기",
+    "searchPlaceholder": "카테고리 검색",
+    "add": "추가",
+    "added": "추가됨",
+    "remove": "제거",
+    "alwaysOn": "상시 이용 · 무료",
+    "paused": "일시중지됨",
+    "lessons": "레슨 {{count}}개",
+    "noResults": "검색 결과가 없어요.",
+    "limitTitle": "모든 무료 슬롯 사용 완료",
+    "limitBody": "무료 슬롯을 모두 사용했어요. 추가 카테고리는 주당 {{cost}}포인트가 소모되며, 이번 주 이용 요금이 지금 청구되고 이후 매주 월요일에 청구돼요.",
+    "changeLimit": "이번 달 변경 한도에 도달했어요. 나중에 다시 카테고리를 변경할 수 있어요.",
+    "continueToFeed": "내 피드로 가기",
+    "pickAtLeastOne": "시작하려면 카테고리를 하나 이상 선택해 주세요.",
+    "addPaid": "{{cost}}포인트/주로 추가",
+    "paidSlot": "유료 슬롯"
   },
   "roles": {
     "friend": {
-      "name": "친구"
+      "name": "친구",
+      "desc": "이야기를 경청하고 실용적인 해결책을 찾도록 도와줍니다."
     },
     "assistant": {
-      "name": "개인 비서"
+      "name": "개인 비서",
+      "desc": "잊기 쉬운 일들을 상기시켜 줍니다."
     },
     "teacher": {
-      "name": "선생님"
+      "name": "선생님",
+      "desc": "부족한 부분을 찾아 알기 쉽게 설명해 줍니다."
     },
     "parent": {
-      "name": "부모"
+      "name": "부모",
+      "desc": "가치관, 예절, 책임감을 가르쳐 줍니다."
     },
     "mentor": {
-      "name": "멘토"
+      "name": "멘토",
+      "desc": "업무를 잘 수행하고 커리어를 성장시키도록 돕습니다."
     },
     "doctor": {
-      "name": "건강 가이드"
+      "name": "건강 가이드",
+      "desc": "신뢰할 수 있는 일반적인 건강 안내. 진단은 아닙니다."
+    }
+  },
+  "pi": {
+    "openTitle": "Pi Browser에서 LifeLamp 열기",
+    "openBody": "Pi 로그인은 Pi Browser 앱 내에서만 작동합니다. Pi Browser에서 이 링크를 열거나 휴대폰으로 코드를 스캔하세요.",
+    "openLink": "Pi Browser에서 열기",
+    "copyLink": "링크 복사",
+    "copied": "복사됨",
+    "getPiBrowser": "Pi Browser가 없으신가요? 앱스토어에서 다운로드하세요.",
+    "signingIn": "로그인 중…",
+    "signInFailed": "Pi 로그인이 완료되지 않았습니다. 다시 시도해 주세요.",
+    "devTitle": "개발자 로그인",
+    "devBody": "개발 모드 전용. 모의 Pi 사용자를 사용합니다.",
+    "devUsername": "테스트 사용자 이름",
+    "devSignIn": "테스트 사용자로 로그인"
+  },
+  "footer": {
+    "about": "소개",
+    "privacy": "개인정보 처리방침",
+    "terms": "이용약관",
+    "points": "포인트 정책",
+    "contact": "문의하기",
+    "rights": "© {{year}} LifeLamp. 교육적 지침만을 제공하며 전문적인 조언이 아닙니다."
+  },
+  "theme": {
+    "label": "테마",
+    "light": "라이트모드",
+    "dark": "다크모드",
+    "system": "시스템 설정"
+  },
+  "home": {
+    "welcome": "환영합니다, {{name}}님",
+    "feedSoonTitle": "나만의 피드가 준비 중이에요",
+    "feedSoonBody": "선택하신 카테고리의 레슨이 여기에 표시됩니다. 먼저 몇 가지 레슨부터 시작해 보세요.",
+    "yourCategories": "나의 카테고리",
+    "editCategories": "편집",
+    "todayLessons": "오늘의 레슨",
+    "lessonCount": "오늘 {{limit}}개 중 {{count}}개 완료"
+  },
+  "rail": {
+    "today": "오늘",
+    "noReminders": "오늘 예정된 알림이 없습니다.",
+    "usage": "이번 주 사용량",
+    "usageSoon": "사용량 측정 기능은 지갑과 함께 제공됩니다.",
+    "recommended": "추천 카테고리",
+    "seeAll": "모두 보기",
+    "todayEmpty": "오늘 예정된 항목이 없습니다."
+  },
+  "info": {
+    "about": {
+      "title": "LifeLamp 소개",
+      "body": "LifeLamp는 AI로 구동되는 스마트 지식 동반자입니다. 모든 레슨은 확립된 이론, 연구, 법칙, 안전 기준에 기반하여 엄선됩니다. 20개 언어로 전 세계 어디서나 이용할 수 있으며, Pi Network로만 로그인합니다."
+    },
+    "privacy": {
+      "title": "개인정보 보호",
+      "body": "LifeLamp는 서비스에 필요한 최소한의 정보만 저장합니다: Pi 사용자 이름, 연령대(생년월일 아님), 생활 상황 및 주요 관심 분야, 성별, 국가, 선택 사항인 지역, 언어 및 시간대. 이름, 전화번호, 이메일, 주소 또는 정확한 위치는 절대 수집하지 않습니다. 음성은 텍스트로 변환되며 오디오는 저장되지 않습니다. LifeLamp가 수정한 학습 내용은 언제든지 확인하고 삭제할 수 있으며, 데이터를 내보내거나 계정을 삭제할 수 있습니다."
+    },
+    "terms": {
+      "title": "이용약관",
+      "body": "LifeLamp는 만 18세 이상 성인을 위한 서비스입니다. 일반적인 교육 가이드를 제공하며 의사, 변호사, 치료사 또는 재무 자문가가 아닙니다. 구체적인 조언이 필요한 경우 반드시 자격을 갖춘 전문가와 상담하세요. 금지된 항목이나 유해한 콘텐츠를 공유하는 데 LifeLamp를 사용하지 마세요."
+    },
+    "points": {
+      "title": "포인트 정책",
+      "body": "포인트는 Pi로 구매하는 LifeLamp 전용 폐쇄형 크레딧입니다. LifeLamp 안에서만 사용할 수 있으며, 사용자 간 양도나 Pi로의 환급 및 전환이 불가능하고 환불되지 않습니다. 일일 한도 내의 피드 레슨은 항상 무료이며, 안전 및 위기 지원은 비용이 청구되지 않습니다."
+    },
+    "contact": {
+      "title": "문의",
+      "body": "질문이나 문제가 있으신가요? 로그인 후 신고 기능이나 앱 내 문의 양식을 이용해 주세요. 개인 이메일이나 전화번호는 절대 요구하지 않습니다."
+    }
+  },
+  "chat": {
+    "title": "LifeLamp와 대화하기",
+    "placeholder": "메시지를 입력하세요…",
+    "send": "보내기",
+    "auto": "자동",
+    "roleLabel": "어떤 전문가가 답변할까요?",
+    "empty": "안녕하세요! 오늘 어떤 고민이 있으신가요? 편한 언어로 무엇든 물어보세요.",
+    "thinking": "LifeLamp가 생각 중입니다…",
+    "disclaimer": "LifeLamp는 AI입니다. 일반적인 가이드를 제공하며 의료, 법률, 재무적 조언을 대체하지 않습니다.",
+    "freeLeft": "이번 주 무료 메시지 {{count}}개 남음",
+    "learned": "참고 사항: {{topic}}",
+    "outOfFree": "이번 주 무료 메시지를 모두 사용했으며 포인트가 부족합니다.",
+    "topUp": "Pi로 충전하기",
+    "clear": "대화 지우기",
+    "clearConfirm": "이 대화를 삭제하시겠습니까? LifeLamp가 학습한 내용은 개인정보 설정에서 삭제할 때까지 유지됩니다.",
+    "error": "메시지가 전송되지 않았습니다. 다시 시도해 주세요.",
+    "startVoice": "음성으로 말하기",
+    "stopVoice": "녹음 중지",
+    "listening": "듣고 있어요…",
+    "voiceError": "음성을 인식하지 못했습니다. 다시 시도하거나 직접 입력해 주세요.",
+    "saveReminder": "알림으로 저장할까요?",
+    "reminderSaved": "알림이 저장되었습니다",
+    "findNearMe": "주근 근처에서 찾을까요?",
+    "addCategory": "{{category}} 카테고리를 추가하시겠습니까?",
+    "addCategoryFree": "무료 슬롯 {{count}}개 남음",
+    "addCategoryPaid": "{{cost}} 포인트/주로 추가하기",
+    "add": "추가",
+    "dismiss": "나중에"
+  },
+  "crisis": {
+    "title": "당신은 혼자가 아닙니다",
+    "body": "위급 상황인 경우 즉시 현지 긴급전화로 연락하세요. 다음 기관에서 즉시 도움을 받을 수 있습니다:",
+    "trusted": "믿을 수 있는 사람(가족, 친구, 이웃)에게 지금 이야기해 보세요.",
+    "call": "{{number}}에 전화하기",
+    "directory": "국가별 헬프라인 찾기",
+    "unverified": "번호 확인 중입니다. 연결되지 않는 경우 현지 긴급전화로 연락하세요."
+  },
+  "reminders": {
+    "title": "알림",
+    "add": "알림 추가",
+    "text": "어떤 내용을 상기시켜 드릴까요?",
+    "date": "날짜",
+    "time": "시간",
+    "repeat": "반복",
+    "repeats": {
+      "none": "반복 없음",
+      "daily": "매일",
+      "weekly": "매주",
+      "monthly": "매월",
+      "yearly": "매년"
+    },
+    "save": "저장",
+    "empty": "아직 알림이 없습니다. 여기서 추가하거나 LifeLamp 채팅에서 알림을 요청해보세요.",
+    "upcoming": "예정됨",
+    "done": "완료됨",
+    "markDone": "완료로 표시",
+    "snooze": "1시간 미루기",
+    "delete": "삭제",
+    "today": "오늘",
+    "fromChat": "채팅에서",
+    "overdue": "기한 초과"
+  },
+  "bell": {
+    "title": "알림",
+    "empty": "알림이 없습니다.",
+    "reminderDue": "알림: {{text}}",
+    "markAllRead": "모두 읽음으로 표시",
+    "types": {
+      "low_balance": "포인트가 부족합니다 ({{balance}} 남음). 계속 이용하려면 Pi로 충전하세요.",
+      "monthly_topup": "마지막 충전 후 한 달이 지났습니다. 잔액: {{balance}} 포인트.",
+      "category_paused": "이번 주 포인트 부족으로 추가 카테고리 {{count}}개가 일시 중지되었습니다.",
+      "match_request": "누군가 “{{title}}”에 대해 연결을 원합니다.",
+      "match_accepted": "요청이 수락되었습니다. 채팅이 열립니다.",
+      "match_needs_points": "요청이 수락되었지만, 채팅을 열려면 포인트가 필요합니다. 충전 후 다시 요청하세요.",
+      "matching_suspended": "계정의 물품 매칭이 {{days}}일 동안 일시 중지되었습니다.",
+      "intent_approved": "게시물 “{{title}}”(이)가 게시되었습니다.",
+      "intent_rejected": "게시물 “{{title}}”(이)가 승인되지 않았습니다."
+    }
+  },
+  "privacy": {
+    "title": "LifeLamp가 아는 나에 대한 정보",
+    "intro": "LifeLamp는 대화 내용을 바탕으로 맞춤형 레슨 주제를 파악합니다. 이 목록은 본인만 볼 수 있으며, 언제든지 숨기거나 삭제할 수 있습니다.",
+    "autoTagging": "내 채팅에서 학습",
+    "autoTaggingHelp": "끄면 LifeLamp가 채팅에서 새로운 주제를 학습하지 않습니다.",
+    "empty": "아직 기록된 내용이 없습니다.",
+    "signals": {
+      "weakness": "보완하는 중",
+      "interest": "관심 분야",
+      "goal": "목표"
+    },
+    "strength": "{{count}}회 언급됨",
+    "mute": "추적 안 함",
+    "unmute": "다시 추적",
+    "muted": "추적 안 함",
+    "delete": "삭제",
+    "chatRetention": "채팅 메시지는 30일 후 자동으로 삭제됩니다.",
+    "data": {
+      "title": "내 데이터",
+      "export": "내 데이터 다운로드",
+      "exportBody": "LifeLamp가 저장한 모든 데이터를 JSON 파일로 다운로드하세요.",
+      "exportLimit": "데이터는 시간당 5회까지만 다운로드할 수 있습니다. 잠시 후 다시 시도해 주세요.",
+      "delete": "계정 삭제",
+      "deleteBody": "계정을 삭제하면 프로필, 채팅, 성장 키, 알림, 인생 계획, 카테고리가 삭제됩니다. 사용하지 않은 포인트는 소멸됩니다. 결제 내역(회계용)과 안전을 위해 필요한 신고 내역은 이름 없이 보관됩니다.",
+      "deleteTitle": "계정을 삭제하시겠습니까?",
+      "deleteWarning": "이 작업은 되돌릴 수 없습니다. 포인트는 환불되거나 이전되지 않습니다.",
+      "typeUsername": "확인을 위해 Pi 사용자 이름({{username}})을 입력하세요",
+      "deleteConfirm": "영구 삭제"
+    }
+  },
+  "feed": {
+    "preparing": "새로운 레슨을 준비하는 중…",
+    "preparingBody": "LifeLamp가 지금 레슨을 작성하고 있습니다. 잠시 후 여기에 나타납니다.",
+    "limitReached": "오늘 분량을 모두 보셨습니다. 내일 새로운 레슨이 찾아옵니다!",
+    "emptyTitle": "아직 레슨이 없습니다",
+    "emptyBody": "인생 카테고리를 추가하거나 LifeLamp와 대화하면, 맞춤형 레슨이 여기에 나타납니다.",
+    "addCategories": "카테고리 선택",
+    "starterTitle": "기다리는 동안 다음으로 시작해 보세요",
+    "lesson": "레슨 {{n}}",
+    "translated": "기계 번역됨",
+    "quizTitle": "간단 퀴즈",
+    "check": "확인",
+    "correct": "정답입니다!",
+    "wrong": "틀렸습니다.",
+    "score": "{{total}}개 중 {{score}}개를 맞췄어요",
+    "actionDone": "완료했어요",
+    "actionCompleted": "완료! 잘했어요!",
+    "pointsEarned": "성장 포인트 +{{count}}",
+    "helpful": "도움이 돼요",
+    "notHelpful": "도움이 안 돼요",
+    "report": "오류 신고",
+    "reportTitle": "이 레슨의 오류 신고",
+    "reportReason": "어떤 문제가 있나요?",
+    "reasons": {
+      "wrong_information": "잘못되거나 outdated 정보",
+      "other": "기타"
+    },
+    "reportDetails": "상세 내용 (선택사항)",
+    "reportSend": "신고 보내기",
+    "reportThanks": "감사합니다. 팀에서 이 레슨을 검토하겠습니다.",
+    "feedbackThanks": "피드백 감사합니다"
+  },
+  "admin": {
+    "title": "관리자",
+    "noAccess": "이 페이지에 접근할 권한이 없습니다.",
+    "tabs": {
+      "draft": "검토 대기열",
+      "reported": "신고됨",
+      "approved": "승인됨",
+      "rejected": "반려됨",
+      "pregen": "사전 생성",
+      "intents": "게시물"
+    },
+    "filterLanguage": "언어",
+    "all": "전체",
+    "empty": "내용이 없습니다.",
+    "sensitive": "민감함",
+    "reports": "신고 {{count}}건",
+    "approve": "승인",
+    "reject": "반려",
+    "edit": "편집",
+    "save": "변경사항 저장",
+    "approveSelected": "선택 항목 승인 ({{count}})",
+    "bulkNote": "민감한 분야(건강, 정신 건강, 법률, 안전, 금융)는 반드시 하나씩 검토해야 합니다.",
+    "fields": {
+      "title": "제목",
+      "summary": "요약",
+      "body_md": "본문",
+      "theory_name": "이론",
+      "action_step": "실천 단계"
+    },
+    "sources": "출처",
+    "quiz": "퀴즈",
+    "meta": "주제 {{topic}} · 연령대 {{band}} · {{country}} · {{language}} · 레슨 {{lesson}}",
+    "page": "페이지 {{page}} / {{pages}}",
+    "prev": "이전",
+    "next": "다음",
+    "pregen": {
+      "intro": "AI 비용과 대기 시간 없이 사용자가 카드를 바로 받을 수 있도록 레슨 초안을 미리 생성합니다. 국가별 주제는 건너뜁니다.",
+      "category": "카테고리",
+      "bands": "연령대",
+      "allBands": "모든 연령대",
+      "language": "언어",
+      "lesson": "레슨 번호",
+      "max": "최대 기사 수",
+      "preview": "미리보기 비용",
+      "start": "시작",
+      "planned": "{{count}}개의 기사: 새 기사 {{gen}}개, 번역 {{tr}}개",
+      "cost": "예상 비용: ${{usd}}",
+      "noPricing": "예상 비용: 알 수 없음 (ai_model_pricing에 모델 가격을 추가하세요)",
+      "started": "시작되었습니다. 검토 대기열에 초안이 표시됩니다.",
+      "running": "작업이 진행 중입니다…",
+      "nothing": "이 선택에 해당하는 항목이 이미 존재합니다."
+    },
+    "intents": {
+      "empty": "검토를 기다리는 게시물이 없습니다.",
+      "reasons": "플래그"
+    }
+  },
+  "wallet": {
+    "topUpTitle": "Pi로 충전하기",
+    "choosePackage": "패키지 선택",
+    "piAmount": "{{amount}} π",
+    "pointsValue": "{{count}} 포인트",
+    "bonus": "+{{count}} 보너스 포인트",
+    "payWithPi": "{{amount}} π로 결제",
+    "devTopUp": "충전 시뮬레이션 (개발자 전용)",
+    "paying": "Pi 대기 중…",
+    "memo": "LifeLamp 지갑 충전: {{points}} 포인트",
+    "policy": "포인트는 LifeLamp 앱 크레딧입니다. LifeLamp 내부에서만 사용할 수 있으며, 다른 사용자에게 양도할 수 없고, Pi로 환불 또는 전환할 수 없으며, 환불되지 않습니다.",
+    "openInPi": "충전하려면 Pi Browser에서 LifeLamp를 여세요.",
+    "neededNote": "이를 위해 {{count}} 포인트가 더 필요합니다.",
+    "successTitle": "{{points}} 포인트가 추가되었습니다!",
+    "newBalance": "새 잔액: {{balance}} 포인트",
+    "error": {
+      "cancelled": "결제가 취소되었습니다. 청구된 금액이 없습니다.",
+      "failed": "결제가 처리되지 않았습니다. Pi가 차감된 경우, 몇 분 내에 포인트가 자동으로 추가됩니다.",
+      "blocked": "현재 이 계정으로는 충전할 수 없습니다."
+    },
+    "balance": "포인트 잔액",
+    "weeksLeft": "현재 사용량 기준으로 약 {{count}}주 동안 사용할 수 있습니다",
+    "weeksLeftUnknown": "아직 포인트를 사용하지 않았습니다",
+    "lowBalance": "잔액이 부족합니다. 무료 메시지 이후에도 계속 대화하려면 충전하세요.",
+    "monthlyHint": "팁: 한 달에 한 번 충전하는 것으로 보통 충분합니다.",
+    "thisWeek": "이번 주 무료 제공량",
+    "meters": {
+      "chat": "채팅 메시지",
+      "voice": "음성 변환",
+      "goods": "상품 검색",
+      "match": "매치 채팅"
+    },
+    "afterFree": "무료 제공량 소진 후, 각 채팅 메시지는 {{chat}} 포인트가 소모됩니다. 피드 레슨은 항상 무료입니다.",
+    "categoriesTitle": "추가 카테고리",
+    "paidCategories": "활성 {{active}}개, 일시중지 {{paused}}개",
+    "upcomingCharge": "다음 청구: {{date}}에 {{points}} 포인트",
+    "noUpcomingCharge": "주간 청구가 없습니다. 모든 카테고리가 무료입니다.",
+    "tabs": {
+      "points": "포인트 내역",
+      "payments": "Pi 결제"
+    },
+    "noHistory": "포인트 내역이 아직 없습니다.",
+    "noPayments": "Pi 결제 내역이 아직 없습니다.",
+    "loadMore": "더 보기",
+    "balanceAfter": "잔액 {{count}}",
+    "viewTx": "거래 보기",
+    "reasons": {
+      "topup": "Pi로 충전",
+      "chat_message": "채팅 메시지",
+      "voice_transcription": "음성 변환",
+      "extra_category_week": "추가 카테고리 (주간)",
+      "match_chat_open": "매치 채팅 열림",
+      "goods_search": "상품 검색",
+      "where_to_find": "\"찾는 곳\" 안내",
+      "admin_adjust": "LifeLamp에 의한 조정",
+      "reversal": "환불"
+    },
+    "status": {
+      "created": "시작됨",
+      "approved": "대기 중",
+      "completed": "완료됨",
+      "cancelled": "취소됨",
+      "failed": "실패"
+    }
+  },
+  "plan": {
+    "subtitle": "6가지 차원으로 펼쳐지는 나의 인생 이야기: 지나온 일, 현재 집중하는 일, 그리고 앞으로의 단계입니다.",
+    "dimensionsTitle": "나의 성장",
+    "level": "레벨 {{level}}",
+    "nextLevel": "다음: {{name}} —",
+    "maxLevel": "최고 레벨에 도달했어요. 계속 멋지게 나아봐요!",
+    "criteria": {
+      "lessons_completed": "레슨 {{done}}/{{need}}개",
+      "actions_done": "실천 {{done}}/{{need}}개",
+      "reflections": "돌아보기 {{done}}/{{need}}개"
+    },
+    "filter": "차원별 필터",
+    "all": "전체",
+    "viewChart": "순서도",
+    "viewList": "목록",
+    "columns": {
+      "done": "완료",
+      "now": "지금",
+      "next": "다음 단계",
+      "horizon": "미래 지평"
+    },
+    "status": {
+      "completed": "완료됨",
+      "active": "현재 집중 중",
+      "upcoming": "예정됨",
+      "skipped": "잠깐 건너뜀",
+      "horizon": "미래의 지평"
+    },
+    "tapHint": "단계를 눌러 자세한 내용을 확인하고 진행 상황을 표시해 보세요.",
+    "linkedLessons": "관련 레슨",
+    "lessonDone": "레슨 완료",
+    "forYou": "추천",
+    "personalizeHint": "내 상황에 맞게 이 단계를 맞춤화해 보세요 (채팅 메시지 1개 소모).",
+    "personalize": "내게 맞추기",
+    "personalizeError": "지금은 이 단계를 맞춤화할 수 없어요. 나중에 다시 시도해 주세요.",
+    "actions": {
+      "markDone": "완료로 표시",
+      "start": "지금 여기에 집중",
+      "skip": "잠깐 건너뛰기",
+      "reopen": "다시 열기"
+    },
+    "noTemplate": "아직 플랜이 준비되지 않았어요",
+    "noTemplateBody": "플랜은 회원님의 연령대를 기반으로 만들어져요. 프로필을 확인해 주세요.",
+    "checkProfile": "프로필 확인하기"
+  },
+  "reflection": {
+    "title": "주간 돌아보기",
+    "intro": "세 가지 짧은 질문이에요. 원하는 질문에만 답해 보세요. 한 문장이어도 충분해요.",
+    "q": {
+      "language": "이번 주에 무언가를 알기 쉽게 설명하거나 누군가의 이야기를 진심으로 들어준 적이 언제인가요?",
+      "thinking": "이번 주에 신중하게 고민해서 내린 결정은 무엇인가요?",
+      "attitude": "이번 주에 어려운 순간을 어떻게 헤쳐 나갔나요?",
+      "knowledge": "이번 주에 새로 배운 한 가지는 무엇인가요?",
+      "skills": "이번 주에 연습했거나 더 잘하게 된 것은 무엇인가요?",
+      "values": "이번 주에 약속을 지키거나 누군가를 도와준 적이 언제인가요?"
+    },
+    "privacy": "돌아보기 내용은 본인만 볼 수 있어요. 이름, 전화번호, 주소는 적지 마세요.",
+    "submit": "돌아보기 저장",
+    "empty": "질문 하나 이상에 답해 주세요.",
+    "thanks": "돌아보기를 완료해 주셔서 감사해요! 성장 포인트 +{{count}}점",
+    "doneThisWeek": "이번 주 돌아보기를 완료했어요. 다음 주에 또 만나요!"
+  },
+  "match": {
+    "subtitle": "더는 필요 없는 물건을 나누고, 필요한 것을 찾거나, 무료 도움을 주받아 보세요. 단, 국내에서만 가능해요.",
+    "footer": "나눔과 무료 도움 전용 공간이에요. 판매, 금전 거래, Pi 거래는 이루어지지 않아요.",
+    "tabs": {
+      "posts": "내 게시물",
+      "new": "새 글 쓰기",
+      "requests": "요청",
+      "chats": "채팅"
+    },
+    "kind": {
+      "need": "필요해요",
+      "offer": "나눠드릴게요"
+    },
+    "type": {
+      "item": "물건",
+      "help": "도움 / 재능"
+    },
+    "categories": {
+      "books": "도서",
+      "clothing": "의류 및 신발",
+      "furniture": "가구",
+      "electronics": "전자기기",
+      "school_supplies": "학용품",
+      "kitchen": "주방용품",
+      "toys": "완구 및 게임",
+      "tools": "공구",
+      "sports": "스포츠 용품",
+      "other": "기타",
+      "help_repair": "수리",
+      "help_tutoring": "튜터링 (성인)",
+      "help_moving": "이사 도움",
+      "help_computer": "컴퓨터 도움",
+      "help_language": "언어 연습"
+    },
+    "prohibited": {
+      "weapons": "무기",
+      "drugs": "마약류",
+      "medicines": "의약품",
+      "alcohol_tobacco": "주류 및 담배",
+      "adult": "성인용 콘텐츠",
+      "live_animals": "생체 동물 및 동물 부산물",
+      "counterfeit": "위조 상품",
+      "stolen": "도난 또는 의심스러운 물품",
+      "financial": "현금, Pi 및 금융 상품",
+      "identity_documents": "신분 증명서",
+      "hazardous": "위험 물질",
+      "unsafe_products": "리콜 또는 미인증 제품",
+      "food": "식품",
+      "risky_services": "위험하거나 불법적인 서비스",
+      "hate_extremism": "혐오 및 극단주의",
+      "surveillance": "감시 장비 및 스파이웨어",
+      "restricted_property": "정부 또는 제한된 재산",
+      "data_electronics": "공장 초기화되지 않은 기기"
+    },
+    "moderation": {
+      "pending": "확인 중",
+      "approved": "게시됨",
+      "needs_review": "검토 대기 중",
+      "rejected": "허용되지 않음"
+    },
+    "intentStatus": {
+      "open": "모집 중",
+      "matched": "매칭됨",
+      "completed": "완료됨",
+      "expired": "만료됨",
+      "withdrawn": "철회됨"
+    },
+    "requestStatus": {
+      "pending": "요청 전송됨",
+      "accepted": "연결됨",
+      "declined": "거절됨",
+      "cancelled": "취소됨"
+    },
+    "result": {
+      "approved": "게시글이 등록되었습니다!",
+      "needs_review": "감사합니다! 검토 후 게시글이 표시됩니다.",
+      "rejected": "이 게시글은 LifeLamp에 공유할 수 없습니다.",
+      "prohibited": "금지된 카테고리입니다: {{categories}}.",
+      "contactMasked": "연락처 정보(전화번호, 이메일, 링크)를 숨겼습니다. 원하시는 경우 채팅에서만 공유해 주세요."
+    },
+    "form": {
+      "kind": "필요한가요, 아니면 나누고 싶으신가요?",
+      "type": "유형",
+      "category": "카테고리",
+      "title": "제목",
+      "titlePlaceholder": {
+        "need": "예: 고등학교 1학년 수학 교과서",
+        "offer": "예: 어린이 자전거 나눔"
+      },
+      "description": "설명",
+      "addPhoto": "사진 추가",
+      "photoPreview": "사진 미리보기",
+      "removePhoto": "사진 삭제",
+      "photoRules": "물품 사진만 올려주세요. 얼굴, 문서, 스크린샷은 안 돼요. 위치 정보는 삭제됩니다.",
+      "photoError": "이 사진을 읽을 수 없어요. 다른 사진을 시도해 보세요.",
+      "rules": "무료 나눔과 도움만 가능해요. 전화번호, 이메일, 링크는 금지됩니다. 무기, 의약품, 주류, 동물, 문서 및 기타 금지 품목은 허용되지 않아요. 모든 게시글은 검토됩니다.",
+      "checking": "게시글을 확인하는 중…",
+      "submit": "게시하기",
+      "another": "다른 게시글 만들기",
+      "seeMatches": "매치 보기"
+    },
+    "where": {
+      "hint": "어디서 찾아야 할지 모르겠나요? 국가별 일반적인 아이디어를 얻어보세요.",
+      "button": "어디서 찾을 수 있나요?",
+      "error": "지금은 추천을 가져올 수 없어요. 다시 시도해 주세요."
+    },
+    "list": {
+      "searchCost": "이번 주 무료 검색을 모두 사용하셨어요. 검색 시 포인트가 소모됩니다.",
+      "none": "아직 매치가 없어요",
+      "noneBody": "게시글은 30일 동안 유지됩니다. 나중에 다시 확인해 주세요.",
+      "reputation": "평판 {{score}}",
+      "nearYou": "내 근처",
+      "request": "요청 보내기",
+      "costNote": "검색 시 주간 무료 횟수가 먼저 차감됩니다. 상대가 수락하면 채팅방을 열 때 무료 채팅이나 포인트가 사용돼요."
+    },
+    "posts": {
+      "empty": "아직 게시글이 없어요",
+      "emptyBody": "필요한 물건이나 나눌 수 있는 물건을 올려보세요.",
+      "findMatches": "매치 찾기",
+      "hideMatches": "매치 숨기기",
+      "withdraw": "내리기",
+      "withdrawConfirm": "이 게시글을 내릴까요? 더 이상 표시되지 않습니다."
+    },
+    "requests": {
+      "incoming": "받은 요청",
+      "outgoing": "보낸 요청",
+      "pair": "필요: {{need}} · 제공: {{offer}}",
+      "accept": "수락 및 채팅 열기",
+      "decline": "거절",
+      "noneIncoming": "새로운 요청이 없어요.",
+      "noneOutgoing": "대기 중인 요청이 없어요.",
+      "acceptNote": "양측이 모두 동의해야 채팅이 열려요. 언제든 차단하거나 신고할 수 있습니다."
+    },
+    "chats": {
+      "empty": "아직 채팅이 없어요",
+      "emptyBody": "요청이 수락되면 채팅이 열려요."
+    },
+    "room": {
+      "status": {
+        "open": "진행 중",
+        "completed": "완료됨",
+        "closed": "종료됨",
+        "frozen": "검토 중"
+      },
+      "safetyTitle": "안전 수칙",
+      "tips": {
+        "publicPlace": "낮 시간에 사람이 많은 공공장소에서 만나세요.",
+        "bringSomeone": "가능하다면 친구나 가족과 함께 가세요.",
+        "noMoney": "절대 돈이나 Pi를 보내지 마세요. 여기의 모든 것은 무료입니다.",
+        "noSecrets": "비밀번호, PIN, 지갑 패스프레이즈는 절대 공유하지 마세요."
+      },
+      "noMessages": "인사를 나누고 물품을 전달할 방법을 정해보세요.",
+      "contactWarning": "연락처 공유는 본인의 선택입니다. 안전을 위해 공공장소에서 만나요.",
+      "placeholder": "메시지 쓰기…",
+      "closedNote": {
+        "completed": "이 교환은 완료되었어요.",
+        "closed": "이 채팅은 종료되었어요.",
+        "frozen": "신고가 검토되는 동안 채팅이 일시 중지되었습니다."
+      },
+      "complete": "완료로 표시",
+      "completeConfirm": "이 교환을 완료로 표시할까요?",
+      "close": "채팅 종료",
+      "closeConfirm": "이 채팅을 종료할까요? 게시글이 다시 열립니다.",
+      "reportUser": "신고",
+      "block": "차단",
+      "blockConfirm": "이 사람을 차단할까요? 이와의 채팅이 닫힙니다.",
+      "blocked": "차단됨",
+      "feedbackTitle": "어떠셨나요?",
+      "good": "좋아요",
+      "bad": "별로예요",
+      "tags": {
+        "on_time": "시간 약속을 잘 지켜요",
+        "as_described": "설명과 같아요",
+        "friendly": "친절해요",
+        "no_show": "나상시에요",
+        "rude": "무례해요",
+        "unsafe": "불안함을 느꼈어요"
+      },
+      "skipTag": "그냥 보내기",
+      "feedbackThanks": "피드백 감사합니다."
+    },
+    "report": {
+      "title": {
+        "user": "사용자 신고",
+        "intent": "게시글 신고",
+        "match_message": "메시지 신고"
+      },
+      "reason": "신고 사유",
+      "reasons": {
+        "scam": "사기 또는 금전 요구",
+        "harassment": "괴롭힘",
+        "prohibited_item": "금지 품목",
+        "sexual_content": "성적 콘텐츠",
+        "possible_minor": "미성년자로 추정됨",
+        "violence": "폭력 또는 협박",
+        "spam": "스팸",
+        "other": "기타"
+      },
+      "freezeNote": "관리자가 검토하는 동안 채팅이 일시 중지됩니다.",
+      "action": "신고하기"
     }
   }
 }

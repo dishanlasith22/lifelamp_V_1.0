@@ -4,6 +4,7 @@ import { getConfig } from '../config.js';
 import { logger } from '../logger.js';
 import { AppError, unwrap } from '../utils/errors.js';
 import { generateJson, AiUnavailableError } from './geminiService.js';
+import { getSetting } from './settingsService.js';
 import { moderationResponseSchema, moderationZod, PROHIBITED_CATEGORIES } from './schemas/matching.js';
 import { buildSystemPrompt, buildUserContent, PROMPT_VERSION } from './prompts/intentModeration.v1.js';
 
@@ -114,11 +115,13 @@ export async function processPhoto(base64) {
 // 4. Gemini moderation (text + image). Any failure → 'review' (never auto-approve when unsure).
 // ---------------------------------------------------------------------------
 export async function aiModerate({ userId, kind, type, itemCategory, title, description, photo }) {
+  // Admin setting (Section 11.2 #13); default off. A settings read failure keeps the stricter rule.
+  const allowSealedFood = (await getSetting('allow_sealed_food', false).catch(() => false)) === true;
   try {
     const r = await generateJson({
       purpose: 'moderation',
       model: getConfig().GEMINI_MODEL_MODERATION,
-      systemPrompt: buildSystemPrompt({ categories: PROHIBITED_CATEGORIES }),
+      systemPrompt: buildSystemPrompt({ categories: PROHIBITED_CATEGORIES, allowSealedFood }),
       userContent: buildUserContent({
         kind,
         type,

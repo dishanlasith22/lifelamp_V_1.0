@@ -11,20 +11,55 @@
     "wallet": "钱包",
     "reminders": "提醒",
     "categories": "我的类别",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "chat": "与 LifeLamp 聊天",
+    "find": "寻找内容",
+    "profile": "个人资料",
+    "privacy": "LifeLamp 了解的信息",
+    "admin": "管理",
+    "menu": "菜单",
+    "notifications": "通知",
+    "search": "搜索",
+    "searchPlaceholder": "搜索课程",
+    "mainNav": "主导航",
+    "points": "{{count}} 积分"
   },
   "landing": {
     "heroTitle": "你的个人 AI 人生向导",
     "signIn": "使用 Pi 登录",
     "privacyNote": "无需邮箱，无需手机号。仅使用你的 Pi 账户登录。",
     "rolesTitle": "一个伙伴，六种角色",
-    "feedTitle": "今日 LifeLamp"
+    "feedTitle": "今日 LifeLamp",
+    "heroSubtitle": "知识、提醒、健康、职业与价值观：为你量身定制的简短课程，以真实理论为基础。",
+    "feedSubtitle": "有理论支持的课程。绝非观点或热点评论。",
+    "feedEmpty": "新课程正在准备中，请稍后再来。",
+    "gateTitle": "获取为你定制的课程",
+    "gateBody": "使用 Pi 登录，获取契合你年龄、生活状况与目标的课程，以及一个铭记你重要事物的贴心伙伴。",
+    "howTitle": "LifeLamp 如何工作",
+    "how1Title": "聊天",
+    "how1Body": "用你自己的语言，畅谈你心中的想法。",
+    "how2Title": "学习",
+    "how2Body": "获取针对你想提升的内容的简短课程。",
+    "how3Title": "成长",
+    "how3Body": "采取微小行动，见证你的人生规划不断成长。"
   },
   "common": {
     "loading": "加载中…",
     "retry": "重试",
     "continue": "继续",
-    "back": "返回"
+    "back": "返回",
+    "error": "出错了。",
+    "networkError": "无法连接到 LifeLamp。请检查网络后重试。",
+    "save": "保存",
+    "cancel": "取消",
+    "close": "关闭",
+    "optional": "可选",
+    "readMore": "阅读更多",
+    "showLess": "收起",
+    "sources": "理论与来源",
+    "theory": "理论",
+    "todayAction": "今日微行动",
+    "backHome": "返回首页"
   },
   "language": {
     "label": "语言"
@@ -32,30 +67,701 @@
   "onboarding": {
     "ageGate": {
       "title": "LifeLamp 仅面向成年人",
-      "confirm": "我确认我已年满 18 岁"
-    }
+      "confirm": "我确认我已年满 18 岁",
+      "body": "LifeLamp 仅限 18 岁及以上用户使用。",
+      "decline": "我未满 18 岁",
+      "blockedTitle": "抱歉，LifeLamp 仅面向成年人",
+      "blockedBody": "LifeLamp 专为 18 岁及以上人群设计，我们未保存您的任何个人信息。如果您需要帮助，请向信任的成年人、老师或当地求助热线寻求帮助。"
+    },
+    "title": "设置 LifeLamp",
+    "step": "第 {{current}} 步，共 {{total}} 步",
+    "ageBand": {
+      "title": "你属于哪个年龄段？",
+      "subtitle": "我们只会用到你的年龄段，绝不会记录你的出生日期。",
+      "repick": "我们的年龄段划分已更新，请重新选择。"
+    },
+    "situation": {
+      "title": "目前的生活状态最符合以下哪一项？",
+      "subtitle": "你可以随时更改此设置。"
+    },
+    "field": {
+      "titleStudy": "你的专业是什么？",
+      "titleWork": "你从事什么行业？",
+      "subtitle": "仅需大致方向。我们绝不会询问你的学校或公司名称。",
+      "skip": "跳过"
+    },
+    "about": {
+      "title": "关于你的基本信息",
+      "gender": "性别",
+      "country": "国家/地区",
+      "countryPlaceholder": "选择你的国家或地区",
+      "region": "区或城市",
+      "regionNone": "不愿透露",
+      "regionHint": "仅用于后续查找附近的帮助，绝不会获取你的精确位置。",
+      "language": "语言",
+      "genders": {
+        "male": "男",
+        "female": "女",
+        "other": "其他",
+        "prefer_not_to_say": "不愿透露"
+      }
+    },
+    "terms": {
+      "title": "你的隐私",
+      "p1": "我们绝不会索取你的姓名、电话号码、电子邮箱或地址。",
+      "p2": "你的聊天记录有助于为你挑选课程。你可以随时查看并删除 LifeLamp 所学习的内容。",
+      "p3": "LifeLamp 提供的是一般性指导，不构成医疗、法律或财务建议。",
+      "p4": "你使用 Pi 购买的点数仅作为应用内积分，无法提现或转让。",
+      "accept": "我同意服务条款与隐私政策",
+      "readTerms": "阅读条款"
+    },
+    "finish": "完成",
+    "saving": "正在保存…",
+    "required": "请选择一个选项以继续。"
   },
   "categories": {
-    "title": "选择你的生活类别"
+    "title": "选择你的生活类别",
+    "editTitle": "我的分类",
+    "subtitle": "你的动态将根据你选择的分类推荐课程。",
+    "counter": "免费分类已用 {{used}}/{{limit}} 个",
+    "changesLeft": "本月还剩 {{count}} 次更改机会",
+    "recommended": "为你推荐",
+    "all": "浏览全部",
+    "searchPlaceholder": "搜索分类",
+    "add": "添加",
+    "added": "已添加",
+    "remove": "移除",
+    "alwaysOn": "始终开启 · 免费",
+    "paused": "已暂停",
+    "lessons": "{{count}} 节课",
+    "noResults": "未找到与搜索匹配的分类。",
+    "limitTitle": "免费名额已用完",
+    "limitBody": "所有免费名额均已用完。额外分类需每周 {{cost}} 点：本周费用将立即扣除，之后于每周一扣费。",
+    "changeLimit": "你已达到本月的更改次数上限。过段时间后才可以再次更改分类。",
+    "continueToFeed": "前往我的动态",
+    "pickAtLeastOne": "请至少选择一个分类以开始。",
+    "addPaid": "添加（{{cost}} 点/周）",
+    "paidSlot": "付费栏位"
   },
   "roles": {
     "friend": {
-      "name": "朋友"
+      "name": "朋友",
+      "desc": "倾听你的心声，助你寻找切实可行的解决方案。"
     },
     "assistant": {
-      "name": "个人助理"
+      "name": "个人助理",
+      "desc": "提醒你可能忘记的事情。"
     },
     "teacher": {
-      "name": "老师"
+      "name": "老师",
+      "desc": "找出你的知识盲区并作简明易懂的解释。"
     },
     "parent": {
-      "name": "家长"
+      "name": "家长",
+      "desc": "教导价值观、礼仪与责任感。"
     },
     "mentor": {
-      "name": "导师"
+      "name": "导师",
+      "desc": "助你出色完成工作并实现职业成长。"
     },
     "doctor": {
-      "name": "健康向导"
+      "name": "健康向导",
+      "desc": "值得信赖的通用健康指导。不作为医疗诊断。"
+    }
+  },
+  "pi": {
+    "openTitle": "在 Pi Browser 中打开 LifeLamp",
+    "openBody": "Pi 登录仅可在 Pi Browser 应用内使用。请在 Pi Browser 中打开此链接，或用手机扫描二维码。",
+    "openLink": "在 Pi Browser 中打开",
+    "copyLink": "复制链接",
+    "copied": "已复制",
+    "getPiBrowser": "还没有 Pi Browser？请从应用商店下载。",
+    "signingIn": "正在登录…",
+    "signInFailed": "Pi 登录未完成，请重试。",
+    "devTitle": "开发者登录",
+    "devBody": "仅限开发模式。使用模拟的 Pi 用户。",
+    "devUsername": "测试用户名",
+    "devSignIn": "以测试用户身份登录"
+  },
+  "footer": {
+    "about": "关于",
+    "privacy": "隐私",
+    "terms": "条款",
+    "points": "积分政策",
+    "contact": "联系我们",
+    "rights": "© {{year}} LifeLamp。仅提供教育指导，不构成专业建议。"
+  },
+  "theme": {
+    "label": "主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统"
+  },
+  "home": {
+    "welcome": "欢迎，{{name}}",
+    "feedSoonTitle": "你的专属动态正在准备中",
+    "feedSoonBody": "你所选类目的课程将显示在这里。在此期间，先来看看这些入门内容吧。",
+    "yourCategories": "你的类目",
+    "editCategories": "编辑",
+    "todayLessons": "今日课程",
+    "lessonCount": "今日已学 {{count}}/{{limit}}"
+  },
+  "rail": {
+    "today": "今天",
+    "noReminders": "今天没有提醒。",
+    "usage": "本周",
+    "usageSoon": "使用量仪表盘随钱包一同上线。",
+    "recommended": "推荐类目",
+    "seeAll": "查看全部",
+    "todayEmpty": "今天没有到期的内容。"
+  },
+  "info": {
+    "about": {
+      "title": "关于 LifeLamp",
+      "body": "LifeLamp 是一个由 AI 构建的智能知识助手。每堂课都基于既定理论、研究、法规和安全标准，并为你精心挑选。它支持 20 种语言，适用于所有国家，且只需使用 Pi Network 登录。"
+    },
+    "privacy": {
+      "title": "隐私",
+      "body": "我们仅存储必要的信息：你的 Pi 用户名、年龄段（而非出生日期）、生活状况与大致领域、性别、国家、可选的地区、语言和时区。我们绝不会收集姓名、电话号码、电子邮箱、地址或确切位置。语音会被转换为文本，且音频绝不会被存储。你可以查看并删除 LifeLamp 对你的了解、导出你的数据，或删除你的账号。"
+    },
+    "terms": {
+      "title": "条款",
+      "body": "LifeLamp 仅面向 18 岁及以上的成年人。它提供一般性教育指导，并非医生、律师、治疗师或财务顾问。如需具体建议，请务必咨询合格的专业人士。请勿使用 LifeLamp 分享违禁物品或有害内容。"
+    },
+    "points": {
+      "title": "积分政策",
+      "body": "积分为闭环 LifeLamp 额度，通过 Pi 购买。它们仅可在 LifeLamp 内部使用，不可在用户之间转让，不可提取或兑换回 Pi，且不予退款。每日限额内的动态课程始终免费，安全与危机支持永不收费。"
+    },
+    "contact": {
+      "title": "联系我们",
+      "body": "有疑问或遇到问题？登录后，请使用“举报”或应用内联系表单。我们绝不会索取你的个人邮箱或电话号码。"
+    }
+  },
+  "chat": {
+    "title": "与 LifeLamp 聊天",
+    "placeholder": "输入你的消息…",
+    "send": "发送",
+    "auto": "自动",
+    "roleLabel": "你想向谁提问？",
+    "empty": "嗨！今天在想些什么？你可以用你自己的语言向我询问任何问题。",
+    "thinking": "LifeLamp 正在思考…",
+    "disclaimer": "LifeLamp 是一个 AI。它提供一般性指导，而非医疗、法律或财务建议。",
+    "freeLeft": "本周还剩 {{count}} 条免费消息",
+    "learned": "已记住：{{topic}}",
+    "outOfFree": "你已用完本周的免费消息且积分不足。",
+    "topUp": "用 Pi 充值",
+    "clear": "清空聊天",
+    "clearConfirm": "删除此对话？LifeLamp 了解到的内容会保留，直到你在“隐私”中将其删除。",
+    "error": "你的消息未发送成功，请重试。",
+    "startVoice": "说出你的消息",
+    "stopVoice": "停止录音",
+    "listening": "正在聆听…",
+    "voiceError": "没听清，请重试或直接输入文字。",
+    "saveReminder": "保存提醒？",
+    "reminderSaved": "提醒已保存",
+    "findNearMe": "在附近找找？",
+    "addCategory": "想要添加 {{category}} 吗？",
+    "addCategoryFree": "还剩 {{count}} 个免费栏位",
+    "addCategoryPaid": "添加，每周 {{cost}} 积分",
+    "add": "添加",
+    "dismiss": "暂不"
+  },
+  "crisis": {
+    "title": "你并不孤单",
+    "body": "如果你正处于危险之中，请立即拨打当地紧急求助电话。以下服务可以随时为你提供帮助：",
+    "trusted": "现在与你信任的人聊聊：家人、朋友或邻居。",
+    "call": "拨打 {{number}}",
+    "directory": "查找你所在国家的求助热线",
+    "unverified": "号码正在核实中。如果某个号码无法拨通，请拨打当地紧急求助电话。"
+  },
+  "reminders": {
+    "title": "提醒",
+    "add": "添加提醒",
+    "text": "你想让我提醒你什么？",
+    "date": "日期",
+    "time": "时间",
+    "repeat": "重复",
+    "repeats": {
+      "none": "不重复",
+      "daily": "每天",
+      "weekly": "每周",
+      "monthly": "每月",
+      "yearly": "每年"
+    },
+    "save": "保存",
+    "empty": "还没有提醒。在这里添加一个，或者在聊天中让 LifeLamp 提醒你。",
+    "upcoming": "即将到来",
+    "done": "已完成",
+    "markDone": "标记为完成",
+    "snooze": "推迟 1 小时",
+    "delete": "删除",
+    "today": "今天",
+    "fromChat": "来自聊天",
+    "overdue": "已逾期"
+  },
+  "bell": {
+    "title": "通知",
+    "empty": "暂无通知。",
+    "reminderDue": "提醒：{{text}}",
+    "markAllRead": "全部标为已读",
+    "types": {
+      "low_balance": "你的积分快用完了（剩余 {{balance}}）。请用 Pi 充值以继续使用。",
+      "monthly_topup": "距离上次充值已过去一个月。当前余额：{{balance}} 积分。",
+      "category_paused": "{{count}} 个额外分类已暂停：本周积分不足。",
+      "match_request": "有人想就“{{title}}”与你联系。",
+      "match_accepted": "你的请求已被接受，聊天已开启。",
+      "match_needs_points": "你的请求已被接受，但需要积分才能打开聊天。请充值后再试。",
+      "matching_suspended": "你的账号物品匹配功能已暂停 {{days}} 天。",
+      "intent_approved": "你的帖子“{{title}}”现已发布。",
+      "intent_rejected": "你的帖子“{{title}}”未通过审核。"
+    }
+  },
+  "privacy": {
+    "title": "LifeLamp 对我的了解",
+    "intro": "LifeLamp 会根据你的聊天内容记录主题，为你挑选课程。只有你能看到这个列表。你可以静音或删除任何内容。",
+    "autoTagging": "从我的聊天中学习",
+    "autoTaggingHelp": "关闭后，LifeLamp 将不会从你的聊天中记录新主题。",
+    "empty": "暂无记录。",
+    "signals": {
+      "weakness": "正在攻克",
+      "interest": "感兴趣",
+      "goal": "目标"
+    },
+    "strength": "已被提及 {{count}} 次",
+    "mute": "不追踪",
+    "unmute": "恢复追踪",
+    "muted": "未追踪",
+    "delete": "删除",
+    "chatRetention": "聊天消息将在 30 天后自动删除。",
+    "data": {
+      "title": "你的数据",
+      "export": "下载我的数据",
+      "exportBody": "获取 LifeLamp 存储的关于你的所有内容的 JSON 格式副本。",
+      "exportLimit": "每小时最多可下载数据 5 次。请稍后再试。",
+      "delete": "删除我的账号",
+      "deleteBody": "删除账号将移除你的个人资料、聊天记录、成长秘钥、提醒、人生规划和分类。未使用的积分将丢失。支付记录（用于记账）和安全所需的报告将被保留，但不含你的姓名。",
+      "deleteTitle": "确定要删除账号吗？",
+      "deleteWarning": "此操作无法撤销。你的积分无法退款或转移。",
+      "typeUsername": "输入你的 Pi 用户名（{{username}}）以确认",
+      "deleteConfirm": "永久删除"
+    }
+  },
+  "feed": {
+    "preparing": "正在为你准备新课程…",
+    "preparingBody": "LifeLamp 正在编写这一课，很快就会显示在这里。",
+    "limitReached": "今天就到这里啦。明天有新课程！",
+    "emptyTitle": "暂无课程",
+    "emptyBody": "添加生活类别或与 LifeLamp 聊天，为你量身定制的课程就会在这里显示。",
+    "addCategories": "选择类别",
+    "starterTitle": "在等待时，先从这些开始",
+    "lesson": "第 {{n}} 课",
+    "translated": "机器翻译",
+    "quizTitle": "快速测验",
+    "check": "检查",
+    "correct": "回答正确！",
+    "wrong": "不太对哦。",
+    "score": "你答对了 {{total}} 道中的 {{score}} 道",
+    "actionDone": "我完成了",
+    "actionCompleted": "完成。干得漂亮！",
+    "pointsEarned": "+{{count}} 成长值",
+    "helpful": "有帮助",
+    "notHelpful": "没帮助",
+    "report": "报告错误",
+    "reportTitle": "报告本课中的错误",
+    "reportReason": "哪里有问题？",
+    "reasons": {
+      "wrong_information": "信息错误或过时",
+      "other": "其他问题"
+    },
+    "reportDetails": "详细说明（可选）",
+    "reportSend": "发送报告",
+    "reportThanks": "谢谢你。我们的团队会核查这节课。",
+    "feedbackThanks": "感谢你的反馈"
+  },
+  "admin": {
+    "title": "管理",
+    "noAccess": "你没有权限访问此页面。",
+    "tabs": {
+      "draft": "审核队列",
+      "reported": "已被举报",
+      "approved": "已通过",
+      "rejected": "已拒绝",
+      "pregen": "预生成",
+      "intents": "帖子"
+    },
+    "filterLanguage": "语言",
+    "all": "全部",
+    "empty": "这里什么也没有。",
+    "sensitive": "敏感",
+    "reports": "{{count}} 个举报",
+    "approve": "通过",
+    "reject": "拒绝",
+    "edit": "编辑",
+    "save": "保存更改",
+    "approveSelected": "通过所选 ({{count}})",
+    "bulkNote": "敏感领域（健康、心理健康、法律、安全、金融）必须逐一审核。",
+    "fields": {
+      "title": "标题",
+      "summary": "摘要",
+      "body_md": "正文",
+      "theory_name": "理论",
+      "action_step": "行动步骤"
+    },
+    "sources": "来源",
+    "quiz": "测验",
+    "meta": "主题 {{topic}} · 年龄段 {{band}} · {{country}} · {{language}} · 第 {{lesson}} 课",
+    "page": "第 {{page}} 页，共 {{pages}} 页",
+    "prev": "上一页",
+    "next": "下一页",
+    "pregen": {
+      "intro": "提前生成课程草稿，让用户无需等待且无 AI 成本即可获取卡片。特定国家/地区的主题将被跳过。",
+      "category": "类别",
+      "bands": "年龄段",
+      "allBands": "所有年龄段",
+      "language": "语言",
+      "lesson": "课号",
+      "max": "最大文章数",
+      "preview": "预览费用",
+      "start": "开始",
+      "planned": "{{count}} 篇：{{gen}} 篇新文章，{{tr}} 篇翻译",
+      "cost": "预估费用：${{usd}}",
+      "noPricing": "预估费用：未知（请在 ai_model_pricing 中添加模型价格）",
+      "started": "已开始。草稿将显示在审核队列中。",
+      "running": "正在运行中…",
+      "nothing": "所选内容已全部存在。"
+    },
+    "intents": {
+      "empty": "没有等待审核的帖子。",
+      "reasons": "标记"
+    }
+  },
+  "wallet": {
+    "topUpTitle": "使用 Pi 充值",
+    "choosePackage": "选择套餐",
+    "piAmount": "{{amount}} π",
+    "pointsValue": "{{count}} 积分",
+    "bonus": "+{{count}} 奖励积分",
+    "payWithPi": "支付 {{amount}} π",
+    "devTopUp": "模拟充值（仅限开发）",
+    "paying": "等待 Pi…",
+    "memo": "LifeLamp 钱包充值：{{points}} 积分",
+    "policy": "积分为 LifeLamp 应用内额度。仅限 LifeLamp 内部使用，不可转让给其他用户，不可提现或兑换回 Pi，且概不退款。",
+    "openInPi": "请在 Pi Browser 中打开 LifeLamp 进行充值。",
+    "neededNote": "您还需要 {{count}} 积分。",
+    "successTitle": "已添加 {{points}} 积分！",
+    "newBalance": "当前余额：{{balance}} 积分",
+    "error": {
+      "cancelled": "支付已取消，未扣除任何费用。",
+      "failed": "支付未能完成。如果已扣除 Pi，您的积分将在几分钟内自动到账。",
+      "blocked": "该账户目前无法充值。"
+    },
+    "balance": "积分余额",
+    "weeksLeft": "按目前使用频率，约可使用 {{count}} 周",
+    "weeksLeftUnknown": "您尚未消费积分",
+    "lowBalance": "您的余额不足。充值以在免费消息用尽后继续聊天。",
+    "monthlyHint": "提示：通常每月充值一次即可。",
+    "thisWeek": "本周免费额度",
+    "meters": {
+      "chat": "聊天消息",
+      "voice": "语音转写",
+      "goods": "商品搜索",
+      "match": "匹配聊天"
+    },
+    "afterFree": "免费额度用完后，每条聊天消息消耗 {{chat}} 积分。动态课程始终免费。",
+    "categoriesTitle": "额外分类",
+    "paidCategories": "已激活 {{active}} 个，已暂停 {{paused}} 个",
+    "upcomingCharge": "下次扣费：{{date}} 扣除 {{points}} 积分",
+    "noUpcomingCharge": "无每周扣费。您的所有分类均免费。",
+    "tabs": {
+      "points": "积分历史",
+      "payments": "Pi 支付记录"
+    },
+    "noHistory": "暂无积分记录。",
+    "noPayments": "暂无 Pi 支付记录。",
+    "loadMore": "加载更多",
+    "balanceAfter": "余额 {{count}}",
+    "viewTx": "查看交易",
+    "reasons": {
+      "topup": "使用 Pi 充值",
+      "chat_message": "聊天消息",
+      "voice_transcription": "语音转写",
+      "extra_category_week": "额外分类（周）",
+      "match_chat_open": "开启匹配聊天",
+      "goods_search": "商品搜索",
+      "where_to_find": "“哪里可以买到”指南",
+      "admin_adjust": "LifeLamp 调整",
+      "reversal": "退款"
+    },
+    "status": {
+      "created": "已开始",
+      "approved": "等待中",
+      "completed": "已完成",
+      "cancelled": "已取消",
+      "failed": "失败"
+    }
+  },
+  "plan": {
+    "subtitle": "六大维度展现你的生命故事：你已完成的事、当下的专注以及未来的步骤。",
+    "dimensionsTitle": "你的成长",
+    "level": "等级 {{level}}",
+    "nextLevel": "下一步：{{name}} —",
+    "maxLevel": "已达到最高等级。继续加油！",
+    "criteria": {
+      "lessons_completed": "课程 {{done}}/{{need}}",
+      "actions_done": "行动 {{done}}/{{need}}",
+      "reflections": "反思 {{done}}/{{need}}"
+    },
+    "filter": "按维度筛选",
+    "all": "全部",
+    "viewChart": "流程图",
+    "viewList": "列表",
+    "columns": {
+      "done": "已完成",
+      "now": "当前",
+      "next": "下一步",
+      "horizon": "长远"
+    },
+    "status": {
+      "completed": "已完成",
+      "active": "当前专注",
+      "upcoming": "即将到来",
+      "skipped": "暂且跳过",
+      "horizon": "未来远景"
+    },
+    "tapHint": "点击步骤查看详情并标记进度。",
+    "linkedLessons": "相关课程",
+    "lessonDone": "课程已完成",
+    "forYou": "为你推荐",
+    "personalizeHint": "让此步骤适应你的生活状况（消耗 1 条聊天消息）。",
+    "personalize": "定制我的步骤",
+    "personalizeError": "暂时无法定制此步骤。请稍后再试。",
+    "actions": {
+      "markDone": "标记为完成",
+      "start": "现在专注",
+      "skip": "暂且跳过",
+      "reopen": "重新打开"
+    },
+    "noTemplate": "你的计划尚未准备好",
+    "noTemplateBody": "你的计划是根据你的年龄段生成的，请检查你的个人资料。",
+    "checkProfile": "检查个人资料"
+  },
+  "reflection": {
+    "title": "每周反思",
+    "intro": "三个简短的问题，选答即可，一句话就够了。",
+    "q": {
+      "language": "这周什么时候你把事情解释得很清楚，或者真正倾听了别人？",
+      "thinking": "这周你认真思考并做出的一个决定是什么？",
+      "attitude": "这周你是如何应对困难时刻的？",
+      "knowledge": "这周你学到的一件新东西是什么？",
+      "skills": "这周你练习了什么或者有什么进步？",
+      "values": "这周什么时候你践行了诺言或帮助了别人？"
+    },
+    "privacy": "只有你能看到你的反思。请勿包含姓名、电话号码或地址。",
+    "submit": "保存反思",
+    "empty": "请至少回答一个问题。",
+    "thanks": "谢谢你的反思！+{{count}} 成长点",
+    "doneThisWeek": "你本周已经完成反思了。下周见！"
+  },
+  "match": {
+    "subtitle": "赠送你不再需要的东西，寻找你需要的东西，或提供免费帮助：仅限国内。",
+    "footer": "仅限赠品和免费帮助。这里不出售、不涉及金钱且不使用 Pi。",
+    "tabs": {
+      "posts": "我的发布",
+      "new": "发布新内容",
+      "requests": "请求",
+      "chats": "聊天"
+    },
+    "kind": {
+      "need": "我需要",
+      "offer": "我能提供"
+    },
+    "type": {
+      "item": "物品",
+      "help": "帮助 / 技能"
+    },
+    "categories": {
+      "books": "书籍",
+      "clothing": "服装与鞋帽",
+      "furniture": "家具",
+      "electronics": "电子产品",
+      "school_supplies": "学习用品",
+      "kitchen": "厨房用品",
+      "toys": "玩具与游戏",
+      "tools": "工具",
+      "sports": "运动器材",
+      "other": "其他",
+      "help_repair": "维修",
+      "help_tutoring": "家教（成人）",
+      "help_moving": "搬家协助",
+      "help_computer": "电脑协助",
+      "help_language": "语言练习"
+    },
+    "prohibited": {
+      "weapons": "武器",
+      "drugs": "毒品",
+      "medicines": "药品",
+      "alcohol_tobacco": "烟酒",
+      "adult": "成人内容",
+      "live_animals": "活体动物与动物制品",
+      "counterfeit": "假冒伪劣商品",
+      "stolen": "失窃或可疑物品",
+      "financial": "金钱、Pi与金融相关物品",
+      "identity_documents": "身份证件",
+      "hazardous": "危险品",
+      "unsafe_products": "召回或不安全产品",
+      "food": "食品",
+      "risky_services": "高风险或非法服务",
+      "hate_extremism": "仇恨与极端主义",
+      "surveillance": "监控与间谍软件",
+      "restricted_property": "政府或受限财产",
+      "data_electronics": "未恢复出厂设置的设备"
+    },
+    "moderation": {
+      "pending": "审核中",
+      "approved": "已发布",
+      "needs_review": "等待审核",
+      "rejected": "未通过"
+    },
+    "intentStatus": {
+      "open": "进行中",
+      "matched": "已匹配",
+      "completed": "已完成",
+      "expired": "已过期",
+      "withdrawn": "已撤回"
+    },
+    "requestStatus": {
+      "pending": "请求已发送",
+      "accepted": "已连接",
+      "declined": "已拒绝",
+      "cancelled": "已取消"
+    },
+    "result": {
+      "approved": "你的发布已上线！",
+      "needs_review": "谢谢！版主将在发布前检查你的内容。",
+      "rejected": "此内容无法在 LifeLamp 上分享。",
+      "prohibited": "它属于违禁类别：{{categories}}。",
+      "contactMasked": "我们已隐藏联系方式（电话、邮箱、链接）。如需分享，请在聊天中进行。"
+    },
+    "form": {
+      "kind": "你需要什么还是提供什么？",
+      "type": "类型",
+      "category": "类别",
+      "title": "标题",
+      "titlePlaceholder": {
+        "need": "例如：十年级数学课本",
+        "offer": "例如：赠送儿童自行车"
+      },
+      "description": "描述",
+      "addPhoto": "添加照片",
+      "photoPreview": "照片预览",
+      "removePhoto": "移除照片",
+      "photoRules": "仅限物品照片：不得有人脸、证件或截图。位置数据将被移除。",
+      "photoError": "无法读取此照片，请换一张试试。",
+      "rules": "仅限免费赠送和互助。禁止留电话、邮箱或链接。严禁武器、药品、酒类、动物、证件及其他违禁品。所有发布都会经过审核。",
+      "checking": "正在检查您的发布…",
+      "submit": "发布",
+      "another": "发布另一条",
+      "seeMatches": "查看匹配"
+    },
+    "where": {
+      "hint": "不知道去哪找？获取针对您所在国家的通用建议。",
+      "button": "在哪里可以找到这个？",
+      "error": "暂时无法获取建议，请重试。"
+    },
+    "list": {
+      "searchCost": "您本周的免费搜索次数已用完。搜索需要消耗积分。",
+      "none": "暂无匹配",
+      "noneBody": "您的发布将保留30天，请稍后再来看看。",
+      "reputation": "信誉 {{score}}",
+      "nearYou": "离您最近",
+      "request": "发送请求",
+      "costNote": "搜索将优先使用您每周的免费额度。若对方接受，开启聊天将消耗您的免费聊天次数或积分。"
+    },
+    "posts": {
+      "empty": "暂无发布",
+      "emptyBody": "发布您需要的物品或您能提供的帮助。",
+      "findMatches": "寻找匹配",
+      "hideMatches": "隐藏匹配",
+      "withdraw": "撤回",
+      "withdrawConfirm": "确定撤回此发布吗？撤回后将不再显示。"
+    },
+    "requests": {
+      "incoming": "收到的请求",
+      "outgoing": "发出的请求",
+      "pair": "求：{{need}} · 提供：{{offer}}",
+      "accept": "接受并打开聊天",
+      "decline": "拒绝",
+      "noneIncoming": "暂无新请求。",
+      "noneOutgoing": "暂无待处理请求。",
+      "acceptNote": "双方同意后才会开启聊天。您可随时进行拉黑或举报。"
+    },
+    "chats": {
+      "empty": "暂无聊天",
+      "emptyBody": "请求被接受后将开启聊天。"
+    },
+    "room": {
+      "status": {
+        "open": "进行中",
+        "completed": "已完成",
+        "closed": "已关闭",
+        "frozen": "审核中"
+      },
+      "safetyTitle": "注意安全",
+      "tips": {
+        "publicPlace": "请选择白天人多的公共场所见面。",
+        "bringSomeone": "条件允许的话，请带上朋友或家人一同前往。",
+        "noMoney": "切勿转账或支付Pi。这里的所有的东西都是免费的。",
+        "noSecrets": "切勿透露密码、PIN码或您的钱包助记词。"
+      },
+      "noMessages": "打个招呼，并商量好如何交接物品吧。",
+      "contactWarning": "分享联系方式由您自行决定。注意安全：请在公共场所见面。",
+      "placeholder": "发条消息…",
+      "closedNote": {
+        "completed": "此次交流已完成。",
+        "closed": "该聊天已关闭。",
+        "frozen": "由于举报正在处理，此聊天已暂停。"
+      },
+      "complete": "标记为完成",
+      "completeConfirm": "确定将此次交流标记为完成吗？",
+      "close": "关闭聊天",
+      "closeConfirm": "确定关闭此聊天吗？您的发布将重新开启。",
+      "reportUser": "举报",
+      "block": "拉黑",
+      "blockConfirm": "确定拉黑此人吗？您与对方的聊天将会关闭。",
+      "blocked": "已拉黑",
+      "feedbackTitle": "体验如何？",
+      "good": "很好",
+      "bad": "不好",
+      "tags": {
+        "on_time": "按时",
+        "as_described": "与描述相符",
+        "friendly": "友好",
+        "no_show": "未露面",
+        "rude": "粗鲁",
+        "unsafe": "感到不安全"
+      },
+      "skipTag": "直接发送",
+      "feedbackThanks": "感谢您的反馈。"
+    },
+    "report": {
+      "title": {
+        "user": "举报此人",
+        "intent": "举报此动态",
+        "match_message": "举报此消息"
+      },
+      "reason": "原因",
+      "reasons": {
+        "scam": "诈骗或索要钱财",
+        "harassment": "骚扰",
+        "prohibited_item": "违禁物品",
+        "sexual_content": "色情内容",
+        "possible_minor": "可能未满 18 岁",
+        "violence": "暴力或威胁",
+        "spam": "垃圾信息",
+        "other": "其他"
+      },
+      "freezeNote": "在管理员审核期间，聊天将暂时冻结。",
+      "action": "举报"
     }
   }
 }

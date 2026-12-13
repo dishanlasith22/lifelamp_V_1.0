@@ -7,6 +7,9 @@ export const MIN_CONFIDENCE = 0.7;
 
 const TTL = 5 * 60_000;
 let cache = { value: null, expires: 0 };
+export const clearTaxonomyCache = () => {
+  cache = { value: null, expires: 0 };
+};
 
 /** Active taxonomy: topics by key, alias → key, keys grouped by feed type (for the prompt). */
 export async function getTaxonomy() {

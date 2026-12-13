@@ -1,0 +1,131 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import AdminApp from '../admin/AdminApp.jsx';
+import { toCsv } from '../admin/ui.jsx';
+import { renderWithProviders, mockFetch } from './renderApp.jsx';
+
+const session = (role) => ({
+  user: { id: 'u1', piUsername: 'boss', role, status: 'active' },
+  onboardingRequired: false,
+  wallet: { balance: 0 },
+});
+const overview = {
+  users: { total: 120, new_1d: 2, new_7d: 10, new_30d: 40, active_1d: 30, active_7d: 70, active_30d: 100 },
+  by_country: [{ key: 'LK', count: 90 }],
+  by_language: [{ key: 'si', count: 60 }],
+  by_age_band: [],
+  by_situation: [],
+  top_categories: [{ key: 'health', labels: { en: 'Health' }, count: 33 }],
+  pi_received: { d1: 1, d7: 5, d30: 20 },
+  points: { issued_7d: 500, issued_30d: 2000, spent_7d: 300, spent_30d: 1500, outstanding: 800 },
+  ai: {
+    calls_1d: 50,
+    calls_7d: 300,
+    calls_30d: 1200,
+    tokens_1d: 1,
+    tokens_30d: 99999,
+    cost_1d: 0.01,
+    cost_7d: 0.1,
+    cost_30d: 0.5,
+    failures_7d: 0,
+  },
+  ai_by_purpose: [{ key: 'chat', calls: 1000, cost: 0.4 }],
+  ai_by_role: [{ key: 'teacher', calls: 400 }],
+  ai_daily: [
+    { day: '2026-12-01', calls: 40 },
+    { day: '2026-12-02', calls: 60 },
+  ],
+  feed: { deliveries_30d: 1000, generations_30d: 50, approved_articles: 80 },
+  queues: {
+    draft_articles: 3,
+    article_reports: 0,
+    open_reports: 2,
+    intents_review: 1,
+    frozen_rooms: 0,
+    age_review: 1,
+  },
+  payments: { failed_7d: 0, cancelled_7d: 1, stuck: 0 },
+  ai_kill_switch: true,
+};
+
+describe('Admin console', () => {
+  beforeEach(() => localStorage.setItem('ll_token', 'test-token'));
+
+  it('shows the overview with nav, kill-switch warning, queues and a chart with a table view', async () => {
+    mockFetch({ '/admin/overview': overview, '/me': session('admin') });
+    renderWithProviders(<AdminApp />, { path: '/admin/overview', routePath: '/admin/*' });
+    expect(await screen.findByText(/kill switch is ON/i)).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Admin sections' });
+    expect(within(nav).getByRole('link', { name: /Points & pricing/ })).toBeInTheDocument();
+    expect(screen.getByText('120')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /: 60$/ }).length).toBe(1); // one hit target per bar
+    await userEvent.click(screen.getAllByRole('button', { name: 'Show as table' })[0]);
+    expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+
+  it('moderators only see review sections; users are refused', async () => {
+    mockFetch({ '/me': session('moderator'), '/admin/reports': { rows: [], total: 0, page: 1 } });
+    renderWithProviders(<AdminApp />, { path: '/admin/overview', routePath: '/admin/*' });
+    const nav = await screen.findByRole('navigation', { name: 'Admin sections' });
+    const links = within(nav)
+      .getAllByRole('link')
+      .map((a) => a.textContent.trim());
+    expect(links).toEqual(['Article review', 'Moderation']);
+  });
+
+  it('refuses non-staff', async () => {
+    mockFetch({ '/me': session('user') });
+    renderWithProviders(<AdminApp />, { path: '/admin/overview', routePath: '/admin/*' });
+    expect(await screen.findByText('403')).toBeInTheDocument();
+  });
+
+  it('generic editor lists rows and sends only filled fields on create', async () => {
+    const meta = {
+      name: 'helplines',
+      pk: ['id'],
+      canEdit: true,
+      canCreate: true,
+      remove: 'hard',
+      search: true,
+      history: false,
+      fields: [
+        { name: 'country', type: 'text', required: true, list: true, filter: true },
+        { name: 'category', type: 'enum', options: ['general_crisis', 'police'], required: true, list: true },
+        { name: 'name', type: 'text', required: true, list: true },
+        { name: 'phone', type: 'text', list: true },
+      ],
+    };
+    const fetch = mockFetch({
+      '/admin/r/helplines': (_u, init) =>
+        init?.method === 'POST'
+          ? { __status: 201, body: { _id: 'h2' } }
+          : {
+              meta,
+              rows: [
+                { _id: 'h1', id: 'h1', country: 'LK', category: 'police', name: 'Police', phone: '119' },
+              ],
+              total: 1,
+              page: 1,
+              pageSize: 25,
+            },
+      '/admin/r/countries': { meta, rows: [], total: 0 },
+      '/me': session('admin'),
+    });
+    renderWithProviders(<AdminApp />, { path: '/admin/helplines', routePath: '/admin/*' });
+    expect(await screen.findByText('Police')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Add/ }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText(/Country/), 'LK');
+    await userEvent.selectOptions(within(dialog).getByLabelText(/Category/), 'general_crisis');
+    await userEvent.type(within(dialog).getByLabelText(/^Name/), 'CCCline');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(fetch.mock.calls.some(([, i]) => i?.method === 'POST')).toBe(true));
+    const [, init] = fetch.mock.calls.find(([, i]) => i?.method === 'POST');
+    expect(JSON.parse(init.body)).toEqual({ country: 'LK', category: 'general_crisis', name: 'CCCline' });
+  });
+
+  it('CSV export quotes cells and neutralises formulas', () => {
+    const csv = toCsv([{ a: '=HYPERLINK("x")', b: 'he said "hi"' }], ['a', 'b']);
+    expect(csv).toBe('"a","b"\r\n"\'=HYPERLINK(""x"")","he said ""hi"""');
+  });
+});

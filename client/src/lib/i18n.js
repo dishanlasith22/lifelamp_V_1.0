@@ -14,7 +14,9 @@ const loaders = Object.fromEntries(
 const lazyBackend = {
   type: 'backend',
   init() {},
-  read(language, _namespace, callback) {
+  read(language, namespace, callback) {
+    // Only the app's own strings live in these files (the admin console has its own English namespace).
+    if (namespace !== 'translation') return callback(null, {});
     const load = loaders[language];
     if (!load) return callback(null, {});
     load().then(

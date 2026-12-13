@@ -7,7 +7,7 @@ import { AuthProvider } from '../lib/auth.jsx';
 import { TopUpProvider } from '../lib/topup.jsx';
 
 /** Render a page with all providers. `routes` lets tests assert on navigation targets. */
-export function renderWithProviders(ui, { path = '/', routes = {} } = {}) {
+export function renderWithProviders(ui, { path = '/', routePath, routes = {} } = {}) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -16,7 +16,7 @@ export function renderWithProviders(ui, { path = '/', routes = {} } = {}) {
           <AuthProvider>
             <TopUpProvider>
               <Routes>
-                <Route path={path.split('?')[0]} element={ui} />
+                <Route path={routePath ?? path.split('?')[0]} element={ui} />
                 {Object.entries(routes).map(([p, el]) => (
                   <Route key={p} path={p} element={el} />
                 ))}

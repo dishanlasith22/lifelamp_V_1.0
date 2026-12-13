@@ -3,6 +3,9 @@ import { unwrap } from '../utils/errors.js';
 
 const TTL_MS = 60_000;
 let cache = { value: null, expires: 0 };
+export const clearSettingsCache = () => {
+  cache = { value: null, expires: 0 };
+};
 
 /** All app_settings as a plain object (cached 1 min). */
 export async function getSettings() {

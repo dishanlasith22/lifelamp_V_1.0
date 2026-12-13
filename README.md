@@ -8,17 +8,17 @@ TanStack Query · react-i18next) · `supabase/` (SQL migrations + seeds).
 
 ## Build status
 
-| Milestone | Status |
-|---|---|
-| M0 Scaffold, schema, seeds | ✅ done |
-| M1 Landing, Pi auth, onboarding, categories | ✅ done |
-| M2 Companion chat, reminders, privacy screen | ✅ done |
+| Milestone                                       | Status  |
+| ----------------------------------------------- | ------- |
+| M0 Scaffold, schema, seeds                      | ✅ done |
+| M1 Landing, Pi auth, onboarding, categories     | ✅ done |
+| M2 Companion chat, reminders, privacy screen    | ✅ done |
 | M3 Knowledge feed, review queue, pre-generation | ✅ done |
-| M4 Pi payments & points wallet, weekly billing | ✅ done |
-| M5 Life flowchart & weekly reflection | ✅ done |
-| M6 Goods & help matching | ✅ done |
-| M7 Admin panel & hardening | next |
-| M8 Deploy | not started |
+| M4 Pi payments & points wallet, weekly billing  | ✅ done |
+| M5 Life flowchart & weekly reflection           | ✅ done |
+| M6 Goods & help matching                        | ✅ done |
+| M7 Admin panel & hardening                      | ✅      |
+| M8 Deploy                                       | next    |
 
 ## Setup
 
@@ -37,6 +37,7 @@ TanStack Query · react-i18next) · `supabase/` (SQL migrations + seeds).
 4. **Run**: `npm run dev` → API on http://localhost:8080, app on http://localhost:5173
 
 ### Signing in during development
+
 Pi sign-in works only inside the Pi Browser (or the Pi sandbox). With `NODE_ENV=development` and
 `PI_SANDBOX=true` (server) and `VITE_PI_SANDBOX=true` (client), the landing page shows a **Developer sign-in**
 panel that uses a mock Pi user via `POST /api/auth/dev`. That route and panel do not exist in production builds.
@@ -45,17 +46,20 @@ To make yourself super admin, put your `pi_uid` in `ADMIN_PI_UIDS` (dev users ha
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | server + client with reload |
-| `npm test` | server (API + SQL on in-memory Postgres via PGlite) and client tests |
-| `npm run lint` | ESLint |
-| `npm run db:bundle` | bundle migrations + seeds into `supabase/dist/setup.sql` |
-| `npm run i18n:check -w client` | translation coverage + placeholder check |
-| `npm run i18n:translate -w client` | machine-translate missing UI strings with Gemini (uses `server/.env`) |
-| `node scripts/generateCountriesSeed.mjs` | regenerate the all-countries seed |
+| Command                                  | What it does                                                                        |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| `npm run dev`                            | server + client with reload                                                         |
+| `npm test`                               | server (API + SQL on in-memory Postgres via PGlite) and client tests                |
+| `npm run lint`                           | ESLint                                                                              |
+| `npm run db:bundle`                      | bundle migrations + seeds into `supabase/dist/setup.sql`                            |
+| `npm run i18n:check -w client`           | translation coverage + placeholder check                                            |
+| `npm run i18n:translate -w client`       | machine-translate missing UI strings (uses the server Gemini key; never overwrites) |
+| `npm run db:explain -w server`           | query plan check on bulk test data (no real database)                               |
+| `npm run i18n:translate -w client`       | machine-translate missing UI strings with Gemini (uses `server/.env`)               |
+| `node scripts/generateCountriesSeed.mjs` | regenerate the all-countries seed                                                   |
 
 ## Before launch (from CLAUDE.md)
+
 - Verify every helpline number (`helplines.verified_at` is null for all seeded rows).
 - Native-speaker review of `si`/`ta` UI strings; run `i18n:translate` for the other 17 languages.
 - Confirm the `pi://` deep link used in the "Open in Pi Browser" panel against current Pi docs.

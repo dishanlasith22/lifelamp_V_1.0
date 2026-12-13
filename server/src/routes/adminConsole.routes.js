@@ -1,0 +1,185 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { ah } from '../utils/asyncHandler.js';
+import { requireRole } from '../middleware/requireAdmin.js';
+import { adminWriteLimiter } from '../middleware/rateLimit.js';
+import * as a from '../services/admin/adminService.js';
+import {
+  createRow,
+  listMeta,
+  listRows,
+  refOptions,
+  removeRow,
+  rowHistory,
+  updateRow,
+} from '../services/admin/crudService.js';
+import { listSettings, updateSetting } from '../services/admin/settingsAdmin.js';
+
+// Super admin console (Section 13). Roles are checked here on the server for every route
+// (moderator: review queues & reports; admin: content, users, settings; super_admin: pricing, roles,
+// points, kill switch). Every change is written to audit_log.
+const router = Router();
+const mod = requireRole('moderator');
+const admin = requireRole('admin');
+const sup = requireRole('super_admin');
+const uuid = z.string().uuid();
+const actor = (req) => ({ id: req.user.id, role: req.user.role });
+
+// Extra cap on admin writes (a leaked staff token cannot mass-edit quickly).
+router.use('/admin', (req, res, next) => (req.method === 'GET' ? next() : adminWriteLimiter(req, res, next)));
+
+// Dashboard & AI usage
+router.get(
+  '/admin/overview',
+  admin,
+  ah(async (_req, res) => res.json(await a.overview())),
+);
+router.get(
+  '/admin/ai-usage/top',
+  admin,
+  ah(async (req, res) => res.json(await a.aiTop(req.query))),
+);
+router.get(
+  '/admin/ai-usage',
+  admin,
+  ah(async (req, res) => res.json(await a.userAiUsage(uuid.parse(req.query.userId), req.query))),
+);
+router.get(
+  '/admin/ai/models',
+  admin,
+  ah(async (_req, res) => res.json(await a.aiModels())),
+);
+
+// Users
+router.get(
+  '/admin/users',
+  admin,
+  ah(async (req, res) => res.json(await a.listUsers(req.query))),
+);
+router.get(
+  '/admin/users/:id',
+  admin,
+  ah(async (req, res) => res.json(await a.userDetail(uuid.parse(req.params.id)))),
+);
+router.patch(
+  '/admin/users/:id/status',
+  admin,
+  ah(async (req, res) => res.json(await a.setUserStatus(actor(req), uuid.parse(req.params.id), req.body))),
+);
+router.patch(
+  '/admin/users/:id/ai',
+  admin,
+  ah(async (req, res) => res.json(await a.setUserAi(actor(req), uuid.parse(req.params.id), req.body))),
+);
+router.post(
+  '/admin/users/:id/unsuspend-matching',
+  admin,
+  ah(async (req, res) => res.json(await a.clearMatchingSuspension(actor(req), uuid.parse(req.params.id)))),
+);
+router.patch(
+  '/admin/users/:id/role',
+  sup,
+  ah(async (req, res) => res.json(await a.setUserRole(actor(req), uuid.parse(req.params.id), req.body))),
+);
+router.post(
+  '/admin/users/:id/points',
+  sup,
+  ah(async (req, res) => res.json(await a.adjustPoints(actor(req), uuid.parse(req.params.id), req.body))),
+);
+
+// Payments
+router.get(
+  '/admin/payments',
+  admin,
+  ah(async (req, res) => res.json(await a.listPayments(req.query))),
+);
+router.post(
+  '/admin/payments/:id/recheck',
+  admin,
+  ah(async (req, res) => res.json(await a.recheck(actor(req), req.params.id))),
+);
+
+// Reports
+router.get(
+  '/admin/reports',
+  mod,
+  ah(async (req, res) => res.json(await a.listReports(req.query))),
+);
+router.get(
+  '/admin/reports/:id',
+  mod,
+  ah(async (req, res) => res.json(await a.reportDetail(uuid.parse(req.params.id)))),
+);
+router.post(
+  '/admin/reports/:id/resolve',
+  mod,
+  ah(async (req, res) => res.json(await a.resolveReport(actor(req), uuid.parse(req.params.id), req.body))),
+);
+
+// Audit log, coverage, age band tools
+router.get(
+  '/admin/audit',
+  admin,
+  ah(async (req, res) => res.json(await a.listAudit(req.query))),
+);
+router.get(
+  '/admin/coverage',
+  admin,
+  ah(async (req, res) => res.json(await a.coverage(req.query.language))),
+);
+router.post(
+  '/admin/age-groups/copy-articles',
+  admin,
+  ah(async (req, res) => res.json(await a.copyBandArticles(actor(req), req.body))),
+);
+
+// Settings (per-key role check inside)
+router.get(
+  '/admin/settings',
+  admin,
+  ah(async (req, res) => res.json(await listSettings(req.user.role))),
+);
+router.put(
+  '/admin/settings/:key',
+  admin,
+  ah(async (req, res) => res.json(await updateSetting(actor(req), req.params.key, req.body?.value))),
+);
+
+// Generic editors for lookup tables (per-resource role check inside)
+router.get(
+  '/admin/resources',
+  mod,
+  ah(async (req, res) => res.json({ resources: listMeta(req.user.role) })),
+);
+router.get(
+  '/admin/options/:ref',
+  mod,
+  ah(async (req, res) => res.json({ options: await refOptions(req.user.role, req.params.ref) })),
+);
+router.get(
+  '/admin/r/:name',
+  mod,
+  ah(async (req, res) => res.json(await listRows(req.user.role, req.params.name, req.query))),
+);
+router.post(
+  '/admin/r/:name',
+  mod,
+  ah(async (req, res) => res.status(201).json(await createRow(actor(req), req.params.name, req.body))),
+);
+router.patch(
+  '/admin/r/:name/:id',
+  mod,
+  ah(async (req, res) => res.json(await updateRow(actor(req), req.params.name, req.params.id, req.body))),
+);
+router.delete(
+  '/admin/r/:name/:id',
+  mod,
+  ah(async (req, res) => res.json(await removeRow(actor(req), req.params.name, req.params.id))),
+);
+router.get(
+  '/admin/r/:name/:id/history',
+  mod,
+  ah(async (req, res) => res.json(await rowHistory(req.user.role, req.params.name, req.params.id))),
+);
+
+export default router;

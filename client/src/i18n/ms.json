@@ -11,20 +11,55 @@
     "wallet": "Dompet",
     "reminders": "Peringatan",
     "categories": "Kategori saya",
-    "signOut": "Log keluar"
+    "signOut": "Log keluar",
+    "chat": "Chat dengan LifeLamp",
+    "find": "Cari sesuatu",
+    "profile": "Profil",
+    "privacy": "Apa yang LifeLamp tahu",
+    "admin": "Admin",
+    "menu": "Menu",
+    "notifications": "Pemberitahuan",
+    "search": "Cari",
+    "searchPlaceholder": "Cari pelajaran",
+    "mainNav": "Navigasi utama",
+    "points": "{{count}} mata"
   },
   "landing": {
     "heroTitle": "Pemandu AI peribadi untuk hidup anda",
     "signIn": "Log masuk dengan Pi",
     "privacyNote": "Tiada e-mel, tiada nombor telefon. Log masuk dengan akaun Pi sahaja.",
     "rolesTitle": "Satu teman, enam peranan",
-    "feedTitle": "Hari ini di LifeLamp"
+    "feedTitle": "Hari ini di LifeLamp",
+    "heroSubtitle": "Pengetahuan, peringatan, kesihatan, kerjaya dan nilai: pelajaran ringkas yang dibuat untuk anda dan diasaskan pada teori sebenar.",
+    "feedSubtitle": "Pelajaran disokong teori. Bukan pendapat atau pandangan kontroversi.",
+    "feedEmpty": "Pelajaran baharu sedang disediakan. Semak semula nanti.",
+    "gateTitle": "Dapatkan pelajaran khas untuk anda",
+    "gateBody": "Log masuk dengan Pi untuk mendapatkan pelajaran untuk usia, situasi hidup dan matlamat anda, berserta teman yang mengingati perkara penting buat anda.",
+    "howTitle": "Cara LifeLamp berfungsi",
+    "how1Title": "Chat",
+    "how1Body": "Bincangkan apa yang bermain di fikiran anda, dalam bahasa anda sendiri.",
+    "how2Title": "Belajar",
+    "how2Body": "Dapatkan pelajaran ringkas untuk perkara yang anda ingin tingkatkan.",
+    "how3Title": "Berkembang",
+    "how3Body": "Ambil tindakan kecil dan lihat pelan hidup anda berkembang."
   },
   "common": {
     "loading": "Memuatkan…",
     "retry": "Cuba lagi",
     "continue": "Teruskan",
-    "back": "Kembali"
+    "back": "Kembali",
+    "error": "Ada yang tidak kena.",
+    "networkError": "Tidak dapat menghubungi LifeLamp. Semak sambungan anda dan cuba lagi.",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "close": "Tutup",
+    "optional": "pilihan",
+    "readMore": "Baca lagi",
+    "showLess": "Tunjuk kurang",
+    "sources": "Teori & sumber",
+    "theory": "Teori",
+    "todayAction": "Tindakan kecil hari ini",
+    "backHome": "Kembali ke laman utama"
   },
   "language": {
     "label": "Bahasa"
@@ -32,30 +67,701 @@
   "onboarding": {
     "ageGate": {
       "title": "LifeLamp untuk orang dewasa",
-      "confirm": "Saya mengesahkan saya berumur 18 tahun atau lebih"
-    }
+      "confirm": "Saya mengesahkan saya berumur 18 tahun atau lebih",
+      "body": "LifeLamp adalah untuk golongan berumur 18 tahun ke atas.",
+      "decline": "Saya berumur di bawah 18 tahun",
+      "blockedTitle": "Maaf, LifeLamp khusus untuk dewasa sahaja",
+      "blockedBody": "LifeLamp direka untuk individu berumur 18 tahun ke atas, jadi kami tidak menyimpan sebarang butiran anda. Jika anda memerlukan bantuan, sila berhubung dengan orang dewasa yang dipercayai, guru atau talian bantuan tempatan."
+    },
+    "title": "Sediakan LifeLamp",
+    "step": "Langkah {{current}} daripada {{total}}",
+    "ageBand": {
+      "title": "Apakah kumpulan umur anda?",
+      "subtitle": "Kami hanya menggunakan kumpulan umur anda, bukan tarikh lahir anda.",
+      "repick": "Kumpulan umur kami telah berubah. Sila pilih semula."
+    },
+    "situation": {
+      "title": "Apakah yang paling menggambarkan kehidupan anda sekarang?",
+      "subtitle": "Anda boleh menukar ini pada bila-bila masa."
+    },
+    "field": {
+      "titleStudy": "Apakah bidang pengajian anda?",
+      "titleWork": "Apakah bidang pekerjaan anda?",
+      "subtitle": "Hanya bidang secara am. Kami tidak pernah meminta nama sekolah atau majikan anda.",
+      "skip": "Langkau ini"
+    },
+    "about": {
+      "title": "Sedikit tentang anda",
+      "gender": "Jantina",
+      "country": "Negara",
+      "countryPlaceholder": "Pilih negara anda",
+      "region": "Daerah atau bandar",
+      "regionNone": "Tidak mahu nyatakan",
+      "regionHint": "Hanya digunakan untuk mencari bantuan berdekatan nanti. Bukan lokasi tepat anda.",
+      "language": "Bahasa",
+      "genders": {
+        "male": "Lelaki",
+        "female": "Perempuan",
+        "other": "Lain-lain",
+        "prefer_not_to_say": "Tidak mahu nyatakan"
+      }
+    },
+    "terms": {
+      "title": "Privasi anda",
+      "p1": "Kami tidak pernah meminta nama, nombor telefon, e-mel atau alamat anda.",
+      "p2": "Sembang anda membantu memilih pelajaran untuk anda. Anda boleh melihat dan memadam apa yang LifeLamp pelajari pada bila-bila masa.",
+      "p3": "LifeLamp memberikan panduan am, bukan nasihat perubatan, undang-undang atau kewangan.",
+      "p4": "Mata yang anda beli dengan Pi adalah kredit aplikasi sahaja. Ia tidak boleh dikeluarkan atau dipindahkan.",
+      "accept": "Saya bersetuju dengan Terma dan Dasar privasi",
+      "readTerms": "Baca terma"
+    },
+    "finish": "Selesai",
+    "saving": "Menyimpan…",
+    "required": "Sila pilih satu pilihan untuk meneruskan."
   },
   "categories": {
-    "title": "Pilih kategori hidup anda"
+    "title": "Pilih kategori hidup anda",
+    "editTitle": "Kategori saya",
+    "subtitle": "Suapan anda mengambil pelajaran daripada kategori yang anda pilih.",
+    "counter": "{{used}} daripada {{limit}} kategori percuma digunakan",
+    "changesLeft": "{{count}} pertukaran tinggal bulan ini",
+    "recommended": "Disyorkan untuk anda",
+    "all": "Semak imbas semua",
+    "searchPlaceholder": "Cari kategori",
+    "add": "Tambah",
+    "added": "Telah ditambah",
+    "remove": "Buang",
+    "alwaysOn": "Sentiasa aktif · percuma",
+    "paused": "Dijeda",
+    "lessons": "{{count}} pelajaran",
+    "noResults": "Tiada kategori sepadan dengan carian anda.",
+    "limitTitle": "Semua slot percuma telah digunakan",
+    "changeLimit": "Anda telah mencapai had pertukaran bulan ini. Anda boleh menukar kategori semula nanti.",
+    "continueToFeed": "Teruskan ke suapan saya",
+    "pickAtLeastOne": "Pilih sekurang-kurangnya satu kategori untuk bermula.",
+    "addPaid": "Tambah dengan {{cost}} mata/minggu",
+    "paidSlot": "Slot berbayar",
+    "limitBody": "Semua slot percuma telah digunakan. Kategori tambahan berharga {{cost}} mata seminggu: dicaj sekarang untuk minggu ini, kemudian setiap Isnin."
   },
   "roles": {
     "friend": {
-      "name": "Kawan"
+      "name": "Kawan",
+      "desc": "Mendengar dan membantu anda mencari penyelesaian praktikal."
     },
     "assistant": {
-      "name": "Pembantu peribadi"
+      "name": "Pembantu peribadi",
+      "desc": "Mengingatkan anda tentang perkara yang mungkin anda lupa."
     },
     "teacher": {
-      "name": "Guru"
+      "name": "Guru",
+      "desc": "Mengenal pasti jurang anda dan menjelaskannya dengan mudah."
     },
     "parent": {
-      "name": "Ibu bapa"
+      "name": "Ibu bapa",
+      "desc": "Mengajar nilai, adab dan tanggungjawab."
     },
     "mentor": {
-      "name": "Mentor"
+      "name": "Mentor",
+      "desc": "Membantu anda melakukan kerja dengan baik dan mengembangkan kerjaya."
     },
     "doctor": {
-      "name": "Pemandu kesihatan"
+      "name": "Pemandu kesihatan",
+      "desc": "Panduan kesihatan am yang dipercayai. Bukan diagnosis."
+    }
+  },
+  "pi": {
+    "openTitle": "Buka LifeLamp dalam Pi Browser",
+    "openBody": "Log masuk Pi hanya berfungsi di dalam aplikasi Pi Browser. Buka pautan ini dalam Pi Browser, atau imbas kod dengan telefon anda.",
+    "openLink": "Buka dalam Pi Browser",
+    "copyLink": "Salin pautan",
+    "copied": "Disalin",
+    "getPiBrowser": "Tiada Pi Browser? Dapatkan dari gedung aplikasi anda.",
+    "signingIn": "Sedang log masuk…",
+    "signInFailed": "Log masuk Pi tidak lengkap. Sila cuba lagi.",
+    "devTitle": "Log masuk pembangun",
+    "devBody": "Mod pembangunan sahaja. Menggunakan pengguna Pi simulasi.",
+    "devUsername": "Nama pengguna ujian",
+    "devSignIn": "Log masuk sebagai pengguna ujian"
+  },
+  "footer": {
+    "about": "Tentang",
+    "privacy": "Privasi",
+    "terms": "Syarat",
+    "points": "Dasar mata",
+    "contact": "Hubungi",
+    "rights": "© {{year}} LifeLamp. Panduan pendidikan sahaja, bukan nasihat profesional."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Cerah",
+    "dark": "Gelap",
+    "system": "Sistem"
+  },
+  "home": {
+    "welcome": "Selamat datang, {{name}}",
+    "feedSoonTitle": "Suapan peribadi anda sedang disediakan",
+    "feedSoonBody": "Pelajaran untuk kategori anda akan muncul di sini. Sementara itu, mulakan dengan beberapa pelajaran ini.",
+    "yourCategories": "Kategori anda",
+    "editCategories": "Sunting",
+    "todayLessons": "Pelajaran hari ini",
+    "lessonCount": "{{count}} daripada {{limit}} hari ini"
+  },
+  "rail": {
+    "today": "Hari ini",
+    "noReminders": "Tiada peringatan untuk hari ini.",
+    "usage": "Minggu ini",
+    "usageSoon": "Meter penggunaan akan tiba bersama dompet.",
+    "recommended": "Kategori disyorkan",
+    "seeAll": "Lihat semua",
+    "todayEmpty": "Tiada yang perlu diselesaikan hari ini."
+  },
+  "info": {
+    "about": {
+      "title": "Mengenai LifeLamp",
+      "body": "LifeLamp ialah rakan pengetahuan pintar yang dibina dengan AI. Setiap pelajaran diasaskan pada teori, penyelidikan, undang-undang dan piawaian keselamatan yang mantap, serta dipilih khas untuk anda. Ia berfungsi dalam 20 bahasa dan di setiap negara, dan anda hanya log masuk menggunakan Pi Network."
+    },
+    "privacy": {
+      "title": "Privasi",
+      "body": "Kami hanya menyimpan perkara yang diperlukan: nama pengguna Pi anda, kumpulan umur (bukan tarikh lahir anda), situasi hidup dan bidang umum, jantina, negara, daerah pilihan, bahasa dan zon masa. Kami tidak pernah mengumpul nama, nombor telefon, e-mel, alamat atau lokasi tepat. Suara ditukar menjadi teks dan audio tidak pernah disimpan. Anda boleh melihat dan memadam perkara yang dipelajari LifeLamp tentang anda, mengeksport data anda atau memadam akaun anda."
+    },
+    "terms": {
+      "title": "Syarat",
+      "body": "LifeLamp adalah untuk orang dewasa berumur 18 tahun ke atas. Ia menawarkan panduan pendidikan am dan bukan doktor, peguam, ahli terapi atau penasihat kewangan. Sentiasa rujuk profesional yang berkelayakan untuk nasihat khusus. Jangan gunakan LifeLamp untuk berkongsi barangan dilarang atau kandungan berbahaya."
+    },
+    "points": {
+      "title": "Polisi mata",
+      "body": "Mata ialah kredit LifeLamp gelung tertutup yang dibeli dengan Pi. Ia hanya boleh dibelanjakan di dalam LifeLamp, tidak boleh dipindahkan antara pengguna, tidak boleh dikeluarkan atau ditukar kembali kepada Pi, dan tidak boleh dikembalikan. Pelajaran suapan dalam had harian sentiasa percuma, dan sokongan keselamatan serta krisis tidak pernah dikenakan bayaran."
+    },
+    "contact": {
+      "title": "Hubungi",
+      "body": "Ada soalan atau masalah? Selepas log masuk, gunakan Laporkan atau borang hubungan dalam apl. Kami tidak pernah meminta e-mel peribadi atau nombor telefon anda."
+    }
+  },
+  "chat": {
+    "title": "Berbual dengan LifeLamp",
+    "placeholder": "Taip mesej anda…",
+    "send": "Hantar",
+    "auto": "Auto",
+    "roleLabel": "Siapa yang patut menjawab?",
+    "empty": "Hai! Apakah yang anda fikirkan hari ini? Anda boleh tanya saya apa sahaja, dalam bahasa anda sendiri.",
+    "thinking": "LifeLamp sedang berfikir…",
+    "disclaimer": "LifeLamp ialah AI. Ia memberikan panduan am, bukan nasihat perubatan, undang-undang atau kewangan.",
+    "freeLeft": "{{count}} mesej percuma tinggal minggu ini",
+    "learned": "Dicatat: {{topic}}",
+    "outOfFree": "Anda telah menggunakan mesej percuma minggu ini dan tidak mempunyai cukup mata.",
+    "topUp": "Tambah nilai dengan Pi",
+    "clear": "Kosongkan perbualan",
+    "clearConfirm": "Padam perbualan ini? Apa yang LifeLamp pelajari kekal sehingga anda memadamkannya dalam Privasi.",
+    "error": "Mesej anda tidak dihantar. Sila cuba lagi.",
+    "startVoice": "Suarakan mesej anda",
+    "stopVoice": "Berhenti merakam",
+    "listening": "Mendengar…",
+    "voiceError": "Tidak dapat mendengarnya. Sila cuba lagi atau taip.",
+    "saveReminder": "Simpan peringatan?",
+    "reminderSaved": "Peringatan disimpan",
+    "findNearMe": "Cari ini berdekatan saya?",
+    "addCategory": "Mahu menambah {{category}}?",
+    "addCategoryFree": "{{count}} slot percuma tinggal",
+    "addCategoryPaid": "Tambah untuk {{cost}} mata/minggu",
+    "add": "Tambah",
+    "dismiss": "Jangan sekarang"
+  },
+  "crisis": {
+    "title": "Anda tidak sendirian",
+    "body": "Jika anda dalam bahaya, hubungi nombor kecemasan tempatan anda sekarang. Perkhidmatan ini boleh membantu dengan segera:",
+    "trusted": "Bercakap dengan seseorang yang anda percaya sekarang: ahli keluarga, rakan atau jiran.",
+    "call": "Hubungi {{number}}",
+    "directory": "Cari talian bantuan di negara anda",
+    "unverified": "Nombor sedang disahkan. Jika ada yang tidak berfungsi, hubungi nombor kecemasan tempatan anda."
+  },
+  "reminders": {
+    "title": "Peringatan",
+    "add": "Tambah peringatan",
+    "text": "Apakah yang perlu saya ingatkan kepada anda?",
+    "date": "Tarikh",
+    "time": "Masa",
+    "repeat": "Ulang",
+    "repeats": {
+      "none": "Jangan ulang",
+      "daily": "Setiap hari",
+      "weekly": "Setiap minggu",
+      "monthly": "Setiap bulan",
+      "yearly": "Setiap tahun"
+    },
+    "save": "Simpan",
+    "empty": "Tiada peringatan lagi. Tambah di sini, atau minta LifeLamp dalam chat untuk mengingatkan anda.",
+    "upcoming": "Akan datang",
+    "done": "Selesai",
+    "markDone": "Tanda selesai",
+    "snooze": "Tunda 1 jam",
+    "delete": "Padam",
+    "today": "Hari ini",
+    "fromChat": "Daripada chat",
+    "overdue": "Tamat tempoh"
+  },
+  "bell": {
+    "title": "Pemberitahuan",
+    "empty": "Tiada pemberitahuan lagi.",
+    "reminderDue": "Peringatan: {{text}}",
+    "markAllRead": "Tanda semua sebagai dibaca",
+    "types": {
+      "low_balance": "Mata anda hampir habis (baki {{balance}}). Tambah nilai dengan Pi untuk teruskan.",
+      "monthly_topup": "Sudah sebulan sejak tambah nilai terakhir anda. Baki: {{balance}} mata.",
+      "category_paused": "{{count}} kategori tambahan dijeda: mata tidak mencukupi untuk minggu ini.",
+      "match_request": "Seseorang ingin berhubung mengenai “{{title}}”.",
+      "match_accepted": "Permintaan anda diterima. Chat telah dibuka.",
+      "match_needs_points": "Permintaan anda diterima, tetapi anda memerlukan mata untuk membuka chat. Tambah nilai dan tanya lagi.",
+      "matching_suspended": "Padanan barangan dijeda untuk akaun anda selama {{days}} hari.",
+      "intent_approved": "Hantaran anda “{{title}}” kini disiarkan.",
+      "intent_rejected": "Hantaran anda “{{title}}” tidak diluluskan."
+    }
+  },
+  "privacy": {
+    "title": "Apa yang LifeLamp tahu tentang saya",
+    "intro": "Daripada chat anda, LifeLamp mencatat topik untuk memilih pelajaran untuk anda. Hanya anda boleh melihat senarai ini. Anda boleh redam atau padam apa sahaja.",
+    "autoTagging": "Belajar daripada chat saya",
+    "autoTaggingHelp": "Apabila dimatikan, LifeLamp tidak akan mencatat topik baharu daripada chat anda.",
+    "empty": "Tiada apa-apa yang dicatat lagi.",
+    "signals": {
+      "weakness": "Sedang diusahakan",
+      "interest": "Minat",
+      "goal": "Matlamat"
+    },
+    "strength": "disebut {{count}} kali",
+    "mute": "Jangan jejak",
+    "unmute": "Jejak semula",
+    "muted": "Tidak dijejak",
+    "delete": "Padam",
+    "chatRetention": "Mesej chat dipadam secara automatik selepas 30 hari.",
+    "data": {
+      "title": "Data anda",
+      "export": "Muat turun data saya",
+      "exportBody": "Dapatkan salinan segala yang disimpan oleh LifeLamp tentang anda, sebagai fail JSON.",
+      "exportLimit": "Anda boleh memuat turun data anda 5 kali sejam. Sila cuba lagi nanti.",
+      "delete": "Padam akaun saya",
+      "deleteBody": "Memadam akaun anda akan membuang profil, chat, kekunci pertumbuhan, peringatan, pelan hidup dan kategori anda. Mata yang belum dibelanjakan akan hilang. Rekod pembayaran disimpan tanpa nama anda (untuk perakaunan), dan laporan yang diperlukan untuk keselamatan akan disimpan.",
+      "deleteTitle": "Padam akaun anda?",
+      "deleteWarning": "Tindakan ini tidak boleh dibatalkan. Mata anda tidak boleh dikembalikan atau dipindahkan.",
+      "typeUsername": "Taip nama pengguna Pi anda ({{username}}) untuk mengesahkan",
+      "deleteConfirm": "Padam selamanya"
+    }
+  },
+  "feed": {
+    "preparing": "Menyediakan pelajaran baharu untuk anda…",
+    "preparingBody": "LifeLamp sedang menulis yang ini sekarang. Ia akan muncul di sini sebentar lagi.",
+    "limitReached": "Itu sahaja untuk hari ini. Pelajaran baharu esok!",
+    "emptyTitle": "Tiada pelajaran lagi",
+    "emptyBody": "Tambah kategori kehidupan atau bersembang dengan LifeLamp, dan pelajaran khas untuk anda akan mula muncul di sini.",
+    "addCategories": "Pilih kategori",
+    "starterTitle": "Sementara anda menunggu, mulakan dengan ini",
+    "lesson": "Pelajaran {{n}}",
+    "translated": "Diterjemah oleh mesin",
+    "quizTitle": "Semakan pantas",
+    "check": "Semak",
+    "correct": "Betul!",
+    "wrong": "Kurang tepat.",
+    "score": "Anda mendapat {{score}} daripada {{total}}",
+    "actionDone": "Saya sudah buat",
+    "actionCompleted": "Selesai. Syabas!",
+    "pointsEarned": "+{{count}} mata pertumbuhan",
+    "helpful": "Membantu",
+    "notHelpful": "Tidak membantu",
+    "report": "Laporkan ralat",
+    "reportTitle": "Laporkan ralat dalam pelajaran ini",
+    "reportReason": "Apakah yang tidak kena?",
+    "reasons": {
+      "wrong_information": "Maklumat salah atau sudah lapuk",
+      "other": "Lain-lain"
+    },
+    "reportDetails": "Butiran (pilihan)",
+    "reportSend": "Hantar laporan",
+    "reportThanks": "Terima kasih. Pasukan kami akan menyemak pelajaran ini.",
+    "feedbackThanks": "Terima kasih atas maklum balas anda"
+  },
+  "admin": {
+    "title": "Pentadbir",
+    "noAccess": "Anda tidak mempunyai akses ke halaman ini.",
+    "tabs": {
+      "draft": "Barisan semakan",
+      "reported": "Dilaporkan",
+      "approved": "Diluluskan",
+      "rejected": "Ditolak",
+      "pregen": "Pra-jana",
+      "intents": "Hantaran"
+    },
+    "filterLanguage": "Bahasa",
+    "all": "Semua",
+    "empty": "Tiada apa-apa di sini.",
+    "sensitive": "Sensitif",
+    "reports": "{{count}} laporan",
+    "approve": "Luluskan",
+    "reject": "Tolak",
+    "edit": "Sunting",
+    "save": "Simpan perubahan",
+    "approveSelected": "Luluskan yang dipilih ({{count}})",
+    "bulkNote": "Disiplin sensitif (kesihatan, kesihatan mental, undang-undang, keselamatan, kewangan) mesti disemak satu persatu.",
+    "fields": {
+      "title": "Tajuk",
+      "summary": "Ringkasan",
+      "body_md": "Badan",
+      "theory_name": "Teori",
+      "action_step": "Langkah tindakan"
+    },
+    "sources": "Sumber",
+    "quiz": "Kuiz",
+    "meta": "Topik {{topic}} · jalur {{band}} · {{country}} · {{language}} · pelajaran {{lesson}}",
+    "page": "Halaman {{page}} daripada {{pages}}",
+    "prev": "Sebelumnya",
+    "next": "Seterusnya",
+    "pregen": {
+      "intro": "Jana draf pelajaran lebih awal supaya pengguna mendapat kad tanpa menunggu dan tiada kos AI. Topik khusus negara dilangkau.",
+      "category": "Kategori",
+      "bands": "Jalur umur",
+      "allBands": "Semua jalur",
+      "language": "Bahasa",
+      "lesson": "Nombor pelajaran",
+      "max": "Maksimum artikel",
+      "preview": "Kos pratonton",
+      "start": "Mula",
+      "planned": "{{count}} artikel: {{gen}} baharu, {{tr}} terjemahan",
+      "cost": "Anggaran kos: ${{usd}}",
+      "noPricing": "Anggaran kos: tidak diketahui (tambah harga model dalam ai_model_pricing)",
+      "started": "Dimulakan. Draf akan muncul dalam baris gilir semakan.",
+      "running": "Proses sedang berjalan…",
+      "nothing": "Semua untuk pilihan ini sudah wujud."
+    },
+    "intents": {
+      "empty": "Tiada hantaran menunggu semakan.",
+      "reasons": "Bendera"
+    }
+  },
+  "wallet": {
+    "topUpTitle": "Tambah nilai dengan Pi",
+    "choosePackage": "Pilih pakej",
+    "piAmount": "{{amount}} π",
+    "pointsValue": "{{count}} mata",
+    "bonus": "+{{count}} mata bonus",
+    "payWithPi": "Bayar {{amount}} π",
+    "devTopUp": "Simulasi tambah nilai (khusus pembangun)",
+    "paying": "Menunggu Pi…",
+    "memo": "Tambah nilai dompet LifeLamp: {{points}} mata",
+    "policy": "Mata ialah kredit aplikasi LifeLamp. Ia hanya boleh digunakan di dalam LifeLamp, tidak boleh dipindahkan kepada pengguna lain, tidak boleh dikeluarkan atau ditukar kembali kepada Pi, dan tidak boleh dikembalikan.",
+    "openInPi": "Buka LifeLamp dalam Pi Browser untuk menambah nilai.",
+    "neededNote": "Anda memerlukan {{count}} lagi mata untuk ini.",
+    "successTitle": "{{points}} mata ditambahkan!",
+    "newBalance": "Baki baharu: {{balance}} mata",
+    "error": {
+      "cancelled": "Pembayaran dibatalkan. Tiada bayaran dikenakan.",
+      "failed": "Pembayaran tidak berjaya. Jika Pi telah ditolak, mata anda akan ditambahkan secara automatik dalam beberapa minit.",
+      "blocked": "Tambah nilai tidak tersedia untuk akaun ini buat masa ini."
+    },
+    "balance": "Baki mata",
+    "weeksLeft": "Bertahan selama kira-kira {{count}} minggu dengan penggunaan semasa anda",
+    "weeksLeftUnknown": "Anda belum membelanjakan mata lagi",
+    "lowBalance": "Baki anda rendah. Tambah nilai untuk terus bersembang selepas mesej percuma anda.",
+    "monthlyHint": "Petua: satu tambah nilai sebulan biasanya sudah mencukupi.",
+    "thisWeek": "Peruntukan percuma minggu ini",
+    "meters": {
+      "chat": "Mesej sembang",
+      "voice": "Transkripsi suara",
+      "goods": "Carian barangan",
+      "match": "Sembang padanan"
+    },
+    "afterFree": "Selepas peruntukan percuma, setiap mesej sembang berharga {{chat}} mata. Pelajaran suapan adalah sentiasa percuma.",
+    "categoriesTitle": "Kategori tambahan",
+    "paidCategories": "{{active}} aktif, {{paused}} dijeda",
+    "upcomingCharge": "Cas seterusnya: {{points}} mata pada {{date}}",
+    "noUpcomingCharge": "Tiada cas mingguan. Semua kategori anda adalah percuma.",
+    "tabs": {
+      "points": "Sejarah mata",
+      "payments": "Pembayaran Pi"
+    },
+    "noHistory": "Tiada aktiviti mata lagi.",
+    "noPayments": "Tiada pembayaran Pi lagi.",
+    "loadMore": "Muat lagi",
+    "balanceAfter": "Baki {{count}}",
+    "viewTx": "Lihat transaksi",
+    "reasons": {
+      "topup": "Tambah nilai dengan Pi",
+      "chat_message": "Mesej sembang",
+      "voice_transcription": "Transkripsi suara",
+      "extra_category_week": "Kategori tambahan (minggu)",
+      "match_chat_open": "Sembang padanan dibuka",
+      "goods_search": "Carian barangan",
+      "where_to_find": "Panduan \"Di mana untuk mencari\"",
+      "admin_adjust": "Pelarasan oleh LifeLamp",
+      "reversal": "Bayaran balik"
+    },
+    "status": {
+      "created": "Dimulakan",
+      "approved": "Menunggu",
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan",
+      "failed": "Gagal"
+    }
+  },
+  "plan": {
+    "subtitle": "Kisah hidup anda merentasi enam dimensi: apa yang telah anda lakukan, tumpuan anda sekarang, and langkah seterusnya.",
+    "dimensionsTitle": "Pertumbuhan anda",
+    "level": "Tahap {{level}}",
+    "nextLevel": "Seterusnya: {{name}} —",
+    "maxLevel": "Tahap tertinggi dicapai. Teruskan usaha!",
+    "criteria": {
+      "lessons_completed": "pelajaran {{done}}/{{need}}",
+      "actions_done": "tindakan {{done}}/{{need}}",
+      "reflections": "refleksi {{done}}/{{need}}"
+    },
+    "filter": "Tapis mengikut dimensi",
+    "all": "Semua",
+    "viewChart": "Carta alir",
+    "viewList": "Senarai",
+    "columns": {
+      "done": "Selesai",
+      "now": "Sekarang",
+      "next": "Langkah seterusnya",
+      "horizon": "Cakrawala"
+    },
+    "status": {
+      "completed": "Selesai",
+      "active": "Dalam tumpuan sekarang",
+      "upcoming": "Akan datang",
+      "skipped": "Langkau buat sementara",
+      "horizon": "Cakrawala masa depan"
+    },
+    "tapHint": "Tekan langkah untuk melihat butiran dan tandakan kemajuan anda.",
+    "linkedLessons": "Pelajaran berkaitan",
+    "lessonDone": "Pelajaran selesai",
+    "forYou": "Untuk anda",
+    "personalizeHint": "Sesuaikan langkah ini mengikut situasi hidup anda (menggunakan 1 mesej chat).",
+    "personalize": "Jadikan langkah ini milik saya",
+    "personalizeError": "Tidak dapat menyesuaikan langkah ini buat masa sekarang. Sila cuba lagi nanti.",
+    "actions": {
+      "markDone": "Tanda sebagai selesai",
+      "start": "Fokus pada ini sekarang",
+      "skip": "Langkau buat sementara",
+      "reopen": "Buka semula"
+    },
+    "noTemplate": "Pelan anda belum bersedia",
+    "noTemplateBody": "Pelan anda dibina daripada kumpulan umur anda. Sila semak profil anda.",
+    "checkProfile": "Semak profil saya"
+  },
+  "reflection": {
+    "title": "Refleksi mingguan",
+    "intro": "Tiga soalan ringkas. Jawab mana-mana yang anda suka: satu ayat sudah memadai.",
+    "q": {
+      "language": "Bilakah anda menerangkan sesuatu dengan jelas atau benar-benar mendengar seseorang minggu ini?",
+      "thinking": "Apakah satu keputusan yang anda fikirkan dengan teliti minggu ini?",
+      "attitude": "Bagaimanakah anda menangani saat sukar minggu ini?",
+      "knowledge": "Apakah satu perkara baharu yang anda pelajari minggu ini?",
+      "skills": "Apakah yang anda amalkan atau tingkatkan minggu ini?",
+      "values": "Bilakah anda menepati janji atau membantu seseorang minggu ini?"
+    },
+    "privacy": "Hanya anda yang boleh melihat refleksi anda. Sila jangan sertakan nama, nombor telefon atau alamat.",
+    "submit": "Simpan refleksi",
+    "empty": "Sila jawab sekurang-kurangnya satu soalan.",
+    "thanks": "Terima kasih kerana berrefleksi! +{{count}} mata pertumbuhan",
+    "doneThisWeek": "Anda telah berrefleksi minggu ini. Jumpa lagi minggu depan!"
+  },
+  "match": {
+    "subtitle": "Sedekahkan barang yang tidak lagi anda perlukan, cari apa yang anda perlukan, atau tawarkan bantuan percuma: hanya di dalam negara anda.",
+    "footer": "Barangan percuma dan bantuan percuma sahaja. Tiada penjualan, tiada wang dan tiada Pi berpindah tangan di sini.",
+    "tabs": {
+      "posts": "Hantaran saya",
+      "new": "Hantaran baharu",
+      "requests": "Permintaan",
+      "chats": "Chat"
+    },
+    "kind": {
+      "need": "Saya perlukan",
+      "offer": "Saya boleh beri"
+    },
+    "type": {
+      "item": "Barangan",
+      "help": "Bantuan / kemahiran"
+    },
+    "categories": {
+      "books": "Buku",
+      "clothing": "Pakaian & kasut",
+      "furniture": "Perabot",
+      "electronics": "Barangan elektronik",
+      "school_supplies": "Kelengkapan sekolah",
+      "kitchen": "Barangan dapur",
+      "toys": "Mainan & permainan",
+      "tools": "Alat pertukangan",
+      "sports": "Peralatan sukan",
+      "other": "Lain-lain",
+      "help_repair": "Baiki",
+      "help_tutoring": "Tuisyen (dewasa)",
+      "help_moving": "Bantuan pindah",
+      "help_computer": "Bantuan komputer",
+      "help_language": "Latihan bahasa"
+    },
+    "prohibited": {
+      "weapons": "senjata",
+      "drugs": "dadah",
+      "medicines": "ubatan",
+      "alcohol_tobacco": "alkohol & tembakau",
+      "adult": "kandungan dewasa",
+      "live_animals": "haiwan hidup & produk haiwan",
+      "counterfeit": "barangan tiruan",
+      "stolen": "barangan curi atau mencurigakan",
+      "financial": "wang, Pi & barangan kewangan",
+      "identity_documents": "dokumen pengenalan diri",
+      "hazardous": "bahan berbahaya",
+      "unsafe_products": "produk ditarik balik atau tidak selamat",
+      "food": "makanan",
+      "risky_services": "perkhidmatan berisiko atau haram",
+      "hate_extremism": "kebencian & ekstremisme",
+      "surveillance": "peranti pengintip & pengawasan",
+      "restricted_property": "harta kerajaan atau terhad",
+      "data_electronics": "peranti belum ditetapkan semula kilang"
+    },
+    "moderation": {
+      "pending": "Sedang disemak",
+      "approved": "Aktif",
+      "needs_review": "Menunggu semakan",
+      "rejected": "Tidak dibenarkan"
+    },
+    "intentStatus": {
+      "open": "Buka",
+      "matched": "Dipadankan",
+      "completed": "Selesai",
+      "expired": "Tamat tempoh",
+      "withdrawn": "Ditarik balik"
+    },
+    "requestStatus": {
+      "pending": "Permintaan dihantar",
+      "accepted": "Bersambung",
+      "declined": "Ditolak",
+      "cancelled": "Dibatalkan"
+    },
+    "result": {
+      "approved": "Hantaran anda kini aktif!",
+      "needs_review": "Terima kasih! Moderator akan menyemak hantaran anda sebelum ia dipaparkan.",
+      "rejected": "Hantaran ini tidak boleh dikongsi di LifeLamp.",
+      "prohibited": "Ia berada dalam kategori yang dilarang: {{categories}}.",
+      "contactMasked": "Kami menyembunyikan butiran hubungan (telefon, e-mel, pautan). Kongsikan hanya dalam chat, jika mahu."
+    },
+    "form": {
+      "kind": "Adakah anda perlukan sesuatu atau ingin beri sesuatu?",
+      "type": "Jenis",
+      "category": "Kategori",
+      "title": "Tajuk",
+      "titlePlaceholder": {
+        "need": "cth. Buku teks matematik Tingkatan 10",
+        "offer": "cth. Memberi basikal kanak-kanak"
+      },
+      "description": "Penerangan",
+      "addPhoto": "Tambah foto",
+      "photoPreview": "Pratonton foto",
+      "removePhoto": "Buang foto",
+      "photoRules": "Foto barangan sahaja: tiada muka, dokumen atau tangkapan skrin. Data lokasi dibuang.",
+      "photoError": "Tidak dapat membaca foto ini. Cuba yang lain.",
+      "rules": "Pemberian percuma dan bantuan sahaja. Tiada nombor telefon, e-mel atau pautan. Senjata, ubat-ubatan, alkohol, haiwan, dokumen dan barangan larangan lain tidak dibenarkan. Setiap hantaran disemak.",
+      "checking": "Menyemak hantaran anda…",
+      "submit": "Hantar",
+      "another": "Buat hantaran lain",
+      "seeMatches": "Lihat padanan"
+    },
+    "where": {
+      "hint": "Tidak pasti di mana mahu mencari? Dapatkan idea am untuk negara anda.",
+      "button": "Di manakah saya boleh mencari ini?",
+      "error": "Tidak dapat mendapatkan cadangan sekarang. Sila cuba lagi."
+    },
+    "list": {
+      "searchCost": "Anda telah menggunakan carian percuma minggu ini. Carian kos menggunakan mata.",
+      "none": "Tiada padanan lagi",
+      "noneBody": "Kami akan memastikan hantaran anda dibuka selama 30 hari. Semak semula nanti.",
+      "reputation": "Reputasi {{score}}",
+      "nearYou": "Berdekatan anda",
+      "request": "Hantar permintaan",
+      "costNote": "Carian menggunakan kuota percuma mingguan anda dahulu. Jika pihak satu lagi terima, membuka sembang menggunakan sembang percuma atau mata anda."
+    },
+    "posts": {
+      "empty": "Tiada hantaran lagi",
+      "emptyBody": "Hantar sesuatu yang anda perlukan atau sesuatu yang anda boleh beri.",
+      "findMatches": "Cari padanan",
+      "hideMatches": "Sembunyikan padanan",
+      "withdraw": "Tarik balik",
+      "withdrawConfirm": "Tarik balik hantaran ini? Ia tidak akan dipaparkan lagi."
+    },
+    "requests": {
+      "incoming": "Permintaan kepada anda",
+      "outgoing": "Permintaan anda",
+      "pair": "Perlu: {{need}} · Tawaran: {{offer}}",
+      "accept": "Terima & buka sembang",
+      "decline": "Tolak",
+      "noneIncoming": "Tiada permintaan baharu.",
+      "noneOutgoing": "Tiada permintaan yang belum selesai.",
+      "acceptNote": "Sembang dibuka hanya apabila anda berdua bersetuju. Anda boleh menyekat atau melaporkan pada bila-bila masa."
+    },
+    "chats": {
+      "empty": "Tiada sembang lagi",
+      "emptyBody": "Sembang dibuka apabila permintaan diterima."
+    },
+    "room": {
+      "status": {
+        "open": "Buka",
+        "completed": "Selesai",
+        "closed": "Ditutup",
+        "frozen": "Dalam semakan"
+      },
+      "safetyTitle": "Kekal selamat",
+      "tips": {
+        "publicPlace": "Berjumpa di tempat awam yang sibuk pada waktu siang.",
+        "bringSomeone": "Bawa rakan atau ahli keluarga jika boleh.",
+        "noMoney": "Jangan sekali-kali menghantar wang atau Pi. Segala-galanya di sini adalah percuma.",
+        "noSecrets": "Jangan sekali-kali kongsi kata laluan, PIN atau frasa laluan dompet anda."
+      },
+      "noMessages": "Ucapkan hello dan sepakati cara menyerahkan barangan.",
+      "contactWarning": "Perkongsian butiran kenalan adalah pilihan anda. Kekal selamat: jumpa di tempat awam.",
+      "placeholder": "Tulis mesej…",
+      "closedNote": {
+        "completed": "Pertukaran ini telah selesai.",
+        "closed": "Sembang ini ditutup.",
+        "frozen": "Sembang ini dijeda sementara laporan disemak."
+      },
+      "complete": "Tandakan selesai",
+      "completeConfirm": "Tandakan pertukaran ini sebagai selesai?",
+      "close": "Tutup sembang",
+      "closeConfirm": "Tutup sembang ini? Hantaran anda akan dibuka semula.",
+      "reportUser": "Laporkan",
+      "block": "Sekat",
+      "blockConfirm": "Sekat orang ini? Sembang anda dengan mereka akan ditutup.",
+      "blocked": "Disekat",
+      "feedbackTitle": "Bagaimana semuanya?",
+      "good": "Baik",
+      "bad": "Kurang baik",
+      "tags": {
+        "on_time": "Tepat masa",
+        "as_described": "Seperti yang diiklankan",
+        "friendly": "Mesra",
+        "no_show": "Tidak hadir",
+        "rude": "Biadap",
+        "unsafe": "Rasa tidak selamat"
+      },
+      "skipTag": "Hantar sahaja",
+      "feedbackThanks": "Terima kasih atas maklum balas anda."
+    },
+    "report": {
+      "title": {
+        "user": "Laporkan pengguna ini",
+        "intent": "Laporkan hantaran ini",
+        "match_message": "Laporkan mesej ini"
+      },
+      "reason": "Sebab",
+      "reasons": {
+        "scam": "Penipuan atau meminta wang",
+        "harassment": "Gangguan",
+        "prohibited_item": "Barangan terlarang",
+        "sexual_content": "Kandungan seksual",
+        "possible_minor": "Mungkin di bawah umur 18 tahun",
+        "violence": "Keganasan atau ugutan",
+        "spam": "Spam",
+        "other": "Lain-lain"
+      },
+      "freezeNote": "Sembang akan ditangguhkan sementara moderator menyemaknya.",
+      "action": "Laporkan"
     }
   }
 }

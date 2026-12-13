@@ -11,7 +11,7 @@ import InfoPage from './pages/InfoPage.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 // Admin is rarely used: load it on demand to keep the main bundle small for the Pi Browser.
-const Admin = lazy(() => import('./pages/Admin.jsx'));
+const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
 const Chat = lazy(() => import('./pages/Chat.jsx'));
 const LifePlan = lazy(() => import('./pages/LifePlan.jsx'));
 const Wallet = lazy(() => import('./pages/Wallet.jsx'));
@@ -140,15 +140,19 @@ export default function App() {
               </Suspense>
             }
           />
-          <Route
-            path="/admin"
-            element={
-              <Suspense fallback={<FullPageSpinner />}>
-                <Admin />
-              </Suspense>
-            }
-          />
         </Route>
+
+        {/* Admin console: its own layout (Section 13); every route is also role-checked on the server. */}
+        <Route
+          path="/admin/*"
+          element={
+            <Guard>
+              <Suspense fallback={<FullPageSpinner />}>
+                <AdminApp />
+              </Suspense>
+            </Guard>
+          }
+        />
 
         <Route path="*" element={<NotFound />} />
       </Routes>

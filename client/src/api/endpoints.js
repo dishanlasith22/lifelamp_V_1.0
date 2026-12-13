@@ -9,6 +9,8 @@ export const endpoints = {
     : undefined,
   // profile
   me: () => api('/me'),
+  exportMyData: () => api('/me/export'),
+  deleteAccount: (confirm) => api('/me', { method: 'DELETE', body: { confirm } }),
   onboardingOptions: () => api('/onboarding/options'),
   saveProfile: (profile) => api('/me/profile', { method: 'PUT', body: profile }),
   setLanguage: (language) => api('/me/language', { method: 'PATCH', body: { language } }),

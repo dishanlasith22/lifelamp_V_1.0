@@ -40,7 +40,9 @@ describe('i18n', () => {
   it('falls back to English for missing keys', async () => {
     await i18n.changeLanguage('de');
     expect(i18n.t('landing.signIn')).toBe('Mit Pi anmelden');
-    expect(i18n.t('landing.howTitle')).toBe(files.en['landing.howTitle']);
+    // A key that exists only in English (independent of how complete the German file is).
+    i18n.addResource('en', 'translation', 'testOnly.fallback', 'English only');
+    expect(i18n.t('testOnly.fallback')).toBe('English only');
     await i18n.changeLanguage('en');
   });
 

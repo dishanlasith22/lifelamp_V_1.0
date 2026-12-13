@@ -11,20 +11,55 @@
     "wallet": "Dompet",
     "reminders": "Pengingat",
     "categories": "Kategori saya",
-    "signOut": "Keluar"
+    "signOut": "Keluar",
+    "chat": "Chat dengan LifeLamp",
+    "find": "Cari sesuatu",
+    "profile": "Profil",
+    "privacy": "Yang diketahui LifeLamp",
+    "admin": "Admin",
+    "menu": "Menu",
+    "notifications": "Notifikasi",
+    "search": "Cari",
+    "searchPlaceholder": "Cari pelajaran",
+    "mainNav": "Navigasi utama",
+    "points": "{{count}} poin"
   },
   "landing": {
     "heroTitle": "Pemandu AI pribadi untuk hidupmu",
     "signIn": "Masuk dengan Pi",
     "privacyNote": "Tanpa email, tanpa nomor telepon. Masuk hanya dengan akun Pi.",
     "rolesTitle": "Satu pendamping, enam peran",
-    "feedTitle": "Hari ini di LifeLamp"
+    "feedTitle": "Hari ini di LifeLamp",
+    "heroSubtitle": "Pengetahuan, pengingat, kesehatan, karier, dan nilai-nilai: pelajaran singkat yang dibuat untuk Anda dan didasarkan pada teori nyata.",
+    "feedSubtitle": "Pelajaran berbasis teori. Bukan sekadar opini atau sensasi.",
+    "feedEmpty": "Pelajaran baru sedang disiapkan. Silakan cek lagi segera.",
+    "gateTitle": "Dapatkan pelajaran yang dibuat untuk Anda",
+    "gateBody": "Masuk dengan Pi untuk mendapatkan pelajaran sesuai usia, situasi hidup, dan tujuan Anda, serta teman yang mengingat hal penting bagi Anda.",
+    "howTitle": "Cara kerja LifeLamp",
+    "how1Title": "Chat",
+    "how1Body": "Bicarakan apa yang ada di pikiran Anda, dengan bahasa Anda sendiri.",
+    "how2Title": "Belajar",
+    "how2Body": "Dapatkan pelajaran singkat untuk hal yang ingin Anda tingkatkan.",
+    "how3Title": "Tumbuh",
+    "how3Body": "Ambil aksi kecil dan saksikan rencana hidup Anda berkembang."
   },
   "common": {
     "loading": "Memuat…",
     "retry": "Coba lagi",
     "continue": "Lanjutkan",
-    "back": "Kembali"
+    "back": "Kembali",
+    "error": "Terjadi kesalahan.",
+    "networkError": "Tidak dapat terhubung ke LifeLamp. Periksa koneksi Anda dan coba lagi.",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "close": "Tutup",
+    "optional": "opsional",
+    "readMore": "Baca selengkapnya",
+    "showLess": "Tampilkan lebih sedikit",
+    "sources": "Teori & sumber",
+    "theory": "Teori",
+    "todayAction": "Aksi kecil hari ini",
+    "backHome": "Kembali ke beranda"
   },
   "language": {
     "label": "Bahasa"
@@ -32,30 +67,701 @@
   "onboarding": {
     "ageGate": {
       "title": "LifeLamp untuk orang dewasa",
-      "confirm": "Saya menyatakan berusia 18 tahun atau lebih"
-    }
+      "confirm": "Saya menyatakan berusia 18 tahun atau lebih",
+      "body": "LifeLamp ditujukan untuk usia 18 tahun ke atas.",
+      "decline": "Saya di bawah 18 tahun",
+      "blockedTitle": "Maaf, LifeLamp khusus untuk dewasa",
+      "blockedBody": "LifeLamp dirancang untuk usia 18 tahun ke atas, jadi kami tidak menyimpan data pribadi Anda. Jika butuh bantuan, silakan bicara dengan orang dewasa yang tepercaya, guru, atau layanan bantuan lokal."
+    },
+    "title": "Atur LifeLamp",
+    "step": "Langkah {{current}} dari {{total}}",
+    "ageBand": {
+      "title": "Apa kelompok usia Anda?",
+      "subtitle": "Kami hanya menggunakan kelompok usia Anda, bukan tanggal lahir.",
+      "repick": "Kelompok usia kami telah berubah. Silakan pilih kembali."
+    },
+    "situation": {
+      "title": "Apa yang paling menggambarkan hidup Anda saat ini?",
+      "subtitle": "Anda dapat mengubahnya kapan saja."
+    },
+    "field": {
+      "titleStudy": "Apa bidang studi Anda?",
+      "titleWork": "Apa bidang pekerjaan Anda?",
+      "subtitle": "Cukup bidang umumnya. Kami tidak pernah meminta nama sekolah atau perusahaan.",
+      "skip": "Lewati ini"
+    },
+    "about": {
+      "title": "Sedikit tentang Anda",
+      "gender": "Jenis kelamin",
+      "country": "Negara",
+      "countryPlaceholder": "Pilih negara Anda",
+      "region": "Kabupaten/Kota atau kecamatan",
+      "regionNone": "Lebih baik tidak menyebutkan",
+      "regionHint": "Hanya digunakan untuk mencari bantuan terdekat nanti. Bukan lokasi persis Anda.",
+      "language": "Bahasa",
+      "genders": {
+        "male": "Laki-laki",
+        "female": "Perempuan",
+        "other": "Lainnya",
+        "prefer_not_to_say": "Lebih baik tidak menyebutkan"
+      }
+    },
+    "terms": {
+      "title": "Privasi Anda",
+      "p1": "Kami tidak pernah meminta nama, nomor telepon, email, atau alamat Anda.",
+      "p2": "Obrolan Anda membantu memilih pelajaran yang pas. Anda dapat melihat dan menghapus apa yang dipelajari LifeLamp kapan saja.",
+      "p3": "LifeLamp memberikan panduan umum, bukan nasihat medis, hukum, atau keuangan.",
+      "p4": "Poin yang Anda beli dengan Pi hanya berupa kredit aplikasi. Poin tidak dapat ditarik atau ditransfer.",
+      "accept": "Saya menyetujui Ketentuan dan Kebijakan Privasi",
+      "readTerms": "Baca ketentuan"
+    },
+    "finish": "Selesai",
+    "saving": "Menyimpan…",
+    "required": "Silakan pilih salah satu opsi untuk melanjutkan."
   },
   "categories": {
-    "title": "Pilih kategori hidupmu"
+    "title": "Pilih kategori hidupmu",
+    "editTitle": "Kategori saya",
+    "subtitle": "Beranda Anda mengambil pelajaran dari kategori yang Anda pilih.",
+    "counter": "{{used}} dari {{limit}} kategori gratis terpakai",
+    "changesLeft": "Sisa {{count}} kali perubahan bulan ini",
+    "recommended": "Rekomendasi untuk Anda",
+    "all": "Jelajahi semua",
+    "searchPlaceholder": "Cari kategori",
+    "add": "Tambah",
+    "added": "Ditambahkan",
+    "remove": "Hapus",
+    "alwaysOn": "Selalu aktif · gratis",
+    "paused": "Dijeda",
+    "lessons": "{{count}} pelajaran",
+    "noResults": "Tidak ada kategori yang cocok dengan pencarian Anda.",
+    "limitTitle": "Semua slot gratis terpakai",
+    "limitBody": "Semua slot gratis sudah terpakai. Kategori tambahan seharga {{cost}} poin per minggu: ditagih sekarang untuk minggu ini, lalu setiap hari Senin.",
+    "changeLimit": "Anda telah mencapai batas perubahan bulan ini. Anda dapat mengubah kategori lagi nanti.",
+    "continueToFeed": "Lanjutkan ke beranda saya",
+    "pickAtLeastOne": "Pilih setidaknya satu kategori untuk memulai.",
+    "addPaid": "Tambah seharga {{cost}} poin/minggu",
+    "paidSlot": "Slot berbayar"
   },
   "roles": {
     "friend": {
-      "name": "Teman"
+      "name": "Teman",
+      "desc": "Mendengarkan dan membantu Anda menemukan solusi praktis."
     },
     "assistant": {
-      "name": "Asisten pribadi"
+      "name": "Asisten pribadi",
+      "desc": "Mengingatkan Anda tentang hal-hal yang mungkin Anda lupakan."
     },
     "teacher": {
-      "name": "Guru"
+      "name": "Guru",
+      "desc": "Menemukan celah pemahaman Anda dan menjelaskannya dengan sederhana."
     },
     "parent": {
-      "name": "Orang tua"
+      "name": "Orang tua",
+      "desc": "Mengajarkan nilai-nilai, tata krama, dan tanggung jawab."
     },
     "mentor": {
-      "name": "Mentor"
+      "name": "Mentor",
+      "desc": "Membantu Anda melakukan pekerjaan dengan baik dan mengembangkan karier."
     },
     "doctor": {
-      "name": "Pemandu kesehatan"
+      "name": "Pemandu kesehatan",
+      "desc": "Panduan kesehatan umum yang tepercaya. Bukan diagnosis."
+    }
+  },
+  "pi": {
+    "openTitle": "Buka LifeLamp di Pi Browser",
+    "openBody": "Proses masuk Pi hanya berfungsi di dalam aplikasi Pi Browser. Buka tautan ini di Pi Browser, atau pindai kode dengan ponsel Anda.",
+    "openLink": "Buka di Pi Browser",
+    "copyLink": "Salin tautan",
+    "copied": "Tersalin",
+    "getPiBrowser": "Belum punya Pi Browser? Unduh dari toko aplikasi Anda.",
+    "signingIn": "Sedang masuk…",
+    "signInFailed": "Masuk Pi tidak selesai. Silakan coba lagi.",
+    "devTitle": "Masuk pengembang",
+    "devBody": "Mode pengembangan saja. Menggunakan pengguna uji Pi.",
+    "devUsername": "Nama pengguna uji",
+    "devSignIn": "Masuk sebagai pengguna uji"
+  },
+  "footer": {
+    "about": "Tentang",
+    "privacy": "Privasi",
+    "terms": "Ketentuan",
+    "points": "Kebijakan poin",
+    "contact": "Kontak",
+    "rights": "© {{year}} LifeLamp. Panduan edukasi saja, bukan nasihat profesional."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Terang",
+    "dark": "Gelap",
+    "system": "Sistem"
+  },
+  "home": {
+    "welcome": "Selamat datang, {{name}}",
+    "feedSoonTitle": "Feed pribadi Anda sedang disiapkan",
+    "feedSoonBody": "Pelajaran untuk kategori Anda akan muncul di sini. Sementara itu, silakan mulai dengan beberapa pelajaran ini.",
+    "yourCategories": "Kategori Anda",
+    "editCategories": "Ubah",
+    "todayLessons": "Pelajaran hari ini",
+    "lessonCount": "{{count}} dari {{limit}} hari ini"
+  },
+  "rail": {
+    "today": "Hari ini",
+    "noReminders": "Tidak ada pengingat untuk hari ini.",
+    "usage": "Minggu ini",
+    "usageSoon": "Indikator penggunaan akan hadir bersama dompet.",
+    "recommended": "Kategori yang direkomendasikan",
+    "seeAll": "Lihat semua",
+    "todayEmpty": "Tidak ada yang jatuh tempo hari ini."
+  },
+  "info": {
+    "about": {
+      "title": "Tentang LifeLamp",
+      "body": "LifeLamp adalah pendamping pengetahuan cerdas berbasis AI. Setiap pelajaran didasarkan pada teori, penelitian, hukum, and standar keselamatan yang mapan, serta dipilih khusus untuk Anda. Aplikasi ini berfungsi dalam 20 bahasa di setiap negara, dan Anda hanya masuk menggunakan Pi Network."
+    },
+    "privacy": {
+      "title": "Privasi",
+      "body": "Kami hanya menyimpan data yang diperlukan: nama pengguna Pi Anda, kelompok usia (bukan tanggal lahir), situasi hidup dan bidang umum, jenis kelamin, negara, kecamatan opsional (jika ada), bahasa, dan zona waktu. Kami tidak pernah mengumpulkan nama, nomor telepon, email, alamat, atau lokasi persis. Suara diubah menjadi teks dan audio tidak pernah disimpan. Anda dapat melihat dan menghapus apa yang dipelajari LifeLamp tentang Anda, mengekspor data, atau menghapus akun Anda."
+    },
+    "terms": {
+      "title": "Ketentuan",
+      "body": "LifeLamp ditujukan untuk orang dewasa berusia 18 tahun ke atas. Aplikasi ini menawarkan panduan edukasi umum dan bukan pengganti dokter, pengacara, terapis, atau penasihat keuangan. Selalu konsultasikan dengan profesional berkualifikasi untuk saran spesifik. Jangan gunakan LifeLamp untuk membagikan barang terlarang atau konten berbahaya."
+    },
+    "points": {
+      "title": "Kebijakan Poin",
+      "body": "Poin adalah kredit LifeLamp tertutup yang dibeli dengan Pi. Poin hanya dapat digunakan di dalam LifeLamp, tidak dapat ditransfer antar pengguna, tidak dapat ditarik atau dikembalikan ke Pi, dan tidak dapat di refund. Pelajaran di feed dalam batas harian selalu gratis, dan dukungan keselamatan serta krisis tidak pernah dikenakan biaya."
+    },
+    "contact": {
+      "title": "Kontak",
+      "body": "Ada pertanyaan atau masalah? Setelah masuk, gunakan menu Laporan atau formulir kontak di dalam aplikasi. Kami tidak pernah meminta email pribadi atau nomor telepon Anda."
+    }
+  },
+  "chat": {
+    "title": "Obrolan dengan LifeLamp",
+    "placeholder": "Ketik pesan Anda…",
+    "send": "Kirim",
+    "auto": "Otomatis",
+    "roleLabel": "Siapa yang harus menjawab?",
+    "empty": "Halo! Apa yang Anda pikirkan hari ini? Anda dapat bertanya apa saja kepada saya, dalam bahasa Anda sendiri.",
+    "thinking": "LifeLamp sedang berpikir…",
+    "disclaimer": "LifeLamp adalah AI. Ini memberikan panduan umum, bukan saran medis, hukum, atau keuangan.",
+    "freeLeft": "Sisa {{count}} pesan gratis minggu ini",
+    "learned": "Dicatat: {{topic}}",
+    "outOfFree": "Anda telah menggunakan pesan gratis minggu ini dan poin Anda tidak mencukupi.",
+    "topUp": "Isi ulang dengan Pi",
+    "clear": "Hapus obrolan",
+    "clearConfirm": "Hapus percakapan ini? Apa yang dipelajari LifeLamp tetap ada hingga Anda menghapusnya di Privasi.",
+    "error": "Pesan Anda tidak terkirim. Silakan coba lagi.",
+    "startVoice": "ucapkan pesan Anda",
+    "stopVoice": "Berhenti merekam",
+    "listening": "Mendengarkan…",
+    "voiceError": "Tidak dapat mendengarnya. Silakan coba lagi atau ketik.",
+    "saveReminder": "Simpan pengingat?",
+    "reminderSaved": "Pengingat disimpan",
+    "findNearMe": "Cari ini di dekat saya?",
+    "addCategory": "Ingin menambahkan {{category}}?",
+    "addCategoryFree": "Sisa {{count}} slot gratis",
+    "addCategoryPaid": "Tambahkan seharga {{cost}} poin/minggu",
+    "add": "Tambah",
+    "dismiss": "Nanti saja"
+  },
+  "crisis": {
+    "title": "Anda tidak sendiri",
+    "body": "Jika Anda berada dalam bahaya, hubungi nomor darurat lokal Anda sekarang. Layanan ini dapat segera membantu:",
+    "trusted": "Bicaralah dengan seseorang yang Anda percaya sekarang: anggota keluarga, teman, atau tetangga.",
+    "call": "Hubungi {{number}}",
+    "directory": "Temukan saluran bantuan di negara Anda",
+    "unverified": "Nomor sedang diverifikasi. Jika salah satu tidak berfungsi, hubungi nomor darurat lokal Anda."
+  },
+  "reminders": {
+    "title": "Pengingat",
+    "add": "Tambah pengingat",
+    "text": "Apa yang harus saya ingatkan?",
+    "date": "Tanggal",
+    "time": "Waktu",
+    "repeat": "Ulangi",
+    "repeats": {
+      "none": "Tidak berulang",
+      "daily": "Setiap hari",
+      "weekly": "Setiap minggu",
+      "monthly": "Setiap bulan",
+      "yearly": "Setiap tahun"
+    },
+    "save": "Simpan",
+    "empty": "Belum ada pengingat. Tambahkan di sini, atau minta LifeLamp di obrolan untuk mengingatkan Anda.",
+    "upcoming": "Akan datang",
+    "done": "Selesai",
+    "markDone": "Tandai selesai",
+    "snooze": "Tunda 1 jam",
+    "delete": "Hapus",
+    "today": "Hari ini",
+    "fromChat": "Dari obrolan",
+    "overdue": "Jatuh tempo"
+  },
+  "bell": {
+    "title": "Notifikasi",
+    "empty": "Belum ada notifikasi.",
+    "reminderDue": "Pengingat: {{text}}",
+    "markAllRead": "Tandai semua sudah dibaca",
+    "types": {
+      "low_balance": "Poin Anda hampir habis (sisa {{balance}}). Isi ulang dengan Pi untuk terus lanjut.",
+      "monthly_topup": "Sudah sebulan sejak pengisian ulang terakhir Anda. Saldo: {{balance}} poin.",
+      "category_paused": "{{count}} kategori tambahan dijeda: poin tidak cukup untuk minggu ini.",
+      "match_request": "Seseorang ingin terhubung tentang \"{{title}}\".",
+      "match_accepted": "Permintaan Anda diterima. Obrolan sudah dibuka.",
+      "match_needs_points": "Permintaan Anda diterima, tetapi Anda memerlukan poin untuk membuka obrolan. Isi ulang dan minta lagi.",
+      "matching_suspended": "Pencocokan barang dijeda untuk akun Anda selama {{days}} hari.",
+      "intent_approved": "Postingan Anda \"{{title}}\" kini sudah tayang.",
+      "intent_rejected": "Postingan Anda \"{{title}}\" tidak disetujui."
+    }
+  },
+  "privacy": {
+    "title": "Apa yang LifeLamp ketahui tentang saya",
+    "intro": "Dari obrolan Anda, LifeLamp mencatat topik untuk memilih pelajaran bagi Anda. Hanya Anda yang dapat melihat daftar ini. Anda dapat membisukan atau menghapus apa pun.",
+    "autoTagging": "Belajar dari obrolan saya",
+    "autoTaggingHelp": "Saat dimatikan, LifeLamp tidak akan mencatat topik baru dari obrolan Anda.",
+    "empty": "Belum ada yang dicatat.",
+    "signals": {
+      "weakness": "Sedang dikerjakan",
+      "interest": "Tertarik pada",
+      "goal": "Tujuan"
+    },
+    "strength": "disebutkan {{count}} kali",
+    "mute": "Jangan lacak",
+    "unmute": "Lacak lagi",
+    "muted": "Tidak dilacak",
+    "delete": "Hapus",
+    "chatRetention": "Pesan obrolan dihapus otomatis setelah 30 hari.",
+    "data": {
+      "title": "Data Anda",
+      "export": "Unduh data saya",
+      "exportBody": "Dapatkan salinan dari semua yang disimpan LifeLamp tentang Anda, sebagai file JSON.",
+      "exportLimit": "Anda dapat mengunduh data 5 kali per jam. Silakan coba lagi nanti.",
+      "delete": "Hapus akun saya",
+      "deleteBody": "Menghapus akun Anda akan menghilangkan profil, obrolan, kunci pertumbuhan, pengingat, rencana hidup, dan kategori Anda. Poin yang belum digunakan akan hilang. Catatan pembayaran disimpan tanpa nama Anda (untuk akuntansi), dan laporan yang diperlukan untuk keselamatan tetap disimpan.",
+      "deleteTitle": "Hapus akun Anda?",
+      "deleteWarning": "Tindakan ini tidak dapat dibatalkan. Poin Anda tidak dapat dikembalikan atau dipindahkan.",
+      "typeUsername": "Ketik nama pengguna Pi Anda ({{username}}) untuk mengonfirmasi",
+      "deleteConfirm": "Hapus selamanya"
+    }
+  },
+  "feed": {
+    "preparing": "Menyiapkan pelajaran baru untuk Anda…",
+    "preparingBody": "LifeLamp sedang menulis ini sekarang. Pelajaran akan muncul di sini sebentar lagi.",
+    "limitReached": "Itu saja untuk hari ini. Pelajaran baru besok!",
+    "emptyTitle": "Belum ada pelajaran",
+    "emptyBody": "Tambahkan kategori kehidupan atau ngobrol dengan LifeLamp, dan pelajaran yang khusus untukmu akan mulai muncul di sini.",
+    "addCategories": "Pilih kategori",
+    "starterTitle": "Sambil menunggu, mulai dengan ini",
+    "lesson": "Pelajaran {{n}}",
+    "translated": "Terjemahan mesin",
+    "quizTitle": "Uji cepat",
+    "check": "Periksa",
+    "correct": "Benar!",
+    "wrong": "Kurang tepat.",
+    "score": "Kamu menjawab {{score}} dari {{total}}",
+    "actionDone": "Aku melakukannya",
+    "actionCompleted": "Selesai. Kerja bagus!",
+    "pointsEarned": "+{{count}} poin pertumbuhan",
+    "helpful": "Membantu",
+    "notHelpful": "Tidak membantu",
+    "report": "Laporkan kesalahan",
+    "reportTitle": "Laporkan kesalahan dalam pelajaran ini",
+    "reportReason": "Apa yang salah?",
+    "reasons": {
+      "wrong_information": "Informasi salah atau kedaluwarsa",
+      "other": "Lainnya"
+    },
+    "reportDetails": "Detail (opsional)",
+    "reportSend": "Kirim laporan",
+    "reportThanks": "Terima kasih. Tim kami akan memeriksa pelajaran ini.",
+    "feedbackThanks": "Terima kasih atas masukanmu"
+  },
+  "admin": {
+    "title": "Admin",
+    "noAccess": "Kamu tidak memiliki akses ke halaman ini.",
+    "tabs": {
+      "draft": "Antrean peninjauan",
+      "reported": "Dilaporkan",
+      "approved": "Disetujui",
+      "rejected": "Ditolak",
+      "pregen": "Pra-buat",
+      "intents": "Kiriman"
+    },
+    "filterLanguage": "Bahasa",
+    "all": "Semua",
+    "empty": "Tidak ada apa-apa di sini.",
+    "sensitive": "Sensitif",
+    "reports": "{{count}} laporan",
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "edit": "Edit",
+    "save": "Simpan perubahan",
+    "approveSelected": "Setujui yang dipilih ({{count}})",
+    "bulkNote": "Disiplin sensitif (kesehatan, kesehatan mental, hukum, keselamatan, keuangan) harus ditinjau satu per satu.",
+    "fields": {
+      "title": "Judul",
+      "summary": "Ringkasan",
+      "body_md": "Isi",
+      "theory_name": "Teori",
+      "action_step": "Langkah tindakan"
+    },
+    "sources": "Sumber",
+    "quiz": "Kuis",
+    "meta": "Topik {{topic}} · tingkat {{band}} · {{country}} · {{language}} · pelajaran {{lesson}}",
+    "page": "Halaman {{page}} dari {{pages}}",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya",
+    "pregen": {
+      "intro": "Buat draf pelajaran terlebih dahulu agar pengguna mendapatkan kartu tanpa menunggu dan tanpa biaya AI. Topik khusus negara akan dilewati.",
+      "category": "Kategori",
+      "bands": "Rentang usia",
+      "allBands": "Semua rentang usia",
+      "language": "Bahasa",
+      "lesson": "Nomor pelajaran",
+      "max": "Maks artikel",
+      "preview": "Biaya pratinjau",
+      "start": "Mulai",
+      "planned": "{{count}} artikel: {{gen}} baru, {{tr}} terjemahan",
+      "cost": "Perkiraan biaya: ${{usd}}",
+      "noPricing": "Perkiraan biaya: tidak diketahui (tambahkan harga model di ai_model_pricing)",
+      "started": "Dimulai. Draf akan muncul di antrean peninjauan.",
+      "running": "Proses sedang berjalan…",
+      "nothing": "Semua untuk pilihan ini sudah ada."
+    },
+    "intents": {
+      "empty": "Tidak ada postingan yang menunggu peninjauan.",
+      "reasons": "Tanda"
+    }
+  },
+  "wallet": {
+    "topUpTitle": "Isi ulang dengan Pi",
+    "choosePackage": "Pilih paket",
+    "piAmount": "{{amount}} π",
+    "pointsValue": "{{count}} poin",
+    "bonus": "+{{count}} poin bonus",
+    "payWithPi": "Bayar {{amount}} π",
+    "devTopUp": "Simulasikan isi ulang (khusus dev)",
+    "paying": "Menunggu Pi…",
+    "memo": "Isi ulang dompet LifeLamp: {{points}} poin",
+    "policy": "Poin adalah kredit aplikasi LifeLamp. Poin hanya dapat digunakan di dalam LifeLamp, tidak dapat ditransfer ke pengguna lain, tidak dapat ditarik atau dikonversi kembali ke Pi, dan tidak dapat dikembalikan.",
+    "openInPi": "Buka LifeLamp di Pi Browser untuk mengisi ulang.",
+    "neededNote": "Kamu butuh {{count}} poin lagi untuk ini.",
+    "successTitle": "{{points}} poin ditambahkan!",
+    "newBalance": "Saldo baru: {{balance}} poin",
+    "error": {
+      "cancelled": "Pembayaran dibatalkan. Tidak ada biaya yang dikenakan.",
+      "failed": "Pembayaran gagal diproses. Jika saldo Pi terpotong, poinmu akan ditambahkan secara otomatis dalam beberapa menit.",
+      "blocked": "Pengisian ulang tidak tersedia untuk akun ini saat ini."
+    },
+    "balance": "Saldo poin",
+    "weeksLeft": "Bertahan sekitar {{count}} minggu dengan penggunaan saat ini",
+    "weeksLeftUnknown": "Kamu belum menggunakan poin",
+    "lowBalance": "Saldomu menipis. Isi ulang agar bisa terus mengobrol setelah pesan gratis habis.",
+    "monthlyHint": "Tips: satu kali isi ulang sebulan biasanya sudah cukup.",
+    "thisWeek": "Jatah gratis minggu ini",
+    "meters": {
+      "chat": "Pesan obrolan",
+      "voice": "Transkripsi suara",
+      "goods": "Pencarian barang",
+      "match": "Obrolan jodoh"
+    },
+    "afterFree": "Setelah jatah gratis habis, setiap pesan obrolan berbiaya {{chat}} poin. Pelajaran di Beranda selalu gratis.",
+    "categoriesTitle": "Kategori tambahan",
+    "paidCategories": "{{active}} aktif, {{paused}} dijeda",
+    "upcomingCharge": "Biaya berikutnya: {{points}} poin pada {{date}}",
+    "noUpcomingCharge": "Tidak ada biaya mingguan. Semua kategorimu gratis.",
+    "tabs": {
+      "points": "Riwayat poin",
+      "payments": "Pembayaran Pi"
+    },
+    "noHistory": "Belum ada aktivitas poin.",
+    "noPayments": "Belum ada pembayaran Pi.",
+    "loadMore": "Muat lainnya",
+    "balanceAfter": "Saldo {{count}}",
+    "viewTx": "Lihat transaksi",
+    "reasons": {
+      "topup": "Isi ulang dengan Pi",
+      "chat_message": "Pesan obrolan",
+      "voice_transcription": "Transkripsi suara",
+      "extra_category_week": "Kategori tambahan (minggu)",
+      "match_chat_open": "Obrolan jodoh dibuka",
+      "goods_search": "Pencarian barang",
+      "where_to_find": "Panduan \"Tempat membeli\"",
+      "admin_adjust": "Penyesuaian oleh LifeLamp",
+      "reversal": "Pengembalian dana"
+    },
+    "status": {
+      "created": "Dimulai",
+      "approved": "Menunggu",
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan",
+      "failed": "Gagal"
+    }
+  },
+  "plan": {
+    "subtitle": "Kisah hidupmu dalam enam dimensi: apa yang telah kamu lakukan, fokusmu saat ini, dan langkah selanjutnya.",
+    "dimensionsTitle": "Pertumbuhanmu",
+    "level": "Level {{level}}",
+    "nextLevel": "Berikutnya: {{name}} —",
+    "maxLevel": "Level tertinggi tercapai. Pertahankan!",
+    "criteria": {
+      "lessons_completed": "{{done}}/{{need}} pelajaran",
+      "actions_done": "{{done}}/{{need}} tindakan",
+      "reflections": "{{done}}/{{need}} refleksi"
+    },
+    "filter": "Saring berdasarkan dimensi",
+    "all": "Semua",
+    "viewChart": "Bagan",
+    "viewList": "Daftar",
+    "columns": {
+      "done": "Selesai",
+      "now": "Sekarang",
+      "next": "Langkah berikutnya",
+      "horizon": "Cakrawala"
+    },
+    "status": {
+      "completed": "Selesai",
+      "active": "Fokus sekarang",
+      "upcoming": "Akan datang",
+      "skipped": "Lewati dulu",
+      "horizon": "Cakrawala masa depan"
+    },
+    "tapHint": "Ketuk langkah untuk melihat detail dan menandai progresmu.",
+    "linkedLessons": "Pelajaran terkait",
+    "lessonDone": "Pelajaran selesai",
+    "forYou": "Untukmu",
+    "personalizeHint": "Sesuaikan langkah ini dengan situasi hidupmu (menggunakan 1 pesan chat).",
+    "personalize": "Sesuaikan langkah ini",
+    "personalizeError": "Gagal menyesuaikan langkah ini saat ini. Silakan coba lagi nanti.",
+    "actions": {
+      "markDone": "Tandai selesai",
+      "start": "Fokus ke sini sekarang",
+      "skip": "Lewati dulu",
+      "reopen": "Buka kembali"
+    },
+    "noTemplate": "Rencanamu belum siap",
+    "noTemplateBody": "Rencanamu dibuat berdasarkan kelompok usiamu. Silakan periksa profilmu.",
+    "checkProfile": "Periksa profil saya"
+  },
+  "reflection": {
+    "title": "Refleksi mingguan",
+    "intro": "Tiga pertanyaan singkat. Jawab mana saja yang kamu suka: satu kalimat saja cukup.",
+    "q": {
+      "language": "Kapan kamu menjelaskan sesuatu dengan jelas atau benar-benar mendengarkan seseorang minggu ini?",
+      "thinking": "Apa satu keputusan yang kamu pikirkan baik-baik minggu ini?",
+      "attitude": "Bagaimana kamu menghadapi momen sulit minggu ini?",
+      "knowledge": "Apa satu hal baru yang kamu pelajari minggu ini?",
+      "skills": "Apa yang kamu latih atau tingkatkan minggu ini?",
+      "values": "Kapan kamu menepati janji atau membantu seseorang minggu ini?"
+    },
+    "privacy": "Hanya kamu yang dapat melihat refleksimu. Harap jangan sertakan nama, nomor telepon, atau alamat.",
+    "submit": "Simpan refleksi",
+    "empty": "Harap jawab setidaknya satu pertanyaan.",
+    "thanks": "Terima kasih telah merefleksikan diri! +{{count}} poin pertumbuhan",
+    "doneThisWeek": "Kamu sudah merefleksikan minggu ini. Sampai jumpa minggu depan!"
+  },
+  "match": {
+    "subtitle": "Berikan barang yang tidak lagi kamu butuhkan, temukan yang kamu cari, atau tawarkan bantuan gratis: hanya di dalam negaramu.",
+    "footer": "Hanya barang gratis dan bantuan gratis. Tidak ada penjualan, tanpa uang, dan tidak melibatkan Pi di sini.",
+    "tabs": {
+      "posts": "Postingan saya",
+      "new": "Postingan baru",
+      "requests": "Permintaan",
+      "chats": "Chat"
+    },
+    "kind": {
+      "need": "Saya butuh",
+      "offer": "Saya bisa beri"
+    },
+    "type": {
+      "item": "Barang",
+      "help": "Bantuan / keahlian"
+    },
+    "categories": {
+      "books": "Buku",
+      "clothing": "Pakaian & sepatu",
+      "furniture": "Furnitur",
+      "electronics": "Elektronik",
+      "school_supplies": "Perlengkapan sekolah",
+      "kitchen": "Peralatan dapur",
+      "toys": "Mainan & permainan",
+      "tools": "Alat perkakas",
+      "sports": "Peralatan olahraga",
+      "other": "Lainnya",
+      "help_repair": "Perbaikan",
+      "help_tutoring": "Bimbingan belajar (dewasa)",
+      "help_moving": "Bantuan pindahan",
+      "help_computer": "Bantuan komputer",
+      "help_language": "Praktik bahasa"
+    },
+    "prohibited": {
+      "weapons": "senjata",
+      "drugs": "narkoba",
+      "medicines": "obat-obatan",
+      "alcohol_tobacco": "alkohol & tembakau",
+      "adult": "konten dewasa",
+      "live_animals": "hewan hidup & produk hewani",
+      "counterfeit": "barang tiruan",
+      "stolen": "barang curian atau mencurigakan",
+      "financial": "uang, Pi & item keuangan",
+      "identity_documents": "dokumen identitas",
+      "hazardous": "bahan berbahaya",
+      "unsafe_products": "produk ditarik atau tidak aman",
+      "food": "makanan",
+      "risky_services": "layanan berisiko atau ilegal",
+      "hate_extremism": "kebencian & ekstremisme",
+      "surveillance": "pengawasan & spyware",
+      "restricted_property": "properti pemerintah atau terbatas",
+      "data_electronics": "perangkat belum reset pabrik"
+    },
+    "moderation": {
+      "pending": "Memeriksa",
+      "approved": "Tayang",
+      "needs_review": "Menunggu peninjauan",
+      "rejected": "Tidak diizinkan"
+    },
+    "intentStatus": {
+      "open": "Terbuka",
+      "matched": "Cocok",
+      "completed": "Selesai",
+      "expired": "Kedaluwarsa",
+      "withdrawn": "Ditarik"
+    },
+    "requestStatus": {
+      "pending": "Permintaan terkirim",
+      "accepted": "Terhubung",
+      "declined": "Ditolak",
+      "cancelled": "Dibatalkan"
+    },
+    "result": {
+      "approved": "Kiriman Anda sudah tayang!",
+      "needs_review": "Terima kasih! Moderator akan memeriksa kiriman Anda sebelum ditampilkan.",
+      "rejected": "Kiriman ini tidak dapat dibagikan di LifeLamp.",
+      "prohibited": "Kiriman ini masuk dalam kategori terlarang: {{categories}}.",
+      "contactMasked": "Kami menyembunyikan detail kontak (telepon, email, tautan). Bagikan hanya di obrolan jika Anda mau."
+    },
+    "form": {
+      "kind": "Apakah Anda butuh sesuatu atau ingin memberi?",
+      "type": "Jenis",
+      "category": "Kategori",
+      "title": "Judul",
+      "titlePlaceholder": {
+        "need": "contoh: Buku pelajaran matematika kelas 10",
+        "offer": "contoh: Memberikan sepeda anak"
+      },
+      "description": "Deskripsi",
+      "addPhoto": "Tambah foto",
+      "photoPreview": "Pratinjau foto",
+      "removePhoto": "Hapus foto",
+      "photoRules": "Foto barang saja: tanpa wajah, dokumen, atau tangkapan layar. Data lokasi dihapus.",
+      "photoError": "Tidak dapat membaca foto ini. Coba yang lain.",
+      "rules": "Hanya untuk pemberian gratis dan bantuan. Dilarang mencantumkan nomor telepon, email, atau tautan. Senjata, obat-obatan, alkohol, hewan, dokumen, dan barang terlarang lainnya tidak diperbolehkan. Setiap postingan diperiksa.",
+      "checking": "Memeriksa postingan Anda…",
+      "submit": "Posting",
+      "another": "Buat postingan lain",
+      "seeMatches": "Lihat kecocokan"
+    },
+    "where": {
+      "hint": "Bingung mencari di mana? Dapatkan ide umum untuk negara Anda.",
+      "button": "Di mana saya bisa menemukan ini?",
+      "error": "Gagal mendapatkan saran saat ini. Silakan coba lagi."
+    },
+    "list": {
+      "searchCost": "Anda telah menggunakan jatah pencarian gratis minggu ini. Pencarian memerlukan poin.",
+      "none": "Belum ada kecocokan",
+      "noneBody": "Kami akan menjaga postingan Anda tetap aktif selama 30 hari. Cek lagi nanti.",
+      "reputation": "Reputasi {{score}}",
+      "nearYou": "Di dekat Anda",
+      "request": "Kirim permintaan",
+      "costNote": "Pencarian menggunakan jatah gratis mingguan Anda terlebih dahulu. Jika pihak lain menerima, membuka obrolan akan menggunakan kuota obrolan gratis atau poin Anda."
+    },
+    "posts": {
+      "empty": "Belum ada postingan",
+      "emptyBody": "Posting sesuatu yang Anda butuhkan atau yang bisa Anda berikan.",
+      "findMatches": "Cari kecocokan",
+      "hideMatches": "Sembunyikan kecocokan",
+      "withdraw": "Tarik",
+      "withdrawConfirm": "Tarik postingan ini? Postingan tidak akan ditampilkan lagi."
+    },
+    "requests": {
+      "incoming": "Permintaan untuk Anda",
+      "outgoing": "Permintaan Anda",
+      "pair": "Butuh: {{need}} · Menawarkan: {{offer}}",
+      "accept": "Terima & buka obrolan",
+      "decline": "Tolak",
+      "noneIncoming": "Tidak ada permintaan baru.",
+      "noneOutgoing": "Tidak ada permintaan tertunda.",
+      "acceptNote": "Obrolan hanya terbuka jika kalian berdua setuju. Anda dapat memblokir atau melaporkan kapan saja."
+    },
+    "chats": {
+      "empty": "Belum ada obrolan",
+      "emptyBody": "Obrolan akan terbuka saat permintaan diterima."
+    },
+    "room": {
+      "status": {
+        "open": "Buka",
+        "completed": "Selesai",
+        "closed": "Ditutup",
+        "frozen": "Dalam peninjauan"
+      },
+      "safetyTitle": "Tetap aman",
+      "tips": {
+        "publicPlace": "Bertemulah di tempat umum yang ramai pada siang hari.",
+        "bringSomeone": "Ajak teman atau anggota keluarga jika bisa.",
+        "noMoney": "Jangan pernah mengirim uang atau Pi. Semuanya di sini gratis.",
+        "noSecrets": "Jangan pernah bagikan kata sandi, PIN, atau frasa sandi dompet Anda."
+      },
+      "noMessages": "Sapa dan sepakati cara penyerahan barang.",
+      "contactWarning": "Membagikan detail kontak adalah pilihan Anda. Tetap aman: bertemulah di tempat umum.",
+      "placeholder": "Tulis pesan…",
+      "closedNote": {
+        "completed": "Pertukaran ini selesai.",
+        "closed": "Obrolan ini ditutup.",
+        "frozen": "Obrolan ini dijeda sementara laporan sedang ditinjau."
+      },
+      "complete": "Tandai selesai",
+      "completeConfirm": "Tandai pertukaran ini sebagai selesai?",
+      "close": "Tutup obrolan",
+      "closeConfirm": "Tutup obrolan ini? Postingan Anda akan dibuka kembali.",
+      "reportUser": "Laporkan",
+      "block": "Blokir",
+      "blockConfirm": "Blokir orang ini? Obrolan Anda dengan mereka akan ditutup.",
+      "blocked": "Diblokir",
+      "feedbackTitle": "Bagaimana hasilnya?",
+      "good": "Baik",
+      "bad": "Kurang baik",
+      "tags": {
+        "on_time": "Tepat waktu",
+        "as_described": "Sesuai deskripsi",
+        "friendly": "Ramah",
+        "no_show": "Tidak datang",
+        "rude": "Tidak sopan",
+        "unsafe": "Merasa tidak aman"
+      },
+      "skipTag": "Kirim saja",
+      "feedbackThanks": "Terima kasih atas masukan Anda."
+    },
+    "report": {
+      "title": {
+        "user": "Laporkan pengguna ini",
+        "intent": "Laporkan postingan ini",
+        "match_message": "Laporkan pesan ini"
+      },
+      "reason": "Alasan",
+      "reasons": {
+        "scam": "Penipuan atau meminta uang",
+        "harassment": "Pelecehan",
+        "prohibited_item": "Barang terlarang",
+        "sexual_content": "Konten seksual",
+        "possible_minor": "Mungkin di bawah 18 tahun",
+        "violence": "Kekerasan atau ancaman",
+        "spam": "Spam",
+        "other": "Lainnya"
+      },
+      "freezeNote": "Obrolan akan dijeda sementara moderator meninjaunya.",
+      "action": "Laporkan"
     }
   }
 }

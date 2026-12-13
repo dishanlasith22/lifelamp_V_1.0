@@ -11,20 +11,55 @@
     "wallet": "Wallet",
     "reminders": "Mga paalala",
     "categories": "Aking mga kategorya",
-    "signOut": "Mag-sign out"
+    "signOut": "Mag-sign out",
+    "chat": "Mag-chat sa LifeLamp",
+    "find": "Maghanap",
+    "profile": "Propayl",
+    "privacy": "Ang alam ng LifeLamp",
+    "admin": "Admin",
+    "menu": "Menu",
+    "notifications": "Mga Notipikasyon",
+    "search": "Maghanap",
+    "searchPlaceholder": "Maghanap ng mga aralin",
+    "mainNav": "Pangunahing nabigasyon",
+    "points": "{{count}} puntos"
   },
   "landing": {
     "heroTitle": "Ang iyong personal na AI gabay sa buhay",
     "signIn": "Mag-sign in gamit ang Pi",
     "privacyNote": "Walang email, walang numero ng telepono. Mag-sign in gamit lang ang iyong Pi account.",
     "rolesTitle": "Isang kasama, anim na tungkulin",
-    "feedTitle": "Ngayon sa LifeLamp"
+    "feedTitle": "Ngayon sa LifeLamp",
+    "heroSubtitle": "Kaalaman, paalala, kalusugan, karera at mga halaga: mga maikling aralin para sa iyo na batay sa totoong teorya.",
+    "feedSubtitle": "Mga araling may gabay na teorya. Walang personal na opinyon.",
+    "feedEmpty": "Inihahanda pa ang mga bagong aralin. Bumalik mamaya.",
+    "gateTitle": "Kumuha ng mga araling para sa iyo",
+    "gateBody": "Mag-sign in gamit ang Pi para makuha ang mga araling akma sa iyong edad, sitwasyon sa buhay at mga layunin, kasama ang isang gabay na nakakaalala ng mga mahalaga sa iyo.",
+    "howTitle": "Paano gumagana ang LifeLamp",
+    "how1Title": "Mag-chat",
+    "how1Body": "Pag-usapan ang nasa isip mo, sa sarili mong wika.",
+    "how2Title": "Matuto",
+    "how2Body": "Kumuha ng maikling aralin para sa gusto mong pagbutihin.",
+    "how3Title": "Lumago",
+    "how3Body": "Gumawa ng maliliit na hakbang at panoorin ang pag-unlad ng iyong buhay."
   },
   "common": {
     "loading": "Naglo-load…",
     "retry": "Subukan muli",
     "continue": "Magpatuloy",
-    "back": "Bumalik"
+    "back": "Bumalik",
+    "error": "May naganap na error.",
+    "networkError": "Hindi maabot ang LifeLamp. Suriin ang koneksyon at subukan ulit.",
+    "save": "I-save",
+    "cancel": "Kanselahin",
+    "close": "Isara",
+    "optional": "opsyonal",
+    "readMore": "Basahin pa",
+    "showLess": "Ipakita ang kaunti",
+    "sources": "Teorya at mga sanggunian",
+    "theory": "Teorya",
+    "todayAction": "Maliit na aksyon ngayon",
+    "backHome": "Bumalik sa simula"
   },
   "language": {
     "label": "Wika"
@@ -32,30 +67,701 @@
   "onboarding": {
     "ageGate": {
       "title": "Ang LifeLamp ay para sa mga nasa hustong gulang",
-      "confirm": "Kinukumpirma kong ako ay 18 taong gulang o higit pa"
-    }
+      "confirm": "Kinukumpirma kong ako ay 18 taong gulang o higit pa",
+      "body": "Ang LifeLamp ay para sa mga may edad 18 pataas.",
+      "decline": "Ako ay wala pang 18",
+      "blockedTitle": "Pasensya na, para sa mga adult lang ang LifeLamp",
+      "blockedBody": "Ang LifeLamp ay para sa mga may edad 18 pataas, kaya hindi namin tinago ang iyong mga detalye. Kung kailangan mo ng tulong, mangyaring makipag-usap sa isang mapagkakatiwalaang adult, guro, o lokal na helpline."
+    },
+    "title": "I-set up ang LifeLamp",
+    "step": "Hakbang {{current}} ng {{total}}",
+    "ageBand": {
+      "title": "Anong age group ka kabilang?",
+      "subtitle": "Ang age group mo lang ang ginagamit namin, hindi ang iyong petsa ng kapanganakan.",
+      "repick": "Nagbago ang aming mga age group. Mangyaring pumili ulit."
+    },
+    "situation": {
+      "title": "Ano ang pinakamahusay na naglalarawan sa iyong buhay ngayon?",
+      "subtitle": "Maaari mo itong baguhin anumang oras."
+    },
+    "field": {
+      "titleStudy": "Ano ang iyong pinag-aaralan?",
+      "titleWork": "Sa anong larangan ka nagtatrabaho?",
+      "subtitle": "Pangkalahatang larangan lamang. Hindi namin hinihingi ang iyong paaralan o employer.",
+      "skip": "Laktawan ito"
+    },
+    "about": {
+      "title": "Kaunting impormasyon tungkol sa iyo",
+      "gender": "Kasarian",
+      "country": "Bansa",
+      "countryPlaceholder": "Piliin ang iyong bansa",
+      "region": "Distrito o lungsod",
+      "regionNone": "Mas gugustuhing huwag sabihin",
+      "regionHint": "Ginagamit lamang para maghanap ng kalapit na tulong mamaya. Hindi ang iyong eksaktong lokasyon.",
+      "language": "Wika",
+      "genders": {
+        "male": "Lalaki",
+        "female": "Babae",
+        "other": "Iba pa",
+        "prefer_not_to_say": "Mas gugustuhing huwag sabihin"
+      }
+    },
+    "terms": {
+      "title": "Ang iyong privacy",
+      "p1": "Hindi namin hinihingi ang iyong pangalan, numero ng telepono, email, o address.",
+      "p2": "Ang iyong mga chat ay tumutulong na pumili ng mga aralin para sa iyo. Maaari mong tingnan at tanggalin ang natutunan ng LifeLamp anumang oras.",
+      "p3": "Nagbibigay ang LifeLamp ng pangkalahatang gabay, hindi medikal, legal, o pinansyal na payo.",
+      "p4": "Ang mga puntong binibili mo gamit ang Pi ay mga credit sa app lamang. Hindi ito maaaring i-withdraw o ilipat.",
+      "accept": "Sumasang-ayon ako sa Mga Tuntunin at Patakaran sa Privacy",
+      "readTerms": "Basahin ang mga tuntunin"
+    },
+    "finish": "Tapusin",
+    "saving": "Nagsasalba…",
+    "required": "Mangyaring pumili ng opsyon para magpatuloy."
   },
   "categories": {
-    "title": "Piliin ang iyong mga kategorya sa buhay"
+    "title": "Piliin ang iyong mga kategorya sa buhay",
+    "editTitle": "Aking mga kategorya",
+    "subtitle": "Ang iyong feed ay kumukuha ng mga aralin mula sa mga kategoryang pipiliin mo.",
+    "counter": "{{used}} sa {{limit}} libreng kategorya ang nagamit",
+    "changesLeft": "{{count}} na pagbabago ang natitira ngayong buwan",
+    "recommended": "Inirerekomenda para sa iyo",
+    "all": "I-browse lahat",
+    "searchPlaceholder": "Maghanap ng mga kategorya",
+    "add": "Idagdag",
+    "added": "Naidagdag na",
+    "remove": "Alisin",
+    "alwaysOn": "Laging bukas · libre",
+    "paused": "Naka-pause",
+    "lessons": "{{count}} na aralin",
+    "noResults": "Walang kategoryang tugma sa iyong paghahanap.",
+    "limitTitle": "Nagamit na ang lahat ng libreng slot",
+    "limitBody": "Nagamit na ang lahat ng libreng slot. Ang karagdagang mga kategorya ay nagkakahalaga ng {{cost}} na puntos bawat linggo: sinisingil ngayon para sa linggong ito, pagkatapos ay tuwing Lunes.",
+    "changeLimit": "Naabot mo na ang limitasyon sa pagbabago ngayong buwan. Maaari kang magbago ng mga kategorya mamaya.",
+    "continueToFeed": "Magpatuloy sa aking feed",
+    "pickAtLeastOne": "Pumili ng kahit isang kategorya para nagsimula.",
+    "addPaid": "Idagdag sa halagang {{cost}} na puntos/linggo",
+    "paidSlot": "May bayad na puwang"
   },
   "roles": {
     "friend": {
-      "name": "Kaibigan"
+      "name": "Kaibigan",
+      "desc": "Makinig at tulungan kang makahanap ng praktikal na solusyon."
     },
     "assistant": {
-      "name": "Personal na assistant"
+      "name": "Personal na assistant",
+      "desc": "Magpapaalala sa iyo ng mga bagay na baka makalimutan mo."
     },
     "teacher": {
-      "name": "Guro"
+      "name": "Guro",
+      "desc": "Tutukuyin ang iyong mga kakulangan at ipapaliwanag ito nang simple."
     },
     "parent": {
-      "name": "Magulang"
+      "name": "Magulang",
+      "desc": "Magtuturo ng magagandang asal, responsibilidad at mabuting pag-uugali."
     },
     "mentor": {
-      "name": "Mentor"
+      "name": "Mentor",
+      "desc": "Tutulong sa iyong maging mahusay sa trabaho at palaguin ang iyong karera."
     },
     "doctor": {
-      "name": "Gabay sa kalusugan"
+      "name": "Gabay sa kalusugan",
+      "desc": "Pinagkakatiwalaang gabay sa pangkalahatang kalusugan. Hindi ito pormal na diyagnosis."
+    }
+  },
+  "pi": {
+    "openTitle": "Buksan ang LifeLamp sa Pi Browser",
+    "openBody": "Gumagana lang ang pag-sign in sa Pi sa loob ng Pi Browser app. Buksan ang link na ito sa Pi Browser, o i-scan ang code gamit ang iyong telepono.",
+    "openLink": "Buksan sa Pi Browser",
+    "copyLink": "Kopyahin ang link",
+    "copied": "Nakopya na",
+    "getPiBrowser": "Wala pang Pi Browser? Kunin ito sa iyong app store.",
+    "signingIn": "Nag-sign in...",
+    "signInFailed": "Hindi natuloy ang pag-sign in sa Pi. Subukan ulit.",
+    "devTitle": "Sign-in ng developer",
+    "devBody": "Para sa mode ng paglago lamang. Gumagamit ng pansamantalang Pi user.",
+    "devUsername": "Test username",
+    "devSignIn": "Mag-sign in bilang test user"
+  },
+  "footer": {
+    "about": "Tungkol sa amin",
+    "privacy": "隐私",
+    "terms": "Mga Tuntunin",
+    "points": "Patakaran sa puntos",
+    "contact": "Makipag-ugnayan",
+    "rights": "© {{year}} LifeLamp. Gabay na pang-edukasyon lamang, hindi propesyonal na payo."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Maliwanag",
+    "dark": "Madilim",
+    "system": "Sistema"
+  },
+  "home": {
+    "welcome": "Maligayang pagdating, {{name}}",
+    "feedSoonTitle": "Inihahanda na ang iyong personal na feed",
+    "feedSoonBody": "Lilitaw dito ang mga aralin para sa iyong mga kategorya. Samantala, narito ang ilang simula.",
+    "yourCategories": "Iyong mga kategorya",
+    "editCategories": "I-edit",
+    "todayLessons": "Mga aralin ngayon",
+    "lessonCount": "{{count}} sa {{limit}} ngayon"
+  },
+  "rail": {
+    "today": "Ngayon",
+    "noReminders": "Walang paalala ngayon.",
+    "usage": "Linggong ito",
+    "usageSoon": "Darating ang mga metro ng paggamit kasama ang wallet.",
+    "recommended": "Mga inirerekomendang kategorya",
+    "seeAll": "Tingnan lahat",
+    "todayEmpty": "Walang dapat gawin ngayon."
+  },
+  "info": {
+    "about": {
+      "title": "Tungkol sa LifeLamp",
+      "body": "Ang LifeLamp ay isang matalinong kasamang kaalaman na binuo ng AI. Ang bawat aralin ay nakabatay sa mga itinatag na teorya, pananaliksik, batas, at pamantayan sa kaligtasan, at pinili para sa iyo. Gumagana ito sa 20 wika at sa bawat bansa, at nag-sign in ka lamang gamit ang Pi Network."
+    },
+    "privacy": {
+      "title": "Pagkapribado",
+      "body": "Itinitipid lang namin ang kinakailangan: ang iyong Pi username, pangkat ng edad (hindi ang iyong petsa ng kapanganakan), sitwasyon sa buhay at malawak na larangan, kasarian, bansa, opsyonal na distrito, wika, at timezone. Hindi kami kailanman nangongolekta ng mga pangalan, numero ng telepono, email, address, o eksaktong lokasyon. Ang boses ay ginagawang text at ang audio ay hindi kailanman iniimbak. Maaari mong makita at matanggal ang natutunan ng LifeLamp tungkol sa iyo, i-export ang iyong data, o tanggalin ang iyong account."
+    },
+    "terms": {
+      "title": "Mga Tuntunin",
+      "body": "Ang LifeLamp ay para sa mga nasa hustong gulang na 18 pataas. Nag-aalok ito ng pangkalahatang patnubay sa edukasyon at hindi doktor, abogado, therapist, o tagapayo sa pananalapi. Palaging kumunsulta sa isang kwalipikadong propesyonal para sa tiyak na payo. Huwag gamit ang LifeLamp upang magbahagi ng mga ipinagbabawal na aytem o nakakapinsalang nilalaman."
+    },
+    "points": {
+      "title": "Patakaran sa mga Puntos",
+      "body": "Ang mga puntos ay mga closed-loop na kredito ng LifeLamp na binili gamit ang Pi. Maaari silang gastusin lamang sa loob ng LifeLamp, hindi mailipat sa pagitan ng mga gumagamit, hindi ma-withdraw o ma-convert pabalik sa Pi, at hindi maibabalik ang bayad. Ang mga aralin sa feed sa loob ng limitasyon sa araw-araw ay palaging libre, at ang suporta sa kaligtasan at krisis ay hindi kailanman sinisingil."
+    },
+    "contact": {
+      "title": "Makipag-ugnayan",
+      "body": "Mga tanong o problema? Pagkatapos mag-sign in, gamitin ang I-report o ang form sa pakikipag-ugnayan sa app. Hindi namin hinihingi ang iyong personal na email o numero ng telepono."
+    }
+  },
+  "chat": {
+    "title": "Makipag-chat sa LifeLamp",
+    "placeholder": "I-type ang iyong mensahe…",
+    "send": "Ipadala",
+    "auto": "Auto",
+    "roleLabel": "Sino ang dapat sumagot?",
+    "empty": "Hi! Ano ang nasa isip mo ngayon? Maaari mo akong tanungin ng anuman, sa iyong sariling wika.",
+    "thinking": "Nag-iisip ang LifeLamp…",
+    "disclaimer": "Ang LifeLamp ay isang AI. Nagbibigay ito ng pangkalahatang patnubay, hindi medikal, legal, o pinansyal na payo.",
+    "freeLeft": "{{count}} libreng mensahe ang natitira ngayong linggo",
+    "learned": "Nabatid: {{topic}}",
+    "outOfFree": "Nagamit mo na ang mga libreng mensahe ngayong linggo at wala kang sapat na puntos.",
+    "topUp": "Mag-top up gamit ang Pi",
+    "clear": "I-clear ang chat",
+    "clearConfirm": "Tanggalin ang pag-uusap na ito? Ang natutunan ng LifeLamp ay mananatili hanggang sa tanggalin mo ito sa Pagkapribado.",
+    "error": "Hindi naipadala ang iyong mensahe. Pakisubukang muli.",
+    "startVoice": "Sabihin ang iyong mensahe",
+    "stopVoice": "Itigil ang pag-record",
+    "listening": "Nakikinig…",
+    "voiceError": "Hindi narinig iyon. Pakisubukang muli o mag-type.",
+    "saveReminder": "I-save ang paalala?",
+    "reminderSaved": "Na-save ang paalala",
+    "findNearMe": "Hanapin ito malapit sa akin?",
+    "addCategory": "Gusto mo bang idagdag ang {{category}}?",
+    "addCategoryFree": "{{count}} libreng puwang ang natitira",
+    "addCategoryPaid": "Idagdag ito sa halagang {{cost}} puntos/linggo",
+    "add": "Idagdag",
+    "dismiss": "Huwag muna"
+  },
+  "crisis": {
+    "title": "Hindi ka nag-iisa",
+    "body": "Kung ikaw ay nasa panganib, tawagan ang iyong lokal na numero ng emerhensiya ngayon. Makakatulong agad ang mga serbisyong ito:",
+    "trusted": "Makipag-usap sa isang taong pinagkakatiwalaan mo ngayon: isang miyembro ng pamilya, isang kaibigan, o isang kapitbahay.",
+    "call": "Tawagan ang {{number}}",
+    "directory": "Maghanap ng helpline sa iyong bansa",
+    "unverified": "Bine-verify ang mga numero. Kung hindi gumagana ang isa, tawagan ang iyong lokal na numero ng emerhensiya."
+  },
+  "reminders": {
+    "title": "Mga Paalala",
+    "add": "Magdagdag ng paalala",
+    "text": "Ano ang gusto mong ipaalala sa akin?",
+    "date": "Petsa",
+    "time": "Oras",
+    "repeat": "Ulitin",
+    "repeats": {
+      "none": "Hindi umuulit",
+      "daily": "Araw-araw",
+      "weekly": "Linggu-linggo",
+      "monthly": "Buwan-buwan",
+      "yearly": "Taon-taon"
+    },
+    "save": "I-save",
+    "empty": "Wala pang mga paalala. Magdagdag dito, o tanungin ang LifeLamp sa chat na paalalahanan ka.",
+    "upcoming": "Paparating",
+    "done": "Tapos na",
+    "markDone": "Markahang tapos na",
+    "snooze": "I-snooze ng 1 oras",
+    "delete": "Tanggalin",
+    "today": "Ngayon",
+    "fromChat": "Mula sa chat",
+    "overdue": "Lampas sa oras"
+  },
+  "bell": {
+    "title": "Mga Notipikasyon",
+    "empty": "Wala pang mga notipikasyon.",
+    "reminderDue": "Paalala: {{text}}",
+    "markAllRead": "Markahan lahat bilang nabasa na",
+    "types": {
+      "low_balance": "Kakaunti na ang iyong mga puntos ({{balance}} na lang ang natitira). Mag-top up gamit ang Pi paratuloy-tuloy.",
+      "monthly_topup": "Isang buwan na mula noong huli mong pag-top up. Balanse: {{balance}} na puntos.",
+      "category_paused": "{{count}} karagdagang kategorya ang nai-pause: kulang sa mga puntos para sa linggong ito.",
+      "match_request": "May gustong kumonekta tungkol sa “{{title}}”.",
+      "match_accepted": "Tinanggap ang iyong kahilingan. Bukas na ang chat.",
+      "match_needs_points": "Tinanggap ang iyong kahilingan, pero kailangan mo ng mga puntos para buksan ang chat. Mag-top up at magtanong ulit.",
+      "matching_suspended": "Pansamantalang itinigil ang pagtutugma ng mga paninda para sa iyong account sa loob ng {{days}} araw.",
+      "intent_approved": "Live na ngayon ang iyong post na “{{title}}”.",
+      "intent_rejected": "Hindi naaprubahan ang iyong post na “{{title}}”."
+    }
+  },
+  "privacy": {
+    "title": "Ang alam ng LifeLamp tungkol sa akin",
+    "intro": "Mula sa iyong mga chat, itinatala ng LifeLamp ang mga paksa upang pumili ng mga aralin para sa iyo. Ikaw lamang ang makakakita sa listahang ito. Maaari mong i-mute o tanggalin ang anuman.",
+    "autoTagging": "Matuto mula sa aking mga chat",
+    "autoTaggingHelp": "Kapag naka-off, hindi na itatala ng LifeLamp ang mga bagong paksa mula sa iyong mga chat.",
+    "empty": "Wala pang naitala.",
+    "signals": {
+      "weakness": "Sinisikap pagbutihin",
+      "interest": "Interesado sa",
+      "goal": "Layunin"
+    },
+    "strength": "binanggit nang {{count}} beses",
+    "mute": "Huwag i-track",
+    "unmute": "I-track ulit",
+    "muted": "Hindi na-track",
+    "delete": "Tanggalin",
+    "chatRetention": "Awtomatikong tinatanggal ang mga mensahe sa chat paglipas ng 30 araw.",
+    "data": {
+      "title": "Ang iyong data",
+      "export": "I-download ang aking data",
+      "exportBody": "Kumuha ng kopya ng lahat ng iniimbak ng LifeLamp tungkol sa iyo, bilang isang JSON file.",
+      "exportLimit": "Maaari mong i-download ang iyong data nang 5 beses bawat oras. Subukang muli mamaya.",
+      "delete": "Tanggalin ang aking account",
+      "deleteBody": "Ang pagtanggal sa iyong account ay mag-aalis ng iyong profile, chat, mga growth key, paalala, life plan, at mga kategorya. Mawawala ang mga hindi nagamit na puntos. Ang mga tala sa pagbabayad ay itatago nang walang pangalan mo (para sa accounting), at ang mga ulat na kailangan para sa kaligtasan ay itatago.",
+      "deleteTitle": "Tanggalin ang iyong account?",
+      "deleteWarning": "Hindi na ito maibabalik. Ang iyong mga puntos ay hindi na maibabalik o maililipat.",
+      "typeUsername": "I-type ang iyong Pi username ({{username}}) para kumpirmahin",
+      "deleteConfirm": "Tanggalin magpakailanman"
+    }
+  },
+  "feed": {
+    "preparing": "Naghahanda ng bagong aralin para sa iyo…",
+    "preparingBody": "Isinusulat na ito ng LifeLamp ngayon. Lalabas ito dito sandali.",
+    "limitReached": "Ito muna para sa araw na ito. Mga bagong aralin bukas!",
+    "emptyTitle": "Wala pang mga aralin",
+    "emptyBody": "Magdagdag ng mga kategorya sa buhay o makipag-chat sa LifeLamp, at magsisimulang lumitaw dito ang mga araling ginawa para sa iyo.",
+    "addCategories": "Pumili ng mga kategorya",
+    "starterTitle": "Habang naghihintay, magsimula sa mga ito",
+    "lesson": "Aralin {{n}}",
+    "translated": "Isinalin ng makina",
+    "quizTitle": "Mabilis na pagsusuri",
+    "check": "Suriin",
+    "correct": "Tama!",
+    "wrong": "Hindi medyo ganoon.",
+    "score": "Nakuha mo ang {{score}} sa {{total}}",
+    "actionDone": "Nagawa ko na",
+    "actionCompleted": "Tapos na. Magaling!",
+    "pointsEarned": "+{{count}} puntos sa paglago",
+    "helpful": "Nakatulong",
+    "notHelpful": "Hindi nakatulong",
+    "report": "Mag-ulat ng mali",
+    "reportTitle": "Mag-ulat ng mali sa araling ito",
+    "reportReason": "Ano ang mali?",
+    "reasons": {
+      "wrong_information": "Mali o lumang impormasyon",
+      "other": "Iba pa"
+    },
+    "reportDetails": "Mga detalye (opsyonal)",
+    "reportSend": "Ipadala ang ulat",
+    "reportThanks": "Salamat. Suriin ng aming koponan ang araling ito.",
+    "feedbackThanks": "Salamat sa iyong puna"
+  },
+  "admin": {
+    "title": "Admin",
+    "noAccess": "Wala kang access sa pahinang ito.",
+    "tabs": {
+      "draft": "Queue ng pagsusuri",
+      "reported": "Iniulat",
+      "approved": "Inaprubahan",
+      "rejected": "Tinanggihan",
+      "pregen": "I-pre-generate",
+      "intents": "Mga post"
+    },
+    "filterLanguage": "Wika",
+    "all": "Lahat",
+    "empty": "Walang anuman dito.",
+    "sensitive": "Sensitibo",
+    "reports": "{{count}} na ulat",
+    "approve": "Aprubahan",
+    "reject": "Tanggihan",
+    "edit": "I-edit",
+    "save": "I-save ang mga pagbabago",
+    "approveSelected": "Aprubahan ang napili ({{count}})",
+    "bulkNote": "Ang mga sensitibong disiplina (kalusugan, kalusugang pangkaisipan, batas, kaligtasan, pananalapi) ay dapat suriin nang paisa-isa.",
+    "fields": {
+      "title": "Pamagat",
+      "summary": "Buod",
+      "body_md": "Katawan",
+      "theory_name": "Teorya",
+      "action_step": "Hakbang ng aksyon"
+    },
+    "sources": "Mga pinagmulan",
+    "quiz": "Pagsusulit",
+    "meta": "Paksa {{topic}} · banda {{band}} · {{country}} · {{language}} · aralin {{lesson}}",
+    "page": "Pahina {{page}} ng {{pages}}",
+    "prev": "Nakaraan",
+    "next": "Susunod",
+    "pregen": {
+      "intro": "Bumuo ng mga draft ng aralin nang maaga upang makakuha ang mga gumagamit ng mga card nang walang paghihintay at walang gastos sa AI. Nilaktawan ang mga paksang partikular sa bansa.",
+      "category": "Kategorya",
+      "bands": "Mga pangkat ng edad",
+      "allBands": "Lahat ng pangkat",
+      "language": "Wika",
+      "lesson": "Numero ng aralin",
+      "max": "Max na mga artikulo",
+      "preview": "Gastos sa preview",
+      "start": "Simulan",
+      "planned": "{{count}} artikulo: {{gen}} bago, {{tr}} mga salin",
+      "cost": "Tinatayang gastos: ${{usd}}",
+      "noPricing": "Tinatayang gastos: hindi alam (magdagdag ng presyo ng modelo sa ai_model_pricing)",
+      "started": "Nagsimula na. Lalabas ang mga draft sa review queue.",
+      "running": "May kasalukuyang tumatakbo...",
+      "nothing": "Mayroon na ang lahat para sa piniling ito."
+    },
+    "intents": {
+      "empty": "Walang mga post na naghihintay ng review.",
+      "reasons": "Mga watawat"
+    }
+  },
+  "wallet": {
+    "topUpTitle": "Mag-top up gamit ang Pi",
+    "choosePackage": "Pumili ng package",
+    "piAmount": "{{amount}} π",
+    "pointsValue": "{{count}} puntos",
+    "bonus": "+{{count}} bonus na puntos",
+    "payWithPi": "Magbayad ng {{amount}} π",
+    "devTopUp": "I-simulate ang top-up (dev lang)",
+    "paying": "Naghihintay sa Pi...",
+    "memo": "LifeLamp wallet top-up: {{points}} puntos",
+    "policy": "Ang mga puntos ay mga credit sa LifeLamp app. Magagamit lamang ang mga ito sa loob ng LifeLamp, hindi maaaring ilipat sa ibang mga user, hindi maaaring i-withdraw o i-convert pabalik sa Pi, at hindi nare-refund.",
+    "openInPi": "Buksan ang LifeLamp sa Pi Browser para mag-top up.",
+    "neededNote": "Kailangan mo pa ng {{count}} na puntos para dito.",
+    "successTitle": "Nadagdagan ng {{points}} puntos!",
+    "newBalance": "Bagong balanse: {{balance}} puntos",
+    "error": {
+      "cancelled": "Kinansela ang pagbabayad. Walang nabawas.",
+      "failed": "Hindi natuloy ang pagbabayad. Kung nabawasan ka ng Pi, awtomatikong darating ang iyong mga puntos sa loob ng ilang minuto.",
+      "blocked": "Hindi available ang mga top-up para sa account na ito sa ngayon."
+    },
+    "balance": "Balanse ng puntos",
+    "weeksLeft": "Tumatagal nang mga {{count}} linggo sa iyong kasalukuyang paggamit",
+    "weeksLeftUnknown": "Wala ka pang ginagastos na puntos",
+    "lowBalance": "Mababa na ang iyong balanse. Mag-top up para patuloy na makipag-chat pagkatapos ng iyong mga libreng mensahe.",
+    "monthlyHint": "Tip: ang isang top-up sa isang buwan ay karaniwang sapat na.",
+    "thisWeek": "Libreng alokasyon ngayong linggo",
+    "meters": {
+      "chat": "Mga mensahe sa chat",
+      "voice": "Mga transkripsyon ng boses",
+      "goods": "Mga paghahanap ng produkto",
+      "match": "Mga chat sa match"
+    },
+    "afterFree": "Pagkatapos ng libreng alokasyon, ang bawat mensahe sa chat ay nagkakahalaga ng {{chat}} puntos. Laging libre ang mga aralin sa feed.",
+    "categoriesTitle": "Mga karagdagang kategorya",
+    "paidCategories": "{{active}} aktibo, {{paused}} naka-pause",
+    "upcomingCharge": "Susunod na bayarin: {{points}} puntos sa {{date}}",
+    "noUpcomingCharge": "Walang lingguhang bayarin. Libre ang lahat ng iyong kategorya.",
+    "tabs": {
+      "points": "Kasaysayan ng puntos",
+      "payments": "Mga bayad sa Pi"
+    },
+    "noHistory": "Wala pang aktibidad sa puntos.",
+    "noPayments": "Wala pang bayad sa Pi.",
+    "loadMore": "Mag-load pa",
+    "balanceAfter": "Balanse {{count}}",
+    "viewTx": "Tingnan ang transaksyon",
+    "reasons": {
+      "topup": "Top-up gamit ang Pi",
+      "chat_message": "Mensahe sa chat",
+      "voice_transcription": "Transkripsyon ng boses",
+      "extra_category_week": "Karagdagang kategorya (linggo)",
+      "match_chat_open": "Binuksan ang chat sa match",
+      "goods_search": "Paghahanap ng produkto",
+      "where_to_find": "Gabay sa \"Saan mahahanap\"",
+      "admin_adjust": "Pagsasaayos ng LifeLamp",
+      "reversal": "Refund"
+    },
+    "status": {
+      "created": "Nagsimula na",
+      "approved": "Naghihintay",
+      "completed": "Tapos na",
+      "cancelled": "Kinansela",
+      "failed": "Nabigo"
+    }
+  },
+  "plan": {
+    "subtitle": "Ang kwento ng iyong buhay sa anim na dimensyon: ang iyong nagawa, ang iyong pokus ngayon, and mga susunod na hakbang.",
+    "dimensionsTitle": "Ang iyong paglago",
+    "level": "Antas {{level}}",
+    "nextLevel": "Susunod: {{name}} —",
+    "maxLevel": "Naabot na ang pinakamataas na antas. Ipagpatuloy mo yan!",
+    "criteria": {
+      "lessons_completed": "{{done}}/{{need}} na leksyon",
+      "actions_done": "{{done}}/{{need}} na aksyon",
+      "reflections": "{{done}}/{{need}} na pagninilay"
+    },
+    "filter": "I-filter ayon sa dimensyon",
+    "all": "Lahat",
+    "viewChart": "Tsart",
+    "viewList": "Listahan",
+    "columns": {
+      "done": "Tapos na",
+      "now": "Ngayon",
+      "next": "Susunod na hakbang",
+      "horizon": "Ufok"
+    },
+    "status": {
+      "completed": "Tapos na",
+      "active": "Pokus ngayon",
+      "upcoming": "Darating",
+      "skipped": "Nilaktawan muna",
+      "horizon": "Panghinaharap"
+    },
+    "tapHint": "I-tap ang isang hakbang para makita ang mga detalye at i-marka ang iyong progreso.",
+    "linkedLessons": "Mga kaugnay na leksyon",
+    "lessonDone": "Tapos na ang leksyon",
+    "forYou": "Para sa iyo",
+    "personalizeHint": "Iangkop ang hakbang na ito sa sitwasyon ng iyong buhay (gumagamit ng 1 mensahe sa chat).",
+    "personalize": "Gawing akin ang hakbang na ito",
+    "personalizeError": "Hindi ma-personalize ang hakbang na ito sa ngayon. Pakisubukan ulit mamaya.",
+    "actions": {
+      "markDone": "Markahan bilang tapos na",
+      "start": "Mag-fokus dito ngayon",
+      "skip": "Laktawan muna",
+      "reopen": "Buksan ulit"
+    },
+    "noTemplate": "Hindi pa handa ang iyong plano",
+    "noTemplateBody": "Ang iyong plano ay ginawa mula sa iyong pangkat ng edad. Pakisuri ang iyong profile.",
+    "checkProfile": "Suriin ang aking profile"
+  },
+  "reflection": {
+    "title": "Lingguhang pagninilay",
+    "intro": "Tatlong maikling tanong. Sagutin ang alinmang gusto mo: sapat na ang isang pangungusap.",
+    "q": {
+      "language": "Kailan ka nagpaliwanag nang malinaw o nakinig nang mabuti sa isang tao ngayong linggo?",
+      "thinking": "Ano ang isang desisyon na pinag-isipan mong mabuti ngayong linggo?",
+      "attitude": "Paano mo hinawakan ang isang mahirap na sandali ngayong linggo?",
+      "knowledge": "Ano ang isang bagong bagay na natutunan mo ngayong linggo?",
+      "skills": "Ano ang iyong sinanay o pinagbuti ngayong linggo?",
+      "values": "Kailan mo tinupad ang iyong salita o tinulungan ang isang tao ngayong linggo?"
+    },
+    "privacy": "Ikaw lang ang makakakita ng iyong mga pagninilay. Mangyaring huwag magsama ng mga pangalan, numero ng telepono, o tirahan.",
+    "submit": "I-save ang pagninilay",
+    "empty": "Mangyaring sagutin kahit isang tanong man lang.",
+    "thanks": "Salamat sa pagpagninilay! +{{count}} puntos ng paglago",
+    "doneThisWeek": "Nagnilay ka na ngayong linggo. Magkita tayo sa susunod na linggo!"
+  },
+  "match": {
+    "subtitle": "Mamigay ng mga bagay na hindi mo na kailangan, hanapin ang kailangan mo, o mag-alok ng libreng tulong: sa loob lamang ng iyong bansa.",
+    "footer": "Para sa pamimigay at libreng tulong lamang. Walang bentahan, walang pera, at walang Pi na nagpapalit ng kamay dito.",
+    "tabs": {
+      "posts": "Aking mga post",
+      "new": "Bagong post",
+      "requests": "Mga kahilingan",
+      "chats": "Mga chat"
+    },
+    "kind": {
+      "need": "Kailangan ko",
+      "offer": "Maibibigay ko"
+    },
+    "type": {
+      "item": "Isang gamit",
+      "help": "Tulong / kasanayan"
+    },
+    "categories": {
+      "books": "Mga libro",
+      "clothing": "Damit at sapatos",
+      "furniture": "Muwebles",
+      "electronics": "Electronics",
+      "school_supplies": "Gamit sa eskwela",
+      "kitchen": "Gamit sa kusina",
+      "toys": "Mga laruan",
+      "tools": "Mga kasangkapan",
+      "sports": "Gamit sa palakasan",
+      "other": "Iba pa",
+      "help_repair": "Pagkukumpuni",
+      "help_tutoring": "Pagtuturo",
+      "help_moving": "Tulong sa paglilipat",
+      "help_computer": "Tulong sa computer",
+      "help_language": "Ensayo sa wika"
+    },
+    "prohibited": {
+      "weapons": "mga armas",
+      "drugs": "mga droga",
+      "medicines": "mga gamot",
+      "alcohol_tobacco": "alak at tabako",
+      "adult": "nilalamang pang-matanda",
+      "live_animals": "mga buhay na hayop",
+      "counterfeit": "huwad na mga produkto",
+      "stolen": "nakaw o kahina-hinalang gamit",
+      "financial": "pera, Pi at pinansyal na gamit",
+      "identity_documents": "mga dokumento ng pagkakakilanlan",
+      "hazardous": "mapanganib na materyales",
+      "unsafe_products": "mga depektibo o hindi ligtas na produkto",
+      "food": "pagkain",
+      "risky_services": "mapanganib o iligal na serbisyo",
+      "hate_extremism": "poot at ekstremismo",
+      "surveillance": "surveillance at spyware",
+      "restricted_property": "pag-aari ng gobyerno",
+      "data_electronics": "mga device na hindi pa na-factory reset"
+    },
+    "moderation": {
+      "pending": "Sinusuri",
+      "approved": "Live na",
+      "needs_review": "Naghihintay ng pagsusuri",
+      "rejected": "Hindi pinayagan"
+    },
+    "intentStatus": {
+      "open": "Bukas",
+      "matched": "Nagkatugma",
+      "completed": "Tapos na",
+      "expired": "Nag-expire na",
+      "withdrawn": "Binawi"
+    },
+    "requestStatus": {
+      "pending": "Naipadala ang kahilingan",
+      "accepted": "Magkakonekta na",
+      "declined": "Tinanggihan",
+      "cancelled": "Kinansela"
+    },
+    "result": {
+      "approved": "Live na ang iyong post!",
+      "needs_review": "Salamat! Susuriin muna ng moderator ang iyong post bago ito lumabas.",
+      "rejected": "Hindi maibabahagi ang post na ito sa LifeLamp.",
+      "prohibited": "Nasa ipinagbabawal na kategorya ito: {{categories}}.",
+      "contactMasked": "Itinago namin ang mga detalye sa pakikipag-ugnayan (telepono, email, mga link). Ibahagi lamang ito sa chat kung nais mo."
+    },
+    "form": {
+      "kind": "Kailangan mo ba ng something o magbibigay ka?",
+      "type": "Uri",
+      "category": "Kategorya",
+      "title": "Pamagat",
+      "titlePlaceholder": {
+        "need": "hal. Libro sa matematika Grade 10",
+        "offer": "hal. Namimigay ng bisikleta ng bata"
+      },
+      "description": "Paglalarawan",
+      "addPhoto": "Magdagdag ng larawan",
+      "photoPreview": "Silipin ang larawan",
+      "removePhoto": "Alisin ang larawan",
+      "photoRules": "Larawan lamang ng item: walang mukha, dokumento, o screenshot. Tinatanggal ang data ng lokasyon.",
+      "photoError": "Hindi mabasa ang larawang ito. Subukan ang iba.",
+      "rules": "Para sa libreng pamimigay at tulong lamang. Walang mga numero ng telepono, email, o link. Bawal ang mga armas, gamot, alak, hayop, dokumento, at iba pang ipinagbabawal na item. Sinusuri ang bawat post.",
+      "checking": "Sinusuri ang iyong post…",
+      "submit": "I-post",
+      "another": "Gumawa ng isa pang post",
+      "seeMatches": "Tingnan ang mga tugma"
+    },
+    "where": {
+      "hint": "Hindi sigurado kung saan hahanapin? Kumuha ng pangkalahatang ideya para sa iyong bansa.",
+      "button": "Saan ko ito mahahanap?",
+      "error": "Hindi makuha ang mga mungkahi sa ngayon. Subukan ulit."
+    },
+    "list": {
+      "searchCost": "Nagamit mo na ang iyong mga libreng paghahanap ngayong linggo. May bayad na puntos ang paghahanap.",
+      "none": "Wala pang mga tugma",
+      "noneBody": "Pananatilihin naming bukas ang iyong post sa loob ng 30 araw. Bumalik mamaya.",
+      "reputation": "Reputasyon {{score}}",
+      "nearYou": "Malapit sa iyo",
+      "request": "Magpadala ng kahilingan",
+      "costNote": "Unang ginagamit ang iyong lingguhang libreng alawans para sa paghahanap. Kung tatanggapin ng kabilang panig, ang pagbubukas ng chat ay gagamit ng iyong libreng chat o mga puntos."
+    },
+    "posts": {
+      "empty": "Wala pang mga post",
+      "emptyBody": "Mag-post ng kailangan mo o ng maari mong ibigay.",
+      "findMatches": "Maghanap ng mga tugma",
+      "hideMatches": "Itago ang mga tugma",
+      "withdraw": "Bawiin",
+      "withdrawConfirm": "Bawiin ang post na ito? Hindi na ito ipapakita."
+    },
+    "requests": {
+      "incoming": "Mga kahilingan sa iyo",
+      "outgoing": "Ang iyong mga kahilingan",
+      "pair": "Kailangan: {{need}} · Alok: {{offer}}",
+      "accept": "Tanggapin at buksan ang chat",
+      "decline": "Tanggihan",
+      "noneIncoming": "Walang bagong kahilingan.",
+      "noneOutgoing": "Walang nakabinbing kahilingan.",
+      "acceptNote": "Bubukas lang ang chat kapag sumang-ayon kayong dalawa. Maaari kang mag-block o mag-ulat anumang oras."
+    },
+    "chats": {
+      "empty": "Wala pang mga chat",
+      "emptyBody": "Bubukas ang mga chat kapag tinanggap ang isang kahilingan."
+    },
+    "room": {
+      "status": {
+        "open": "Bukas",
+        "completed": "Kumpleto na",
+        "closed": "Sarado",
+        "frozen": "Nasa ilalim ng pagsusuri"
+      },
+      "safetyTitle": "Manatiling ligtas",
+      "tips": {
+        "publicPlace": "Magkita sa mataong pampublikong lugar sa araw.",
+        "bringSomeone": "Magdala ng kaibigan o kapamilya kung maaari.",
+        "noMoney": "Huwag na huwag magpadala ng pera o Pi. Libre ang lahat dito.",
+        "noSecrets": "Huwag na huwag ibahagi ang mga password, PIN, o ang iyong wallet passphrase."
+      },
+      "noMessages": "Bumati at sumang-ayon kung paano ibibigay ang item.",
+      "contactWarning": "Desisyon mo ang pagbabahagi ng mga detalye sa pakikipag-ugnayan. Manatiling ligtas: magkita sa publiko.",
+      "placeholder": "Mag-type ng mensahe…",
+      "closedNote": {
+        "completed": "Kumpleto na ang palitan na ito.",
+        "closed": "Sarado na ang chat na ito.",
+        "frozen": "Naka-pause ang chat na ito habang sinisiyasat ang isang ulat."
+      },
+      "complete": "Markahang kumpleto",
+      "completeConfirm": "Markahang kumpleto ang palitang ito?",
+      "close": "Isara ang chat",
+      "closeConfirm": "Isara ang chat na ito? Bubukas muli ang iyong post.",
+      "reportUser": "I-report",
+      "block": "I-block",
+      "blockConfirm": "I-block ang taong ito? Magsasara ang mga chat mo sa kanila.",
+      "blocked": "Na-block",
+      "feedbackTitle": "Kumusta ang naging karanasan?",
+      "good": "Mabuti",
+      "bad": "Hindi mabuti",
+      "tags": {
+        "on_time": "Nasa oras",
+        "as_described": "Tulad ng nakasaad",
+        "friendly": "Palakaibigan",
+        "no_show": "Hindi dumating",
+        "rude": "Bastos",
+        "unsafe": "Hindi naging ligtas"
+      },
+      "skipTag": "Ipadala na lang",
+      "feedbackThanks": "Salamat sa iyong feedback."
+    },
+    "report": {
+      "title": {
+        "user": "I-report ang taong ito",
+        "intent": "I-report ang post na ito",
+        "match_message": "I-report ang mensaheng ito"
+      },
+      "reason": "Dahilan",
+      "reasons": {
+        "scam": "Scam o nanghihingi ng pera",
+        "harassment": "Panliligalig",
+        "prohibited_item": "Ipinagbabawal na item",
+        "sexual_content": "Sekswal na nilalaman",
+        "possible_minor": "Posibleng wala pang 18",
+        "violence": "Karahasan o mga banta",
+        "spam": "Spam",
+        "other": "Iba pa"
+      },
+      "freezeNote": " pansamantalang ititigil ang chat habang sinusuri ito ng moderator.",
+      "action": "I-report"
     }
   }
 }

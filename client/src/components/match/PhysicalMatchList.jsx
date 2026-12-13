@@ -106,7 +106,7 @@ export function PhysicalMatchList({ intent }) {
                       onClick={() => request.mutate(m)}
                       loading={request.isPending && request.variables?.id === m.id}
                     >
-                      <Send className="size-4" aria-hidden /> {t('match.list.request')}
+                      <Send className="size-4 rtl:-scale-x-100" aria-hidden /> {t('match.list.request')}
                     </Button>
                   )}
                   <button

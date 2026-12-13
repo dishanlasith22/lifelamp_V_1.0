@@ -332,7 +332,19 @@
     "unmute": "Track again",
     "muted": "Not tracked",
     "delete": "Delete",
-    "chatRetention": "Chat messages are deleted automatically after 30 days."
+    "chatRetention": "Chat messages are deleted automatically after 30 days.",
+    "data": {
+      "title": "Your data",
+      "export": "Download my data",
+      "exportBody": "Get a copy of everything LifeLamp stores about you, as a JSON file.",
+      "exportLimit": "You can download your data 5 times per hour. Please try again later.",
+      "delete": "Delete my account",
+      "deleteBody": "Deleting your account removes your profile, chat, growth keys, reminders, life plan and categories. Unspent points are lost. Payment records are kept without your name (for accounting), and reports needed for safety are kept.",
+      "deleteTitle": "Delete your account?",
+      "deleteWarning": "This cannot be undone. Your points cannot be refunded or moved.",
+      "typeUsername": "Type your Pi username ({{username}}) to confirm",
+      "deleteConfirm": "Delete forever"
+    }
   },
   "feed": {
     "preparing": "Preparing a new lesson for you…",

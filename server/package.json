@@ -9,7 +9,8 @@
     "start": "node src/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:db": "vitest run test/db"
+    "test:db": "vitest run test/db",
+    "db:explain": "node scripts/explainQueries.mjs"
   },
   "engines": {
     "node": ">=20"

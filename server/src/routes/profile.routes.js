@@ -6,6 +6,9 @@ import { getOnboardingOptions } from '../services/lookupService.js';
 import { saveProfile } from '../services/profileService.js';
 import { buildSession } from '../services/sessionService.js';
 import { AppError } from '../utils/errors.js';
+import { touchLastSeen } from '../services/accountStatusService.js';
+import { deleteAccount, exportData } from '../services/accountService.js';
+import { exportLimiter } from '../middleware/rateLimit.js';
 
 const router = Router();
 
@@ -18,7 +21,11 @@ async function currentUser(req) {
 // GET /api/me → profile + onboarding state + wallet summary
 router.get(
   '/me',
-  ah(async (req, res) => res.json(await buildSession(await currentUser(req)))),
+  ah(async (req, res) => {
+    const user = await currentUser(req);
+    touchLastSeen(user.id);
+    res.json(await buildSession(user));
+  }),
 );
 
 // GET /api/onboarding/options → active age bands, life situations, fields (all from DB)
@@ -48,6 +55,32 @@ router.patch(
     }
     const user = await updateUser(req.auth.userId, { preferred_language: language });
     res.json(await buildSession(user));
+  }),
+);
+
+// DELETE /api/me → delete account (Section 12.5). The client asks the user to type their username first.
+router.delete(
+  '/me',
+  ah(async (req, res) => {
+    const user = await currentUser(req);
+    const { confirm } = z.object({ confirm: z.string().trim() }).parse(req.body ?? {});
+    if (confirm.toLowerCase() !== String(user.pi_username).toLowerCase()) {
+      throw new AppError(400, 'CONFIRMATION_MISMATCH', 'Type your Pi username to confirm.');
+    }
+    res.json(await deleteAccount(user.id));
+  }),
+);
+
+// GET /api/me/export → own data as a JSON download
+router.get(
+  '/me/export',
+  exportLimiter,
+  ah(async (req, res) => {
+    const data = await exportData(req.auth.userId);
+    if (!data) throw new AppError(404, 'USER_NOT_FOUND', 'User not found');
+    res.setHeader('Content-Disposition', 'attachment; filename="lifelamp-my-data.json"');
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(data);
   }),
 );
 

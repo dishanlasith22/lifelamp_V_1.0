@@ -11,20 +11,55 @@
     "wallet": "Carteira",
     "reminders": "Lembretes",
     "categories": "Minhas categorias",
-    "signOut": "Sair"
+    "signOut": "Sair",
+    "chat": "Conversar com o LifeLamp",
+    "find": "Encontrar coisas",
+    "profile": "Perfil",
+    "privacy": "O que o LifeLamp sabe",
+    "admin": "Admin",
+    "menu": "Menu",
+    "notifications": "Notificações",
+    "search": "Pesquisar",
+    "searchPlaceholder": "Pesquisar lições",
+    "mainNav": "Navegação principal",
+    "points": "{{count}} pontos"
   },
   "landing": {
     "heroTitle": "Seu guia pessoal de IA para a vida",
     "signIn": "Entrar com Pi",
     "privacyNote": "Sem e-mail, sem número de telefone. Entre apenas com sua conta Pi.",
     "rolesTitle": "Um companheiro, seis papéis",
-    "feedTitle": "Hoje no LifeLamp"
+    "feedTitle": "Hoje no LifeLamp",
+    "heroSubtitle": "Conhecimento, lembretes, saúde, carreira e valores: lições curtas feitas para você e baseadas em teorias reais.",
+    "feedSubtitle": "Lições baseadas em teoria. Sem opiniões ou palpites.",
+    "feedEmpty": "Novas lições estão sendo preparadas. Volte logo.",
+    "gateTitle": "Receba lições feitas para você",
+    "gateBody": "Entre com o Pi para receber lições para a sua idade, momento de vida e objetivos, além de um companheiro que lembra do que importa para você.",
+    "howTitle": "Como o LifeLamp funciona",
+    "how1Title": "Conversar",
+    "how1Body": "Fale sobre o que está na sua mente, no seu próprio idioma.",
+    "how2Title": "Aprender",
+    "how2Body": "Receba lições curtas para o que você quer melhorar.",
+    "how3Title": "Crescer",
+    "how3Body": "Tome pequenas atitudes e veja seu plano de vida crescer."
   },
   "common": {
     "loading": "Carregando…",
     "retry": "Tentar novamente",
     "continue": "Continuar",
-    "back": "Voltar"
+    "back": "Voltar",
+    "error": "Algo deu errado.",
+    "networkError": "Não foi possível conectar ao LifeLamp. Verifique sua conexão e tente novamente.",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "optional": "opcional",
+    "readMore": "Ler mais",
+    "showLess": "Mostrar menos",
+    "sources": "Teoria e fontes",
+    "theory": "Teoria",
+    "todayAction": "Pequena ação de hoje",
+    "backHome": "Voltar ao início"
   },
   "language": {
     "label": "Idioma"
@@ -32,30 +67,701 @@
   "onboarding": {
     "ageGate": {
       "title": "O LifeLamp é para adultos",
-      "confirm": "Confirmo que tenho 18 anos ou mais"
-    }
+      "confirm": "Confirmo que tenho 18 anos ou mais",
+      "body": "O LifeLamp é para maiores de 18 anos.",
+      "decline": "Tenho menos de 18 anos",
+      "blockedTitle": "Desculpa, o LifeLamp é apenas para adultos",
+      "blockedBody": "O LifeLamp foi concebido para pessoas com 18 anos ou mais, por isso não guardámos nenhum dos teus dados. Se precisares de ajuda, fala com um adulto de confiança, um professor ou uma linha de apoio local."
+    },
+    "title": "Configurar LifeLamp",
+    "step": "Passo {{current}} de {{total}}",
+    "ageBand": {
+      "title": "Em que faixa etária estás?",
+      "subtitle": "Usamos apenas a tua faixa etária, nunca a tua data de nascimento.",
+      "repick": "As nossas faixas etárias mudaram. Por favor, escolhe a tua novamente."
+    },
+    "situation": {
+      "title": "O que melhor descreve a tua vida neste momento?",
+      "subtitle": "Podes alterar isto quando quiseres."
+    },
+    "field": {
+      "titleStudy": "O que estudas?",
+      "titleWork": "Em que área trabalhas?",
+      "subtitle": "Apenas uma área geral. Nunca pedimos a tua escola ou entidade patronal.",
+      "skip": "Saltar isto"
+    },
+    "about": {
+      "title": "Um pouco sobre ti",
+      "gender": "Género",
+      "country": "País",
+      "countryPlaceholder": "Escolhe o teu país",
+      "region": "Distrito ou cidade",
+      "regionNone": "Prefiro não dizer",
+      "regionHint": "Apenas usado para encontrar ajuda próxima mais tarde. Nunca a tua localização exata.",
+      "language": "Idioma",
+      "genders": {
+        "male": "Masculino",
+        "female": "Feminino",
+        "other": "Outro",
+        "prefer_not_to_say": "Prefiro não dizer"
+      }
+    },
+    "terms": {
+      "title": "A tua privacidade",
+      "p1": "Nunca pedimos o teu nome, número de telefone, e-mail ou morada.",
+      "p2": "As tuas conversas ajudam a escolher lições para ti. Podes ver e eliminar o que o LifeLamp aprende a qualquer momento.",
+      "p3": "O LifeLamp dá orientação geral, não aconselhamento médico, jurídico ou financeiro.",
+      "p4": "Os pontos que compras com Pi são apenas créditos na aplicação. Não podem ser retirados ou transferidos.",
+      "accept": "Concordo com os Termos e a Política de privacidade",
+      "readTerms": "Ler os termos"
+    },
+    "finish": "Concluir",
+    "saving": "A guardar…",
+    "required": "Por favor, escolhe uma opção para continuar."
   },
   "categories": {
-    "title": "Escolha suas categorias de vida"
+    "title": "Escolha suas categorias de vida",
+    "editTitle": "As minhas categorias",
+    "subtitle": "O teu feed baseia-se nas categorias que escolhes.",
+    "counter": "{{used}} de {{limit}} categorias gratuitas usadas",
+    "changesLeft": "{{count}} alterações restantes este mês",
+    "recommended": "Recomendado para ti",
+    "all": "Explorar tudo",
+    "searchPlaceholder": "Pesquisar categorias",
+    "add": "Adicionar",
+    "added": "Adicionado",
+    "remove": "Remover",
+    "alwaysOn": "Sempre ativo · gratuito",
+    "paused": "Pausado",
+    "lessons": "{{count}} lições",
+    "noResults": "Nenhuma categoria corresponde à tua pesquisa.",
+    "limitTitle": "Todos os espaços gratuitos usados",
+    "limitBody": "Todos os espaços gratuitos estão ocupados. Categorias extra custam {{cost}} pontos por semana: cobrados agora para esta semana e depois todas as segundas-feiras.",
+    "changeLimit": "Atingiste o limite de alterações deste mês. Podes voltar a alterar as categorias mais tarde.",
+    "continueToFeed": "Continuar para o meu feed",
+    "pickAtLeastOne": "Escolhe pelo menos uma categoria para começar.",
+    "addPaid": "Adicionar por {{cost}} pontos/semana",
+    "paidSlot": "Espaço pago"
   },
   "roles": {
     "friend": {
-      "name": "Amigo"
+      "name": "Amigo",
+      "desc": "Ouve e ajuda você a encontrar uma solução prática."
     },
     "assistant": {
-      "name": "Assistente pessoal"
+      "name": "Assistente pessoal",
+      "desc": "Lembra você de coisas que pode acabar esquecendo."
     },
     "teacher": {
-      "name": "Professor"
+      "name": "Professor",
+      "desc": "Identifica suas lacunas e as explica de forma simples."
     },
     "parent": {
-      "name": "Pai ou mãe"
+      "name": "Pai ou mãe",
+      "desc": "Ensina valores, boas maneiras e responsabilidades."
     },
     "mentor": {
-      "name": "Mentor"
+      "name": "Mentor",
+      "desc": "Ajuda você a fazer um bom trabalho e crescer na carreira."
     },
     "doctor": {
-      "name": "Guia de saúde"
+      "name": "Guia de saúde",
+      "desc": "Orientação geral de saúde confiável. Não é um diagnóstico."
+    }
+  },
+  "pi": {
+    "openTitle": "Abrir o LifeLamp no Pi Browser",
+    "openBody": "O login do Pi funciona apenas dentro do aplicativo Pi Browser. Abra este link no Pi Browser ou escaneie o código com seu celular.",
+    "openLink": "Abrir no Pi Browser",
+    "copyLink": "Copiar link",
+    "copied": "Copiado",
+    "getPiBrowser": "Não tem o Pi Browser? Baixe na sua loja de aplicativos.",
+    "signingIn": "Entrando…",
+    "signInFailed": "O login do Pi não foi concluído. Tente novamente.",
+    "devTitle": "Login de desenvolvedor",
+    "devBody": "Apenas modo de desenvolvimento. Usa um usuário Pi simulado.",
+    "devUsername": "Nome de usuário de teste",
+    "devSignIn": "Entrar como usuário de teste"
+  },
+  "footer": {
+    "about": "Sobre",
+    "privacy": "Privacidade",
+    "terms": "Termos",
+    "points": "Política de pontos",
+    "contact": "Contato",
+    "rights": "© {{year}} LifeLamp. Apenas orientação educacional, não é conselho profissional."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema"
+  },
+  "home": {
+    "welcome": "Bem-vindo(a), {{name}}",
+    "feedSoonTitle": "O seu feed pessoal está a ser preparado",
+    "feedSoonBody": "As lições para as suas categorias vão aparecer aqui. Enquanto isso, comece com estas.",
+    "yourCategories": "As suas categorias",
+    "editCategories": "Editar",
+    "todayLessons": "Lições de hoje",
+    "lessonCount": "{{count}} de {{limit}} hoje"
+  },
+  "rail": {
+    "today": "Hoje",
+    "noReminders": "Sem lembretes para hoje.",
+    "usage": "Esta semana",
+    "usageSoon": "Os contadores de uso chegam com a carteira.",
+    "recommended": "Categorias recomendadas",
+    "seeAll": "Ver tudo",
+    "todayEmpty": "Nada pendente para hoje."
+  },
+  "info": {
+    "about": {
+      "title": "Sobre o LifeLamp",
+      "body": "O LifeLamp é um assistente de conhecimento inteligente criado por IA. Cada lição baseia-se em teorias estabelecidas, investigações, leis e normas de segurança, sendo escolhida especialmente para si. Funciona em 20 idiomas e em todos os países, e só inicia sessão com a Pi Network."
+    },
+    "privacy": {
+      "title": "Privacidade",
+      "body": "Armazenamos apenas o necessário: o seu nome de utilizador Pi, grupo etário (não a data de nascimento), situação de vida e área geral, género, país, distrito opcional, idioma e fuso horário. Nunca recolhemos nomes, números de telefone, e-mails, moradas ou localizações exatas. A voz é convertida em texto e o áudio nunca é guardado. Pode ver e eliminar o que o LifeLamp aprende sobre si, exportar os seus dados ou apagar a sua conta."
+    },
+    "terms": {
+      "title": "Termos",
+      "body": "O LifeLamp destina-se a adultos com 18 anos ou mais. Oferece orientação educacional geral e não substitui um médico, advogado, terapeuta ou consultor financeiro. Consulte sempre um profissional qualificado para aconselhamento específico. Não utilize o LifeLamp para partilhar itens proibidos ou conteúdos nocivos."
+    },
+    "points": {
+      "title": "Política de pontos",
+      "body": "Os pontos são créditos de circuito fechado do LifeLamp comprados com Pi. Só podem ser gastos dentro do LifeLamp, não podem ser transferidos entre utilizadores, não podem ser retirados nem convertidos novamente em Pi, e não são reembolsáveis. As lições do feed dentro do limite diário são sempre gratuitas, e o suporte de segurança e crise nunca é cobrado."
+    },
+    "contact": {
+      "title": "Contacto",
+      "body": "Dúvidas ou problemas? Após iniciar sessão, utilize a opção Relatar ou o formulário de contacto na aplicação. Nunca pedimos o seu e-mail pessoal ou número de telefone."
+    }
+  },
+  "chat": {
+    "title": "Conversar com o LifeLamp",
+    "placeholder": "Escreva a sua mensagem…",
+    "send": "Enviar",
+    "auto": "Automático",
+    "roleLabel": "Quem deve responder?",
+    "empty": "Olá! O que lhe vai na mente hoje? Pode perguntar-me qualquer coisa, no seu próprio idioma.",
+    "thinking": "O LifeLamp está a pensar…",
+    "disclaimer": "O LifeLamp é uma IA. Fornece orientações gerais e não aconselhamento médico, jurídico ou financeiro.",
+    "freeLeft": "{{count}} mensagens gratuitas restantes esta semana",
+    "learned": "Anotado: {{topic}}",
+    "outOfFree": "Utilizou as mensagens gratuitas desta semana e não tem pontos suficientes.",
+    "topUp": "Carregar com Pi",
+    "clear": "Limpar conversa",
+    "clearConfirm": "Eliminar esta conversa? O que o LifeLamp aprendeu fica guardado até o apagar em Privacidade.",
+    "error": "A sua mensagem não foi enviada. Tente novamente.",
+    "startVoice": "Dizer a sua mensagem",
+    "stopVoice": "Parar gravação",
+    "listening": "A ouvir…",
+    "voiceError": "Não foi possível ouvir. Tente novamente ou escreva.",
+    "saveReminder": "Guardar lembrete?",
+    "reminderSaved": "Lembrete guardado",
+    "findNearMe": "Encontrar isto perto de mim?",
+    "addCategory": "Pretende adicionar {{category}}?",
+    "addCategoryFree": "{{count}} espaço gratuito restante",
+    "addCategoryPaid": "Adicionar por {{cost}} pontos/semana",
+    "add": "Adicionar",
+    "dismiss": "Agora não"
+  },
+  "crisis": {
+    "title": "Não está sozinho(a)",
+    "body": "Se estiver em perigo, ligue já para o seu número de emergência local. Estes serviços podem ajudar de imediato:",
+    "trusted": "Fale agora com alguém em quem confie: um familiar, um amigo ou um vizinho.",
+    "call": "Ligar para {{number}}",
+    "directory": "Encontrar uma linha de apoio no seu país",
+    "unverified": "Os números estão a ser verificados. Se um não funcionar, ligue para o seu número de emergência local."
+  },
+  "reminders": {
+    "title": "Lembretes",
+    "add": "Adicionar lembrete",
+    "text": "Sobre o que devo te lembrar?",
+    "date": "Data",
+    "time": "Hora",
+    "repeat": "Repetir",
+    "repeats": {
+      "none": "Não se repete",
+      "daily": "Todos os dias",
+      "weekly": "Toda semana",
+      "monthly": "Todo mês",
+      "yearly": "Todo ano"
+    },
+    "save": "Salvar",
+    "empty": "Nenhum lembrete ainda. Adicione um aqui ou peça para o LifeLamp te lembrar no chat.",
+    "upcoming": "Próximos",
+    "done": "Concluído",
+    "markDone": "Marcar como concluído",
+    "snooze": "Adiar 1 hora",
+    "delete": "Excluir",
+    "today": "Hoje",
+    "fromChat": "Do chat",
+    "overdue": "Vencido"
+  },
+  "bell": {
+    "title": "Notificações",
+    "empty": "Nenhuma notificação ainda.",
+    "reminderDue": "Lembrete: {{text}}",
+    "markAllRead": "Marcar todas como lidas",
+    "types": {
+      "low_balance": "Seus pontos estão acabando (restam {{balance}}). Recarregue com Pi para continuar.",
+      "monthly_topup": "Faz um mês desde a sua última recarga. Saldo: {{balance}} pontos.",
+      "category_paused": "{{count}} categorias extras foram pausadas: pontos insuficientes para esta semana.",
+      "match_request": "Alguém quer se conectar sobre “{{title}}”.",
+      "match_accepted": "Sua solicitação foi aceita. O chat está aberto.",
+      "match_needs_points": "Sua solicitação foi aceita, mas você precisa de pontos para abrir o chat. Recarregue e tente novamente.",
+      "matching_suspended": "A correspondência de itens está pausada para sua conta por {{days}} dias.",
+      "intent_approved": "Sua publicação “{{title}}” já está no ar.",
+      "intent_rejected": "Sua publicação “{{title}}” não foi aprovada."
+    }
+  },
+  "privacy": {
+    "title": "O que o LifeLamp sabe sobre mim",
+    "intro": "A partir das suas conversas, o LifeLamp anota tópicos para escolher lições para você. Só você pode ver esta lista. Você pode silenciar ou excluir qualquer coisa.",
+    "autoTagging": "Aprender das minhas conversas",
+    "autoTaggingHelp": "Quando desativado, o LifeLamp não anotará novos tópicos das suas conversas.",
+    "empty": "Nada anotado ainda.",
+    "signals": {
+      "weakness": "Trabalhando em",
+      "interest": "Interessado em",
+      "goal": "Objetivo"
+    },
+    "strength": "mencionado {{count}} vezes",
+    "mute": "Não rastrear",
+    "unmute": "Rastrear novamente",
+    "muted": "Não rastreado",
+    "delete": "Excluir",
+    "chatRetention": "As mensagens do chat são excluídas automaticamente após 30 dias.",
+    "data": {
+      "title": "Seus dados",
+      "export": "Baixar meus dados",
+      "exportBody": "Obtenha uma cópia de tudo o que o LifeLamp armazena sobre você, como um arquivo JSON.",
+      "exportLimit": "Você pode baixar seus dados 5 vezes por hora. Tente novamente mais tarde.",
+      "delete": "Excluir minha conta",
+      "deleteBody": "Excluir sua conta remove seu perfil, chat, chaves de crescimento, lembretes, plano de vida e categorias. Pontos não gastos serão perdidos. Registros de pagamento são mantidos sem o seu nome (para contabilidade) e relatórios necessários para segurança são guardados.",
+      "deleteTitle": "Excluir sua conta?",
+      "deleteWarning": "Esta ação não pode ser desfeita. Seus pontos não podem ser reembolsados ou transferidos.",
+      "typeUsername": "Digite seu nome de usuário do Pi ({{username}}) para confirmar",
+      "deleteConfirm": "Excluir para sempre"
+    }
+  },
+  "feed": {
+    "preparing": "Preparando uma nova lição para você…",
+    "preparingBody": "O LifeLamp está escrevendo esta agora. Ela aparecerá aqui em instantes.",
+    "limitReached": "Isso é tudo por hoje. Novas lições amanhã!",
+    "emptyTitle": "Nenhuma lição ainda",
+    "emptyBody": "Adiciona categorias de vida ou conversa com o LifeLamp, e as lições feitas para ti começarão a aparecer aqui.",
+    "addCategories": "Escolher categorias",
+    "starterTitle": "Enquanto esperas, começa por aqui",
+    "lesson": "Lição {{n}}",
+    "translated": "Traduzido por máquina",
+    "quizTitle": "Verificação rápida",
+    "check": "Verificar",
+    "correct": "Correto!",
+    "wrong": "Quase.",
+    "score": "Acertaste {{score}} de {{total}}",
+    "actionDone": "Eu fiz",
+    "actionCompleted": "Feito. Bom trabalho!",
+    "pointsEarned": "+{{count}} pontos de crescimento",
+    "helpful": "Útil",
+    "notHelpful": "Não útil",
+    "report": "Reportar um erro",
+    "reportTitle": "Reportar um erro nesta lição",
+    "reportReason": "O que está errado?",
+    "reasons": {
+      "wrong_information": "Informação errada ou desatualizada",
+      "other": "Outra coisa"
+    },
+    "reportDetails": "Detalhes (opcional)",
+    "reportSend": "Enviar relatório",
+    "reportThanks": "Obrigado. A nossa equipa vai verificar esta lição.",
+    "feedbackThanks": "Obrigado pelo teu feedback"
+  },
+  "admin": {
+    "title": "Admin",
+    "noAccess": "Não tens acesso a esta página.",
+    "tabs": {
+      "draft": "Fila de revisão",
+      "reported": "Reportados",
+      "approved": "Aprovados",
+      "rejected": "Rejeitados",
+      "pregen": "Pré-gerar",
+      "intents": "Publicações"
+    },
+    "filterLanguage": "Idioma",
+    "all": "Todos",
+    "empty": "Nada aqui.",
+    "sensitive": "Sensível",
+    "reports": "{{count}} relatórios",
+    "approve": "Aprovar",
+    "reject": "Rejeitar",
+    "edit": "Editar",
+    "save": "Guardar alterações",
+    "approveSelected": "Aprovar selecionados ({{count}})",
+    "bulkNote": "As disciplinas sensíveis (saúde, saúde mental, direito, segurança, finanças) devem ser revistas uma a uma.",
+    "fields": {
+      "title": "Título",
+      "summary": "Resumo",
+      "body_md": "Corpo",
+      "theory_name": "Teoria",
+      "action_step": "Passo de ação"
+    },
+    "sources": "Fontes",
+    "quiz": "Quiz",
+    "meta": "Tópico {{topic}} · faixa {{band}} · {{country}} · {{language}} · lição {{lesson}}",
+    "page": "Página {{page}} de {{pages}}",
+    "prev": "Anterior",
+    "next": "Seguinte",
+    "pregen": {
+      "intro": "Gera rascunhos de lições com antecedência para que os utilizadores recebam cartões sem espera e sem custos de AI. Os tópicos específicos de cada país são ignorados.",
+      "category": "Categoria",
+      "bands": "Faixas etárias",
+      "allBands": "Todas as faixas",
+      "language": "Idioma",
+      "lesson": "Número da lição",
+      "max": "Máximo de artigos",
+      "preview": "Custo de pré-visualização",
+      "start": "Iniciar",
+      "planned": "{{count}} artigos: {{gen}} novos, {{tr}} traduções",
+      "cost": "Custo estimado: ${{usd}}",
+      "noPricing": "Custo estimado: desconhecido (adicione os preços do modelo em ai_model_pricing)",
+      "started": "Iniciado. Os rascunhos aparecerão na fila de revisão.",
+      "running": "Uma execução está em andamento…",
+      "nothing": "Tudo para esta escolha já existe."
+    },
+    "intents": {
+      "empty": "Sem publicações à espera de revisão.",
+      "reasons": "Sinalizadores"
+    }
+  },
+  "wallet": {
+    "topUpTitle": "Carregar com Pi",
+    "choosePackage": "Escolhe um pacote",
+    "piAmount": "{{amount}} π",
+    "pointsValue": "{{count}} pontos",
+    "bonus": "+{{count}} pontos bónus",
+    "payWithPi": "Pagar {{amount}} π",
+    "devTopUp": "Simular carregamento (apenas dev)",
+    "paying": "À espera do Pi…",
+    "memo": "Carregamento da carteira LifeLamp: {{points}} pontos",
+    "policy": "Os pontos são créditos da aplicação LifeLamp. Só podem ser utilizados dentro do LifeLamp, não podem ser transferidos para outros utilizadores, não podem ser retirados ou convertidos novamente em Pi e não são reembolsáveis.",
+    "openInPi": "Abre o LifeLamp no Pi Browser para carregar.",
+    "neededNote": "Precisas de mais {{count}} pontos para isto.",
+    "successTitle": "{{points}} pontos adicionados!",
+    "newBalance": "Novo saldo: {{balance}} pontos",
+    "error": {
+      "cancelled": "Pagamento cancelado. Nada foi cobrado.",
+      "failed": "O pagamento não foi concluído. Se o Pi foi descontado, os seus pontos serão adicionados automaticamente em poucos minutos.",
+      "blocked": "Os carregamentos não estão disponíveis para esta conta neste momento."
+    },
+    "balance": "Saldo de pontos",
+    "weeksLeft": "Dura cerca de {{count}} semanas com o teu uso atual",
+    "weeksLeftUnknown": "Ainda não gastaste pontos",
+    "lowBalance": "O teu saldo está baixo. Carrega para continuares a conversar após as tuas mensagens gratuitas.",
+    "monthlyHint": "Dica: um carregamento por mês costuma ser suficiente.",
+    "thisWeek": "Limite gratuito desta semana",
+    "meters": {
+      "chat": "Mensagens de chat",
+      "voice": "Transcrições de voz",
+      "goods": "Pesquisas de produtos",
+      "match": "Chats de correspondência"
+    },
+    "afterFree": "Após o limite gratuito, cada mensagem de chat custa {{chat}} ponto. As lições do feed são sempre gratuitas.",
+    "categoriesTitle": "Categorias extra",
+    "paidCategories": "{{active}} ativas, {{paused}} em pausa",
+    "upcomingCharge": "Próxima cobrança: {{points}} pontos a {{date}}",
+    "noUpcomingCharge": "Sem cobranças semanais. Todas as tuas categorias são gratuitas.",
+    "tabs": {
+      "points": "Histórico de pontos",
+      "payments": "Pagamentos em Pi"
+    },
+    "noHistory": "Ainda sem atividade de pontos.",
+    "noPayments": "Ainda sem pagamentos em Pi.",
+    "loadMore": "Carregar mais",
+    "balanceAfter": "Saldo {{count}}",
+    "viewTx": "Ver transação",
+    "reasons": {
+      "topup": "Carregamento com Pi",
+      "chat_message": "Mensagem de chat",
+      "voice_transcription": "Transcrição de voz",
+      "extra_category_week": "Categoria extra (semana)",
+      "match_chat_open": "Chat de correspondência aberto",
+      "goods_search": "Pesquisa de produtos",
+      "where_to_find": "Orientação \"Onde encontrar\"",
+      "admin_adjust": "Ajuste pelo LifeLamp",
+      "reversal": "Reembolso"
+    },
+    "status": {
+      "created": "Iniciado",
+      "approved": "A aguardar",
+      "completed": "Concluído",
+      "cancelled": "Cancelado",
+      "failed": "Falhou"
+    }
+  },
+  "plan": {
+    "subtitle": "A tua história de vida em seis dimensões: o que fizeste, o teu foco atual e os próximos passos.",
+    "dimensionsTitle": "O teu crescimento",
+    "level": "Nível {{level}}",
+    "nextLevel": "Seguinte: {{name}} —",
+    "maxLevel": "Nível máximo atingido. Continua assim!",
+    "criteria": {
+      "lessons_completed": "lições {{done}}/{{need}}",
+      "actions_done": "ações {{done}}/{{need}}",
+      "reflections": "reflexões {{done}}/{{need}}"
+    },
+    "filter": "Filtrar por dimensão",
+    "all": "Tudo",
+    "viewChart": "Fluxograma",
+    "viewList": "Lista",
+    "columns": {
+      "done": "Feito",
+      "now": "Agora",
+      "next": "Próximos passos",
+      "horizon": "Horizonte"
+    },
+    "status": {
+      "completed": "Concluído",
+      "active": "Em foco agora",
+      "upcoming": "Em breve",
+      "skipped": "Ignorado por agora",
+      "horizon": "Horizonte futuro"
+    },
+    "tapHint": "Toca num passo para ver detalhes e marcar o teu progresso.",
+    "linkedLessons": "Lições relacionadas",
+    "lessonDone": "Lição concluída",
+    "forYou": "Para ti",
+    "personalizeHint": "Adapta este passo à tua situação de vida (usa 1 mensagem de chat).",
+    "personalize": "Tornar este passo meu",
+    "personalizeError": "Não foi possível personalizar este passo de momento. Tenta mais tarde.",
+    "actions": {
+      "markDone": "Marcar como feito",
+      "start": "Focar nisto agora",
+      "skip": "Ignorar por agora",
+      "reopen": "Reabrir"
+    },
+    "noTemplate": "O teu plano ainda não está pronto",
+    "noTemplateBody": "O teu plano é criado com base na tua faixa etária. Verifica o teu perfil.",
+    "checkProfile": "Ver o meu perfil"
+  },
+  "reflection": {
+    "title": "Reflexão semanal",
+    "intro": "Três perguntas curtas. Responde às que quiseres: uma frase é suficiente.",
+    "q": {
+      "language": "Quando é que explicaste algo claramente ou ouviste mesmo alguém esta semana?",
+      "thinking": "Qual foi uma decisão que ponderaste cuidadosamente esta semana?",
+      "attitude": "Como lidaste com um momento difícil esta semana?",
+      "knowledge": "Qual foi uma coisa nova que aprendeste esta semana?",
+      "skills": "O que praticaste ou em que melhoraste esta semana?",
+      "values": "Quando é que cumpriste a tua palavra ou ajudaste alguém esta semana?"
+    },
+    "privacy": "Só tu podes ver as tuas reflexões. Por favor, não incluas nomes, números de telefone ou moradas.",
+    "submit": "Guardar reflexão",
+    "empty": "Por favor, responde a pelo menos uma pergunta.",
+    "thanks": "Obrigado por refletires! +{{count}} pontos de crescimento",
+    "doneThisWeek": "Já refletiste esta semana. Vemo-nos na próxima semana!"
+  },
+  "match": {
+    "subtitle": "Dá o que já não precisas, encontra o que precisas ou oferece ajuda gratuita: apenas dentro do teu país.",
+    "footer": "Apenas ofertas e ajuda gratuita. Sem vendas, sem dinheiro e sem trocas de Pi aqui.",
+    "tabs": {
+      "posts": "As minhas publicações",
+      "new": "Nova publicação",
+      "requests": "Pedidos",
+      "chats": "Conversas"
+    },
+    "kind": {
+      "need": "Preciso",
+      "offer": "Posso dar"
+    },
+    "type": {
+      "item": "Um item",
+      "help": "Ajuda / uma habilidade"
+    },
+    "categories": {
+      "books": "Livros",
+      "clothing": "Roupas e calçados",
+      "furniture": "Móveis",
+      "electronics": "Eletrônicos",
+      "school_supplies": "Material escolar",
+      "kitchen": "Itens de cozinha",
+      "toys": "Brinquedos e jogos",
+      "tools": "Ferramentas",
+      "sports": "Equipamento esportivo",
+      "other": "Outros",
+      "help_repair": "Reparos",
+      "help_tutoring": "Aulas particulares (adultos)",
+      "help_moving": "Ajuda para mudança",
+      "help_computer": "Ajuda com computador",
+      "help_language": "Prática de idiomas"
+    },
+    "prohibited": {
+      "weapons": "armas",
+      "drugs": "drogas",
+      "medicines": "medicamentos",
+      "alcohol_tobacco": "álcool e tabaco",
+      "adult": "conteúdo adulto",
+      "live_animals": "animais vivos e produtos animais",
+      "counterfeit": "produtos falsificados",
+      "stolen": "bens roubados ou suspeitos",
+      "financial": "dinheiro, Pi e itens financeiros",
+      "identity_documents": "documentos de identidade",
+      "hazardous": "materiais perigosos",
+      "unsafe_products": "produtos recalled ou perigosos",
+      "food": "comida",
+      "risky_services": "serviços arriscados ou ilegais",
+      "hate_extremism": "ódio e extremismo",
+      "surveillance": "vigilância e spyware",
+      "restricted_property": "propriedade governamental ou restrita",
+      "data_electronics": "dispositivos não restaurados para padrão de fábrica"
+    },
+    "moderation": {
+      "pending": "Verificando",
+      "approved": "No ar",
+      "needs_review": "Aguardando revisão",
+      "rejected": "Não permitido"
+    },
+    "intentStatus": {
+      "open": "Aberto",
+      "matched": "Combinado",
+      "completed": "Concluído",
+      "expired": "Expirado",
+      "withdrawn": "Retirado"
+    },
+    "requestStatus": {
+      "pending": "Solicitação enviada",
+      "accepted": "Conectado",
+      "declined": "Recusado",
+      "cancelled": "Cancelado"
+    },
+    "result": {
+      "approved": "Sua publicação está no ar!",
+      "needs_review": "Obrigado! Um moderador vai verificar sua publicação antes de ser exibida.",
+      "rejected": "Esta publicação não pode ser compartilhada no LifeLamp.",
+      "prohibited": "Está em uma categoria proibida: {{categories}}.",
+      "contactMasked": "Escondemos os dados de contato (telefone, e-mail, links). Compartilhe-os apenas no chat, se preferir."
+    },
+    "form": {
+      "kind": "Você precisa de algo ou quer dar algo?",
+      "type": "Tipo",
+      "category": "Categoria",
+      "title": "Título",
+      "titlePlaceholder": {
+        "need": "ex: Livros didáticos de matemática do 10º ano",
+        "offer": "ex: Doando uma bicicleta infantil"
+      },
+      "description": "Descrição",
+      "addPhoto": "Adicionar foto",
+      "photoPreview": "Pré-visualização da foto",
+      "removePhoto": "Remover foto",
+      "photoRules": "Apenas foto do item: sem rostos, documentos ou capturas de tela. Os dados de localização são removidos.",
+      "photoError": "Não foi possível ler esta foto. Tente outra.",
+      "rules": "Apenas doações gratuitas e ajuda. Sem números de telefone, e-mails ou links. Armas, medicamentos, álcool, animais, documentos e outros itens proibidos não são permitidos. Todas as publicações são verificadas.",
+      "checking": "A verificar a sua publicação…",
+      "submit": "Publicar",
+      "another": "Criar outra publicação",
+      "seeMatches": "Ver correspondências"
+    },
+    "where": {
+      "hint": "Não sabe onde procurar? Obtenha ideias gerais para o seu país.",
+      "button": "Onde posso encontrar isto?",
+      "error": "Não foi possível obter sugestões de momento. Tente novamente."
+    },
+    "list": {
+      "searchCost": "Já utilizou as suas pesquisas gratuitas esta semana. Pesquisar custa pontos.",
+      "none": "Ainda sem correspondências",
+      "noneBody": "Vamos manter a sua publicação aberta durante 30 dias. Volte mais tarde.",
+      "reputation": "Reputação {{score}}",
+      "nearYou": "Perto de si",
+      "request": "Enviar pedido",
+      "costNote": "As pesquisas utilizam primeiro a sua quota semanal gratuita. Se a outra pessoa aceitar, abrir o chat utiliza o seu chat gratuito ou pontos."
+    },
+    "posts": {
+      "empty": "Ainda sem publicações",
+      "emptyBody": "Publique algo de que precisa ou algo que possa oferecer.",
+      "findMatches": "Encontrar correspondências",
+      "hideMatches": "Ocultar correspondências",
+      "withdraw": "Retirar",
+      "withdrawConfirm": "Retirar esta publicação? Deixará de ser exibida."
+    },
+    "requests": {
+      "incoming": "Pedidos recebidos",
+      "outgoing": "Os seus pedidos",
+      "pair": "Precisa: {{need}} · Oferece: {{offer}}",
+      "accept": "Aceitar e abrir chat",
+      "decline": "Recusar",
+      "noneIncoming": "Sem novos pedidos.",
+      "noneOutgoing": "Sem pedidos pendentes.",
+      "acceptNote": "Um chat só é aberto quando ambos concordam. Pode bloquear ou denunciar a qualquer momento."
+    },
+    "chats": {
+      "empty": "Ainda sem chats",
+      "emptyBody": "Os chats abrem quando um pedido é aceite."
+    },
+    "room": {
+      "status": {
+        "open": "Aberto",
+        "completed": "Concluído",
+        "closed": "Fechado",
+        "frozen": "Em análise"
+      },
+      "safetyTitle": "Mantenha-se seguro",
+      "tips": {
+        "publicPlace": "Encontrem-se num local público movimentado durante o dia.",
+        "bringSomeone": "Traga um amigo ou familiar, se puder.",
+        "noMoney": "Nunca envie dinheiro ou Pi. Tudo aqui é gratuito.",
+        "noSecrets": "Nunca partilhe palavras-passe, PINs ou a frase-passe da sua carteira."
+      },
+      "noMessages": "Diga olá e combinem como entregar o item.",
+      "contactWarning": "Partilhar dados de contacto é uma escolha sua. Mantenha-se seguro: encontre-se em público.",
+      "placeholder": "Escreva uma mensagem…",
+      "closedNote": {
+        "completed": "Esta troca está concluída.",
+        "closed": "Este chat está fechado.",
+        "frozen": "Este chat está pausado enquanto uma denúncia é analisada."
+      },
+      "complete": "Marcar como concluído",
+      "completeConfirm": "Marcar esta troca como concluída?",
+      "close": "Fechar chat",
+      "closeConfirm": "Fechar este chat? A sua publicação voltará a estar aberta.",
+      "reportUser": "Denunciar",
+      "block": "Bloquear",
+      "blockConfirm": "Bloquear esta pessoa? Os seus chats com ela serão fechados.",
+      "blocked": "Bloqueado",
+      "feedbackTitle": "Como correu?",
+      "good": "Bom",
+      "bad": "Não muito bom",
+      "tags": {
+        "on_time": "Pontual",
+        "as_described": "Conforme descrito",
+        "friendly": "Amigável",
+        "no_show": "Não compareceu",
+        "rude": "Grosseiro",
+        "unsafe": "Senti insegurança"
+      },
+      "skipTag": "Apenas enviar",
+      "feedbackThanks": "Obrigado pelo seu comentário."
+    },
+    "report": {
+      "title": {
+        "user": "Denunciar esta pessoa",
+        "intent": "Denunciar esta publicação",
+        "match_message": "Denunciar esta mensagem"
+      },
+      "reason": "Motivo",
+      "reasons": {
+        "scam": "Golpe ou pedido de dinheiro",
+        "harassment": "Assédio",
+        "prohibited_item": "Item proibido",
+        "sexual_content": "Conteúdo sexual",
+        "possible_minor": "Pode ser menor de 18 anos",
+        "violence": "Violência ou ameaças",
+        "spam": "Spam",
+        "other": "Outro"
+      },
+      "freezeNote": "O chat será pausado enquanto um moderador o analisa.",
+      "action": "Denunciar"
     }
   }
 }

@@ -19,6 +19,8 @@ import feedRoutes from './routes/feed.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import paymentsRoutes from './routes/payments.routes.js';
 import planRoutes from './routes/plan.routes.js';
+import { requireActiveAccount } from './middleware/activeAccount.js';
+import adminConsoleRoutes from './routes/adminConsole.routes.js';
 import intentsRoutes from './routes/intents.routes.js';
 import matchRoutes from './routes/matchRooms.routes.js';
 
@@ -67,7 +69,7 @@ export async function createApp() {
   api.use(publicRoutes); // per-route IP limiter inside
 
   // --- Auth required ---
-  api.use(requireAuth, generalLimiter);
+  api.use(requireAuth, requireActiveAccount, generalLimiter);
   api.use(profileRoutes);
   api.use(categoriesRoutes);
   api.use(rolesRoutes);
@@ -80,6 +82,7 @@ export async function createApp() {
   api.use(intentsRoutes);
   api.use(matchRoutes);
   api.use(adminRoutes);
+  api.use(adminConsoleRoutes);
   if (config.devLoginEnabled) {
     const { default: devWalletRoutes } = await import('./routes/devWallet.routes.js');
     api.use(devWalletRoutes);

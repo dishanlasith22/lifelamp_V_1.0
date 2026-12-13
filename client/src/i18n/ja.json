@@ -11,20 +11,55 @@
     "wallet": "ウォレット",
     "reminders": "リマインダー",
     "categories": "マイカテゴリー",
-    "signOut": "サインアウト"
+    "signOut": "サインアウト",
+    "chat": "LifeLampとチャット",
+    "find": "アイテムを探す",
+    "profile": "プロフィール",
+    "privacy": "LifeLampが知っていること",
+    "admin": "管理",
+    "menu": "メニュー",
+    "notifications": "通知",
+    "search": "検索",
+    "searchPlaceholder": "レッスンを検索",
+    "mainNav": "メインナビゲーション",
+    "points": "{{count}} ポイント"
   },
   "landing": {
     "heroTitle": "あなたの人生のためのパーソナル AI ガイド",
     "signIn": "Pi でサインイン",
     "privacyNote": "メールアドレスも電話番号も不要。Pi アカウントだけでサインインできます。",
     "rolesTitle": "ひとりの相棒、6つの役割",
-    "feedTitle": "今日の LifeLamp"
+    "feedTitle": "今日の LifeLamp",
+    "heroSubtitle": "知識、リマインダー、健康、キャリア、価値観：あなたのために作られ、現実の理論に基づいた短いレッスン。",
+    "feedSubtitle": "理論に基づいたレッスン。意見や過激な見解ではありません。",
+    "feedEmpty": "新しいレッスンを準備中です。後でまた確認してください。",
+    "gateTitle": "あなたに合わせたレッスンを受けよう",
+    "gateBody": "Piでサインインして、あなたの年齢、ライフスタイル、目標に合わせたレッスンや、大切なことを覚えていてくれるコンパニオンを手に入れましょう。",
+    "howTitle": "LifeLampの仕組み",
+    "how1Title": "チャット",
+    "how1Body": "あなたの言語で、心にあることについて話しましょう。",
+    "how2Title": "学ぶ",
+    "how2Body": "改善したいことのための短いレッスンを受け取りましょう。",
+    "how3Title": "成長する",
+    "how3Body": "小さなアクションを起こして、ライフプランの成長を見守りましょう。"
   },
   "common": {
     "loading": "読み込み中…",
     "retry": "もう一度試す",
     "continue": "続ける",
-    "back": "戻る"
+    "back": "戻る",
+    "error": "エラーが発生しました。",
+    "networkError": "LifeLampに接続できません。接続を確認して再試行してください。",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "optional": "任意",
+    "readMore": "続きを読む",
+    "showLess": "折り畳む",
+    "sources": "理論と情報源",
+    "theory": "理論",
+    "todayAction": "本日の小さなアクション",
+    "backHome": "ホームに戻る"
   },
   "language": {
     "label": "言語"
@@ -32,30 +67,701 @@
   "onboarding": {
     "ageGate": {
       "title": "LifeLamp は成人向けです",
-      "confirm": "18歳以上であることを確認します"
-    }
+      "confirm": "18歳以上であることを確認します",
+      "body": "LifeLampは18歳以上の方を対象としています。",
+      "decline": "18歳未満です",
+      "blockedTitle": "申し訳ありません。LifeLampは成人向けです",
+      "blockedBody": "LifeLampは18歳以上を対象としているため、お客様の個人情報は保存していません。お困りの際は、信頼できる大人、先生、または地域の相談窓口にご相談ください。"
+    },
+    "title": "LifeLampのセットアップ",
+    "step": "ステップ {{current}} / {{total}}",
+    "ageBand": {
+      "title": "あなたの年代を教えてください",
+      "subtitle": "生年月日ではなく、年代のみを使用します。",
+      "repick": "年代の区分が変更されました。もう一度お選びください。"
+    },
+    "situation": {
+      "title": "現在のあなたの状況に最も近いものは何ですか？",
+      "subtitle": "いつでも変更できます。"
+    },
+    "field": {
+      "titleStudy": "何を勉強していますか？",
+      "titleWork": "どんな分野で働いていますか？",
+      "subtitle": "大まかな分野のみです。学校や勤務先を尋ねることはありません。",
+      "skip": "スキップする"
+    },
+    "about": {
+      "title": "あなたについて少し教えてください",
+      "gender": "性別",
+      "country": "国",
+      "countryPlaceholder": "国を選択",
+      "region": "地区または市区町村",
+      "regionNone": "回答しない",
+      "regionHint": "後で近くのサポートを見つけるためだけに使用されます。正確な位置情報は取得しません。",
+      "language": "言語",
+      "genders": {
+        "male": "男性",
+        "female": "女性",
+        "other": "その他",
+        "prefer_not_to_say": "回答しない"
+      }
+    },
+    "terms": {
+      "title": "プライバシーについて",
+      "p1": "氏名、電話番号、メールアドレス、住所はお尋ねしません。",
+      "p2": "チャットの内容は、あなたに合ったレッスンを選ぶために役立てられます。LifeLampが学習した内容は、いつでも確認して削除できます。",
+      "p3": "LifeLampは一般的なガイダンスを提供するものであり、医療、法的、または財務上のアドバイスではありません。",
+      "p4": "Piで購入したポイントはアプリ内クレジットのみです。出金や譲渡はできません。",
+      "accept": "利用規約とプライバシーポリシーに同意する",
+      "readTerms": "規約を読む"
+    },
+    "finish": "完了",
+    "saving": "保存中…",
+    "required": "続行するにはオプションを選択してください。"
   },
   "categories": {
-    "title": "人生のカテゴリーを選ぶ"
+    "title": "人生のカテゴリーを選ぶ",
+    "editTitle": "マイカテゴリ",
+    "subtitle": "フィードには、選択したカテゴリのレッスンが表示されます。",
+    "counter": "無料カテゴリ {{used}} / {{limit}} 使用中",
+    "changesLeft": "今月の変更回数あと {{count}} 回",
+    "recommended": "おすすめ",
+    "all": "すべて見る",
+    "searchPlaceholder": "カテゴリを検索",
+    "add": "追加",
+    "added": "追加済み",
+    "remove": "削除",
+    "alwaysOn": "常時有効 · 無料",
+    "paused": "一時停止中",
+    "lessons": "レッスン {{count}} 件",
+    "noResults": "一致するカテゴリがありません。",
+    "limitTitle": "無料枠をすべて使用しました",
+    "limitBody": "無料枠がすべて使用されています。追加のカテゴリは週 {{cost}} ポイントです（今週分は今すぐ課金され、以降は毎週月曜日に課金されます）。",
+    "changeLimit": "今月の変更上限に達しました。カテゴリの変更は後日可能になります。",
+    "continueToFeed": "フィードへ進む",
+    "pickAtLeastOne": "始めるためにカテゴリを1つ以上選んでください。",
+    "addPaid": "{{cost}} ポイント/週 で追加",
+    "paidSlot": "有料枠"
   },
   "roles": {
     "friend": {
-      "name": "友だち"
+      "name": "友だち",
+      "desc": "あなたの話を聞き、実践的な解決策を見つける手助けをします。"
     },
     "assistant": {
-      "name": "パーソナルアシスタント"
+      "name": "パーソナルアシスタント",
+      "desc": "忘れがちなことを思い出させてくれます。"
     },
     "teacher": {
-      "name": "先生"
+      "name": "先生",
+      "desc": "あなたのギャップを見つけ、分かりやすく説明します。"
     },
     "parent": {
-      "name": "親"
+      "name": "親",
+      "desc": "価値観、マナー、責任感を教えます。"
     },
     "mentor": {
-      "name": "メンター"
+      "name": "メンター",
+      "desc": "仕事をうまくこなし、キャリアを成長させるのを手助けします。"
     },
     "doctor": {
-      "name": "ヘルスガイド"
+      "name": "ヘルスガイド",
+      "desc": "信頼できる一般的な健康指導。診断ではありません。"
+    }
+  },
+  "pi": {
+    "openTitle": "Pi BrowserでLifeLampを開く",
+    "openBody": "PiのサインインはPi Browserアプリ内でのみ機能します。このリンクをPi Browserで開くか、お使いの携帯電話でコードをスキャンしてください。",
+    "openLink": "Pi Browserで開く",
+    "copyLink": "リンクをコピー",
+    "copied": "コピーしました",
+    "getPiBrowser": "Pi Browserをお持ちですか？アプリストアからダウンロードしてください。",
+    "signingIn": "サインイン中…",
+    "signInFailed": "Piのサインインが完了しませんでした。もう一度お試しください。",
+    "devTitle": "開発者サインイン",
+    "devBody": "開発モード専用。モックのPiユーザーを使用します。",
+    "devUsername": "テストユーザー名",
+    "devSignIn": "テストユーザーとしてサインイン"
+  },
+  "footer": {
+    "about": "について",
+    "privacy": "プライバシー",
+    "terms": "利用規約",
+    "points": "ポイントポリシー",
+    "contact": "お問い合わせ",
+    "rights": "© {{year}} LifeLamp. 教育的なガイダンスのみであり、専門的なアドバイスではありません。"
+  },
+  "theme": {
+    "label": "テーマ",
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システム"
+  },
+  "home": {
+    "welcome": "おかえりなさい、{{name}}さん",
+    "feedSoonTitle": "あなた専用のフィードを準備中です",
+    "feedSoonBody": "選択したカテゴリのレッスンがここに表示されます。まずは、いくつかおすすめのレッスンをご覧ください。",
+    "yourCategories": "あなたのカテゴリ",
+    "editCategories": "編集",
+    "todayLessons": "今日のレッスン",
+    "lessonCount": "本日の上限 {{limit}} 件中 {{count}} 件"
+  },
+  "rail": {
+    "today": "今日",
+    "noReminders": "本日のリマインダーはありません。",
+    "usage": "今週の利用状況",
+    "usageSoon": "利用メーターはウォレット機能とともにリリースされます。",
+    "recommended": "おすすめのカテゴリ",
+    "seeAll": "すべて見る",
+    "todayEmpty": "本日の予定はありません。"
+  },
+  "info": {
+    "about": {
+      "title": "LifeLampについて",
+      "body": "LifeLampは、AIによって構築されたスマートな知識コンパニオンです。すべてのレッスンは、確立された理論、研究、法律、安全基準に基づいており、あなたのために選ばれています。20か国語に対応し世界中で利用でき、サインインはPi Networkのみで行います。"
+    },
+    "privacy": {
+      "title": "プライバシー",
+      "body": "保存するのは必要な情報のみです：Piユーザー名、年代（生年月日ではありません）、ライフステージ、大まかな分野、性別、国、任意の地区、言語、タイムゾーン。氏名、電話番号、メールアドレス、住所、正確な位置情報は一切収集しません。音声はテキストに変換され、音声データが保存されることはありません。LifeLampがあなたについて学習した内容の確認や削除、データの書き出し、アカウントの削除が可能です。"
+    },
+    "terms": {
+      "title": "利用規約",
+      "body": "LifeLampは18歳以上の成人を対象としています。一般的な教育的ガイダンスを提供するものであり、医師、弁護士、セラピスト、財務アドバイザーではありません。具体的なアドバイスについては、必ず資格を持つ専門家にご相談ください。禁止されているアイテムや有害なコンテンツの共有にLifeLampを使用しないでください。"
+    },
+    "points": {
+      "title": "ポイントポリシー",
+      "body": "ポイントは、Piで購入するLifeLamp内完結型のクレジットです。LifeLamp内でのみ使用でき、ユーザー間での譲渡、Piへの出金や換金はできません。また、返金も不可となります。日々の制限内のフィードレッスンは常に無料であり、安全性や危機管理のサポートには一切料金がかかりません。"
+    },
+    "contact": {
+      "title": "お問い合わせ",
+      "body": "ご質問や問題がありますか？サインイン後、「報告」またはアプリ内のお問い合わせフォームをご利用ください。個人用のメールアドレスや電話番号をお尋ねすることは一切ありません。"
+    }
+  },
+  "chat": {
+    "title": "LifeLampとチャット",
+    "placeholder": "メッセージを入力…",
+    "send": "送信",
+    "auto": "自動",
+    "roleLabel": "誰に応答させますか？",
+    "empty": "こんにちは！今日はいかがされましたか？母国語で何でもお気軽にご質問ください。",
+    "thinking": "LifeLampが考えています…",
+    "disclaimer": "LifeLampはAIです。一般的なガイダンスを提供するものであり、医療、法的、財務上のアドバイスではありません。",
+    "freeLeft": "今週の無料メッセージは残り {{count}} 件です",
+    "learned": "記憶しました：{{topic}}",
+    "outOfFree": "今週の無料メッセージを使い切りました。ポイントが不足しています。",
+    "topUp": "Piでチャージ",
+    "clear": "チャットをクリア",
+    "clearConfirm": "この会話を削除しますか？LifeLampが学習した内容は、プライバシー設定から削除するまで保持されます。",
+    "error": "メッセージを送信できませんでした。もう一度お試しください。",
+    "startVoice": "音声で入力",
+    "stopVoice": "録音を停止",
+    "listening": "聞いています…",
+    "voiceError": "うまく聞き取れませんでした。もう一度お試しいただくか、テキストで入力してください。",
+    "saveReminder": "リマインダーに保存しますか？",
+    "reminderSaved": "リマインダーを保存しました",
+    "findNearMe": "近くで探しますか？",
+    "addCategory": "{{category}}を追加しますか？",
+    "addCategoryFree": "無料枠が残り {{count}} 件あります",
+    "addCategoryPaid": "{{cost}}ポイント/週で追加",
+    "add": "追加",
+    "dismiss": "今はしない"
+  },
+  "crisis": {
+    "title": "あなたは一人ではありません",
+    "body": "危険を感じる場合は、今すぐお近くの緊急通報先にお電話ください。以下の窓口がすぐに対応します：",
+    "trusted": "家族、友人、近所の人など、信頼できる人に今すぐ相談してください。",
+    "call": "{{number}} に電話",
+    "directory": "お住まいの地域のヘルプラインを探す",
+    "unverified": "番号は現在確認中です。つながらない場合は、お近くの緊急通報先にお電話ください。"
+  },
+  "reminders": {
+    "title": "リマインダー",
+    "add": "リマインダーを追加",
+    "text": "何をリマインドしますか？",
+    "date": "日付",
+    "time": "時間",
+    "repeat": "繰り返し",
+    "repeats": {
+      "none": "繰り返さない",
+      "daily": "毎日",
+      "weekly": "毎週",
+      "monthly": "毎月",
+      "yearly": "毎年"
+    },
+    "save": "保存",
+    "empty": "リマインダーはまだありません。ここから追加するか、チャットで LifeLamp にリマインダーを依頼してください。",
+    "upcoming": "予定",
+    "done": "完了",
+    "markDone": "完了にする",
+    "snooze": "1時間後にお知らせ",
+    "delete": "削除",
+    "today": "今日",
+    "fromChat": "チャットから",
+    "overdue": "期限切れ"
+  },
+  "bell": {
+    "title": "通知",
+    "empty": "通知はまだありません。",
+    "reminderDue": "リマインダー: {{text}}",
+    "markAllRead": "すべて既読にする",
+    "types": {
+      "low_balance": "ポイントが少なくなっています（残り {{balance}}）。Pi でチャージして続けましょう。",
+      "monthly_topup": "前回のチャージから1ヶ月が経ちました。残高: {{balance}} ポイント。",
+      "category_paused": "{{count}} 件の追加カテゴリが一時停止されました：今週分のポイントが不足しています。",
+      "match_request": "「{{title}}」についてつながりたい人がいます。",
+      "match_accepted": "リクエストが承認されました。チャットが利用可能です。",
+      "match_needs_points": "リクエストは承認されましたが、チャットを開くにはポイントが必要です。チャージして再度お試しください。",
+      "matching_suspended": "アカウントの物品マッチングが {{days}} 日間一時停止されています。",
+      "intent_approved": "投稿「{{title}}」が公開されました。",
+      "intent_rejected": "投稿「{{title}}」は承認されませんでした。"
+    }
+  },
+  "privacy": {
+    "title": "LifeLamp があなたについて知っていること",
+    "intro": "LifeLamp はチャットからトピックを記録し、あなたにぴったりのレッスンを選びます。このリストはあなただけが見ることができます。いつでもミュートや削除が可能です。",
+    "autoTagging": "チャットから学習する",
+    "autoTaggingHelp": "オフにすると、LifeLamp はチャットから新しいトピックを記録しなくなります。",
+    "empty": "記録されたものはまだありません。",
+    "signals": {
+      "weakness": "取り組んでいること",
+      "interest": "興味のあること",
+      "goal": "目標"
+    },
+    "strength": "{{count}} 回言及されました",
+    "mute": "追跡しない",
+    "unmute": "再び追跡する",
+    "muted": "追跡されていません",
+    "delete": "削除",
+    "chatRetention": "チャットメッセージは30日後に自動的に削除されます。",
+    "data": {
+      "title": "あなたのデータ",
+      "export": "データをダウンロード",
+      "exportBody": "LifeLamp が保存しているすべてのデータのコピーを JSON ファイルとして取得します。",
+      "exportLimit": "データのダウンロードは1時間に5回までです。後で再度お試しください。",
+      "delete": "アカウントを削除",
+      "deleteBody": "アカウントを削除すると、プロフィール、チャット、成長の鍵、リマインダー、ライフプラン、カテゴリが削除されます。未使用のポイントは失われます。決済記録は（会計のために）お名前なしで保持され、安全性に必要なレポートも保持されます。",
+      "deleteTitle": "アカウントを削除しますか？",
+      "deleteWarning": "この操作は元に戻せません。ポイントの返金や移行はできません。",
+      "typeUsername": "確認のために Pi ユーザー名（{{username}}）を入力してください",
+      "deleteConfirm": "完全に削除する"
+    }
+  },
+  "feed": {
+    "preparing": "新しいレッスンを準備中…",
+    "preparingBody": "LifeLamp が現在作成中です。まもなくここに表示されます。",
+    "limitReached": "本日のレッスンはすべて終了しました。新しいレッスンは明日！",
+    "emptyTitle": "レッスンはまだありません",
+    "emptyBody": "ライフカテゴリを追加するか LifeLamp とチャットすると、あなた向けのレッスンがここに表示されます。",
+    "addCategories": "カテゴリを選択",
+    "starterTitle": "お待ちの間、こちらからどうぞ",
+    "lesson": "レッスン {{n}}",
+    "translated": "自動翻訳",
+    "quizTitle": "クイックチェック",
+    "check": "確認",
+    "correct": "正解です！",
+    "wrong": "もう少しです。",
+    "score": "{{total}} 問中 {{score}} 問正解しました",
+    "actionDone": "実行しました",
+    "actionCompleted": "完了しました。よくできました！",
+    "pointsEarned": "+{{count}} 成長ポイント",
+    "helpful": "役立った",
+    "notHelpful": "役立たなかった",
+    "report": "エラーを報告",
+    "reportTitle": "このレッスンのエラーを報告",
+    "reportReason": "どこに問題がありますか？",
+    "reasons": {
+      "wrong_information": "誤った情報、または古い情報",
+      "other": "その他"
+    },
+    "reportDetails": "詳細（任意）",
+    "reportSend": "報告を送信",
+    "reportThanks": "ありがとうございます。チームがこのレッスンを確認します。",
+    "feedbackThanks": "フィードバックありがとうございます"
+  },
+  "admin": {
+    "title": "管理",
+    "noAccess": "このページにアクセスする権限がありません。",
+    "tabs": {
+      "draft": "確認待ち",
+      "reported": "報告済み",
+      "approved": "承認済み",
+      "rejected": "拒否済み",
+      "pregen": "事前生成",
+      "intents": "投稿"
+    },
+    "filterLanguage": "言語",
+    "all": "すべて",
+    "empty": "ここには何もありません。",
+    "sensitive": "機密",
+    "reports": "{{count}} 件の報告",
+    "approve": "承認",
+    "reject": "拒否",
+    "edit": "編集",
+    "save": "変更を保存",
+    "approveSelected": "選択項目を承認 ({{count}})",
+    "bulkNote": "機密性の高い分野（健康、メンタルヘルス、法律、安全、金融）は、1件ずつ確認する必要があります。",
+    "fields": {
+      "title": "タイトル",
+      "summary": "概要",
+      "body_md": "本文",
+      "theory_name": "理論",
+      "action_step": "アクションステップ"
+    },
+    "sources": "情報源",
+    "quiz": "クイズ",
+    "meta": "トピック {{topic}} · バンド {{band}} · {{country}} · {{language}} · レッスン {{lesson}}",
+    "page": "ページ {{page}} / {{pages}}",
+    "prev": "前へ",
+    "next": "次へ",
+    "pregen": {
+      "intro": "ユーザーが待ち時間なしでAIコストもかけずにカードを受け取れるよう、レッスン案を事前に生成します。国別のトピックはスキップされます。",
+      "category": "カテゴリ",
+      "bands": "年齢バンド",
+      "allBands": "すべてのバンド",
+      "language": "言語",
+      "lesson": "レッスン番号",
+      "max": "最大記事数",
+      "preview": "プレビュー費用",
+      "start": "開始",
+      "planned": "{{count}}件の記事: 新規{{gen}}件、翻訳{{tr}}件",
+      "cost": "予想費用: ${{usd}}",
+      "noPricing": "予想費用: 不明 (ai_model_pricingにモデル価格を追加してください)",
+      "started": "開始しました。下書きはレビューキューに表示されます。",
+      "running": "実行中です…",
+      "nothing": "この選択肢のコンテンツはすべてすでに存在します。"
+    },
+    "intents": {
+      "empty": "レビュー待ちの投稿はありません。",
+      "reasons": "フラグ"
+    }
+  },
+  "wallet": {
+    "topUpTitle": "Piでチャージ",
+    "choosePackage": "パッケージを選択",
+    "piAmount": "{{amount}} π",
+    "pointsValue": "{{count}}ポイント",
+    "bonus": "+{{count}} ボーナスポイント",
+    "payWithPi": "{{amount}} π で支払う",
+    "devTopUp": "チャージをシミュレート (開発者のみ)",
+    "paying": "Piを待っています…",
+    "memo": "LifeLampウォレットのチャージ: {{points}}ポイント",
+    "policy": "ポイントはLifeLampアプリのクレジットです。LifeLamp内でのみ使用でき、他のユーザーへの譲渡、Piへの出金や換金はできません。また、返金不可となります。",
+    "openInPi": "チャージするには、Pi BrowserでLifeLampを開いてください。",
+    "neededNote": "これにはあと{{count}}ポイント必要です。",
+    "successTitle": "{{points}}ポイントを追加しました！",
+    "newBalance": "新しい残高: {{balance}}ポイント",
+    "error": {
+      "cancelled": "支払いがキャンセルされました。課金はされていません。",
+      "failed": "支払いを完了できませんでした。Piが引き落とされた場合、数分以内にポイントが自動的に追加されます。",
+      "blocked": "現在、このアカウントではチャージをご利用いただけません。"
+    },
+    "balance": "ポイント残高",
+    "weeksLeft": "現在の使用状況で約{{count}}週間持続します",
+    "weeksLeftUnknown": "まだポイントを使用していません",
+    "lowBalance": "残高が少なくなっています。無料メッセージを使い切った後もチャットを続けるにはチャージしてください。",
+    "monthlyHint": "ヒント: 通常は月に1回のチャージで十分です。",
+    "thisWeek": "今週の無料枠",
+    "meters": {
+      "chat": "チャットメッセージ",
+      "voice": "音声文字起こし",
+      "goods": "商品検索",
+      "match": "マッチチャット"
+    },
+    "afterFree": "無料枠を超えた場合、チャットメッセージは1通につき{{chat}}ポイントかかります。フィードレッスンは常に無料です。",
+    "categoriesTitle": "追加カテゴリ",
+    "paidCategories": "有効{{active}}件、一時停止{{paused}}件",
+    "upcomingCharge": "次回の請求: {{date}}に{{points}}ポイント",
+    "noUpcomingCharge": "次回の定期請求はありません。すべてのカテゴリが無料です。",
+    "tabs": {
+      "points": "ポイント履歴",
+      "payments": "Piの支払い"
+    },
+    "noHistory": "ポイントの履歴はまだありません。",
+    "noPayments": "Piの支払いはまだありません。",
+    "loadMore": "さらに読み込む",
+    "balanceAfter": "残高 {{count}}",
+    "viewTx": "トランザクションを表示",
+    "reasons": {
+      "topup": "Piでチャージ",
+      "chat_message": "チャットメッセージ",
+      "voice_transcription": "音声文字起こし",
+      "extra_category_week": "追加カテゴリ (週)",
+      "match_chat_open": "マッチチャットの開始",
+      "goods_search": "商品検索",
+      "where_to_find": "「見つかる場所」の案内",
+      "admin_adjust": "LifeLampによる調整",
+      "reversal": "返金"
+    },
+    "status": {
+      "created": "開始済み",
+      "approved": "承認待ち",
+      "completed": "完了",
+      "cancelled": "キャンセル済み",
+      "failed": "失敗"
+    }
+  },
+  "plan": {
+    "subtitle": "6つの次元にわたるあなたの人生の物語：これまでの歩み、現在の焦点、そしてこれからのステップ。",
+    "dimensionsTitle": "あなたの成長",
+    "level": "レベル {{level}}",
+    "nextLevel": "次：{{name}} —",
+    "maxLevel": "最高レベルに到達しました。その調子です！",
+    "criteria": {
+      "lessons_completed": "レッスン {{done}}/{{need}}",
+      "actions_done": "アクション {{done}}/{{need}}",
+      "reflections": "振り返り {{done}}/{{need}}"
+    },
+    "filter": "次元で絞り込む",
+    "all": "すべて",
+    "viewChart": "フローチャート",
+    "viewList": "リスト",
+    "columns": {
+      "done": "完了",
+      "now": "現在",
+      "next": "次のステップ",
+      "horizon": "ホライズン"
+    },
+    "status": {
+      "completed": "完了",
+      "active": "現在フォーカス中",
+      "upcoming": "近日中",
+      "skipped": "今回はスキップ",
+      "horizon": "未来のホライズン"
+    },
+    "tapHint": "ステップをタップして詳細を確認し、進捗を記録しましょう。",
+    "linkedLessons": "関連レッスン",
+    "lessonDone": "レッスン完了",
+    "forYou": "あなたへのおすすめ",
+    "personalizeHint": "このステップをご自身のライフ状況に合わせてカスタマイズします（AIチャットメッセージを1通使用します）。",
+    "personalize": "このステップを自分用にカスタマイズ",
+    "personalizeError": "現在、このステップをパーソナライズできませんでした。後ほどもう一度お試しください。",
+    "actions": {
+      "markDone": "完了にする",
+      "start": "今すぐこれに集中",
+      "skip": "今回はスキップ",
+      "reopen": "再開する"
+    },
+    "noTemplate": "プランがまだ準備できていません",
+    "noTemplateBody": "プランはあなたの年齢層に基づいて作成されます。プロフィールをご確認ください。",
+    "checkProfile": "プロフィールを確認"
+  },
+  "reflection": {
+    "title": "週間振り返り",
+    "intro": "3つの短い質問です。答えられるものだけで構いません（一言で十分です）。",
+    "q": {
+      "language": "今週、何かをわかりやすく説明したり、誰かの話をしっかり聴いたりできたのはどんなときですか？",
+      "thinking": "今週、じっくりと考えて下した決断は何ですか？",
+      "attitude": "今週、困難な状況にどのように対処しましたか？",
+      "knowledge": "今週、新しく学んだことは何ですか？",
+      "skills": "今週、練習したことや上達したことは何ですか？",
+      "values": "今週、約束を守ったり誰かを助けたりしたのはどんなときですか？"
+    },
+    "privacy": "振り返りはあなただけが見ることができます。氏名、電話番号、住所などは含めないでください。",
+    "submit": "振り返りを保存",
+    "empty": "少なくとも1つの質問に答えてください。",
+    "thanks": "振り返りありがとうございます！ +{{count}} 成長ポイント",
+    "doneThisWeek": "今週の振り返りは完了しています。また来週！"
+  },
+  "match": {
+    "subtitle": "不要なものを譲る、必要なものを見つける、または無料の助けを提供する（国内のみ）。",
+    "footer": "譲渡と無料の助け合いのみです。販売や金銭のやり取りは一切なく、Piもここでは使用されません。",
+    "tabs": {
+      "posts": "自分の投稿",
+      "new": "新規投稿",
+      "requests": "リクエスト",
+      "chats": "チャット"
+    },
+    "kind": {
+      "need": "求めています",
+      "offer": "提供できます"
+    },
+    "type": {
+      "item": "物品",
+      "help": "助け合い・スキル"
+    },
+    "categories": {
+      "books": "本",
+      "clothing": "衣類・靴",
+      "furniture": "家具",
+      "electronics": "家電",
+      "school_supplies": "学用品",
+      "kitchen": "キッチン用品",
+      "toys": "おもちゃ・ゲーム",
+      "tools": "工具",
+      "sports": "スポーツ用品",
+      "other": "その他",
+      "help_repair": "修理",
+      "help_tutoring": "家庭教師・学習指導（大人向け）",
+      "help_moving": "引越しの手伝い",
+      "help_computer": "パソコンのサポート",
+      "help_language": "語学の練習"
+    },
+    "prohibited": {
+      "weapons": "武器",
+      "drugs": "薬物",
+      "medicines": "医薬品",
+      "alcohol_tobacco": "アルコール・たばこ",
+      "adult": "アダルトコンテンツ",
+      "live_animals": "生体・動物製品",
+      "counterfeit": "偽造品",
+      "stolen": "盗品または不審な商品",
+      "financial": "現金、Pi、金融商品",
+      "identity_documents": "身分証明書",
+      "hazardous": "危険物",
+      "unsafe_products": "リコール品または安全性のない製品",
+      "food": "食品",
+      "risky_services": "危険または違法なサービス",
+      "hate_extremism": "ヘイトスピーチ・過激派コンテンツ",
+      "surveillance": "監視・スパイウェア",
+      "restricted_property": "政府または制限された財産",
+      "data_electronics": "初期化されていないデバイス"
+    },
+    "moderation": {
+      "pending": "確認中",
+      "approved": "公開中",
+      "needs_review": "審査待ち",
+      "rejected": "不許可"
+    },
+    "intentStatus": {
+      "open": "募集中",
+      "matched": "マッチング済み",
+      "completed": "完了",
+      "expired": "期限切れ",
+      "withdrawn": "取り下げ済み"
+    },
+    "requestStatus": {
+      "pending": "リクエスト送信済み",
+      "accepted": "つながりました",
+      "declined": "辞退されました",
+      "cancelled": "キャンセル済み"
+    },
+    "result": {
+      "approved": "投稿が公開されました！",
+      "needs_review": "ありがとうございます！モデレーターが確認してから公開されます。",
+      "rejected": "この投稿はLifeLampでシェアできません。",
+      "prohibited": "禁止されているカテゴリが含まれています：{{categories}}。",
+      "contactMasked": "連絡先（電話、メール、リンク）は非表示にしました。必要に応じてチャット内でのみ共有してください。"
+    },
+    "form": {
+      "kind": "探していますか、それとも提供しますか？",
+      "type": "タイプ",
+      "category": "カテゴリ",
+      "title": "タイトル",
+      "titlePlaceholder": {
+        "need": "例：高校1年の数学の教科書",
+        "offer": "例：子供用の自転車を譲ります"
+      },
+      "description": "詳細",
+      "addPhoto": "写真を追加",
+      "photoPreview": "写真のプレビュー",
+      "removePhoto": "写真を削除",
+      "photoRules": "アイテムの写真のみ：顔、書類、スクリーンショットは不可。位置情報は削除されます。",
+      "photoError": "この写真を読み込めませんでした。別の写真を試してください。",
+      "rules": "無料の譲渡とヘルプのみ。電話番号、メールアドレス、リンクは不可。武器、医薬品、アルコール、動物、書類、その他の禁止アイテムは許可されていません。すべての投稿がチェックされます。",
+      "checking": "投稿を確認中…",
+      "submit": "投稿する",
+      "another": "別の投稿を作成",
+      "seeMatches": "マッチを見る"
+    },
+    "where": {
+      "hint": "どこを探せばいいかわからない？あなたの国の一般的なアイデアを取得しましょう。",
+      "button": "どこで見つかりますか？",
+      "error": "現在、提案を取得できませんでした。もう一度お試しください。"
+    },
+    "list": {
+      "searchCost": "今週の無料検索回数を使用しました。検索にはポイントがかかります。",
+      "none": "まだマッチはありません",
+      "noneBody": "投稿は30日間公開されます。後でまた確認してください。",
+      "reputation": "評価 {{score}}",
+      "nearYou": "近く",
+      "request": "リクエストを送信",
+      "costNote": "検索ではまず週間無料枠が使用されます。相手が承認した場合、チャットの開始には無料チャットまたはポイントが使用されます。"
+    },
+    "posts": {
+      "empty": "まだ投稿はありません",
+      "emptyBody": "必要なものや、提供できるものを投稿しましょう。",
+      "findMatches": "マッチを探す",
+      "hideMatches": "マッチを隠す",
+      "withdraw": "取り下げる",
+      "withdrawConfirm": "この投稿を取り下げますか？非表示になります。"
+    },
+    "requests": {
+      "incoming": "あなたへのリクエスト",
+      "outgoing": "あなたのリクエスト",
+      "pair": "求む: {{need}} · 提供: {{offer}}",
+      "accept": "承認してチャットを開始",
+      "decline": "辞退",
+      "noneIncoming": "新しいリクエストはありません。",
+      "noneOutgoing": "保留中のリクエストはありません。",
+      "acceptNote": "チャットは、双方が合意したときにのみ開始されます。いつでもブロックや報告ができます。"
+    },
+    "chats": {
+      "empty": "まだチャットはありません",
+      "emptyBody": "リクエストが承認されるとチャットが始まります。"
+    },
+    "room": {
+      "status": {
+        "open": "オープン",
+        "completed": "完了",
+        "closed": "クローズ",
+        "frozen": "審査中"
+      },
+      "safetyTitle": "安全のために",
+      "tips": {
+        "publicPlace": "日中に人通りの多い公共の場所で会いましょう。",
+        "bringSomeone": "可能であれば、友人や家族と一緒に来ましょう。",
+        "noMoney": "お金やPiを絶対に送らないでください。ここはすべて無料です。",
+        "noSecrets": "パスワード、PIN、ウォレットのパスフレーズは絶対に共有しないでください。"
+      },
+      "noMessages": "挨拶をして、アイテムの受け渡し方法について合意しましょう。",
+      "contactWarning": "連絡先の共有は自己責任です。安全第一：公共の場所で会いましょう。",
+      "placeholder": "メッセージを入力…",
+      "closedNote": {
+        "completed": "このやり取りは完了しました。",
+        "closed": "このチャットは閉じられています。",
+        "frozen": "報告の審査中につき、このチャットは一時停止されています。"
+      },
+      "complete": "完了としてマーク",
+      "completeConfirm": "このやり取りを完了としてマークしますか？",
+      "close": "チャットを閉じる",
+      "closeConfirm": "このチャットを閉じますか？投稿が再度オープンになります。",
+      "reportUser": "報告",
+      "block": "ブロック",
+      "blockConfirm": "この人物をブロックしますか？この相手とのチャットが閉じられます。",
+      "blocked": "ブロック済み",
+      "feedbackTitle": "いかがでしたか？",
+      "good": "良い",
+      "bad": "良くない",
+      "tags": {
+        "on_time": "時間通り",
+        "as_described": "説明通り",
+        "friendly": "親切",
+        "no_show": "来なかった",
+        "rude": "無礼",
+        "unsafe": "不安を感じた"
+      },
+      "skipTag": "そのまま送信",
+      "feedbackThanks": "フィードバックありがとうございます。"
+    },
+    "report": {
+      "title": {
+        "user": "このユーザーを報告",
+        "intent": "この投稿を報告",
+        "match_message": "このメッセージを報告"
+      },
+      "reason": "理由",
+      "reasons": {
+        "scam": "詐欺、または金銭の要求",
+        "harassment": "嫌がらせ",
+        "prohibited_item": "禁止出品物",
+        "sexual_content": "性的なコンテンツ",
+        "possible_minor": "18歳未満の可能性",
+        "violence": "暴力または脅迫",
+        "spam": "スパム",
+        "other": "その他"
+      },
+      "freezeNote": "モデレーターによる確認中、チャットは一時停止されます。",
+      "action": "報告する"
     }
   }
 }

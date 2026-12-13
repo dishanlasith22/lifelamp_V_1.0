@@ -1,0 +1,41 @@
+import { api } from '../api/client.js';
+
+const qs = (params = {}) => {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(params))
+    if (v !== undefined && v !== null && v !== '') p.set(k, String(v));
+  const s = p.toString();
+  return s ? `?${s}` : '';
+};
+const enc = encodeURIComponent;
+
+export const adminApi = {
+  overview: () => api('/admin/overview'),
+  aiTop: (p) => api(`/admin/ai-usage/top${qs(p)}`),
+  aiUsage: (userId, p) => api(`/admin/ai-usage${qs({ userId, ...p })}`),
+  aiModels: () => api('/admin/ai/models'),
+  users: (p) => api(`/admin/users${qs(p)}`),
+  user: (id) => api(`/admin/users/${id}`),
+  setStatus: (id, body) => api(`/admin/users/${id}/status`, { method: 'PATCH', body }),
+  setAi: (id, body) => api(`/admin/users/${id}/ai`, { method: 'PATCH', body }),
+  unsuspendMatching: (id) => api(`/admin/users/${id}/unsuspend-matching`, { method: 'POST' }),
+  setRole: (id, role) => api(`/admin/users/${id}/role`, { method: 'PATCH', body: { role } }),
+  adjustPoints: (id, body) => api(`/admin/users/${id}/points`, { method: 'POST', body }),
+  payments: (p) => api(`/admin/payments${qs(p)}`),
+  recheck: (id) => api(`/admin/payments/${enc(id)}/recheck`, { method: 'POST' }),
+  reports: (p) => api(`/admin/reports${qs(p)}`),
+  report: (id) => api(`/admin/reports/${id}`),
+  resolveReport: (id, body) => api(`/admin/reports/${id}/resolve`, { method: 'POST', body }),
+  audit: (p) => api(`/admin/audit${qs(p)}`),
+  coverage: (language) => api(`/admin/coverage${qs({ language })}`),
+  copyBand: (body) => api('/admin/age-groups/copy-articles', { method: 'POST', body }),
+  settings: () => api('/admin/settings'),
+  saveSetting: (key, value) => api(`/admin/settings/${enc(key)}`, { method: 'PUT', body: { value } }),
+  resources: () => api('/admin/resources'),
+  options: (ref) => api(`/admin/options/${enc(ref)}`),
+  rows: (name, p) => api(`/admin/r/${enc(name)}${qs(p)}`),
+  createRow: (name, body) => api(`/admin/r/${enc(name)}`, { method: 'POST', body }),
+  updateRow: (name, id, body) => api(`/admin/r/${enc(name)}/${enc(id)}`, { method: 'PATCH', body }),
+  removeRow: (name, id) => api(`/admin/r/${enc(name)}/${enc(id)}`, { method: 'DELETE' }),
+  history: (name, id) => api(`/admin/r/${enc(name)}/${enc(id)}/history`),
+};

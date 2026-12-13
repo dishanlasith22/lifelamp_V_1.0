@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck } from 'lucide-react';
 import { GrowthKeysManager } from '../components/GrowthKeysManager.jsx';
+import { AccountData } from '../components/AccountData.jsx';
 
 export default function Privacy() {
   const { t } = useTranslation();
@@ -14,6 +15,7 @@ export default function Privacy() {
       </div>
       <GrowthKeysManager />
       <p className="text-sm text-muted">{t('privacy.chatRetention')}</p>
+      <AccountData />
     </div>
   );
 }

@@ -220,6 +220,37 @@ export async function resolveIncomplete(userId, paymentId) {
 }
 
 /** Reconciliation job: re-check rows stuck in created/approved for > 10 minutes. */
+/** Re-check one stored payment against the Pi API and settle it (shared by reconciliation and admin). */
+async function recheckRow(row) {
+  const [user, payment] = await Promise.all([getUserById(row.user_id), pi.getPayment(row.pi_payment_id)]);
+  if (!user || payment.user_uid !== user.pi_uid) {
+    await setTxStatus(row.pi_payment_id, 'failed', payment);
+    return { status: 'failed' };
+  }
+  const r = await settle(payment, user);
+  // Approved but never signed for over a day: give up on our side.
+  if (r.status === 'pending' && Date.now() - new Date(row.created_at).getTime() > 24 * 3600_000) {
+    await setTxStatus(row.pi_payment_id, 'cancelled', payment);
+    return { status: 'cancelled' };
+  }
+  return r;
+}
+
+/** Admin "re-check" button (Section 13.5): only for payments not yet completed or cancelled. */
+export async function recheckPayment(paymentId) {
+  const row = unwrap(
+    await db()
+      .from('pi_u2a_transactions')
+      .select('pi_payment_id, user_id, status, created_at')
+      .eq('pi_payment_id', paymentId)
+      .maybeSingle(),
+  );
+  if (!row) throw new AppError(404, 'PAYMENT_NOT_FOUND', 'Payment not found');
+  if (!['created', 'approved', 'failed'].includes(row.status)) return { status: row.status, changed: false };
+  const r = await recheckRow(row);
+  return { ...r, changed: true };
+}
+
 export async function reconcileStuckPayments({ olderThanMinutes = 10, limit = 50 } = {}) {
   const cutoff = new Date(Date.now() - olderThanMinutes * 60_000).toISOString();
   const rows = unwrap(
@@ -234,19 +265,7 @@ export async function reconcileStuckPayments({ olderThanMinutes = 10, limit = 50
   const results = {};
   for (const row of rows) {
     try {
-      const [user, payment] = await Promise.all([getUserById(row.user_id), pi.getPayment(row.pi_payment_id)]);
-      let r;
-      if (!user || payment.user_uid !== user.pi_uid) {
-        await setTxStatus(row.pi_payment_id, 'failed', payment);
-        r = { status: 'failed' };
-      } else {
-        r = await settle(payment, user);
-        // Approved but never signed for over a day: give up on our side.
-        if (r.status === 'pending' && Date.now() - new Date(row.created_at).getTime() > 24 * 3600_000) {
-          await setTxStatus(row.pi_payment_id, 'cancelled', payment);
-          r = { status: 'cancelled' };
-        }
-      }
+      const r = await recheckRow(row);
       results[r.status] = (results[r.status] ?? 0) + 1;
     } catch (err) {
       results.error = (results.error ?? 0) + 1;

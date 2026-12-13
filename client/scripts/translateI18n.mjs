@@ -46,7 +46,14 @@ const only = process.argv.find((a) => a.startsWith('--lang='))?.split('=')[1];
 const all = loadAll();
 const en = all.en;
 
-async function translate(lang, batch) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Free Gemini keys allow ~15 requests a minute: pace calls and wait out 429/5xx (up to 6 tries).
+const PACE_MS = 4500;
+let last = 0;
+
+async function translate(lang, batch, attempt = 1) {
+  await sleep(Math.max(0, last + PACE_MS - Date.now()));
+  last = Date.now();
   const prompt = `Translate the JSON values from English to ${NAMES[lang]} for a mobile app UI called LifeLamp.
 Rules: keep keys unchanged; keep {{placeholders}} exactly; keep "LifeLamp", "Pi", "Pi Browser" and "AI" untranslated;
 short, natural, friendly wording; respond with JSON only.
@@ -62,9 +69,21 @@ ${JSON.stringify(batch)}`;
       }),
     },
   );
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${await res.text()}`);
+  if ((res.status === 429 || res.status >= 500) && attempt < 6) {
+    const text = await res.text();
+    const wait = Number(text.match(/retry in ([\d.]+)s/)?.[1] ?? 20) * 1000 + 1000;
+    console.log(`  ${res.status}: waiting ${Math.round(wait / 1000)} s (try ${attempt + 1}/6)`);
+    await sleep(wait);
+    return translate(lang, batch, attempt + 1);
+  }
+  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
-  return JSON.parse(data.candidates[0].content.parts[0].text);
+  try {
+    return JSON.parse(data.candidates[0].content.parts[0].text);
+  } catch {
+    if (attempt < 6) return translate(lang, batch, attempt + 1);
+    throw new Error('Gemini returned invalid JSON');
+  }
 }
 
 for (const lang of Object.keys(all).filter((l) => l !== 'en' && (!only || l === only))) {
@@ -79,7 +98,8 @@ for (const lang of Object.keys(all).filter((l) => l !== 'en' && (!only || l === 
     for (const [k, v] of Object.entries(out)) {
       if (k in batch && typeof v === 'string' && placeholders(v) === placeholders(en[k])) have[k] = v;
     }
+    // Save after every batch so an interrupted run keeps its progress.
+    writeFileSync(new URL(`${lang}.json`, I18N_DIR), JSON.stringify(unflatten(have), null, 2) + '\n');
   }
-  writeFileSync(new URL(`${lang}.json`, I18N_DIR), JSON.stringify(unflatten(have), null, 2) + '\n');
 }
 console.log('Done. Run npm run i18n:check -w client to verify.');

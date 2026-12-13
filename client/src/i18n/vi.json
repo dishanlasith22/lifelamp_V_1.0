@@ -11,20 +11,55 @@
     "wallet": "Ví",
     "reminders": "Lời nhắc",
     "categories": "Danh mục của tôi",
-    "signOut": "Đăng xuất"
+    "signOut": "Đăng xuất",
+    "chat": "Trò chuyện với LifeLamp",
+    "find": "Tìm kiếm",
+    "profile": "Hồ sơ",
+    "privacy": "Những điều LifeLamp biết",
+    "admin": "Quản trị",
+    "menu": "Menu",
+    "notifications": "Thông báo",
+    "search": "Tìm kiếm",
+    "searchPlaceholder": "Tìm bài học",
+    "mainNav": "Điều hướng chính",
+    "points": "{{count}} điểm"
   },
   "landing": {
     "heroTitle": "Người hướng dẫn AI cá nhân cho cuộc sống của bạn",
     "signIn": "Đăng nhập bằng Pi",
     "privacyNote": "Không email, không số điện thoại. Chỉ đăng nhập bằng tài khoản Pi.",
     "rolesTitle": "Một người bạn đồng hành, sáu vai trò",
-    "feedTitle": "Hôm nay trên LifeLamp"
+    "feedTitle": "Hôm nay trên LifeLamp",
+    "heroSubtitle": "Kiến thức, nhắc nhở, sức khỏe, sự nghiệp và giá trị sống: bài học ngắn dành riêng cho bạn dựa trên lý thuyết thực tế.",
+    "feedSubtitle": "Bài học dựa trên lý thuyết. Không có quan điểm cá nhân hay ý kiến phiến diện.",
+    "feedEmpty": "Đang chuẩn bị bài học mới. Hãy quay lại sau nhé.",
+    "gateTitle": "Nhận bài học dành riêng cho bạn",
+    "gateBody": "Đăng nhập bằng Pi để nhận bài học phù hợp với độ tuổi, hoàn cảnh và mục tiêu của bạn, cùng một người bạn đồng hành luôn ghi nhớ những gì quan trọng với bạn.",
+    "howTitle": "LifeLamp hoạt động thế nào",
+    "how1Title": "Trò chuyện",
+    "how1Body": "Chia sẻ những suy nghĩ của bạn bằng ngôn ngữ của chính mình.",
+    "how2Title": "Học tập",
+    "how2Body": "Nhận các bài học ngắn cho những gì bạn muốn cải thiện.",
+    "how3Title": "Phát triển",
+    "how3Body": "Thực hiện những hành động nhỏ và chứng kiến kế hoạch cuộc đời bạn lớn lên."
   },
   "common": {
     "loading": "Đang tải…",
     "retry": "Thử lại",
     "continue": "Tiếp tục",
-    "back": "Quay lại"
+    "back": "Quay lại",
+    "error": "Đã xảy ra lỗi.",
+    "networkError": "Không thể kết nối với LifeLamp. Hãy kiểm tra kết nối và thử lại.",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "optional": "tùy chọn",
+    "readMore": "Đọc thêm",
+    "showLess": "Thu gọn",
+    "sources": "Lý thuyết & nguồn",
+    "theory": "Lý thuyết",
+    "todayAction": "Hành động nhỏ hôm nay",
+    "backHome": "Về trang chủ"
   },
   "language": {
     "label": "Ngôn ngữ"
@@ -32,30 +67,701 @@
   "onboarding": {
     "ageGate": {
       "title": "LifeLamp dành cho người lớn",
-      "confirm": "Tôi xác nhận tôi từ 18 tuổi trở lên"
-    }
+      "confirm": "Tôi xác nhận tôi từ 18 tuổi trở lên",
+      "body": "LifeLamp dành cho người từ 18 tuổi trở lên.",
+      "decline": "Tôi dưới 18 tuổi",
+      "blockedTitle": "Xin lỗi, LifeLamp chỉ dành cho người lớn",
+      "blockedBody": "LifeLamp được thiết kế cho người từ 18 tuổi trở lên, vì vậy chúng tôi không lưu giữ bất kỳ thông tin chi tiết nào của bạn. Nếu bạn cần giúp đỡ, hãy trò chuyện với người lớn đáng tin cậy, giáo viên hoặc đường dây trợ giúp tại địa phương."
+    },
+    "title": "Thiết lập LifeLamp",
+    "step": "Bước {{current}} / {{total}}",
+    "ageBand": {
+      "title": "Bạn thuộc nhóm tuổi nào?",
+      "subtitle": "Chúng tôi chỉ sử dụng nhóm tuổi, không bao giờ dùng ngày sinh của bạn.",
+      "repick": "Nhóm tuổi của chúng tôi đã thay đổi. Vui lòng chọn lại."
+    },
+    "situation": {
+      "title": "Điều gì mô tả đúng nhất cuộc sống của bạn lúc này?",
+      "subtitle": "Bạn có thể thay đổi điều này bất cứ lúc nào."
+    },
+    "field": {
+      "titleStudy": "Bạn học ngành gì?",
+      "titleWork": "Bạn làm việc trong lĩnh vực nào?",
+      "subtitle": "Chỉ là một lĩnh vực chung. Chúng tôi không bao giờ hỏi tên trường hay nơi làm việc.",
+      "skip": "Bỏ qua"
+    },
+    "about": {
+      "title": "Vài nét về bạn",
+      "gender": "Giới tính",
+      "country": "Quốc gia",
+      "countryPlaceholder": "Chọn quốc gia của bạn",
+      "region": "Quận hoặc thành phố",
+      "regionNone": "Không muốn nói",
+      "regionHint": "Chỉ dùng để tìm trợ giúp gần đây sau này. Không bao giờ dùng vị trí chính xác của bạn.",
+      "language": "Ngôn ngữ",
+      "genders": {
+        "male": "Nam",
+        "female": "Nữ",
+        "other": "Khác",
+        "prefer_not_to_say": "Không muốn nói"
+      }
+    },
+    "terms": {
+      "title": "Quyền riêng tư của bạn",
+      "p1": "Chúng tôi không bao giờ hỏi tên, số điện thoại, email hay địa chỉ của bạn.",
+      "p2": "Các cuộc trò chuyện giúp chọn bài học cho bạn. Bạn có thể xem và xóa những gì LifeLamp học được bất cứ lúc nào.",
+      "p3": "LifeLamp cung cấp hướng dẫn chung, không phải là lời khuyên y tế, pháp lý hay tài chính.",
+      "p4": "Điểm bạn mua bằng Pi chỉ là tín dụng trong ứng dụng. Chúng không thể rút hoặc chuyển nhượng.",
+      "accept": "Tôi đồng ý với Điều khoản và Chính sách quyền riêng tư",
+      "readTerms": "Đọc các điều khoản"
+    },
+    "finish": "Hoàn tất",
+    "saving": "Đang lưu…",
+    "required": "Vui lòng chọn một tùy chọn để tiếp tục."
   },
   "categories": {
-    "title": "Chọn các danh mục cuộc sống của bạn"
+    "title": "Chọn các danh mục cuộc sống của bạn",
+    "editTitle": "Danh mục của tôi",
+    "subtitle": "Bảng tin của bạn lấy bài học từ các danh mục bạn chọn.",
+    "counter": "Đã dùng {{used}}/{{limit}} danh mục miễn phí",
+    "changesLeft": "Còn lại {{count}} lần thay đổi trong tháng này",
+    "recommended": "Đề xuất cho bạn",
+    "all": "Xem tất cả",
+    "searchPlaceholder": "Tìm kiếm danh mục",
+    "add": "Thêm",
+    "added": "Đã thêm",
+    "remove": "Xóa",
+    "alwaysOn": "Luôn bật · miễn phí",
+    "paused": "Đã tạm dừng",
+    "lessons": "{{count}} bài học",
+    "noResults": "Không tìm thấy danh mục nào phù hợp.",
+    "limitTitle": "Đã dùng hết suất miễn phí",
+    "limitBody": "Đã dùng hết tất cả suất miễn phí. Danh mục bổ sung có giá {{cost}} điểm/tuần: trừ phí ngay cho tuần này, sau đó vào mỗi thứ Hai.",
+    "changeLimit": "Bạn đã đạt giới hạn thay đổi trong tháng này. Bạn có thể thay đổi danh mục sau.",
+    "continueToFeed": "Tiếp tục đến bảng tin của tôi",
+    "pickAtLeastOne": "Chọn ít nhất một danh mục để bắt đầu.",
+    "addPaid": "Thêm với giá {{cost}} điểm/tuần",
+    "paidSlot": "Ô trả phí"
   },
   "roles": {
     "friend": {
-      "name": "Bạn bè"
+      "name": "Bạn bè",
+      "desc": "Lắng nghe và giúp bạn tìm giải pháp thiết thực."
     },
     "assistant": {
-      "name": "Trợ lý cá nhân"
+      "name": "Trợ lý cá nhân",
+      "desc": "Nhắc nhở bạn những điều có thể quên."
     },
     "teacher": {
-      "name": "Giáo viên"
+      "name": "Giáo viên",
+      "desc": "Tìm ra điểm yếu và giải thích chúng một cách đơn giản."
     },
     "parent": {
-      "name": "Cha mẹ"
+      "name": "Cha mẹ",
+      "desc": "Dạy bạn các giá trị, phép tắc và trách nhiệm."
     },
     "mentor": {
-      "name": "Người cố vấn"
+      "name": "Người cố vấn",
+      "desc": "Giúp bạn làm việc tốt và phát triển sự nghiệp."
     },
     "doctor": {
-      "name": "Hướng dẫn sức khỏe"
+      "name": "Hướng dẫn sức khỏe",
+      "desc": "Hướng dẫn sức khỏe tổng quát đáng tin cậy. Không phải là chẩn đoán y khoa."
+    }
+  },
+  "pi": {
+    "openTitle": "Mở LifeLamp trong Pi Browser",
+    "openBody": "Tính năng đăng nhập Pi chỉ hoạt động bên trong ứng dụng Pi Browser. Hãy mở liên kết này trong Pi Browser hoặc quét mã bằng điện thoại của bạn.",
+    "openLink": "Mở trong Pi Browser",
+    "copyLink": "Sao chép liên kết",
+    "copied": "Đã sao chép",
+    "getPiBrowser": "Chưa có Pi Browser? Tải xuống từ kho ứng dụng của bạn.",
+    "signingIn": "Đang đăng nhập…",
+    "signInFailed": "Đăng nhập Pi không thành công. Vui lòng thử lại.",
+    "devTitle": "Đăng nhập nhà phát triển",
+    "devBody": "Chỉ dành cho chế độ phát triển. Sử dụng tài khoản Pi giả lập.",
+    "devUsername": "Tên người dùng thử nghiệm",
+    "devSignIn": "Đăng nhập với tư cách người dùng thử nghiệm"
+  },
+  "footer": {
+    "about": "Giới thiệu",
+    "privacy": "Quyền riêng tư",
+    "terms": "Điều khoản",
+    "points": "Chính sách điểm",
+    "contact": "Liên hệ",
+    "rights": "© {{year}} LifeLamp. Chỉ mang tính hướng dẫn giáo dục, không phải lời khuyên chuyên môn."
+  },
+  "theme": {
+    "label": "Giao diện",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Hệ thống"
+  },
+  "home": {
+    "welcome": "Chào mừng, {{name}}",
+    "feedSoonTitle": "Bảng tin cá nhân của bạn đang được chuẩn bị",
+    "feedSoonBody": "Các bài học cho danh mục của bạn sẽ xuất hiện ở đây. Trong lúc chờ đợi, hãy bắt đầu với một số bài học sau nhé.",
+    "yourCategories": "Danh mục của bạn",
+    "editCategories": "Chỉnh sửa",
+    "todayLessons": "Bài học hôm nay",
+    "lessonCount": "{{count}}/{{limit}} bài hôm nay"
+  },
+  "rail": {
+    "today": "Hôm nay",
+    "noReminders": "Không có lời nhắc nào cho hôm nay.",
+    "usage": "Tuần này",
+    "usageSoon": "Thước đo sử dụng sẽ có cùng với ví.",
+    "recommended": "Danh mục đề xuất",
+    "seeAll": "Xem tất cả",
+    "todayEmpty": "Hôm nay không có gì cần làm."
+  },
+  "info": {
+    "about": {
+      "title": "Giới thiệu về LifeLamp",
+      "body": "LifeLamp là người bạn đồng hành tri thức thông minh được xây dựng bằng AI. Mọi bài học đều dựa trên các lý thuyết, nghiên cứu, luật pháp và tiêu chuẩn an toàn đã được thiết lập, đồng thời được chọn lọc dành riêng cho bạn. Ứng dụng hỗ trợ 20 ngôn ngữ và ở mọi quốc gia, bạn chỉ cần đăng nhập bằng Pi Network."
+    },
+    "privacy": {
+      "title": "Quyền riêng tư",
+      "body": "Chúng tôi chỉ lưu trữ những thông tin cần thiết: tên người dùng Pi của bạn, nhóm tuổi (không phải ngày sinh), hoàn cảnh sống và lĩnh vực chung, giới tính, quốc gia, quận/huyện tùy chọn, ngôn ngữ và múi giờ. Chúng tôi không bao giờ thu thập tên, số điện thoại, email, địa chỉ hoặc vị trí chính xác. Giọng nói được chuyển thành văn bản và tệp âm thanh không bao giờ được lưu trữ. Bạn có thể xem và xóa những gì LifeLamp tìm hiểu về bạn, xuất dữ liệu hoặc xóa tài khoản của mình."
+    },
+    "terms": {
+      "title": "Điều khoản",
+      "body": "LifeLamp dành cho người lớn từ 18 tuổi trở lên. Ứng dụng cung cấp hướng dẫn giáo dục chung và không thay thế bác sĩ, luật sư, chuyên gia tâm lý hay cố vấn tài chính. Luôn tham khảo ý kiến chuyên gia có trình độ để được tư vấn cụ thể. Không sử dụng LifeLamp để chia sẻ các mặt hàng bị cấm hoặc nội dung có hại."
+    },
+    "points": {
+      "title": "Chính sách điểm",
+      "body": "Điểm là tín dụng LifeLamp khép kín được mua bằng Pi. Điểm chỉ có thể được sử dụng bên trong LifeLamp, không thể chuyển nhượng giữa những người dùng, không thể rút ra hoặc chuyển đổi lại thành Pi, và không được hoàn lại. Các bài học trên bảng tin trong giới hạn hàng ngày luôn miễn phí, và hỗ trợ an toàn hay khủng hoảng không bao giờ bị tính phí."
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "body": "Bạn có câu hỏi hoặc gặp sự cố? Sau khi đăng nhập, hãy sử dụng tính năng Báo cáo hoặc biểu mẫu liên hệ trong ứng dụng. Chúng tôi không bao giờ hỏi email cá nhân hoặc số điện thoại của bạn."
+    }
+  },
+  "chat": {
+    "title": "Trò chuyện với LifeLamp",
+    "placeholder": "Nhập tin nhắn của bạn…",
+    "send": "Gửi",
+    "auto": "Tự động",
+    "roleLabel": "Ai nên trả lời?",
+    "empty": "Xin chào! Hôm nay bạn đang bận tâm điều gì? Bạn có thể hỏi tôi bất cứ điều gì, bằng ngôn ngữ của riêng bạn.",
+    "thinking": "LifeLamp đang suy nghĩ…",
+    "disclaimer": "LifeLamp là một AI. Ứng dụng cung cấp hướng dẫn chung, không phải tư vấn y tế, pháp lý hay tài chính.",
+    "freeLeft": "Còn lại {{count}} tin nhắn miễn phí trong tuần này",
+    "learned": "Đã ghi nhận: {{topic}}",
+    "outOfFree": "Bạn đã sử dụng hết số tin nhắn miễn phí trong tuần này và không có đủ điểm.",
+    "topUp": "Nạp thêm bằng Pi",
+    "clear": "Xóa đoạn chat",
+    "clearConfirm": "Xóa cuộc trò chuyện này? Những gì LifeLamp đã học được sẽ được giữ lại cho đến khi bạn xóa nó trong phần Quyền riêng tư.",
+    "error": "Tin nhắn của bạn chưa được gửi. Vui lòng thử lại.",
+    "startVoice": "Nói tin nhắn của bạn",
+    "stopVoice": "Dừng ghi âm",
+    "listening": "Đang nghe…",
+    "voiceError": "Không nghe rõ. Vui lòng thử lại hoặc gõ tin nhắn.",
+    "saveReminder": "Lưu lời nhắc?",
+    "reminderSaved": "Đã lưu lời nhắc",
+    "findNearMe": "Tìm việc này ở gần tôi?",
+    "addCategory": "Bạn muốn thêm {{category}}?",
+    "addCategoryFree": "Còn lại {{count}} ô miễn phí",
+    "addCategoryPaid": "Thêm với giá {{cost}} điểm/tuần",
+    "add": "Thêm",
+    "dismiss": "Để sau"
+  },
+  "crisis": {
+    "title": "Bạn không cô đơn",
+    "body": "Nếu bạn đang gặp nguy hiểm, hãy gọi ngay số khẩn cấp tại địa phương. Các dịch vụ sau có thể giúp đỡ ngay lập tức:",
+    "trusted": "Trò chuyện với người bạn tin tưởng ngay bây giờ: thành viên gia đình, bạn bè hoặc hàng xóm.",
+    "call": "Gọi {{number}}",
+    "directory": "Tìm đường dây nóng tại quốc gia của bạn",
+    "unverified": "Các số điện thoại đang được xác minh. Nếu một số không hoạt động, hãy gọi số khẩn cấp tại địa phương của bạn."
+  },
+  "reminders": {
+    "title": "Lời nhắc",
+    "add": "Thêm lời nhắc",
+    "text": "Tôi nhắc bạn việc gì nhỉ?",
+    "date": "Ngày",
+    "time": "Giờ",
+    "repeat": "Lặp lại",
+    "repeats": {
+      "none": "Không lặp lại",
+      "daily": "Hàng ngày",
+      "weekly": "Hàng tuần",
+      "monthly": "Hàng tháng",
+      "yearly": "Hàng năm"
+    },
+    "save": "Lưu",
+    "empty": "Chưa có lời nhắc nào. Hãy thêm ở đây hoặc nhờ LifeLamp nhắc bạn trong đoạn chat.",
+    "upcoming": "Sắp tới",
+    "done": "Đã xong",
+    "markDone": "Đánh dấu đã xong",
+    "snooze": "Hoãn 1 giờ",
+    "delete": "Xóa",
+    "today": "Hôm nay",
+    "fromChat": "Từ chat",
+    "overdue": "Quá hạn"
+  },
+  "bell": {
+    "title": "Thông báo",
+    "empty": "Chưa có thông báo nào.",
+    "reminderDue": "Nhắc nhở: {{text}}",
+    "markAllRead": "Đánh dấu tất cả là đã đọc",
+    "types": {
+      "low_balance": "Điểm của bạn sắp hết (còn lại {{balance}}). Nạp thêm bằng Pi để tiếp tục nhé.",
+      "monthly_topup": "Đã một tháng kể từ lần nạp gần nhất. Số dư: {{balance}} điểm.",
+      "category_paused": "{{count}} danh mục phụ đã tạm dừng: không đủ điểm cho tuần này.",
+      "match_request": "Có người muốn kết nối về “{{title}}”.",
+      "match_accepted": "Yêu cầu của bạn đã được chấp nhận. Cuộc trò chuyện đã mở.",
+      "match_needs_points": "Yêu cầu của bạn đã được chấp nhận, nhưng bạn cần điểm để mở chat. Hãy nạp thêm và thử lại nhé.",
+      "matching_suspended": "Tính năng ghép nối hàng hóa đã tạm dừng với tài khoản của bạn trong {{days}} ngày.",
+      "intent_approved": "Bài đăng “{{title}}” của bạn đã được đăng.",
+      "intent_rejected": "Bài đăng “{{title}}” của bạn không được phê duyệt."
+    }
+  },
+  "privacy": {
+    "title": "LifeLamp biết gì về tôi",
+    "intro": "Từ các đoạn chat, LifeLamp ghi chú các chủ đề để chọn bài học cho bạn. Chỉ mình bạn xem được danh sách này. Bạn có thể ẩn hoặc xóa bất kỳ mục nào.",
+    "autoTagging": "Học từ các đoạn chat của tôi",
+    "autoTaggingHelp": "Khi tắt, LifeLamp sẽ không ghi chú chủ đề mới từ chat của bạn.",
+    "empty": "Chưa có ghi chú nào.",
+    "signals": {
+      "weakness": "Đang cải thiện",
+      "interest": "Quan tâm đến",
+      "goal": "Mục tiêu"
+    },
+    "strength": "đã nhắc đến {{count}} lần",
+    "mute": "Không theo dõi",
+    "unmute": "Theo dõi lại",
+    "muted": "Không theo dõi",
+    "delete": "Xóa",
+    "chatRetention": "Tin nhắn chat sẽ tự động bị xóa sau 30 ngày.",
+    "data": {
+      "title": "Dữ liệu của bạn",
+      "export": "Tải xuống dữ liệu của tôi",
+      "exportBody": "Nhận bản sao mọi thông tin LifeLamp lưu về bạn dưới dạng tệp JSON.",
+      "exportLimit": "Bạn có thể tải dữ liệu 5 lần mỗi giờ. Vui lòng thử lại sau.",
+      "delete": "Xóa tài khoản của tôi",
+      "deleteBody": "Xóa tài khoản sẽ gỡ bỏ hồ sơ, đoạn chat, chìa khóa phát triển, lời nhắc, kế hoạch cuộc sống và danh mục của bạn. Điểm chưa dùng sẽ mất. Hồ sơ thanh toán được giữ lại nhưng không có tên bạn (để kế toán), và các báo cáo cần thiết cho an toàn sẽ được giữ lại.",
+      "deleteTitle": "Xóa tài khoản của bạn?",
+      "deleteWarning": "Hành động này không thể hoàn tác. Điểm của bạn không thể được hoàn lại hoặc chuyển đổi.",
+      "typeUsername": "Nhập tên người dùng Pi của bạn ({{username}}) để xác nhận",
+      "deleteConfirm": "Xóa vĩnh viễn"
+    }
+  },
+  "feed": {
+    "preparing": "Đang chuẩn bị bài học mới cho bạn…",
+    "preparingBody": "LifeLamp đang viết bài này. Bài học sẽ xuất hiện ở đây sau giây lát.",
+    "limitReached": "Hôm nay đến đây thôi. Bài học mới sẽ có vào ngày mai!",
+    "emptyTitle": "Chưa có bài học nào",
+    "emptyBody": "Thêm danh mục cuộc sống hoặc trò chuyện với LifeLamp, các bài học dành riêng cho bạn sẽ bắt đầu xuất hiện ở đây.",
+    "addCategories": "Chọn danh mục",
+    "starterTitle": "Trong lúc chờ đợi, hãy bắt đầu với những bài học này",
+    "lesson": "Bài học {{n}}",
+    "translated": "Được dịch tự động",
+    "quizTitle": "Kiểm tra nhanh",
+    "check": "Kiểm tra",
+    "correct": "Chính xác!",
+    "wrong": "Chưa đúng lắm.",
+    "score": "Bạn đã làm đúng {{score}} trên {{total}}",
+    "actionDone": "Tôi đã làm",
+    "actionCompleted": "Hoàn thành. Làm tốt lắm!",
+    "pointsEarned": "+{{count}} điểm phát triển",
+    "helpful": "Hữu ích",
+    "notHelpful": "Không hữu ích",
+    "report": "Báo lỗi",
+    "reportTitle": "Báo lỗi trong bài học này",
+    "reportReason": "Có vấn đề gì vậy?",
+    "reasons": {
+      "wrong_information": "Thông tin sai hoặc lỗi thời",
+      "other": "Vấn đề khác"
+    },
+    "reportDetails": "Chi tiết (tùy chọn)",
+    "reportSend": "Gửi báo cáo",
+    "reportThanks": "Cảm ơn bạn. Đội ngũ của chúng tôi sẽ kiểm tra bài học này.",
+    "feedbackThanks": "Cảm ơn phản hồi của bạn"
+  },
+  "admin": {
+    "title": "Quản trị",
+    "noAccess": "Bạn không có quyền truy cập trang này.",
+    "tabs": {
+      "draft": "Hàng đợi duyệt",
+      "reported": "Đã báo cáo",
+      "approved": "Đã duyệt",
+      "rejected": "Đã từ chối",
+      "pregen": "Tạo trước",
+      "intents": "Bài đăng"
+    },
+    "filterLanguage": "Ngôn ngữ",
+    "all": "Tất cả",
+    "empty": "Không có gì ở đây.",
+    "sensitive": "Nhạy cảm",
+    "reports": "{{count}} báo cáo",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "edit": "Chỉnh sửa",
+    "save": "Lưu thay đổi",
+    "approveSelected": "Duyệt các mục đã chọn ({{count}})",
+    "bulkNote": "Các lĩnh vực nhạy cảm (sức khỏe, sức khỏe tinh thần, luật pháp, an toàn, tài chính) phải được kiểm duyệt từng mục một.",
+    "fields": {
+      "title": "Tiêu đề",
+      "summary": "Tóm tắt",
+      "body_md": "Nội dung",
+      "theory_name": "Lý thuyết",
+      "action_step": "Bước hành động"
+    },
+    "sources": "Nguồn",
+    "quiz": "Câu đố",
+    "meta": "Chủ đề {{topic}} · nhóm tuổi {{band}} · {{country}} · {{language}} · bài học {{lesson}}",
+    "page": "Trang {{page}} / {{pages}}",
+    "prev": "Trước",
+    "next": "Tiếp",
+    "pregen": {
+      "intro": "Tạo trước bản nháp bài học để người dùng nhận thẻ ngay lập tức mà không phải chờ đợi và không tốn chi phí AI. Các chủ đề dành riêng cho từng quốc gia sẽ bị bỏ qua.",
+      "category": "Danh mục",
+      "bands": "Nhóm tuổi",
+      "allBands": "Tất cả nhóm tuổi",
+      "language": "Ngôn ngữ",
+      "lesson": "Số bài học",
+      "max": "Số bài viết tối đa",
+      "preview": "Chi phí xem trước",
+      "start": "Bắt đầu",
+      "planned": "{{count}} bài viết: {{gen}} mới, {{tr}} bản dịch",
+      "cost": "Chi phí ước tính: ${{usd}}",
+      "noPricing": "Chi phí ước tính: không rõ (thêm giá mô hình vào ai_model_pricing)",
+      "started": "Đã bắt đầu. Bản nháp sẽ xuất hiện trong hàng đợi duyệt.",
+      "running": "Quá trình đang diễn ra…",
+      "nothing": "Mọi thứ cho lựa chọn này đã tồn tại."
+    },
+    "intents": {
+      "empty": "Không có bài đăng nào chờ duyệt.",
+      "reasons": "Cờ báo cáo"
+    }
+  },
+  "wallet": {
+    "topUpTitle": "Nạp tiền bằng Pi",
+    "choosePackage": "Chọn gói",
+    "piAmount": "{{amount}} π",
+    "pointsValue": "{{count}} điểm",
+    "bonus": "+{{count}} điểm thưởng",
+    "payWithPi": "Thanh toán {{amount}} π",
+    "devTopUp": "Mô phỏng nạp tiền (dành cho nhà phát triển)",
+    "paying": "Đang chờ Pi…",
+    "memo": "Nạp ví LifeLamp: {{points}} điểm",
+    "policy": "Điểm là tín dụng trong ứng dụng LifeLamp. Chỉ có thể sử dụng bên trong LifeLamp, không thể chuyển cho người dùng khác, không thể rút hoặc chuyển đổi lại thành Pi và không được hoàn tiền.",
+    "openInPi": "Mở LifeLamp trong Pi Browser để nạp tiền.",
+    "neededNote": "Bạn cần thêm {{count}} điểm cho việc này.",
+    "successTitle": "Đã thêm {{points}} điểm!",
+    "newBalance": "Số dư mới: {{balance}} điểm",
+    "error": {
+      "cancelled": "Đã hủy thanh toán. Không có khoản phí nào được tính.",
+      "failed": "Thanh toán không thành công. Nếu Pi đã bị trừ, điểm của bạn sẽ tự động được cộng trong vài phút tới.",
+      "blocked": "Tính năng nạp tiền hiện không khả dụng cho tài khoản này."
+    },
+    "balance": "Số dư điểm",
+    "weeksLeft": "Dùng được khoảng {{count}} tuần với mức sử dụng hiện tại của bạn",
+    "weeksLeftUnknown": "Bạn chưa dùng điểm nào",
+    "lowBalance": "Số dư của bạn sắp hết. Hãy nạp thêm để tiếp tục trò chuyện sau khi hết tin nhắn miễn phí.",
+    "monthlyHint": "Mẹo: nạp tiền một lần mỗi tháng là thường đủ.",
+    "thisWeek": "Hạn mức miễn phí tuần này",
+    "meters": {
+      "chat": "Tin nhắn trò chuyện",
+      "voice": "Chuyển đổi giọng nói",
+      "goods": "Tìm kiếm hàng hóa",
+      "match": "Trò chuyện ghép đôi"
+    },
+    "afterFree": "Sau hạn mức miễn phí, mỗi tin nhắn trò chuyện có giá {{chat}} điểm. Bài học nguồn cấp luôn miễn phí.",
+    "categoriesTitle": "Danh mục bổ sung",
+    "paidCategories": "{{active}} đang hoạt động, {{paused}} đã tạm dừng",
+    "upcomingCharge": "Khoản phí tiếp theo: {{points}} điểm vào ngày {{date}}",
+    "noUpcomingCharge": "Không có phí hàng tuần. Tất cả danh mục của bạn đều miễn phí.",
+    "tabs": {
+      "points": "Lịch sử điểm",
+      "payments": "Thanh toán bằng Pi"
+    },
+    "noHistory": "Chưa có hoạt động điểm nào.",
+    "noPayments": "Chưa có thanh toán Pi nào.",
+    "loadMore": "Tải thêm",
+    "balanceAfter": "Số dư {{count}}",
+    "viewTx": "Xem giao dịch",
+    "reasons": {
+      "topup": "Nạp tiền bằng Pi",
+      "chat_message": "Tin nhắn trò chuyện",
+      "voice_transcription": "Chuyển đổi giọng nói",
+      "extra_category_week": "Danh mục bổ sung (tuần)",
+      "match_chat_open": "Đã mở trò chuyện ghép đôi",
+      "goods_search": "Tìm kiếm hàng hóa",
+      "where_to_find": "Hướng dẫn \"Nơi tìm mua\"",
+      "admin_adjust": "Điều chỉnh bởi LifeLamp",
+      "reversal": "Hoàn tiền"
+    },
+    "status": {
+      "created": "Đã bắt đầu",
+      "approved": "Đang chờ",
+      "completed": "Đã hoàn thành",
+      "cancelled": "Đã hủy",
+      "failed": "Thất bại"
+    }
+  },
+  "plan": {
+    "subtitle": "Câu chuyện cuộc đời bạn qua sáu khía cạnh: những gì bạn đã làm, trọng tâm hiện tại và các bước tiếp theo.",
+    "dimensionsTitle": "Sự phát triển của bạn",
+    "level": "Cấp độ {{level}}",
+    "nextLevel": "Tiếp theo: {{name}} —",
+    "maxLevel": "Đã đạt cấp độ cao nhất. Cố lên nhé!",
+    "criteria": {
+      "lessons_completed": "bài học {{done}}/{{need}}",
+      "actions_done": "hành động {{done}}/{{need}}",
+      "reflections": "suy ngẫm {{done}}/{{need}}"
+    },
+    "filter": "Lọc theo khía cạnh",
+    "all": "Tất cả",
+    "viewChart": "Sơ đồ",
+    "viewList": "Danh sách",
+    "columns": {
+      "done": "Đã xong",
+      "now": "Hiện tại",
+      "next": "Bước tiếp theo",
+      "horizon": "Tầm nhìn"
+    },
+    "status": {
+      "completed": "Đã hoàn thành",
+      "active": "Đang tập trung",
+      "upcoming": "Sắp tới",
+      "skipped": "Bỏ qua lúc này",
+      "horizon": "Tương lai"
+    },
+    "tapHint": "Chạm vào một bước để xem chi tiết và đánh dấu tiến độ của bạn.",
+    "linkedLessons": "Bài học liên quan",
+    "lessonDone": "Đã hoàn thành bài học",
+    "forYou": "Dành cho bạn",
+    "personalizeHint": "Tùy chỉnh bước này cho riêng cuộc sống của bạn (tốn 1 tin nhắn AI).",
+    "personalize": "Cá nhân hóa bước này",
+    "personalizeError": "Không thể cá nhân hóa bước này lúc này. Vui lòng thử lại sau.",
+    "actions": {
+      "markDone": "Đánh dấu là đã xong",
+      "start": "Tập trung vào việc này",
+      "skip": "Bỏ qua lúc này",
+      "reopen": "Mở lại"
+    },
+    "noTemplate": "Kế hoạch của bạn chưa sẵn sàng",
+    "noTemplateBody": "Kế hoạch được xây dựng dựa trên độ tuổi của bạn. Vui lòng kiểm tra hồ sơ.",
+    "checkProfile": "Kiểm tra hồ sơ"
+  },
+  "reflection": {
+    "title": "Suy ngẫm hàng tuần",
+    "intro": "Ba câu hỏi ngắn. Trả lời câu nào bạn thích: chỉ cần một câu là đủ.",
+    "q": {
+      "language": "Tuần này, khi nào bạn giải thích rõ ràng điều gì đó hoặc thực sự lắng nghe người khác?",
+      "thinking": "Tuần này, có quyết định nào bạn đã suy nghĩ kỹ lưỡng không?",
+      "attitude": "Tuần này, bạn đã xử lý một khoảnh khắc khó khăn như thế nào?",
+      "knowledge": "Tuần này, bạn học được điều gì mới?",
+      "skills": "Tuần này, bạn đã thực hành hoặc cải thiện kỹ năng gì?",
+      "values": "Tuần này, khi nào bạn giữ lời hứa hoặc giúp đỡ ai đó?"
+    },
+    "privacy": "Chỉ bạn mới xem được những suy ngẫm của mình. Vui lòng không điền tên, số điện thoại hoặc địa chỉ.",
+    "submit": "Lưu suy ngẫm",
+    "empty": "Vui lòng trả lời ít nhất một câu hỏi.",
+    "thanks": "Cảm ơn bạn đã suy ngẫm! +{{count}} điểm phát triển",
+    "doneThisWeek": "Bạn đã suy ngẫm trong tuần này. Hẹn gặp lại tuần tới!"
+  },
+  "match": {
+    "subtitle": "Tặng lại đồ không dùng đến, tìm thứ bạn cần, hoặc giúp đỡ miễn phí: chỉ trong quốc gia của bạn.",
+    "footer": "Chỉ tặng đồ và giúp đỡ miễn phí. Không mua bán, không dùng tiền và không giao dịch Pi ở đây.",
+    "tabs": {
+      "posts": "Bài đăng của tôi",
+      "new": "Đăng mới",
+      "requests": "Yêu cầu",
+      "chats": "Trò chuyện"
+    },
+    "kind": {
+      "need": "Tôi cần",
+      "offer": "Tôi có thể tặng"
+    },
+    "type": {
+      "item": "Vật phẩm",
+      "help": "Giúp đỡ / kỹ năng"
+    },
+    "categories": {
+      "books": "Sách",
+      "clothing": "Quần áo & giày dép",
+      "furniture": "Đồ nội thất",
+      "electronics": "Đồ điện tử",
+      "school_supplies": "Dụng cụ học tập",
+      "kitchen": "Đồ dùng nhà bếp",
+      "toys": "Đồ chơi & trò chơi",
+      "tools": "Dụng cụ",
+      "sports": "Thiết bị thể thao",
+      "other": "Khác",
+      "help_repair": "Sửa chữa",
+      "help_tutoring": "Gia sư (người lớn)",
+      "help_moving": "Giúp chuyển nhà",
+      "help_computer": "Hỗ trợ máy tính",
+      "help_language": "Luyện ngôn ngữ"
+    },
+    "prohibited": {
+      "weapons": "vũ khí",
+      "drugs": "chất cấm",
+      "medicines": "thuốc men",
+      "alcohol_tobacco": "rượu bia & thuốc lá",
+      "adult": "nội dung người lớn",
+      "live_animals": "động vật sống & sản phẩm từ động vật",
+      "counterfeit": "hàng giả",
+      "stolen": "hàng trộm cắp hoặc đáng ngờ",
+      "financial": "tiền, Pi & tài chính",
+      "identity_documents": "giấy tờ tùy thân",
+      "hazardous": "vật liệu nguy hiểm",
+      "unsafe_products": "sản phẩm bị thu hồi hoặc không an toàn",
+      "food": "thực phẩm",
+      "risky_services": "dịch vụ rủi ro hoặc phi pháp",
+      "hate_extremism": "thù hận & cực đoan",
+      "surveillance": "thiết bị giám sát & phần mềm gián điệp",
+      "restricted_property": "tài sản nhà nước hoặc hạn chế",
+      "data_electronics": "thiết bị chưa khôi phục cài đặt gốc"
+    },
+    "moderation": {
+      "pending": "Đang kiểm tra",
+      "approved": "Đang hiển thị",
+      "needs_review": "Đang chờ duyệt",
+      "rejected": "Không được phép"
+    },
+    "intentStatus": {
+      "open": "Đang mở",
+      "matched": "Đã khớp",
+      "completed": "Đã hoàn thành",
+      "expired": "Đã hết hạn",
+      "withdrawn": "Đã rút lại"
+    },
+    "requestStatus": {
+      "pending": "Đã gửi yêu cầu",
+      "accepted": "Đã kết nối",
+      "declined": "Đã từ chối",
+      "cancelled": "Đã hủy"
+    },
+    "result": {
+      "approved": "Bài đăng của bạn đã được hiển thị!",
+      "needs_review": "Cảm ơn bạn! Người kiểm duyệt sẽ xem xét bài đăng của bạn trước khi hiển thị.",
+      "rejected": "Bài đăng này không thể chia sẻ trên LifeLamp.",
+      "prohibited": "Bài đăng thuộc danh mục bị cấm: {{categories}}.",
+      "contactMasked": "Chúng tôi đã ẩn thông tin liên hệ (số điện thoại, email, liên kết). Chỉ chia sẻ trong trò chuyện nếu bạn muốn."
+    },
+    "form": {
+      "kind": "Bạn cần tìm gì hay muốn tặng gì?",
+      "type": "Loại",
+      "category": "Danh mục",
+      "title": "Tiêu đề",
+      "titlePlaceholder": {
+        "need": "vd: Sách giáo khoa toán lớp 10",
+        "offer": "vd: Tặng lại xe đạp trẻ em"
+      },
+      "description": "Mô tả",
+      "addPhoto": "Thêm ảnh",
+      "photoPreview": "Xem trước ảnh",
+      "removePhoto": "Xóa ảnh",
+      "photoRules": "Chỉ ảnh của vật phẩm: không có khuôn mặt, tài liệu hoặc ảnh chụp màn hình. Dữ liệu vị trí đã được xóa.",
+      "photoError": "Không thể đọc ảnh này. Hãy thử ảnh khác nhé.",
+      "rules": "Chỉ tặng đồ miễn phí và giúp đỡ. Không có số điện thoại, email hoặc liên kết. Vũ khí, thuốc men, rượu bia, động vật, tài liệu và các mặt hàng cấm khác không được phép. Mọi bài đăng đều được kiểm duyệt.",
+      "checking": "Đang kiểm tra bài đăng của bạn…",
+      "submit": "Đăng",
+      "another": "Tạo bài đăng khác",
+      "seeMatches": "Xem các kết quả phù hợp"
+    },
+    "where": {
+      "hint": "Không biết tìm ở đâu? Nhận ý tưởng chung cho quốc gia của bạn.",
+      "button": "Tôi có thể tìm thấy ở đâu?",
+      "error": "Chưa thể lấy gợi ý lúc này. Vui lòng thử lại sau."
+    },
+    "list": {
+      "searchCost": "Bạn đã dùng hết lượt tìm kiếm miễn phí trong tuần này. Tìm kiếm sẽ tốn điểm.",
+      "none": "Chưa có kết quả phù hợp",
+      "noneBody": "Chúng tôi sẽ giữ bài đăng của bạn trong 30 ngày. Hãy kiểm tra lại sau nhé.",
+      "reputation": "Uy tín {{score}}",
+      "nearYou": "Gần bạn",
+      "request": "Gửi yêu cầu",
+      "costNote": "Tìm kiếm sẽ ưu tiên sử dụng hạn mức miễn phí hàng tuần của bạn. Nếu đối phương chấp nhận, việc mở trò chuyện sẽ dùng lượt trò chuyện miễn phí hoặc điểm của bạn."
+    },
+    "posts": {
+      "empty": "Chưa có bài đăng nào",
+      "emptyBody": "Đăng thứ bạn cần hoặc thứ bạn có thể cho đi.",
+      "findMatches": "Tìm kết quả phù hợp",
+      "hideMatches": "Ẩn kết quả phù hợp",
+      "withdraw": "Gỡ bài",
+      "withdrawConfirm": "Gỡ bài đăng này? Bài đăng sẽ không còn hiển thị nữa."
+    },
+    "requests": {
+      "incoming": "Yêu cầu gửi đến bạn",
+      "outgoing": "Yêu cầu của bạn",
+      "pair": "Cần: {{need}} · Tặng: {{offer}}",
+      "accept": "Chấp nhận & mở trò chuyện",
+      "decline": "Từ chối",
+      "noneIncoming": "Không có yêu cầu mới.",
+      "noneOutgoing": "Không có yêu cầu đang chờ.",
+      "acceptNote": "Trò chuyện chỉ mở khi cả hai bên đồng ý. Bạn có thể chặn hoặc báo cáo bất cứ lúc nào."
+    },
+    "chats": {
+      "empty": "Chưa có cuộc trò chuyện nào",
+      "emptyBody": "Trò chuyện sẽ mở khi một yêu cầu được chấp nhận."
+    },
+    "room": {
+      "status": {
+        "open": "Đang mở",
+        "completed": "Đã hoàn thành",
+        "closed": "Đã đóng",
+        "frozen": "Đang xem xét"
+      },
+      "safetyTitle": "Giữ an toàn",
+      "tips": {
+        "publicPlace": "Gặp nhau ở nơi công cộng đông đúc vào ban ngày.",
+        "bringSomeone": "Đi cùng bạn bè hoặc người thân nếu có thể.",
+        "noMoney": "Không bao giờ gửi tiền hoặc Pi. Mọi thứ ở đây đều miễn phí.",
+        "noSecrets": "Không bao giờ chia sẻ mật khẩu, mã PIN hoặc cụm mật khẩu ví của bạn."
+      },
+      "noMessages": "Hãy gửi lời chào và thống nhất cách giao nhận vật phẩm.",
+      "contactWarning": "Việc chia sẻ thông tin liên hệ là tùy bạn chọn. Hãy giữ an toàn: gặp nhau ở nơi công cộng.",
+      "placeholder": "Viết tin nhắn…",
+      "closedNote": {
+        "completed": "Trao đổi này đã hoàn tất.",
+        "closed": "Cuộc trò chuyện này đã đóng.",
+        "frozen": "Cuộc trò chuyện này tạm dừng trong khi báo cáo đang được xem xét."
+      },
+      "complete": "Đánh dấu hoàn thành",
+      "completeConfirm": "Đánh dấu trao đổi này là hoàn thành?",
+      "close": "Đóng trò chuyện",
+      "closeConfirm": "Đóng cuộc trò chuyện này? Bài đăng của bạn sẽ được mở lại.",
+      "reportUser": "Báo cáo",
+      "block": "Chặn",
+      "blockConfirm": "Chặn người này? Các cuộc trò chuyện của bạn với họ sẽ bị đóng.",
+      "blocked": "Đã chặn",
+      "feedbackTitle": "Mọi việc thế nào rồi?",
+      "good": "Tốt",
+      "bad": "Không tốt",
+      "tags": {
+        "on_time": "Đúng giờ",
+        "as_described": "Đúng mô tả",
+        "friendly": "Thân thiện",
+        "no_show": "Không đến",
+        "rude": "Thô lỗ",
+        "unsafe": "Cảm thấy không an toàn"
+      },
+      "skipTag": "Chỉ gửi",
+      "feedbackThanks": "Cảm ơn phản hồi của bạn."
+    },
+    "report": {
+      "title": {
+        "user": "Báo cáo người này",
+        "intent": "Báo cáo bài đăng này",
+        "match_message": "Báo cáo tin nhắn này"
+      },
+      "reason": "Lý do",
+      "reasons": {
+        "scam": "Lừa đảo hoặc đòi tiền",
+        "harassment": "Quấy rối",
+        "prohibited_item": "Hàng cấm",
+        "sexual_content": "Nội dung tình dục",
+        "possible_minor": "Có thể dưới 18 tuổi",
+        "violence": "Bạo lực hoặc đe dọa",
+        "spam": "Spam",
+        "other": "Khác"
+      },
+      "freezeNote": "Cuộc trò chuyện sẽ tạm dừng trong khi kiểm duyệt viên xem xét.",
+      "action": "Báo cáo"
     }
   }
 }

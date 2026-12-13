@@ -54,14 +54,38 @@ const DB_ERRORS = {
   CANNOT_REPORT_SELF: [400, 'You cannot report yourself.'],
   INVALID_TARGET: [400, 'Invalid report target.'],
   REPORT_TARGET_NOT_FOUND: [404, 'Nothing to report was found.'],
+  // Admin (M7)
+  REPORT_NOT_FOUND: [404, 'Report not found.'],
+  REPORT_ALREADY_RESOLVED: [409, 'This report is already resolved.'],
+  INVALID_DECISION: [400, 'Invalid decision.'],
+  INVALID_DAYS: [400, 'Days must be between 0 and 365.'],
+  INVALID_AMOUNT: [400, 'Invalid amount.'],
+  AGE_GROUP_IN_USE: [
+    409,
+    "This band is used by users or articles: its age range can't change. Create a new band and deactivate this one.",
+  ],
+  SAME_BAND: [400, 'Choose two different age bands.'],
+  AGE_GROUP_NOT_FOUND: [404, 'Age band not found.'],
 };
 
 /** Convert a Supabase/PostgREST error into an AppError (known codes) or a 500. */
+// Postgres constraint errors (admin editors) → clear 4xx instead of a 500.
+const PG_CODES = {
+  23505: [409, 'DUPLICATE', 'A row with this key already exists.'],
+  23503: [409, 'IN_USE', 'This row is referenced elsewhere (or a referenced row does not exist).'],
+  23514: [400, 'INVALID_VALUE', 'A value is not allowed.'],
+  23502: [400, 'MISSING_VALUE', 'A required value is missing.'],
+  '23P01': [409, 'OVERLAP', 'This overlaps an existing active row (e.g. age band ranges).'],
+  '22P02': [400, 'INVALID_VALUE', 'A value has the wrong format.'],
+};
+
 export function fromDbError(error) {
   const msg = error?.message ?? '';
   for (const [code, [status, text]] of Object.entries(DB_ERRORS)) {
     if (msg.includes(code)) return new AppError(status, code, text);
   }
+  const pg = PG_CODES[error?.code];
+  if (pg) return new AppError(pg[0], pg[1], pg[2]);
   const e = new AppError(500, 'DB_ERROR', 'Database error');
   e.cause = error;
   return e;

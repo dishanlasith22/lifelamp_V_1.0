@@ -1,0 +1,140 @@
+import { z } from 'zod';
+import { db } from '../../db.js';
+import { AppError, unwrap } from '../../utils/errors.js';
+import { logAudit } from '../auditService.js';
+import { clearSettingsCache } from '../settingsService.js';
+import { hasRole } from './resources.js';
+
+const int = (min, max) => z.number().int().min(min).max(max);
+const intMap = (keys, max) => z.object(Object.fromEntries(keys.map((k) => [k, int(0, max)]))).strict();
+
+/**
+ * Every editable app setting with its type, group and minimum role (Section 13.4 / 13.16).
+ * Pricing, allowances and the AI kill switch are super_admin only.
+ */
+export const SETTINGS = {
+  // Feed & content
+  daily_feed_limit: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 50) },
+  weakness_drip_days: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 14) },
+  max_lessons_per_topic: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 100) },
+  free_daily_article_generations: { group: 'feed', role: 'admin', type: 'int', schema: int(0, 100) },
+  auto_approve_non_sensitive: { group: 'feed', role: 'admin', type: 'bool', schema: z.boolean() },
+  // Categories
+  free_category_limit: { group: 'categories', role: 'admin', type: 'int', schema: int(0, 50) },
+  category_change_limit_per_30d: { group: 'categories', role: 'admin', type: 'int', schema: int(0, 100) },
+  // Retention & safety
+  companion_chat_retention_days: { group: 'retention', role: 'admin', type: 'int', schema: int(1, 3650) },
+  match_chat_retention_days: { group: 'retention', role: 'admin', type: 'int', schema: int(7, 3650) },
+  report_suspend_threshold: { group: 'safety', role: 'admin', type: 'int', schema: int(1, 100) },
+  // Matching
+  intents_per_day: { group: 'matching', role: 'admin', type: 'int', schema: int(1, 50) },
+  reputation_min_to_post: { group: 'matching', role: 'admin', type: 'int', schema: int(-1000, 0) },
+  allow_sealed_food: { group: 'matching', role: 'admin', type: 'bool', schema: z.boolean() },
+  // Life plan
+  lifetime_instructions: {
+    group: 'plan',
+    role: 'admin',
+    type: 'longtext',
+    schema: z.string().trim().min(1).max(2000),
+  },
+  // AI
+  default_ai_daily_cap_per_user: { group: 'ai', role: 'admin', type: 'int', schema: int(0, 100000) },
+  ai_kill_switch: { group: 'ai', role: 'super_admin', type: 'bool', schema: z.boolean() },
+  // Points & pricing (super_admin)
+  points_per_pi: { group: 'pricing', role: 'super_admin', type: 'int', schema: int(1, 1000000) },
+  min_topup_pi: {
+    group: 'pricing',
+    role: 'super_admin',
+    type: 'number',
+    schema: z.number().positive().max(100000),
+  },
+  topup_packages: {
+    group: 'pricing',
+    role: 'super_admin',
+    schema: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z0-9_-]{1,20}$/),
+            pi_amount: z.number().positive().max(100000),
+            bonus_points: int(0, 10000000),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(10)
+      .refine((a) => new Set(a.map((p) => p.id)).size === a.length, 'Package ids must be unique'),
+  },
+  weekly_free: {
+    group: 'pricing',
+    role: 'super_admin',
+    schema: intMap(['chat_messages', 'match_chats', 'goods_searches', 'voice_transcriptions'], 100000),
+  },
+  point_costs: {
+    group: 'pricing',
+    role: 'super_admin',
+    schema: intMap(
+      [
+        'chat_message',
+        'voice_transcription',
+        'extra_category_per_week',
+        'match_chat_open',
+        'goods_search',
+        'where_to_find',
+      ],
+      1000000,
+    ),
+  },
+  low_balance_threshold_points: {
+    group: 'pricing',
+    role: 'super_admin',
+    type: 'int',
+    schema: int(0, 1000000),
+  },
+  pi_usd_estimate: {
+    group: 'pricing',
+    role: 'super_admin',
+    type: 'number',
+    schema: z.number().positive().max(1000000).nullable(),
+  },
+};
+
+const TYPE = (key) => SETTINGS[key].type ?? 'json';
+
+export async function listSettings(role) {
+  const rows = unwrap(await db().from('app_settings').select('key, value, updated_at, updated_by'));
+  const byKey = new Map(rows.map((r) => [r.key, r]));
+  return {
+    settings: Object.entries(SETTINGS)
+      .filter(() => hasRole(role, 'admin'))
+      .map(([key, d]) => ({
+        key,
+        group: d.group,
+        type: TYPE(key),
+        editable: hasRole(role, d.role),
+        role: d.role,
+        value: byKey.get(key)?.value ?? null,
+        updated_at: byKey.get(key)?.updated_at ?? null,
+      })),
+  };
+}
+
+export async function updateSetting(actor, key, value) {
+  const d = Object.hasOwn(SETTINGS, key) ? SETTINGS[key] : null;
+  if (!d) throw new AppError(404, 'NOT_FOUND', 'Unknown setting');
+  if (!hasRole(actor.role, d.role)) throw new AppError(403, 'FORBIDDEN', 'Not allowed');
+  const parsed = d.schema.safeParse(value);
+  if (!parsed.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid value', parsed.error.issues);
+  const before = unwrap(await db().from('app_settings').select('value').eq('key', key).maybeSingle());
+  unwrap(
+    await db()
+      .from('app_settings')
+      .upsert({ key, value: parsed.data, updated_by: actor.id, updated_at: new Date().toISOString() }),
+  );
+  clearSettingsCache();
+  await logAudit(actor.id, 'settings.update', 'setting', key, {
+    before: before?.value ?? null,
+    after: parsed.data,
+  });
+  return { key, value: parsed.data };
+}
