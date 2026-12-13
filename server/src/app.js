@@ -18,6 +18,7 @@ import remindersRoutes from './routes/reminders.routes.js';
 import feedRoutes from './routes/feed.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import paymentsRoutes from './routes/payments.routes.js';
+import planRoutes from './routes/plan.routes.js';
 
 export async function createApp() {
   const config = getConfig();
@@ -63,6 +64,7 @@ export async function createApp() {
   api.use(remindersRoutes);
   api.use(feedRoutes);
   api.use(paymentsRoutes);
+  api.use(planRoutes);
   api.use(adminRoutes);
   if (config.devLoginEnabled) {
     const { default: devWalletRoutes } = await import('./routes/devWallet.routes.js');

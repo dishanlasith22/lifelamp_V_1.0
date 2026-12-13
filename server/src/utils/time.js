@@ -68,3 +68,12 @@ export function localDateString(timeZone, at = new Date()) {
     return at.toISOString().slice(0, 10);
   }
 }
+
+/** Monday (YYYY-MM-DD) of the current week in the user's timezone — same rule as SQL user_week_start(). */
+export function weekStartLocal(timeZone, at = new Date()) {
+  const day = localDateString(timeZone, at);
+  const d = new Date(`${day}T00:00:00Z`);
+  const dow = (d.getUTCDay() + 6) % 7; // Monday = 0
+  d.setUTCDate(d.getUTCDate() - dow);
+  return d.toISOString().slice(0, 10);
+}

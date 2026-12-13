@@ -14,6 +14,7 @@ import NotFound from './pages/NotFound.jsx';
 // Admin is rarely used: load it on demand to keep the main bundle small for the Pi Browser.
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 const Chat = lazy(() => import('./pages/Chat.jsx'));
+const LifePlan = lazy(() => import('./pages/LifePlan.jsx'));
 const Wallet = lazy(() => import('./pages/Wallet.jsx'));
 const Reminders = lazy(() => import('./pages/Reminders.jsx'));
 const Privacy = lazy(() => import('./pages/Privacy.jsx'));
@@ -90,7 +91,14 @@ export default function App() {
               </Suspense>
             }
           />
-          <Route path="/plan" element={<ComingSoon titleKey="nav.plan" />} />
+          <Route
+            path="/plan"
+            element={
+              <Suspense fallback={<FullPageSpinner />}>
+                <LifePlan />
+              </Suspense>
+            }
+          />
           <Route path="/find" element={<ComingSoon titleKey="nav.find" />} />
           <Route
             path="/reminders"

@@ -55,6 +55,12 @@ export const endpoints = {
   adminBulkApprove: (ids) => api('/admin/articles/bulk-approve', { method: 'POST', body: { ids } }),
   adminPregenStatus: () => api('/admin/pregenerate'),
   adminPregenerate: (body) => api('/admin/pregenerate', { method: 'POST', body }),
+  // life plan & weekly reflection (M5)
+  plan: () => api('/plan'),
+  planNodeStatus: (id, status) => api(`/plan/nodes/${id}/status`, { method: 'POST', body: { status } }),
+  planPersonalize: (id) => api(`/plan/nodes/${id}/personalize`, { method: 'POST' }),
+  reflectionCurrent: () => api('/reflection/current'),
+  submitReflection: (answers) => api('/reflection', { method: 'POST', body: { answers } }),
   // payments & wallet (M4). Only ids go to the server; amounts and points come from the server price list.
   packages: () => api('/payments/packages'),
   payments: () => api('/payments'),

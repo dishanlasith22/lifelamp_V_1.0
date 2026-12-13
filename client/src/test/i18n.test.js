@@ -54,3 +54,16 @@ describe('i18n', () => {
     expect(document.documentElement.lang).toBe('si');
   });
 });
+
+describe('lazy language loading', () => {
+  it('loads a non-English language file on demand when the language changes', async () => {
+    const { default: i18n } = await import('i18next');
+    const { i18nReady } = await import('../lib/i18n.js');
+    await i18nReady;
+    expect(i18n.hasResourceBundle('si', 'translation')).toBe(false);
+    await i18n.changeLanguage('si');
+    expect(i18n.t('plan.viewList')).toBe('ලැයිස්තුව');
+    await i18n.changeLanguage('en');
+    expect(i18n.t('plan.viewList')).toBe('List');
+  });
+});

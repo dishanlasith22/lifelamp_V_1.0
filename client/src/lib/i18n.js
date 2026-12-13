@@ -2,10 +2,27 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { LANGUAGE_CODES, getLanguage } from './languages.js';
 
-const files = import.meta.glob('../i18n/*.json', { eager: true, import: 'default' });
-const resources = Object.fromEntries(
-  Object.entries(files).map(([path, json]) => [path.match(/([\w-]+)\.json$/)[1], { translation: json }]),
+import en from '../i18n/en.json';
+
+// English (source + fallback) ships in the main bundle; every other language is its own small chunk,
+// loaded only when the user picks it (keeps the first load small in the Pi Browser).
+const loaders = Object.fromEntries(
+  Object.entries(import.meta.glob(['../i18n/*.json', '!../i18n/en.json'], { import: 'default' })).map(
+    ([path, load]) => [path.match(/([\w-]+)\.json$/)[1], load],
+  ),
 );
+const lazyBackend = {
+  type: 'backend',
+  init() {},
+  read(language, _namespace, callback) {
+    const load = loaders[language];
+    if (!load) return callback(null, {});
+    load().then(
+      (json) => callback(null, json),
+      (err) => callback(err, null),
+    );
+  },
+};
 
 const LANG_KEY = 'll_lang';
 
@@ -45,14 +62,20 @@ export function applyDocumentLanguage(code) {
   loadFont(meta.font);
 }
 
-i18n.use(initReactI18next).init({
-  resources,
-  lng: detectLanguage(),
-  fallbackLng: 'en', // missing keys fall back to English
-  supportedLngs: LANGUAGE_CODES,
-  interpolation: { escapeValue: false }, // React escapes
-  returnNull: false,
-});
+/** Resolves once the starting language is loaded (main.jsx waits for it to avoid an English flash). */
+export const i18nReady = i18n
+  .use(lazyBackend)
+  .use(initReactI18next)
+  .init({
+    resources: { en: { translation: en } },
+    partialBundledLanguages: true, // en is bundled, the rest come from lazyBackend
+    react: { useSuspense: false },
+    lng: detectLanguage(),
+    fallbackLng: 'en', // missing keys fall back to English
+    supportedLngs: LANGUAGE_CODES,
+    interpolation: { escapeValue: false }, // React escapes
+    returnNull: false,
+  });
 
 applyDocumentLanguage(i18n.language);
 i18n.on('languageChanged', (lng) => {

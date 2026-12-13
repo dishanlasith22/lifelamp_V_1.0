@@ -478,5 +478,67 @@
       "cancelled": "Cancelled",
       "failed": "Failed"
     }
+  },
+  "plan": {
+    "subtitle": "Your life story across six dimensions: what you have done, your focus now, and the steps ahead.",
+    "dimensionsTitle": "Your growth",
+    "level": "Level {{level}}",
+    "nextLevel": "Next: {{name}} —",
+    "maxLevel": "Top level reached. Keep it up!",
+    "criteria": {
+      "lessons_completed": "lessons {{done}}/{{need}}",
+      "actions_done": "actions {{done}}/{{need}}",
+      "reflections": "reflections {{done}}/{{need}}"
+    },
+    "filter": "Filter by dimension",
+    "all": "All",
+    "viewChart": "Flowchart",
+    "viewList": "List",
+    "columns": {
+      "done": "Done",
+      "now": "Now",
+      "next": "Next steps",
+      "horizon": "Horizon"
+    },
+    "status": {
+      "completed": "Completed",
+      "active": "In focus now",
+      "upcoming": "Coming up",
+      "skipped": "Skipped for now",
+      "horizon": "Future horizon"
+    },
+    "tapHint": "Tap a step to see details and mark your progress.",
+    "linkedLessons": "Related lessons",
+    "lessonDone": "Lesson completed",
+    "forYou": "For you",
+    "personalizeHint": "Get this step adapted to your life situation (uses 1 chat message).",
+    "personalize": "Make this step mine",
+    "personalizeError": "Couldn't personalize this step right now. Please try again later.",
+    "actions": {
+      "markDone": "Mark as done",
+      "start": "Focus on this now",
+      "skip": "Skip for now",
+      "reopen": "Reopen"
+    },
+    "noTemplate": "Your plan is not ready yet",
+    "noTemplateBody": "Your plan is built from your age band. Please check your profile.",
+    "checkProfile": "Check my profile"
+  },
+  "reflection": {
+    "title": "Weekly reflection",
+    "intro": "Three short questions. Answer any you like: a sentence is enough.",
+    "q": {
+      "language": "When did you explain something clearly or really listen to someone this week?",
+      "thinking": "What is one decision you thought through carefully this week?",
+      "attitude": "How did you handle a difficult moment this week?",
+      "knowledge": "What is one new thing you learned this week?",
+      "skills": "What did you practise or get better at this week?",
+      "values": "When did you keep your word or help someone this week?"
+    },
+    "privacy": "Only you can see your reflections. Please do not include names, phone numbers or addresses.",
+    "submit": "Save reflection",
+    "empty": "Please answer at least one question.",
+    "thanks": "Thank you for reflecting! +{{count}} growth points",
+    "doneThisWeek": "You've reflected this week. See you next week!"
   }
 }

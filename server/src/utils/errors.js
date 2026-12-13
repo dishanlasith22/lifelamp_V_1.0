@@ -24,6 +24,10 @@ const DB_ERRORS = {
   CATEGORY_ALWAYS_ON: [400, 'Personal growth is always on and cannot be removed.'],
   USER_NOT_FOUND: [404, 'User not found.'],
   NOT_DELIVERED: [404, 'This lesson is not in your feed.'],
+  PAYMENT_NOT_FOUND: [404, 'Payment not found.'],
+  PLAN_NODE_NOT_FOUND: [404, 'Plan step not found.'],
+  INVALID_STATUS: [400, 'Invalid status.'],
+  REFLECTION_ALREADY_SUBMITTED: [409, "You've already reflected this week."],
 };
 
 /** Convert a Supabase/PostgREST error into an AppError (known codes) or a 500. */

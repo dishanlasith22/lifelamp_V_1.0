@@ -8,4 +8,5 @@ dimensions.sql
 helplines.sql
 prohibited_rules.sql
 plan_templates.sql
+plan_translations.sql
 demo_articles.sql
