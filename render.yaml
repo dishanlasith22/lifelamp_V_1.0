@@ -1,0 +1,56 @@
+# Render Blueprint for the LifeLamp API (backend). The React app is deployed separately on Vercel.
+# Secrets use `sync: false`: Render asks for them when the Blueprint is created; they never live in git.
+services:
+  - type: web
+    name: lifelamp-api
+    runtime: node
+    # DECISION: a paid instance (starter), not free: the API runs in-process jobs (reminders, weekly billing,
+    # Pi payment reconciliation, content studio) that stop while a free instance sleeps.
+    plan: starter
+    region: singapore # pick the region closest to your Supabase project
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --omit=dev --workspace server --include-workspace-root=false
+    startCommand: node server/src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: APP_BASE_URL
+        value: https://lifelamp.xyz,https://www.lifelamp.xyz
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_TTL_MINUTES
+        value: '60'
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: intent-photos
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL_CHAT
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_MODEL_ARTICLE
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_MODEL_MODERATION
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: GEMINI_TIMEOUT_MS
+        value: '20000'
+      - key: GEMINI_DAILY_GLOBAL_CALL_CAP
+        value: '5000'
+      - key: PI_API_KEY
+        sync: false
+      - key: PI_API_BASE
+        value: https://api.minepi.com
+      - key: PI_SANDBOX
+        value: 'false'
+      - key: PI_NETWORK
+        value: testnet # switch to mainnet only when the app moves to Pi Mainnet
+      - key: ADMIN_PI_UIDS
+        sync: false

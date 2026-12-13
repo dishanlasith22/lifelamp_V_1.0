@@ -18,7 +18,7 @@ TanStack Query · react-i18next) · `supabase/` (SQL migrations + seeds).
 | M5 Life flowchart & weekly reflection           | ✅ done |
 | M6 Goods & help matching                        | ✅ done |
 | M7 Admin panel & hardening                      | ✅      |
-| M8 Deploy                                       | next    |
+| M8 Deploy (see `DEPLOY.md`)                     | started |
 
 ## Setup
 

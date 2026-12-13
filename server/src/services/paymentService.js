@@ -49,8 +49,13 @@ async function validatePayment(payment, user) {
   if (!payment || typeof payment.identifier !== 'string') fail('PAYMENT_INVALID', 'Invalid payment');
   if (payment.user_uid !== user.pi_uid) fail('PAYMENT_USER_MISMATCH', 'This payment belongs to another user');
   if (payment.direction !== 'user_to_app') fail('PAYMENT_INVALID', 'Only wallet top-ups are supported');
-  if (!getConfig().PI_SANDBOX && isTestnet(payment))
-    fail('PAYMENT_WRONG_NETWORK', 'Testnet payments are not accepted');
+  if (isTestnet(payment) !== (getConfig().piNetwork === 'testnet'))
+    fail(
+      'PAYMENT_WRONG_NETWORK',
+      getConfig().piNetwork === 'testnet'
+        ? 'Only Testnet payments are accepted'
+        : 'Testnet payments are not accepted',
+    );
   if (payment.metadata?.appUserId !== user.id)
     fail('PAYMENT_USER_MISMATCH', 'This payment belongs to another user');
   const { packages } = await getPackages();

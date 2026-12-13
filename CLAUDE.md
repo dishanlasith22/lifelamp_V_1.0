@@ -1556,7 +1556,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - Category catalog + "Choose your life categories" screen with free limit (paid slots wired in M4).
 - **Dev mode login**: when `NODE_ENV=development` and `PI_SANDBOX=true`, allow a mock Pi user (`/auth/dev`) so the app can be built and tested outside the Pi Browser. This route must not exist in production builds.
 
-**Status:** M0 ✅, M1 ✅, M2 ✅, M3 ✅, M4 ✅, M5 ✅, M6 ✅ and M7 ✅ (see "Implementation decisions" below). Next: M8 (deploy).
+**Status:** M0 ✅, M1 ✅, M2 ✅, M3 ✅, M4 ✅, M5 ✅, M6 ✅ and M7 ✅ (see "Implementation decisions" below). M8 (deploy) in progress: configs ready, hosts not yet set up.
 
 **Implementation decisions (M0–M1)** — keep this list current:
 - **Migrations**: `0005_service_role_grants.sql` grants the service role explicit table/sequence/function access (newer Supabase projects don't auto-grant; anon/authenticated get no table grants). `0001_init.sql` (all Section 6 tables, RLS on every table), `0002_category_functions.sql` (`add_user_category`, `remove_user_category`, `user_category_modes`, `user_category_usage`, `user_category_changes_30d`, `setting_int`, age-band range guard trigger), `0003_rls_policies.sql` (policies, skipped when the `auth` schema is absent). Seeds live in `supabase/seed/` in the order of `supabase/seed_order.txt`; `npm run db:bundle` builds `supabase/dist/setup.sql`.
@@ -1660,6 +1660,10 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - **Accessibility**: `eslint-plugin-jsx-a11y` (recommended rules) runs with lint; clickable table rows are keyboard reachable; directional icons mirror in RTL.
 - **Performance**: `npm run db:explain -w server` loads bulk data into PGlite and checks the plans of the hot queries (AI caps, bell, wallet, admin lists/dashboard).
 - **Security review**: `npm audit` clean; no secrets in the client build; all new SQL functions are revoked from anon/authenticated; CSV exports neutralise spreadsheet formulas; helpline links must be https.
+
+**Implementation decisions (M8)** — keep this list current (step-by-step guide: `DEPLOY.md`):
+- **Hosts**: React app on Vercel at `lifelamp.xyz` (`vercel.json` at the repo root: installs only the client workspace, SPA rewrites that leave `assets/`, `validation-key.txt` and `favicon.svg` alone, immutable cache for hashed assets). API on a paid Render Starter instance at `api.lifelamp.xyz` (`render.yaml` Blueprint: installs only the server's production deps, health check `/api/health`, secrets `sync: false`, `JWT_SECRET` generated). Not a free instance: in-process jobs stop while it sleeps.
+- **`PI_NETWORK`** (`testnet` | `mainnet`, server) is separate from `PI_SANDBOX`. Sandbox = desktop testing outside the Pi Browser (must be false in production); the network decides which payments are accepted (a payment from the other network → 400 `PAYMENT_WRONG_NETWORK`). Required in production; defaults to `testnet` elsewhere. Launch on Testnet first. Client `VITE_PI_NETWORK` picks the block-explorer link.
 
 **Implementation decisions (Content studio, after M7)** — keep this list current:
 - **Migration `0011_content_studio.sql`**: role `reviewer`, `reviewer_categories`, `generation_jobs`, `articles_library.generation_job_id`, `ai_call_log.job_id`, setting `generation_pace_seconds` (4), functions `cascade_article_review`, `reviewer_topic_keys`, `generation_job_cost`, `ai_cost_summary`; deleting an account drops its reviewer categories.

@@ -161,6 +161,7 @@ describe('approve', () => {
       'PAYMENT_USER_MISMATCH',
     ],
     ['app-to-user direction', { direction: 'app_to_user' }, 'PAYMENT_INVALID'],
+    ['a Mainnet payment on a Testnet deployment', { network: 'Pi Network' }, 'PAYMENT_WRONG_NETWORK'],
   ])('rejects %s and never approves at Pi', async (_n, over, code) => {
     piPayments.set('pay1', dto(over));
     await expect(svc.approve('u1', 'pay1')).rejects.toMatchObject({ code });

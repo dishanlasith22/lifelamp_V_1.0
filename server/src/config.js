@@ -37,6 +37,10 @@ const schema = z
     PI_API_KEY: z.string().optional().default(''),
     PI_API_BASE: z.string().url().default('https://api.minepi.com'),
     PI_SANDBOX: bool.default('true'),
+    // DECISION: the Pi network is separate from the sandbox flag. Sandbox = desktop testing outside the
+    // Pi Browser (dev only); the network says which Pi blockchain this deployment accepts payments from.
+    // Production must name it explicitly, so going to Mainnet is always a deliberate switch.
+    PI_NETWORK: z.enum(['testnet', 'mainnet']).optional(),
 
     ADMIN_PI_UIDS: z
       .string()
@@ -56,6 +60,12 @@ const schema = z
     }
     if (c.PI_SANDBOX)
       ctx.addIssue({ code: 'custom', path: ['PI_SANDBOX'], message: 'must be false in production' });
+    if (!c.PI_NETWORK)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['PI_NETWORK'],
+        message: 'required in production (testnet or mainnet)',
+      });
   });
 
 /** Parse env vars; throws with a readable list of problems. */
@@ -69,6 +79,7 @@ export function loadConfig(env = process.env) {
   return {
     ...c,
     isProd: c.NODE_ENV === 'production',
+    piNetwork: c.PI_NETWORK ?? 'testnet',
     // The mock Pi login exists only in development + sandbox (CLAUDE.md M1).
     devLoginEnabled: c.NODE_ENV === 'development' && c.PI_SANDBOX === true,
     corsOrigins: c.APP_BASE_URL.split(',').map((s) => s.trim()),

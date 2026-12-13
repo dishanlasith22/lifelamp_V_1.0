@@ -14,7 +14,7 @@ describe('config', () => {
 
   it('requires Gemini + Pi keys and non-sandbox in production', () => {
     expect(() => loadConfig({ ...baseEnv, NODE_ENV: 'production', PI_SANDBOX: 'true' })).toThrow(
-      /GEMINI_API_KEY[\s\S]*PI_API_KEY[\s\S]*PI_SANDBOX/,
+      /GEMINI_API_KEY[\s\S]*PI_API_KEY[\s\S]*PI_SANDBOX[\s\S]*PI_NETWORK/,
     );
   });
 
@@ -34,7 +34,10 @@ describe('config', () => {
       GEMINI_MODEL_CHAT: 'm',
       GEMINI_MODEL_ARTICLE: 'm',
       PI_API_KEY: 'k',
+      PI_NETWORK: 'testnet',
     });
     expect(prod.devLoginEnabled).toBe(false);
+    expect(prod.piNetwork).toBe('testnet');
+    expect(loadConfig(baseEnv).piNetwork).toBe('testnet');
   });
 });

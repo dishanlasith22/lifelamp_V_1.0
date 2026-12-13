@@ -12,7 +12,7 @@ import { useTopUp } from '../lib/topup.jsx';
 // DECISION: explorer URL is configurable; the default follows Pi's public block explorer layout.
 const EXPLORER = (
   import.meta.env.VITE_PI_EXPLORER_TX_URL ??
-  `https://blockexplorer.minepi.com/${import.meta.env.VITE_PI_SANDBOX === 'true' ? 'testnet' : 'mainnet'}/transactions/`
+  `https://blockexplorer.minepi.com/${import.meta.env.VITE_PI_NETWORK === 'mainnet' ? 'mainnet' : 'testnet'}/transactions/`
 ).replace(/\/?$/, '/');
 
 const METERS = [
