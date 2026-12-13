@@ -20,7 +20,7 @@ export function Modal({ open, onClose, title, children }) {
       ref={ref}
       onClose={onClose}
       onCancel={onClose}
-      className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-black/50"
+      className="m-auto w-[min(92vw,28rem)] rounded-2xl bg-card p-0 text-ink shadow-menu dark:ring-1 dark:ring-line backdrop:bg-black/50"
       aria-labelledby="modal-title"
     >
       <div className="flex items-start justify-between gap-4 border-b border-line p-4">

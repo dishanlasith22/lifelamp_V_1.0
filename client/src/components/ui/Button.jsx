@@ -2,15 +2,15 @@ import { Loader2 } from 'lucide-react';
 
 const VARIANTS = {
   primary: 'bg-brand-700 text-white hover:bg-brand-800 disabled:bg-brand-700/60',
-  secondary: 'bg-card text-ink border border-line hover:bg-subtle',
-  ghost: 'text-ink hover:bg-subtle',
+  secondary: 'bg-chip text-ink hover:brightness-95 dark:hover:brightness-125',
+  ghost: 'text-muted hover:bg-hover aria-pressed:text-brand-700 dark:aria-pressed:text-brand-200',
   soft: 'bg-brand-50 text-brand-800 hover:bg-brand-100 dark:bg-brand-800/30 dark:text-brand-100 dark:hover:bg-brand-800/50',
   danger:
     'bg-card text-red-700 border border-red-200 hover:bg-red-50 dark:text-red-300 dark:border-red-900 dark:hover:bg-red-950',
 };
 const SIZES = {
   sm: 'h-9 px-3 text-sm',
-  md: 'h-11 px-4 text-[15px]',
+  md: 'h-10 px-4 text-sm',
   lg: 'h-12 px-6 text-base',
 };
 

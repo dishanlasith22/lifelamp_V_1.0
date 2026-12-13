@@ -40,7 +40,10 @@ export function AccountData() {
   const matches = confirm.trim().toLowerCase() === username.toLowerCase() && username !== '';
 
   return (
-    <section className="space-y-4 rounded-2xl border border-line bg-card p-4" aria-labelledby="my-data-title">
+    <section
+      className="space-y-4 rounded-2xl bg-card shadow-card dark:shadow-none dark:ring-1 dark:ring-line p-4"
+      aria-labelledby="my-data-title"
+    >
       <h2 id="my-data-title" className="text-lg font-semibold">
         {t('privacy.data.title')}
       </h2>

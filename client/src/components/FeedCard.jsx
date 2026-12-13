@@ -102,16 +102,12 @@ export function FeedCard({ card }) {
   const chips = (
     <>
       {card.topic_labels && (
-        <span className="rounded-full bg-subtle px-2.5 py-1 text-xs font-medium">
-          {pickLabel(card.topic_labels, i18n.language)}
-        </span>
+        <span className="font-medium">{pickLabel(card.topic_labels, i18n.language)}</span>
       )}
-      {card.lesson_index > 1 && (
-        <span className="text-xs text-muted">{t('feed.lesson', { n: card.lesson_index })}</span>
-      )}
+      {card.lesson_index > 1 && <span>· {t('feed.lesson', { n: card.lesson_index })}</span>}
       {card.machine_translated && (
-        <span className="inline-flex items-center gap-1 text-xs text-muted">
-          <Languages className="size-3.5" aria-hidden /> {t('feed.translated')}
+        <span className="inline-flex items-center gap-1">
+          · <Languages className="size-3.5" aria-hidden /> {t('feed.translated')}
         </span>
       )}
     </>
@@ -146,30 +142,42 @@ export function FeedCard({ card }) {
   ) : null;
 
   const footer = (
-    <div className="flex flex-wrap items-center gap-1 border-t border-line px-3 py-2">
+    <div className="mx-4 flex flex-wrap items-center gap-1 border-t border-line py-1">
       <Button
         size="sm"
         variant="ghost"
+        className="h-auto min-h-9 min-w-0 flex-1 px-1 py-1"
         aria-pressed={feedback === 'helpful'}
         onClick={() => sendFeedback.mutate(feedback === 'helpful' ? null : 'helpful')}
       >
         <ThumbsUp
-          className={`size-4 ${feedback === 'helpful' ? 'fill-current text-brand-700' : ''}`}
+          className={`size-5 shrink-0 ${feedback === 'helpful' ? 'fill-current text-brand-700' : ''}`}
           aria-hidden
-        />{' '}
-        {t('feed.helpful')}
+        />
+        <span className="leading-tight">{t('feed.helpful')}</span>
       </Button>
       <Button
         size="sm"
         variant="ghost"
+        className="h-auto min-h-9 min-w-0 flex-1 px-1 py-1"
         aria-pressed={feedback === 'not_helpful'}
         onClick={() => sendFeedback.mutate(feedback === 'not_helpful' ? null : 'not_helpful')}
       >
-        <ThumbsDown className={`size-4 ${feedback === 'not_helpful' ? 'fill-current' : ''}`} aria-hidden />{' '}
-        {t('feed.notHelpful')}
+        <ThumbsDown
+          className={`size-5 shrink-0 ${feedback === 'not_helpful' ? 'fill-current' : ''}`}
+          aria-hidden
+        />
+        <span className="leading-tight">{t('feed.notHelpful')}</span>
       </Button>
-      <Button size="sm" variant="ghost" className="ms-auto text-muted" onClick={() => setReportOpen(true)}>
-        <Flag className="size-4" aria-hidden /> {t('feed.report')}
+      {/* Icon only on narrow phones; the label stays for screen readers. */}
+      <Button
+        size="sm"
+        variant="ghost"
+        className="shrink-0 px-3 sm:flex-1"
+        onClick={() => setReportOpen(true)}
+      >
+        <Flag className="size-5 shrink-0" aria-hidden />
+        <span className="sr-only sm:not-sr-only sm:truncate">{t('feed.report')}</span>
       </Button>
       {(points > 0 || notice) && (
         <p role="status" className="w-full px-2 text-xs text-muted">

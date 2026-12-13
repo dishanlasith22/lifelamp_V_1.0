@@ -8,7 +8,7 @@ export function ErrorState({ error, onRetry, className = '' }) {
   return (
     <div
       role="alert"
-      className={`flex flex-col items-center gap-3 rounded-2xl border border-line bg-card p-6 text-center ${className}`}
+      className={`flex flex-col items-center gap-3 rounded-2xl bg-card shadow-card dark:shadow-none dark:ring-1 dark:ring-line p-6 text-center ${className}`}
     >
       <AlertCircle className="size-8 text-red-600 dark:text-red-400" aria-hidden />
       <p className="text-muted">{message}</p>

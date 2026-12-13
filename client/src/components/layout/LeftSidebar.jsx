@@ -1,29 +1,54 @@
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../lib/auth.jsx';
 import { SIDEBAR_ITEMS } from './navItems.js';
 
+const ROW = 'flex min-h-[52px] items-center gap-3 rounded-2xl px-2 text-sm font-medium transition-colors';
+
+/** Desktop left column: your profile row, then the app sections (icon + name), no panel behind it. */
 export function LeftSidebar() {
   const { t } = useTranslation();
+  const { session } = useAuth();
+  const username = session?.user?.piUsername ?? '';
   return (
     <nav
       aria-label={t('nav.mainNav')}
-      className="sticky top-[4.5rem] hidden w-60 shrink-0 self-start lg:block"
+      className="sticky top-14 hidden max-h-[calc(100vh-3.5rem)] w-[300px] shrink-0 self-start overflow-y-auto py-4 lg:block"
     >
-      <ul className="space-y-1">
+      <ul>
+        {username && (
+          <li>
+            <NavLink to="/privacy" className={`${ROW} hover:bg-chip`}>
+              <span
+                className="inline-flex size-9 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-800 dark:bg-brand-800/40 dark:text-brand-100"
+                aria-hidden
+              >
+                {username.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="truncate">@{username}</span>
+            </NavLink>
+          </li>
+        )}
         {SIDEBAR_ITEMS.map(({ to, icon: Icon, label }) => (
           <li key={to}>
             <NavLink
               to={to}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors ${
-                  isActive
-                    ? 'bg-brand-50 text-brand-800 dark:bg-brand-800/30 dark:text-brand-100'
-                    : 'text-ink hover:bg-card'
-                }`
-              }
+              className={({ isActive }) => `${ROW} ${isActive ? 'bg-chip font-semibold' : 'hover:bg-chip'}`}
             >
-              <Icon className="size-5" aria-hidden />
-              {t(label)}
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`inline-flex size-9 items-center justify-center rounded-full ${
+                      isActive
+                        ? 'bg-brand-700 text-white'
+                        : 'bg-brand-50 text-brand-700 dark:bg-brand-800/30 dark:text-brand-100'
+                    }`}
+                  >
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  {t(label)}
+                </>
+              )}
             </NavLink>
           </li>
         ))}

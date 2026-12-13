@@ -4,8 +4,6 @@ import { BookOpen, ChevronDown, Footprints, Lock } from 'lucide-react';
 import { Card } from './ui/Card.jsx';
 import { Markdown } from '../lib/markdown.jsx';
 
-const DISCIPLINE_STYLE = 'bg-brand-50 text-brand-800 dark:bg-brand-800/30 dark:text-brand-100';
-
 /**
  * Article card (landing page, starter lessons, and the base of FeedCard). `locked` shows only the
  * summary with a sign-in gate. FeedCard passes `chips` (extra header chips), `actionSlot` (replaces
@@ -27,18 +25,21 @@ export function ArticleCard({
 
   return (
     <Card as="article" className="overflow-hidden">
-      <div className="p-5">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${DISCIPLINE_STYLE}`}
-          >
-            <BookOpen className="size-3.5" aria-hidden />
-            {String(article.discipline ?? '').replace(/_/g, ' ')}
+      <div className="px-4 pt-3 pb-4">
+        {/* Post-style header: round icon, discipline as the "author", meta line under it. */}
+        <div className="mb-3 flex items-center gap-2">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+            <BookOpen className="size-5" aria-hidden />
           </span>
-          {chips}
+          <div className="min-w-0">
+            <p className="text-sm font-semibold capitalize">
+              {String(article.discipline ?? '').replace(/_/g, ' ')}
+            </p>
+            {chips && <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">{chips}</div>}
+          </div>
         </div>
-        <h3 className="text-lg font-bold leading-snug">{article.title}</h3>
-        <p className="mt-2 text-muted">{article.summary}</p>
+        <h3 className="text-lg font-semibold">{article.title}</h3>
+        <p className="mt-1">{article.summary}</p>
 
         {locked ? (
           <div className="mt-4 flex items-center gap-2 text-sm font-medium text-muted">
@@ -47,7 +48,7 @@ export function ArticleCard({
         ) : (
           <>
             {expanded && (
-              <div className="mt-4 text-[15px]">
+              <div className="mt-3">
                 <Markdown text={article.body_md} />
               </div>
             )}

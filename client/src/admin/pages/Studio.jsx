@@ -330,7 +330,10 @@ export function Jobs() {
         const active = ['queued', 'running'].includes(j.status);
         const p = j.params ?? {};
         return (
-          <li key={j.id} className="rounded-2xl border border-line bg-card p-4">
+          <li
+            key={j.id}
+            className="rounded-2xl bg-card shadow-card dark:shadow-none dark:ring-1 dark:ring-line p-4"
+          >
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_TONE[j.status] ?? ''}`}

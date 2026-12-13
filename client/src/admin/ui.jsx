@@ -26,7 +26,9 @@ export const inputCls =
 
 export function Panel({ title, description, actions, children, className = '' }) {
   return (
-    <section className={`rounded-2xl border border-line bg-card p-4 shadow-sm ${className}`}>
+    <section
+      className={`rounded-2xl bg-card p-4 shadow-card dark:shadow-none dark:ring-1 dark:ring-line ${className}`}
+    >
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -130,7 +132,7 @@ export function Dialog({ title, onClose, children, wide = true }) {
       onClose={onClose}
       onCancel={onClose}
       aria-labelledby={titleId}
-      className={`m-auto max-h-[90vh] overflow-y-auto rounded-2xl border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-black/50`}
+      className={`m-auto max-h-[90vh] overflow-y-auto rounded-2xl bg-card p-0 text-ink shadow-menu dark:ring-1 dark:ring-line backdrop:bg-black/50`}
       style={{ width: `min(96vw, ${wide ? '44rem' : '28rem'})` }}
     >
       <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-card p-4">

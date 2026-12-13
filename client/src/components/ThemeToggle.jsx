@@ -1,6 +1,7 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../lib/theme.jsx';
+import { ICON_BUTTON } from './ui/iconButton.js';
 
 const ORDER = ['light', 'dark', 'system'];
 const ICON = { light: Sun, dark: Moon, system: Monitor };
@@ -13,7 +14,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setMode(next)}
-      className="inline-flex size-10 items-center justify-center rounded-xl text-muted hover:bg-subtle"
+      className={ICON_BUTTON}
       aria-label={`${t('theme.label')}: ${t(`theme.${mode}`)}`}
       title={`${t('theme.label')}: ${t(`theme.${mode}`)}`}
     >

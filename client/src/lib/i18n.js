@@ -43,7 +43,7 @@ export function detectLanguage() {
   return 'en';
 }
 
-const loadedFonts = new Set(['Noto Sans']);
+const loadedFonts = new Set();
 /** Load the Noto font for the active script only (Section 2C). */
 function loadFont(family) {
   if (loadedFonts.has(family) || typeof document === 'undefined') return;
@@ -60,8 +60,18 @@ export function applyDocumentLanguage(code) {
   const html = document.documentElement;
   html.lang = code;
   html.dir = meta.rtl ? 'rtl' : 'ltr';
-  html.style.setProperty('--app-font', `'${meta.font}'`);
-  loadFont(meta.font);
+  if (meta.font) {
+    // Latin letters (names, theory titles) use the device font; the script's letters fall through to Noto.
+    html.style.setProperty(
+      '--app-font-family',
+      meta.fontFirst
+        ? `'${meta.font}', var(--system-font)`
+        : `var(--system-font-list), '${meta.font}', sans-serif`,
+    );
+    loadFont(meta.font);
+  } else {
+    html.style.removeProperty('--app-font-family'); // the device's own UI font
+  }
 }
 
 /** Resolves once the starting language is loaded (main.jsx waits for it to avoid an English flash). */

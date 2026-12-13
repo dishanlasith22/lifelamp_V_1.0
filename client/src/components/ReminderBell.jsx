@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AlarmClock, Bell } from 'lucide-react';
 import { endpoints } from '../api/endpoints.js';
 import { formatDateTime } from '../lib/dates.js';
+import { ICON_BUTTON, MENU_PANEL } from './ui/iconButton.js';
 
 /** In-app notification bell (no push dependency; Section 2B). Polls every minute. */
 export function ReminderBell() {
@@ -42,19 +43,19 @@ export function ReminderBell() {
           setOpen((v) => !v);
           if (!open && unread > 0) markRead.mutate();
         }}
-        className="relative inline-flex size-10 items-center justify-center rounded-xl text-muted hover:bg-subtle"
+        className={ICON_BUTTON}
         aria-label={`${t('bell.title')}${unread ? ` (${unread})` : ''}`}
         aria-expanded={open}
       >
         <Bell className="size-5" />
         {unread > 0 && (
-          <span className="absolute end-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold text-white">
+          <span className="absolute -end-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold text-white">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute end-0 mt-2 w-80 max-w-[90vw] rounded-2xl border border-line bg-card p-2 shadow-lg">
+        <div className={`absolute end-0 mt-2 w-80 max-w-[90vw] ${MENU_PANEL}`}>
           <p className="px-2 py-1 font-semibold">{t('bell.title')}</p>
           {(q.data?.notifications ?? []).length === 0 ? (
             <p className="px-2 py-3 text-sm text-muted">{t('bell.empty')}</p>

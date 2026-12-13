@@ -8,7 +8,10 @@ export function Skeleton({ className = '' }) {
 
 export function CardSkeleton() {
   return (
-    <div className="space-y-3 rounded-2xl border border-line bg-card p-5" aria-hidden>
+    <div
+      className="space-y-3 rounded-2xl bg-card shadow-card dark:shadow-none dark:ring-1 dark:ring-line p-5"
+      aria-hidden
+    >
       <Skeleton className="h-5 w-24" />
       <Skeleton className="h-6 w-3/4" />
       <Skeleton className="h-4 w-full" />
