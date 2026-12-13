@@ -124,6 +124,79 @@ describe('Admin console', () => {
     expect(JSON.parse(init.body)).toEqual({ country: 'LK', category: 'general_crisis', name: 'CCCline' });
   });
 
+  it('pricing uses real form fields (no JSON) and saves structured values', async () => {
+    const settings = {
+      settings: [
+        {
+          key: 'points_per_pi',
+          group: 'pricing',
+          type: 'int',
+          editable: true,
+          role: 'super_admin',
+          value: 100,
+        },
+        {
+          key: 'weekly_free',
+          group: 'pricing',
+          type: 'json',
+          editable: true,
+          role: 'super_admin',
+          value: { chat_messages: 100, goods_searches: 10, match_chats: 1 },
+        },
+        {
+          key: 'point_costs',
+          group: 'pricing',
+          type: 'json',
+          editable: true,
+          role: 'super_admin',
+          value: { chat_message: 1, goods_search: 2, match_chat_open: 10, extra_category_per_week: 20 },
+        },
+        {
+          key: 'topup_packages',
+          group: 'pricing',
+          type: 'json',
+          editable: true,
+          role: 'super_admin',
+          value: [{ id: 'pi1', pi_amount: 1, bonus_points: 0 }],
+        },
+      ],
+    };
+    const fetch = mockFetch({
+      '/admin/settings/': (_u, init) => ({ key: 'x', value: JSON.parse(init.body).value }),
+      '/admin/settings': settings,
+      '/me': session('super_admin'),
+    });
+    renderWithProviders(<AdminApp />, { path: '/admin/pricing', routePath: '/admin/*' });
+    expect(await screen.findByText('Top-up packages')).toBeInTheDocument();
+    expect(screen.queryByText(/"pi_amount"/)).not.toBeInTheDocument(); // no raw JSON
+    const chat = screen.getByLabelText('Chat messages');
+    await userEvent.clear(chat);
+    await userEvent.type(chat, '150');
+    const weekly = chat.closest('form');
+    await userEvent.click(within(weekly).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(
+        fetch.mock.calls.some(([u, i]) => String(u).includes('/settings/weekly_free') && i?.method === 'PUT'),
+      ).toBe(true),
+    );
+    const [, init] = fetch.mock.calls.find(([u]) => String(u).includes('/settings/weekly_free'));
+    expect(JSON.parse(init.body).value).toEqual({ chat_messages: 150, goods_searches: 10, match_chats: 1 });
+    // packages: add a row and save as an array
+    const pk = screen.getByText('Top-up packages').closest('form');
+    await userEvent.click(within(pk).getByRole('button', { name: /Add/ }));
+    await userEvent.type(within(pk).getByLabelText('Package id 2'), 'pi5');
+    await userEvent.type(within(pk).getByLabelText('Pi 2'), '5');
+    await userEvent.click(within(pk).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(fetch.mock.calls.some(([u]) => String(u).includes('/settings/topup_packages'))).toBe(true),
+    );
+    const [, pInit] = fetch.mock.calls.find(([u]) => String(u).includes('/settings/topup_packages'));
+    expect(JSON.parse(pInit.body).value).toEqual([
+      { id: 'pi1', pi_amount: 1, bonus_points: 0 },
+      { id: 'pi5', pi_amount: 5, bonus_points: 0 },
+    ]);
+  });
+
   it('CSV export quotes cells and neutralises formulas', () => {
     const csv = toCsv([{ a: '=HYPERLINK("x")', b: 'he said "hi"' }], ['a', 'b']);
     expect(csv).toBe('"a","b"\r\n"\'=HYPERLINK(""x"")","he said ""hi"""');
