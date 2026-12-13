@@ -28,6 +28,32 @@ const DB_ERRORS = {
   PLAN_NODE_NOT_FOUND: [404, 'Plan step not found.'],
   INVALID_STATUS: [400, 'Invalid status.'],
   REFLECTION_ALREADY_SUBMITTED: [409, "You've already reflected this week."],
+  // Matching (M6)
+  ACCOUNT_UNDER_REVIEW: [
+    403,
+    'Matching is paused while your account is reviewed (LifeLamp is for adults 18+).',
+  ],
+  ACCOUNT_RESTRICTED: [403, 'Matching is not available for this account.'],
+  MATCHING_SUSPENDED: [403, 'Matching is paused for your account for a while.'],
+  PROFILE_INCOMPLETE: [400, 'Please finish your profile (country) first.'],
+  REPUTATION_TOO_LOW: [403, 'You cannot create new posts until your account is reviewed.'],
+  INTENT_DAILY_LIMIT: [429, 'You can create up to 3 posts per day.'],
+  INTENT_NOT_FOUND: [404, 'Post not found.'],
+  INTENT_NOT_ACTIVE: [409, 'This post is not active.'],
+  NOT_A_MATCH: [400, 'These posts cannot be matched.'],
+  USER_UNAVAILABLE: [409, 'This person is not available for matching.'],
+  ALREADY_REQUESTED: [409, 'A request for these posts already exists.'],
+  REQUEST_NOT_FOUND: [404, 'Request not found.'],
+  REQUEST_NOT_PENDING: [409, 'This request is no longer pending.'],
+  ROOM_NOT_FOUND: [404, 'Chat not found.'],
+  ROOM_NOT_OPEN: [409, 'This chat is closed.'],
+  ROOM_NOT_COMPLETED: [409, 'You can leave feedback after the exchange is marked complete.'],
+  FEEDBACK_ALREADY_GIVEN: [409, 'You already left feedback.'],
+  INVALID_RATING: [400, 'Invalid rating.'],
+  CANNOT_BLOCK_SELF: [400, 'You cannot block yourself.'],
+  CANNOT_REPORT_SELF: [400, 'You cannot report yourself.'],
+  INVALID_TARGET: [400, 'Invalid report target.'],
+  REPORT_TARGET_NOT_FOUND: [404, 'Nothing to report was found.'],
 };
 
 /** Convert a Supabase/PostgREST error into an AppError (known codes) or a 500. */

@@ -5,9 +5,10 @@ import { useAuth } from '../lib/auth.jsx';
 import { EmptyState } from '../components/ui/States.jsx';
 import { ArticleReviewQueue } from '../components/admin/ArticleReviewQueue.jsx';
 import { PregenerateForm } from '../components/admin/PregenerateForm.jsx';
+import { IntentReviewQueue } from '../components/admin/IntentReviewQueue.jsx';
 
 const STAFF = ['moderator', 'admin', 'super_admin'];
-const TABS = ['draft', 'reported', 'approved', 'rejected', 'pregen'];
+const TABS = ['draft', 'reported', 'approved', 'rejected', 'intents', 'pregen'];
 
 /**
  * Admin console (minimal M3 version: article review + pre-generation). The full panel is M7.
@@ -36,7 +37,13 @@ export default function Admin() {
           </button>
         ))}
       </div>
-      {tab === 'pregen' ? <PregenerateForm /> : <ArticleReviewQueue key={tab} status={tab} />}
+      {tab === 'pregen' ? (
+        <PregenerateForm />
+      ) : tab === 'intents' ? (
+        <IntentReviewQueue />
+      ) : (
+        <ArticleReviewQueue key={tab} status={tab} />
+      )}
     </div>
   );
 }

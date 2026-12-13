@@ -155,7 +155,8 @@ function parseJson(text) {
  * can use a safe fallback. Throws AiUnavailableError when AI is switched off or capped.
  * @param {{ purpose: string, model: string, systemPrompt: string, userContent: string,
  *   responseSchema: object, zodSchema: import('zod').ZodTypeAny, userId?: string|null,
- *   aiRole?: string|null, promptVersion?: string, timeoutMs?: number, fallbackModel?: string }} p
+ *   aiRole?: string|null, promptVersion?: string, timeoutMs?: number, fallbackModel?: string,
+ *   images?: { mimeType: string, data: string }[] }} p  images = base64, kept in memory only
  * @returns {Promise<{ ok: true, data: any, model: string } | { ok: false, reason: 'safety_block'|'invalid_json'|'error' }>}
  */
 export async function generateJson(p) {
@@ -166,7 +167,10 @@ export async function generateJson(p) {
     ai_role: p.aiRole ?? null,
     prompt_version: p.promptVersion ?? null,
   };
-  let contents = [{ role: 'user', parts: [{ text: p.userContent }] }];
+  const imageParts = (p.images ?? []).map((img) => ({
+    inlineData: { mimeType: img.mimeType, data: img.data },
+  }));
+  let contents = [{ role: 'user', parts: [{ text: p.userContent }, ...imageParts] }];
   let usedModel = p.model;
 
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -237,6 +241,50 @@ export async function transcribeAudio({ audioBase64, mimeType, languageName, use
     });
     return out.blocked ? '' : out.text.trim().slice(0, 2000);
   } catch {
+    return null;
+  }
+}
+
+/**
+ * Text embedding for matching (Section 8.5). Returns a number[] of `dimensions` length, or null on
+ * failure (matching then falls back to category + text search). Logged to ai_call_log.
+ */
+export async function embedText({ text, userId = null, dimensions = 768 }) {
+  await assertAiAllowed(userId);
+  const model = getConfig().GEMINI_EMBEDDING_MODEL;
+  const meta = { user_id: userId, purpose: 'embedding', ai_role: null, prompt_version: null };
+  const started = Date.now();
+  try {
+    const res = await getClient().models.embedContent({
+      model,
+      contents: String(text).slice(0, 2000),
+      config: {
+        outputDimensionality: dimensions,
+        abortSignal: AbortSignal.timeout(getConfig().GEMINI_TIMEOUT_MS),
+      },
+    });
+    const values = res.embeddings?.[0]?.values;
+    const ok = Array.isArray(values) && values.length === dimensions;
+    await logAiCall({
+      ...meta,
+      model,
+      latency_ms: Date.now() - started,
+      success: ok,
+      error_code: ok ? null : 'bad_dimensions',
+    });
+    return ok ? values : null;
+  } catch (err) {
+    await logAiCall({
+      ...meta,
+      model,
+      latency_ms: Date.now() - started,
+      success: false,
+      error_code: String(err?.status ?? err?.name ?? 'error').slice(0, 40),
+    });
+    logger.warn(
+      { status: err?.status, detail: String(err?.message ?? '').slice(0, 200) },
+      'Gemini embedding failed',
+    );
     return null;
   }
 }

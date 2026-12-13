@@ -8,7 +8,6 @@ import Onboarding, { AgeBlocked } from './pages/Onboarding.jsx';
 import Categories from './pages/Categories.jsx';
 import Home from './pages/Home.jsx';
 import InfoPage from './pages/InfoPage.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 // Admin is rarely used: load it on demand to keep the main bundle small for the Pi Browser.
@@ -18,6 +17,8 @@ const LifePlan = lazy(() => import('./pages/LifePlan.jsx'));
 const Wallet = lazy(() => import('./pages/Wallet.jsx'));
 const Reminders = lazy(() => import('./pages/Reminders.jsx'));
 const Privacy = lazy(() => import('./pages/Privacy.jsx'));
+const Find = lazy(() => import('./pages/Find.jsx'));
+const MatchRoom = lazy(() => import('./pages/MatchRoom.jsx'));
 
 /** Signed in + session loaded. `onboarded` additionally requires a complete profile. */
 function Guard({ children, onboarded = true }) {
@@ -99,7 +100,22 @@ export default function App() {
               </Suspense>
             }
           />
-          <Route path="/find" element={<ComingSoon titleKey="nav.find" />} />
+          <Route
+            path="/find"
+            element={
+              <Suspense fallback={<FullPageSpinner />}>
+                <Find />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/find/rooms/:id"
+            element={
+              <Suspense fallback={<FullPageSpinner />}>
+                <MatchRoom />
+              </Suspense>
+            }
+          />
           <Route
             path="/reminders"
             element={

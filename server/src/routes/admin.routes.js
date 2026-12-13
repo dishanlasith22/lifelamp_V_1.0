@@ -14,6 +14,7 @@ import {
   pregenerate,
   reviewArticle,
 } from '../services/adminArticleService.js';
+import { adminListIntents, adminReviewIntent } from '../services/intentService.js';
 
 // Admin console API (Section 13). Every route is protected server-side; every change is audited.
 const router = Router();
@@ -83,6 +84,26 @@ router.post(
   '/admin/pregenerate',
   admin,
   ah(async (req, res) => res.json(await pregenerate(req.user.id, req.body))),
+);
+
+// Intent moderation queue (Section 11.4: 'review' posts stay hidden until approved).
+router.get(
+  '/admin/intents',
+  mod,
+  ah(async (req, res) => {
+    const { status } = z
+      .object({ status: z.enum(['needs_review', 'pending', 'rejected', 'approved']).default('needs_review') })
+      .parse(req.query);
+    res.json(await adminListIntents(status));
+  }),
+);
+router.post(
+  '/admin/intents/:id/:decision',
+  mod,
+  ah(async (req, res) => {
+    const decision = z.enum(['approve', 'reject']).parse(req.params.decision);
+    res.json(await adminReviewIntent(req.user.id, id.parse(req.params.id), decision));
+  }),
 );
 
 export default router;

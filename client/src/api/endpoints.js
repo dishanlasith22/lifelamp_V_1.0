@@ -71,6 +71,26 @@ export const endpoints = {
   incompletePayment: (payment) => api('/payments/incomplete', { method: 'POST', body: { payment } }),
   wallet: () => api('/wallet'),
   walletLedger: (before) => api(`/wallet/ledger${before ? `?before=${before}` : ''}`),
+  // goods & help matching (M6)
+  createIntent: (body) => api('/intents', { method: 'POST', body }),
+  myIntents: () => api('/intents/mine'),
+  withdrawIntent: (id) => api(`/intents/${id}`, { method: 'DELETE' }),
+  intentMatches: (id) => api(`/intents/${id}/matches`),
+  whereToFind: (body) => api('/intents/where-to-find', { method: 'POST', body }),
+  matchRequests: () => api('/match-requests'),
+  createMatchRequest: (body) => api('/match-requests', { method: 'POST', body }),
+  acceptMatchRequest: (id) => api(`/match-requests/${id}/accept`, { method: 'POST' }),
+  declineMatchRequest: (id) => api(`/match-requests/${id}/decline`, { method: 'POST' }),
+  cancelMatchRequest: (id) => api(`/match-requests/${id}/cancel`, { method: 'POST' }),
+  matchRooms: () => api('/match-rooms'),
+  matchRoom: (id) => api(`/match-rooms/${id}`),
+  roomMessages: (id, after = 0) => api(`/match-rooms/${id}/messages?after=${after}`),
+  sendRoomMessage: (id, content) => api(`/match-rooms/${id}/messages`, { method: 'POST', body: { content } }),
+  finishRoom: (id, action) => api(`/match-rooms/${id}/${action}`, { method: 'POST' }),
+  roomFeedback: (id, body) => api(`/match-rooms/${id}/feedback`, { method: 'POST', body }),
+  blockUser: (id) => api(`/users/${id}/block`, { method: 'POST' }),
+  adminIntents: (status) => api(`/admin/intents?status=${status}`),
+  adminReviewIntent: (id, decision) => api(`/admin/intents/${id}/${decision}`, { method: 'POST' }),
   // Dev-only simulated top-up (server route exists only in development + sandbox).
   devTopup: import.meta.env.DEV
     ? (packageId) => api('/dev/topup', { method: 'POST', body: { packageId } })

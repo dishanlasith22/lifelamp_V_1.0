@@ -35,8 +35,6 @@
     "cancel": "Cancel",
     "close": "Close",
     "optional": "optional",
-    "comingSoon": "Coming soon",
-    "comingSoonBody": "This part of LifeLamp is being built and will open soon.",
     "readMore": "Read more",
     "showLess": "Show less",
     "sources": "Theory & sources",
@@ -309,7 +307,13 @@
     "types": {
       "low_balance": "Your points are running low ({{balance}} left). Top up with Pi to keep going.",
       "monthly_topup": "It's been a month since your last top-up. Balance: {{balance}} points.",
-      "category_paused": "{{count}} extra categories were paused: not enough points for this week."
+      "category_paused": "{{count}} extra categories were paused: not enough points for this week.",
+      "match_request": "Someone wants to connect about “{{title}}”.",
+      "match_accepted": "Your request was accepted. The chat is open.",
+      "match_needs_points": "Your request was accepted, but you need points to open the chat. Top up and ask again.",
+      "matching_suspended": "Goods matching is paused for your account for {{days}} days.",
+      "intent_approved": "Your post “{{title}}” is now live.",
+      "intent_rejected": "Your post “{{title}}” was not approved."
     }
   },
   "privacy": {
@@ -370,7 +374,8 @@
       "reported": "Reported",
       "approved": "Approved",
       "rejected": "Rejected",
-      "pregen": "Pre-generate"
+      "pregen": "Pre-generate",
+      "intents": "Posts"
     },
     "filterLanguage": "Language",
     "all": "All",
@@ -412,6 +417,10 @@
       "started": "Started. Drafts will appear in the review queue.",
       "running": "A run is in progress…",
       "nothing": "Everything for this choice already exists."
+    },
+    "intents": {
+      "empty": "No posts waiting for review.",
+      "reasons": "Flags"
     }
   },
   "wallet": {
@@ -540,5 +549,207 @@
     "empty": "Please answer at least one question.",
     "thanks": "Thank you for reflecting! +{{count}} growth points",
     "doneThisWeek": "You've reflected this week. See you next week!"
+  },
+  "match": {
+    "subtitle": "Give away things you no longer need, find what you need, or offer free help: only within your country.",
+    "footer": "Giveaways and free help only. No selling, no money and no Pi changes hands here.",
+    "tabs": {
+      "posts": "My posts",
+      "new": "New post",
+      "requests": "Requests",
+      "chats": "Chats"
+    },
+    "kind": {
+      "need": "I need",
+      "offer": "I can give"
+    },
+    "type": {
+      "item": "An item",
+      "help": "Help / a skill"
+    },
+    "categories": {
+      "books": "Books",
+      "clothing": "Clothing & shoes",
+      "furniture": "Furniture",
+      "electronics": "Electronics",
+      "school_supplies": "School supplies",
+      "kitchen": "Kitchen items",
+      "toys": "Toys & games",
+      "tools": "Tools",
+      "sports": "Sports equipment",
+      "other": "Other",
+      "help_repair": "Repairs",
+      "help_tutoring": "Tutoring (adults)",
+      "help_moving": "Moving help",
+      "help_computer": "Computer help",
+      "help_language": "Language practice"
+    },
+    "prohibited": {
+      "weapons": "weapons",
+      "drugs": "drugs",
+      "medicines": "medicines",
+      "alcohol_tobacco": "alcohol & tobacco",
+      "adult": "adult content",
+      "live_animals": "live animals & animal products",
+      "counterfeit": "counterfeit goods",
+      "stolen": "stolen or suspicious goods",
+      "financial": "money, Pi & financial items",
+      "identity_documents": "identity documents",
+      "hazardous": "hazardous materials",
+      "unsafe_products": "recalled or unsafe products",
+      "food": "food",
+      "risky_services": "risky or illegal services",
+      "hate_extremism": "hate & extremism",
+      "surveillance": "surveillance & spyware",
+      "restricted_property": "government or restricted property",
+      "data_electronics": "devices not factory-reset"
+    },
+    "moderation": {
+      "pending": "Checking",
+      "approved": "Live",
+      "needs_review": "Waiting for review",
+      "rejected": "Not allowed"
+    },
+    "intentStatus": {
+      "open": "Open",
+      "matched": "Matched",
+      "completed": "Completed",
+      "expired": "Expired",
+      "withdrawn": "Withdrawn"
+    },
+    "requestStatus": {
+      "pending": "Request sent",
+      "accepted": "Connected",
+      "declined": "Declined",
+      "cancelled": "Cancelled"
+    },
+    "result": {
+      "approved": "Your post is live!",
+      "needs_review": "Thanks! A moderator will check your post before it is shown.",
+      "rejected": "This post can't be shared on LifeLamp.",
+      "prohibited": "It is in a prohibited category: {{categories}}.",
+      "contactMasked": "We hid contact details (phone, email, links). Share them only in a chat, if you choose."
+    },
+    "form": {
+      "kind": "Do you need something or give something?",
+      "type": "Type",
+      "category": "Category",
+      "title": "Title",
+      "titlePlaceholder": {
+        "need": "e.g. Grade 10 maths textbooks",
+        "offer": "e.g. Giving away a kids bicycle"
+      },
+      "description": "Description",
+      "addPhoto": "Add a photo",
+      "photoPreview": "Photo preview",
+      "removePhoto": "Remove photo",
+      "photoRules": "Photo of the item only: no faces, documents or screenshots. Location data is removed.",
+      "photoError": "Couldn't read this photo. Try another one.",
+      "rules": "Free giveaways and help only. No phone numbers, emails or links. Weapons, medicines, alcohol, animals, documents and other prohibited items are not allowed. Every post is checked.",
+      "checking": "Checking your post…",
+      "submit": "Post",
+      "another": "Create another post",
+      "seeMatches": "See matches"
+    },
+    "where": {
+      "hint": "Not sure where to look? Get general ideas for your country.",
+      "button": "Where can I find this?",
+      "error": "Couldn't get suggestions right now. Please try again."
+    },
+    "list": {
+      "searchCost": "You have used your free searches this week. Searching costs points.",
+      "none": "No matches yet",
+      "noneBody": "We will keep your post open for 30 days. Check back later.",
+      "reputation": "Reputation {{score}}",
+      "nearYou": "Near you",
+      "request": "Send request",
+      "costNote": "Searches use your weekly free allowance first. If the other person accepts, opening the chat uses your free chat or points."
+    },
+    "posts": {
+      "empty": "No posts yet",
+      "emptyBody": "Post something you need or something you can give.",
+      "findMatches": "Find matches",
+      "hideMatches": "Hide matches",
+      "withdraw": "Withdraw",
+      "withdrawConfirm": "Withdraw this post? It will no longer be shown."
+    },
+    "requests": {
+      "incoming": "Requests to you",
+      "outgoing": "Your requests",
+      "pair": "Need: {{need}} · Offer: {{offer}}",
+      "accept": "Accept & open chat",
+      "decline": "Decline",
+      "noneIncoming": "No new requests.",
+      "noneOutgoing": "No pending requests.",
+      "acceptNote": "A chat opens only when both of you agree. You can block or report at any time."
+    },
+    "chats": {
+      "empty": "No chats yet",
+      "emptyBody": "Chats open when a request is accepted."
+    },
+    "room": {
+      "status": {
+        "open": "Open",
+        "completed": "Completed",
+        "closed": "Closed",
+        "frozen": "Under review"
+      },
+      "safetyTitle": "Stay safe",
+      "tips": {
+        "publicPlace": "Meet in a busy public place during the day.",
+        "bringSomeone": "Bring a friend or family member if you can.",
+        "noMoney": "Never send money or Pi. Everything here is free.",
+        "noSecrets": "Never share passwords, PINs or your wallet passphrase."
+      },
+      "noMessages": "Say hello and agree on how to hand over the item.",
+      "contactWarning": "Sharing contact details is your choice. Stay safe: meet in public.",
+      "placeholder": "Write a message…",
+      "closedNote": {
+        "completed": "This exchange is complete.",
+        "closed": "This chat is closed.",
+        "frozen": "This chat is paused while a report is reviewed."
+      },
+      "complete": "Mark complete",
+      "completeConfirm": "Mark this exchange as complete?",
+      "close": "Close chat",
+      "closeConfirm": "Close this chat? Your post will be open again.",
+      "reportUser": "Report",
+      "block": "Block",
+      "blockConfirm": "Block this person? Your chats with them will close.",
+      "blocked": "Blocked",
+      "feedbackTitle": "How did it go?",
+      "good": "Good",
+      "bad": "Not good",
+      "tags": {
+        "on_time": "On time",
+        "as_described": "As described",
+        "friendly": "Friendly",
+        "no_show": "Didn't come",
+        "rude": "Rude",
+        "unsafe": "Felt unsafe"
+      },
+      "skipTag": "Just send",
+      "feedbackThanks": "Thanks for your feedback."
+    },
+    "report": {
+      "title": {
+        "user": "Report this person",
+        "intent": "Report this post",
+        "match_message": "Report this message"
+      },
+      "reason": "Reason",
+      "reasons": {
+        "scam": "Scam or asking for money",
+        "harassment": "Harassment",
+        "prohibited_item": "Prohibited item",
+        "sexual_content": "Sexual content",
+        "possible_minor": "May be under 18",
+        "violence": "Violence or threats",
+        "spam": "Spam",
+        "other": "Other"
+      },
+      "freezeNote": "The chat will be paused while a moderator reviews it.",
+      "action": "Report"
+    }
   }
 }

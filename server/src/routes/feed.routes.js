@@ -1,8 +1,8 @@
 import { Router } from 'express';
+import { reportTarget } from '../services/matchService.js';
 import { z } from 'zod';
 import { ah } from '../utils/asyncHandler.js';
 import { getTodayFeed, recordProgress, reportArticle, setFeedback } from '../services/feedService.js';
-import { AppError } from '../utils/errors.js';
 
 const router = Router();
 const articleId = z.string().uuid();
@@ -56,8 +56,7 @@ router.post(
         details: z.string().trim().max(500).optional(),
       })
       .parse(req.body);
-    if (b.targetType !== 'article')
-      throw new AppError(400, 'NOT_SUPPORTED', 'This report type is not available yet.');
+    if (b.targetType !== 'article') return res.status(201).json(await reportTarget(req.auth.userId, b));
     res
       .status(201)
       .json(await reportArticle(req.auth.userId, articleId.parse(b.targetId), b.reason, b.details));

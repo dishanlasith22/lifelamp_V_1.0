@@ -7,6 +7,7 @@ roles.sql
 dimensions.sql
 helplines.sql
 prohibited_rules.sql
+prohibited_rules_si_ta.sql
 plan_templates.sql
 plan_translations.sql
 demo_articles.sql

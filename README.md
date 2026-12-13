@@ -16,8 +16,9 @@ TanStack Query · react-i18next) · `supabase/` (SQL migrations + seeds).
 | M3 Knowledge feed, review queue, pre-generation | ✅ done |
 | M4 Pi payments & points wallet, weekly billing | ✅ done |
 | M5 Life flowchart & weekly reflection | ✅ done |
-| M6 Goods & help matching | next |
-| M7–M8 | not started |
+| M6 Goods & help matching | ✅ done |
+| M7 Admin panel & hardening | next |
+| M8 Deploy | not started |
 
 ## Setup
 

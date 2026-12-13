@@ -13,6 +13,9 @@ vi.mock('../src/services/userService.js', async (orig) => ({
   ...(await orig()),
   getUserById: vi.fn(async () => user),
 }));
+vi.mock('../src/services/matchService.js', () => ({
+  reportTarget: vi.fn(async () => ({ status: 'reported', roomFrozen: false })),
+}));
 vi.mock('../src/services/feedService.js', () => ({
   getTodayFeed: vi.fn(async () => ({ cards: [], preparing: 0, limit: 5, limitReached: false })),
   recordProgress: vi.fn(async () => ({ pointsAwarded: 1 })),
@@ -57,18 +60,28 @@ describe('feed routes', () => {
     expect(ok.body).toEqual({ pointsAwarded: 1 });
     expect(recordProgress).toHaveBeenCalledWith(user.id, A, { quizScore: 2 });
   });
-  it('accepts article error reports, refuses other report types for now', async () => {
+  it('routes article reports to the feed and other reports to matching', async () => {
     const ok = await request(app)
       .post('/api/reports')
       .set('Authorization', auth())
       .send({ targetType: 'article', targetId: A, reason: 'wrong_information' });
     expect(ok.status).toBe(201);
     expect(reportArticle).toHaveBeenCalledWith(user.id, A, 'wrong_information', undefined);
-    const no = await request(app)
+    const u = await request(app)
       .post('/api/reports')
       .set('Authorization', auth())
       .send({ targetType: 'user', targetId: A, reason: 'spam' });
-    expect(no.status).toBe(400);
+    expect(u.status).toBe(201);
+    const { reportTarget } = await import('../src/services/matchService.js');
+    expect(reportTarget).toHaveBeenCalledWith(
+      user.id,
+      expect.objectContaining({ targetType: 'user', targetId: A }),
+    );
+    const bad = await request(app)
+      .post('/api/reports')
+      .set('Authorization', auth())
+      .send({ targetType: 'planet', targetId: A, reason: 'spam' });
+    expect(bad.status).toBe(400);
   });
 });
 

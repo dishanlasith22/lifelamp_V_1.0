@@ -19,6 +19,8 @@ import feedRoutes from './routes/feed.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import paymentsRoutes from './routes/payments.routes.js';
 import planRoutes from './routes/plan.routes.js';
+import intentsRoutes from './routes/intents.routes.js';
+import matchRoutes from './routes/matchRooms.routes.js';
 
 export async function createApp() {
   const config = getConfig();
@@ -34,10 +36,20 @@ export async function createApp() {
       allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
-  // Voice fallback uploads base64 audio (≈1.5 MB max); every other route keeps a small body limit.
+  // Voice fallback uploads base64 audio (≈1.5 MB max) and new posts may carry one base64 photo
+  // (the client shrinks it first); every other route keeps a small body limit.
   const smallJson = express.json({ limit: '100kb' });
   const audioJson = express.json({ limit: '2mb' });
-  app.use((req, res, next) => (req.path === '/api/chat/transcribe' ? audioJson : smallJson)(req, res, next));
+  const photoJson = express.json({ limit: '8mb' });
+  app.use((req, res, next) => {
+    const parser =
+      req.path === '/api/chat/transcribe'
+        ? audioJson
+        : req.path === '/api/intents' && req.method === 'POST'
+          ? photoJson
+          : smallJson;
+    return parser(req, res, next);
+  });
   if (config.NODE_ENV !== 'test')
     app.use(pinoHttp({ logger, autoLogging: { ignore: (r) => r.url === '/api/health' } }));
 
@@ -65,6 +77,8 @@ export async function createApp() {
   api.use(feedRoutes);
   api.use(paymentsRoutes);
   api.use(planRoutes);
+  api.use(intentsRoutes);
+  api.use(matchRoutes);
   api.use(adminRoutes);
   if (config.devLoginEnabled) {
     const { default: devWalletRoutes } = await import('./routes/devWallet.routes.js');
