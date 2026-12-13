@@ -60,9 +60,9 @@ const isRetryable = (err) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function callOnce({ model, systemPrompt, contents, responseSchema, meta }) {
+async function callOnce({ model, systemPrompt, contents, responseSchema, meta, timeoutMs: customTimeout }) {
   const started = Date.now();
-  const timeoutMs = getConfig().GEMINI_TIMEOUT_MS;
+  const timeoutMs = customTimeout ?? getConfig().GEMINI_TIMEOUT_MS;
   try {
     const res = await getClient().models.generateContent({
       model,
@@ -148,10 +148,20 @@ export async function generateJson(p) {
         contents,
         responseSchema: p.responseSchema,
         meta,
+        timeoutMs: p.timeoutMs,
       });
     } catch (err) {
       // The API error message is safe to log (it never contains the key or user content).
-      logger.warn({ purpose: p.purpose, model: p.model, status: err?.status, name: err?.name, detail: String(err?.message ?? '').slice(0, 300) }, 'Gemini call failed');
+      logger.warn(
+        {
+          purpose: p.purpose,
+          model: p.model,
+          status: err?.status,
+          name: err?.name,
+          detail: String(err?.message ?? '').slice(0, 300),
+        },
+        'Gemini call failed',
+      );
       return { ok: false, reason: 'error' };
     }
     if (out.blocked) return { ok: false, reason: 'safety_block' };

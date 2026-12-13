@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './lib/auth.jsx';
 import { AppShell } from './components/layout/AppShell.jsx';
@@ -12,6 +13,9 @@ import NotFound from './pages/NotFound.jsx';
 import Chat from './pages/Chat.jsx';
 import Reminders from './pages/Reminders.jsx';
 import Privacy from './pages/Privacy.jsx';
+
+// Admin is rarely used: load it on demand to keep the main bundle small for the Pi Browser.
+const Admin = lazy(() => import('./pages/Admin.jsx'));
 
 /** Signed in + session loaded. `onboarded` additionally requires a complete profile. */
 function Guard({ children, onboarded = true }) {
@@ -83,6 +87,14 @@ export default function App() {
           <Route path="/reminders" element={<Reminders />} />
           <Route path="/wallet" element={<ComingSoon titleKey="nav.wallet" />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route
+            path="/admin"
+            element={
+              <Suspense fallback={<FullPageSpinner />}>
+                <Admin />
+              </Suspense>
+            }
+          />
         </Route>
 
         <Route path="*" element={<NotFound />} />

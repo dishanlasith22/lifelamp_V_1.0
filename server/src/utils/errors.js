@@ -23,6 +23,7 @@ const DB_ERRORS = {
   CATEGORY_NOT_ADDED: [404, 'You do not follow this category.'],
   CATEGORY_ALWAYS_ON: [400, 'Personal growth is always on and cannot be removed.'],
   USER_NOT_FOUND: [404, 'User not found.'],
+  NOT_DELIVERED: [404, 'This lesson is not in your feed.'],
 };
 
 /** Convert a Supabase/PostgREST error into an AppError (known codes) or a 500. */

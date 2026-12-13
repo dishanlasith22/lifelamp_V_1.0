@@ -40,6 +40,20 @@ export const endpoints = {
   deleteReminder: (id) => api(`/reminders/${id}`, { method: 'DELETE' }),
   notifications: () => api('/notifications'),
   markNotificationsRead: (ids) => api('/notifications/read', { method: 'POST', body: ids ? { ids } : {} }),
+  // feed (M3)
+  feedToday: () => api('/feed/today'),
+  feedProgress: (id, body) => api(`/feed/${id}/progress`, { method: 'POST', body }),
+  feedFeedback: (id, feedback) => api(`/feed/${id}/feedback`, { method: 'POST', body: { feedback } }),
+  report: (body) => api('/reports', { method: 'POST', body }),
+  // admin
+  adminOptions: () => api('/admin/options'),
+  adminArticles: (params) => api(`/admin/articles?${new URLSearchParams(params)}`),
+  adminArticle: (id) => api(`/admin/articles/${id}`),
+  adminEditArticle: (id, body) => api(`/admin/articles/${id}`, { method: 'PATCH', body }),
+  adminReview: (id, decision) => api(`/admin/articles/${id}/${decision}`, { method: 'POST' }),
+  adminBulkApprove: (ids) => api('/admin/articles/bulk-approve', { method: 'POST', body: { ids } }),
+  adminPregenStatus: () => api('/admin/pregenerate'),
+  adminPregenerate: (body) => api('/admin/pregenerate', { method: 'POST', body }),
   // payments (incomplete-payment handler is wired fully in M4)
   incompletePayment: (payment) => api('/payments/incomplete', { method: 'POST', body: { payment } }),
 };

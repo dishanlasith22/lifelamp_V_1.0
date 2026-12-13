@@ -202,7 +202,9 @@
     "feedSoonTitle": "Your personal feed is getting ready",
     "feedSoonBody": "Lessons for your categories will appear here. Meanwhile, here are a few to start with.",
     "yourCategories": "Your categories",
-    "editCategories": "Edit"
+    "editCategories": "Edit",
+    "todayLessons": "Today's lessons",
+    "lessonCount": "{{count}} of {{limit}} today"
   },
   "rail": {
     "today": "Today",
@@ -320,5 +322,89 @@
     "muted": "Not tracked",
     "delete": "Delete",
     "chatRetention": "Chat messages are deleted automatically after 30 days."
+  },
+  "feed": {
+    "preparing": "Preparing a new lesson for you…",
+    "preparingBody": "LifeLamp is writing this one now. It will appear here in a moment.",
+    "limitReached": "That's all for today. New lessons tomorrow!",
+    "emptyTitle": "No lessons yet",
+    "emptyBody": "Add life categories or chat with LifeLamp, and lessons made for you will start appearing here.",
+    "addCategories": "Choose categories",
+    "starterTitle": "While you wait, start with these",
+    "lesson": "Lesson {{n}}",
+    "translated": "Machine translated",
+    "quizTitle": "Quick check",
+    "check": "Check",
+    "correct": "Correct!",
+    "wrong": "Not quite.",
+    "score": "You got {{score}} of {{total}}",
+    "actionDone": "I did it",
+    "actionCompleted": "Done. Well done!",
+    "pointsEarned": "+{{count}} growth points",
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "report": "Report an error",
+    "reportTitle": "Report an error in this lesson",
+    "reportReason": "What is wrong?",
+    "reasons": {
+      "wrong_information": "Wrong or outdated information",
+      "other": "Something else"
+    },
+    "reportDetails": "Details (optional)",
+    "reportSend": "Send report",
+    "reportThanks": "Thank you. Our team will check this lesson.",
+    "feedbackThanks": "Thanks for your feedback"
+  },
+  "admin": {
+    "title": "Admin",
+    "noAccess": "You do not have access to this page.",
+    "tabs": {
+      "draft": "Review queue",
+      "reported": "Reported",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "pregen": "Pre-generate"
+    },
+    "filterLanguage": "Language",
+    "all": "All",
+    "empty": "Nothing here.",
+    "sensitive": "Sensitive",
+    "reports": "{{count}} reports",
+    "approve": "Approve",
+    "reject": "Reject",
+    "edit": "Edit",
+    "save": "Save changes",
+    "approveSelected": "Approve selected ({{count}})",
+    "bulkNote": "Sensitive disciplines (health, mental health, law, safety, finance) must be reviewed one by one.",
+    "fields": {
+      "title": "Title",
+      "summary": "Summary",
+      "body_md": "Body",
+      "theory_name": "Theory",
+      "action_step": "Action step"
+    },
+    "sources": "Sources",
+    "quiz": "Quiz",
+    "meta": "Topic {{topic}} · band {{band}} · {{country}} · {{language}} · lesson {{lesson}}",
+    "page": "Page {{page}} of {{pages}}",
+    "prev": "Previous",
+    "next": "Next",
+    "pregen": {
+      "intro": "Generate lesson drafts ahead of time so users get cards with no waiting and no AI cost. Country-specific topics are skipped.",
+      "category": "Category",
+      "bands": "Age bands",
+      "allBands": "All bands",
+      "language": "Language",
+      "lesson": "Lesson number",
+      "max": "Max articles",
+      "preview": "Preview cost",
+      "start": "Start",
+      "planned": "{{count}} articles: {{gen}} new, {{tr}} translations",
+      "cost": "Estimated cost: ${{usd}}",
+      "noPricing": "Estimated cost: unknown (add model prices in ai_model_pricing)",
+      "started": "Started. Drafts will appear in the review queue.",
+      "running": "A run is in progress…",
+      "nothing": "Everything for this choice already exists."
+    }
   }
 }

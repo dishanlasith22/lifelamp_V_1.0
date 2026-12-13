@@ -15,6 +15,8 @@ import rolesRoutes from './routes/roles.routes.js';
 import chatRoutes from './routes/chat.routes.js';
 import growthKeysRoutes from './routes/growthKeys.routes.js';
 import remindersRoutes from './routes/reminders.routes.js';
+import feedRoutes from './routes/feed.routes.js';
+import adminRoutes from './routes/admin.routes.js';
 
 export async function createApp() {
   const config = getConfig();
@@ -58,6 +60,8 @@ export async function createApp() {
   api.use(chatRoutes);
   api.use(growthKeysRoutes);
   api.use(remindersRoutes);
+  api.use(feedRoutes);
+  api.use(adminRoutes);
 
   app.use('/api', api);
   app.use(notFound);

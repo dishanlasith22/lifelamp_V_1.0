@@ -1556,7 +1556,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - Category catalog + "Choose your life categories" screen with free limit (paid slots wired in M4).
 - **Dev mode login**: when `NODE_ENV=development` and `PI_SANDBOX=true`, allow a mock Pi user (`/auth/dev`) so the app can be built and tested outside the Pi Browser. This route must not exist in production builds.
 
-**Status:** M0 ✅, M1 ✅ and M2 ✅ (see "Implementation decisions" below). Next: M3.
+**Status:** M0 ✅, M1 ✅, M2 ✅ and M3 ✅ (see "Implementation decisions" below). Next: M4.
 
 **Implementation decisions (M0–M1)** — keep this list current:
 - **Migrations**: `0005_service_role_grants.sql` grants the service role explicit table/sequence/function access (newer Supabase projects don't auto-grant; anon/authenticated get no table grants). `0001_init.sql` (all Section 6 tables, RLS on every table), `0002_category_functions.sql` (`add_user_category`, `remove_user_category`, `user_category_modes`, `user_category_usage`, `user_category_changes_30d`, `setting_int`, age-band range guard trigger), `0003_rls_policies.sql` (policies, skipped when the `auth` schema is absent). Seeds live in `supabase/seed/` in the order of `supabase/seed_order.txt`; `npm run db:bundle` builds `supabase/dist/setup.sql`.
@@ -1591,6 +1591,18 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - **Reminders** fire via `jobs/dueReminders.js` (every minute, in-process) into the bell (`notifications`, polled every 60 s). Repeating reminders advance to the next occurrence in the user's timezone.
 - **Chat retention**: `jobs/purgeOldChats.js` (hourly) deletes chat messages older than `companion_chat_retention_days`.
 - **AI caps** (global and per user) count today's `ai_call_log` rows (UTC day).
+
+**Implementation decisions (M3)** — keep this list current:
+- **Migration `0006_feed.sql`**: `feed_candidates(user, local_day)` (ordered (topic, lesson) list with the cache hit, an approved master in another language, and the status of any row already at the generation key), `deliver_feed_articles` (idempotent delivery + growth-key drip advance by `weakness_drip_days`), `try_generation_lock` / `release_generation_lock` (stale after 2 min), `record_article_progress` (only delivered articles; dimension points once per article: +1 first quiz, +2 first action, per `dimension_tags`), `report_article`, setting `max_lessons_per_topic` (12).
+- **Feed order**: due growth keys first (weakness before interest/goal), then a round-robin over active categories (least-covered topic per category first; feed-type priority age_essential → weakness → hobby → tech/world as tiebreak). One card per topic per day. Today's delivered cards are returned unchanged all day ("day" = user's local date).
+- **Cache misses never block the request**: at most 2 per feed request start in the background (in-process); the response says how many cards are `preparing` (only those publishable without review) and the client re-fetches every 8 s while any are preparing. Per-user budget: `free_daily_article_generations` (default 3) article+translation calls per UTC day; the global/per-user AI caps also apply.
+- **Never generate twice**: any row at the generation key (draft, rejected, approved) blocks a new generation; failures and `insufficient_theory` results are kept in an in-memory negative cache for 1 hour (not saved).
+- **Master language**: the first article for a key is generated directly in the requesting user's language (one call). Other languages are machine-translated from an approved master (fast chat model), inherit approval and copy theory name, sources, tags and quiz answers from the master; output whose quiz shape differs is discarded.
+- **Review**: drafts when the topic is `sensitive`, the discipline is health/mental_health/law/safety/finance, or `auto_approve_non_sensitive` is false (default false). The taxonomy's discipline is stored, not the model's. Bulk approve refuses sensitive disciplines.
+- **Article reports** go back to review (status → draft) after 1 report for sensitive content, `report_suspend_threshold` (3) distinct reporters otherwise. Approving dismisses open reports; rejecting actions them.
+- **Admin (minimal, M3)**: `/admin` page (lazy-loaded) with review queue tabs (draft / reported / approved / rejected) for moderators+, and pre-generation (category × bands × language × lesson, GLOBAL/'any' keys, country-sensitive topics skipped, cost preview from `ai_model_pricing`, one run at a time) for admins+. Every change writes `audit_log`.
+- **Timeouts**: article generation 60 s, translation 45 s (background work; avoids paying twice on timeout + retry).
+- Not built: "Save" on cards (no table in the spec).
 
 **M2 — Companion Chat (Objective 2) ★ core loop**
 - Gemini wrapper with `ai_call_log` token/cost logging, chat prompt v1 with the six role modules + role chips, safety pre-filter + CrisisSupportCard, growth key saving, weekly free allowance counting, reminder suggestions + Reminders page + notification bell, voice input (Web Speech API), "What LifeLamp knows about me" screen.

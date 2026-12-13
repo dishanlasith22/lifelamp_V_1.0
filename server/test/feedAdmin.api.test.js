@@ -1,0 +1,102 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import request from 'supertest';
+import { useTestConfig } from './helpers/testConfig.js';
+
+const user = {
+  id: '11111111-1111-4111-8111-111111111111',
+  role: 'user',
+  status: 'active',
+  preferred_language: 'en',
+  timezone: 'UTC',
+};
+vi.mock('../src/services/userService.js', async (orig) => ({
+  ...(await orig()),
+  getUserById: vi.fn(async () => user),
+}));
+vi.mock('../src/services/feedService.js', () => ({
+  getTodayFeed: vi.fn(async () => ({ cards: [], preparing: 0, limit: 5, limitReached: false })),
+  recordProgress: vi.fn(async () => ({ pointsAwarded: 1 })),
+  setFeedback: vi.fn(async () => {}),
+  reportArticle: vi.fn(async () => ({ reports: 1, backToReview: false })),
+}));
+vi.mock('../src/services/adminArticleService.js', () => ({
+  listArticles: vi.fn(async () => ({ articles: [], total: 0 })),
+  getArticle: vi.fn(),
+  editArticle: vi.fn(),
+  reviewArticle: vi.fn(async (_a, id, d) => ({ id, status: d === 'approve' ? 'approved' : 'rejected' })),
+  bulkApprove: vi.fn(),
+  pregenerate: vi.fn(async () => ({ planned: 0, started: false })),
+  isPregenRunning: () => false,
+}));
+
+useTestConfig();
+const { createApp } = await import('../src/app.js');
+const { signAppToken } = await import('../src/services/tokenService.js');
+const { recordProgress, reportArticle } = await import('../src/services/feedService.js');
+const { reviewArticle, pregenerate } = await import('../src/services/adminArticleService.js');
+const app = await createApp();
+const auth = () => `Bearer ${signAppToken(user)}`;
+const A = '33333333-3333-4333-8333-333333333333';
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  user.role = 'user';
+});
+
+describe('feed routes', () => {
+  it('requires sign-in', async () => {
+    expect((await request(app).get('/api/feed/today')).status).toBe(401);
+  });
+  it('validates progress input', async () => {
+    const bad = await request(app).post(`/api/feed/${A}/progress`).set('Authorization', auth()).send({});
+    expect(bad.status).toBe(400);
+    const ok = await request(app)
+      .post(`/api/feed/${A}/progress`)
+      .set('Authorization', auth())
+      .send({ quizScore: 2 });
+    expect(ok.body).toEqual({ pointsAwarded: 1 });
+    expect(recordProgress).toHaveBeenCalledWith(user.id, A, { quizScore: 2 });
+  });
+  it('accepts article error reports, refuses other report types for now', async () => {
+    const ok = await request(app)
+      .post('/api/reports')
+      .set('Authorization', auth())
+      .send({ targetType: 'article', targetId: A, reason: 'wrong_information' });
+    expect(ok.status).toBe(201);
+    expect(reportArticle).toHaveBeenCalledWith(user.id, A, 'wrong_information', undefined);
+    const no = await request(app)
+      .post('/api/reports')
+      .set('Authorization', auth())
+      .send({ targetType: 'user', targetId: A, reason: 'spam' });
+    expect(no.status).toBe(400);
+  });
+});
+
+describe('admin routes are protected server-side', () => {
+  it('a normal user gets 403 on the review queue and pre-generation', async () => {
+    expect((await request(app).get('/api/admin/articles').set('Authorization', auth())).status).toBe(403);
+    expect(
+      (await request(app).post(`/api/admin/articles/${A}/approve`).set('Authorization', auth())).status,
+    ).toBe(403);
+    expect(reviewArticle).not.toHaveBeenCalled();
+  });
+  it('a moderator can review but not pre-generate; an admin can', async () => {
+    user.role = 'moderator';
+    const r = await request(app).post(`/api/admin/articles/${A}/approve`).set('Authorization', auth());
+    expect(r.body).toEqual({ id: A, status: 'approved' });
+    expect(reviewArticle).toHaveBeenCalledWith(user.id, A, 'approve');
+    expect(
+      (await request(app).post('/api/admin/pregenerate').set('Authorization', auth()).send({})).status,
+    ).toBe(403);
+    user.role = 'admin';
+    expect(
+      (
+        await request(app)
+          .post('/api/admin/pregenerate')
+          .set('Authorization', auth())
+          .send({ categoryKey: 'health' })
+      ).status,
+    ).toBe(200);
+    expect(pregenerate).toHaveBeenCalled();
+  });
+});

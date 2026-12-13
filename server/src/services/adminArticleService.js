@@ -1,0 +1,281 @@
+import { z } from 'zod';
+import { db } from '../db.js';
+import { getConfig } from '../config.js';
+import { logger } from '../logger.js';
+import { AppError, unwrap } from '../utils/errors.js';
+import { estimateCost } from './aiUsageService.js';
+import { logAudit } from './auditService.js';
+import { generateArticle, translateArticle } from './articleGeneratorService.js';
+import { getAgeGroups, getLanguages } from './lookupService.js';
+import { SENSITIVE_DISCIPLINES } from './schemas/article.js';
+
+const LIST_COLS =
+  'id, topic_key, feed_type, age_group_id, life_situation, country, language, lesson_index, title, summary, ' +
+  'discipline, theory_name, confidence, status, machine_translated, translated_from_id, created_at, reviewed_at';
+
+export const listQuery = z.object({
+  status: z.enum(['draft', 'approved', 'rejected', 'archived', 'reported']).default('draft'),
+  language: z.string().max(5).optional(),
+  discipline: z.string().max(40).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+});
+
+async function openReportCounts(ids) {
+  if (!ids.length) return new Map();
+  const rows = unwrap(
+    await db()
+      .from('reports')
+      .select('target_id')
+      .eq('target_type', 'article')
+      .in('status', ['open', 'reviewing'])
+      .in('target_id', ids),
+  );
+  const m = new Map();
+  for (const r of rows) m.set(r.target_id, (m.get(r.target_id) ?? 0) + 1);
+  return m;
+}
+
+export async function listArticles(params) {
+  const p = listQuery.parse(params);
+  const PAGE = 25;
+  let q = db().from('articles_library').select(LIST_COLS, { count: 'exact' }).is('deleted_at', null);
+  if (p.status === 'reported') {
+    const reported = unwrap(
+      await db()
+        .from('reports')
+        .select('target_id')
+        .eq('target_type', 'article')
+        .in('status', ['open', 'reviewing'])
+        .limit(1000),
+    );
+    const ids = [...new Set(reported.map((r) => r.target_id))];
+    if (!ids.length) return { articles: [], total: 0, page: p.page, pageSize: PAGE };
+    q = q.in('id', ids);
+  } else q = q.eq('status', p.status);
+  if (p.language) q = q.eq('language', p.language);
+  if (p.discipline) q = q.eq('discipline', p.discipline);
+  const { data, error, count } = await q
+    .order('created_at', { ascending: p.status === 'draft' })
+    .range((p.page - 1) * PAGE, p.page * PAGE - 1);
+  if (error) throw error;
+  const reports = await openReportCounts(data.map((a) => a.id));
+  const bands = await getAgeGroups();
+  return {
+    articles: data.map((a) => ({
+      ...a,
+      age_band: bands.find((b) => b.id === a.age_group_id)?.key ?? '?',
+      sensitive: SENSITIVE_DISCIPLINES.includes(a.discipline),
+      open_reports: reports.get(a.id) ?? 0,
+    })),
+    total: count ?? 0,
+    page: p.page,
+    pageSize: PAGE,
+  };
+}
+
+export async function getArticle(id) {
+  const a = unwrap(
+    await db().from('articles_library').select('*').eq('id', id).is('deleted_at', null).maybeSingle(),
+  );
+  if (!a) throw new AppError(404, 'NOT_FOUND', 'Article not found');
+  const reports = unwrap(
+    await db()
+      .from('reports')
+      .select('reason, details, status, created_at')
+      .eq('target_type', 'article')
+      .eq('target_id', id)
+      .order('created_at', { ascending: false })
+      .limit(50),
+  );
+  const { search_tsv: _omit, ...rest } = a;
+  return { ...rest, reports };
+}
+
+export const editSchema = z
+  .object({
+    title: z.string().trim().min(3).max(140),
+    summary: z.string().trim().min(10).max(400),
+    body_md: z.string().trim().min(50).max(6000),
+    theory_name: z.string().trim().min(3).max(160),
+    action_step: z.string().trim().max(300),
+  })
+  .partial()
+  .strict();
+
+export async function editArticle(actorId, id, input) {
+  const patch = editSchema.parse(input);
+  const a = unwrap(
+    await db()
+      .from('articles_library')
+      .update(patch)
+      .eq('id', id)
+      .is('deleted_at', null)
+      .select('id')
+      .maybeSingle(),
+  );
+  if (!a) throw new AppError(404, 'NOT_FOUND', 'Article not found');
+  await logAudit(actorId, 'article.edit', 'article', id, { fields: Object.keys(patch) });
+  return getArticle(id);
+}
+
+/** Approve or reject. Approving dismisses open reports; rejecting actions them. */
+export async function reviewArticle(actorId, id, decision) {
+  const status = decision === 'approve' ? 'approved' : 'rejected';
+  const a = unwrap(
+    await db()
+      .from('articles_library')
+      .update({ status, reviewed_by: actorId, reviewed_at: new Date().toISOString() })
+      .eq('id', id)
+      .is('deleted_at', null)
+      .select('id')
+      .maybeSingle(),
+  );
+  if (!a) throw new AppError(404, 'NOT_FOUND', 'Article not found');
+  unwrap(
+    await db()
+      .from('reports')
+      .update({
+        status: status === 'approved' ? 'dismissed' : 'actioned',
+        resolved_by: actorId,
+        resolved_at: new Date().toISOString(),
+      })
+      .eq('target_type', 'article')
+      .eq('target_id', id)
+      .in('status', ['open', 'reviewing']),
+  );
+  await logAudit(actorId, `article.${decision}`, 'article', id);
+  return { id, status };
+}
+
+/** Bulk approve drafts — refuses sensitive disciplines, which must be reviewed one by one. */
+export async function bulkApprove(actorId, ids) {
+  const rows = unwrap(await db().from('articles_library').select('id, discipline, status').in('id', ids));
+  const ok = rows
+    .filter((r) => r.status === 'draft' && !SENSITIVE_DISCIPLINES.includes(r.discipline))
+    .map((r) => r.id);
+  for (const id of ok) await reviewArticle(actorId, id, 'approve');
+  return { approved: ok.length, skipped: ids.length - ok.length };
+}
+
+// ---------------------------------------------------------------------------
+// Pre-generation (Section 8.6): lesson N for a category's topics × age bands in one language.
+// ---------------------------------------------------------------------------
+export const pregenSchema = z.object({
+  categoryKey: z.string().min(2).max(60),
+  ageGroupIds: z.array(z.string().uuid()).max(20).optional(),
+  language: z.string().min(2).max(5).default('en'),
+  lessonIndex: z.number().int().min(1).max(12).default(1),
+  max: z.number().int().min(1).max(30).default(10),
+  dryRun: z.boolean().default(true),
+});
+
+// Rough token sizes of one article generation, for the cost preview.
+const EST_IN = 700;
+const EST_OUT = 900;
+
+let pregenRunning = false;
+
+export async function pregenerate(actorId, input) {
+  const p = pregenSchema.parse(input);
+  const [cat, bands, languages] = await Promise.all([
+    db().from('life_categories').select('id, key').eq('key', p.categoryKey).maybeSingle().then(unwrap),
+    getAgeGroups(),
+    getLanguages(),
+  ]);
+  if (!cat) throw new AppError(404, 'NOT_FOUND', 'Category not found');
+  if (!languages.some((l) => l.code === p.language))
+    throw new AppError(400, 'BAD_LANGUAGE', 'Unknown language');
+  const targetBands = p.ageGroupIds?.length ? bands.filter((b) => p.ageGroupIds.includes(b.id)) : bands;
+
+  const topics = unwrap(
+    await db()
+      .from('category_topics')
+      .select('topic_key, sort_order, taxonomy_topics!inner(topic_key, active, country_sensitive, min_age)')
+      .eq('category_id', cat.id)
+      .order('sort_order'),
+  ).filter((t) => t.taxonomy_topics.active && !t.taxonomy_topics.country_sensitive);
+
+  // Existing rows (any status) at the GLOBAL/'any' keys, in the target language and in English (masters).
+  const existing = unwrap(
+    await db()
+      .from('articles_library')
+      .select('id, topic_key, age_group_id, language, status')
+      .in(
+        'topic_key',
+        topics.map((t) => t.topic_key),
+      )
+      .eq('country', 'GLOBAL')
+      .eq('life_situation', 'any')
+      .eq('lesson_index', p.lessonIndex)
+      .is('deleted_at', null),
+  );
+
+  const plan = [];
+  for (const b of targetBands) {
+    for (const t of topics) {
+      if (t.taxonomy_topics.min_age > b.min_age) continue;
+      const same = existing.filter((e) => e.topic_key === t.topic_key && e.age_group_id === b.id);
+      if (same.some((e) => e.language === p.language)) continue;
+      const master = same.find((e) => e.status === 'approved');
+      plan.push({ topicKey: t.topic_key, ageGroupId: b.id, band: b.key, translateFrom: master?.id ?? null });
+      if (plan.length >= p.max) break;
+    }
+    if (plan.length >= p.max) break;
+  }
+
+  const genCount = plan.filter((x) => !x.translateFrom).length;
+  const cfg = getConfig();
+  const genCost = (await estimateCost(cfg.GEMINI_MODEL_ARTICLE, EST_IN, EST_OUT)) ?? null;
+  const trCost = (await estimateCost(cfg.GEMINI_MODEL_CHAT, EST_OUT, EST_OUT)) ?? null;
+  const estimatedUsd =
+    genCost == null || trCost == null
+      ? null
+      : Number((genCount * genCost + (plan.length - genCount) * trCost).toFixed(4));
+
+  const summary = {
+    planned: plan.length,
+    generations: genCount,
+    translations: plan.length - genCount,
+    estimatedUsd,
+    items: plan.map(({ topicKey, band, translateFrom }) => ({
+      topicKey,
+      band,
+      translate: Boolean(translateFrom),
+    })),
+  };
+  if (p.dryRun || !plan.length) return { ...summary, started: false };
+  if (pregenRunning) throw new AppError(409, 'PREGEN_RUNNING', 'A pre-generation run is already in progress');
+
+  await logAudit(actorId, 'articles.pregenerate', 'category', p.categoryKey, {
+    language: p.language,
+    lessonIndex: p.lessonIndex,
+    planned: plan.length,
+  });
+  pregenRunning = true;
+  (async () => {
+    const results = {};
+    try {
+      for (const item of plan) {
+        const r = item.translateFrom
+          ? await translateArticle(item.translateFrom, p.language)
+          : await generateArticle({
+              topicKey: item.topicKey,
+              ageGroupId: item.ageGroupId,
+              lifeSituation: 'any',
+              country: 'GLOBAL',
+              language: p.language,
+              lessonIndex: p.lessonIndex,
+            });
+        results[r.status] = (results[r.status] ?? 0) + 1;
+      }
+    } catch (err) {
+      logger.error({ err }, 'pre-generation stopped');
+    } finally {
+      pregenRunning = false;
+      logger.info({ results }, 'pre-generation finished');
+    }
+  })();
+  return { ...summary, started: true };
+}
+
+export const isPregenRunning = () => pregenRunning;

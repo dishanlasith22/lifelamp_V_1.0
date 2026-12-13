@@ -4,7 +4,9 @@ import { z } from 'zod';
 const modelId = z
   .string()
   .trim()
-  .regex(/^$|^[a-z0-9][a-z0-9._/-]*$/, { error: 'must be a Gemini model id, e.g. gemini-3.5-flash-lite (see .env.example)' })
+  .regex(/^$|^[a-z0-9][a-z0-9._/-]*$/, {
+    error: 'must be a Gemini model id, e.g. gemini-3.5-flash-lite (see .env.example)',
+  })
   .optional()
   .default('');
 

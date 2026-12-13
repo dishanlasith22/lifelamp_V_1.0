@@ -7,12 +7,21 @@ import { Markdown } from '../lib/markdown.jsx';
 const DISCIPLINE_STYLE = 'bg-brand-50 text-brand-800 dark:bg-brand-800/30 dark:text-brand-100';
 
 /**
- * Read-only article card (landing page + home preview). The full FeedCard with quiz, progress
- * and feedback arrives in M3. `locked` shows only the summary with a sign-in gate.
+ * Article card (landing page, starter lessons, and the base of FeedCard). `locked` shows only the
+ * summary with a sign-in gate. FeedCard passes `chips` (extra header chips), `actionSlot` (replaces
+ * the plain action block) and `children` (quiz etc., shown when expanded).
  */
-export function ArticleCard({ article, locked = false, footer = null }) {
+export function ArticleCard({
+  article,
+  locked = false,
+  footer = null,
+  chips = null,
+  actionSlot = null,
+  children = null,
+  defaultExpanded = false,
+}) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [showSources, setShowSources] = useState(false);
   const refs = Array.isArray(article.source_refs) ? article.source_refs : [];
 
@@ -26,6 +35,7 @@ export function ArticleCard({ article, locked = false, footer = null }) {
             <BookOpen className="size-3.5" aria-hidden />
             {String(article.discipline ?? '').replace(/_/g, ' ')}
           </span>
+          {chips}
         </div>
         <h3 className="text-lg font-bold leading-snug">{article.title}</h3>
         <p className="mt-2 text-muted">{article.summary}</p>
@@ -49,7 +59,10 @@ export function ArticleCard({ article, locked = false, footer = null }) {
               {expanded ? t('common.showLess') : t('common.readMore')}
             </button>
 
-            {expanded && article.action_step && (
+            {expanded && children}
+
+            {expanded && actionSlot}
+            {expanded && !actionSlot && article.action_step && (
               <div className="mt-4 flex gap-3 rounded-xl bg-amber-50 p-3 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
                 <Footprints className="mt-0.5 size-5 shrink-0" aria-hidden />
                 <div>

@@ -54,3 +54,17 @@ export function nowLocalString(timeZone, now = new Date()) {
   const p = Object.fromEntries(f.map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} (${p.weekday})`;
 }
+
+/** Local calendar date "YYYY-MM-DD" in an IANA timezone (falls back to UTC for unknown zones). */
+export function localDateString(timeZone, at = new Date()) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(at);
+  } catch {
+    return at.toISOString().slice(0, 10);
+  }
+}

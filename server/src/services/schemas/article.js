@@ -1,0 +1,107 @@
+import { z } from 'zod';
+
+export const DIMENSIONS = ['language', 'thinking', 'attitude', 'knowledge', 'skills', 'values'];
+
+/** Disciplines whose articles always need admin approval (Section 2, Objective 1). */
+export const SENSITIVE_DISCIPLINES = ['health', 'mental_health', 'law', 'safety', 'finance'];
+
+const quizItemJson = {
+  type: 'object',
+  properties: {
+    q: { type: 'string' },
+    options: { type: 'array', items: { type: 'string' }, minItems: 2, maxItems: 4 },
+    answer_index: { type: 'integer' },
+    explain: { type: 'string' },
+  },
+  required: ['q', 'options', 'answer_index', 'explain'],
+};
+
+/** Gemini responseJsonSchema for article generation (Section 8.3). */
+export const articleResponseSchema = {
+  type: 'object',
+  properties: {
+    insufficient_theory: { type: 'boolean' },
+    title: { type: 'string' },
+    summary: { type: 'string' },
+    body_md: { type: 'string' },
+    theory_name: { type: 'string' },
+    discipline: { type: 'string' },
+    source_refs: {
+      type: 'array',
+      maxItems: 4,
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          author_or_org: { type: 'string' },
+          year: { type: 'integer' },
+          type: { type: 'string', enum: ['book', 'paper', 'guideline', 'law', 'textbook', 'other'] },
+        },
+        required: ['title', 'author_or_org', 'type'],
+      },
+    },
+    confidence: { type: 'string', enum: ['high', 'medium'] },
+    quiz: { type: 'array', maxItems: 3, items: quizItemJson },
+    action_step: { type: 'string' },
+    dimension_tags: { type: 'array', maxItems: 3, items: { type: 'string', enum: DIMENSIONS } },
+  },
+  required: ['insufficient_theory'],
+};
+
+const quizItem = z
+  .object({
+    q: z.string().trim().min(3).max(300),
+    options: z.array(z.string().trim().min(1).max(200)).min(2).max(4),
+    answer_index: z.number().int().min(0),
+    explain: z.string().trim().max(400).catch(''),
+  })
+  .refine((x) => x.answer_index < x.options.length, 'answer_index out of range');
+
+/** Strict validation: anything missing → the output is discarded, never saved half-valid. */
+export const articleZod = z.union([
+  z.object({ insufficient_theory: z.literal(true) }).passthrough(),
+  z.object({
+    insufficient_theory: z.literal(false).catch(false),
+    title: z.string().trim().min(3).max(140),
+    summary: z.string().trim().min(10).max(400),
+    body_md: z.string().trim().min(200).max(4000),
+    theory_name: z.string().trim().min(3).max(160),
+    discipline: z.string().trim().min(2).max(40),
+    source_refs: z
+      .array(
+        z.object({
+          title: z.string().trim().min(2).max(200),
+          author_or_org: z.string().trim().min(2).max(160),
+          year: z.number().int().min(1500).max(2100).optional().catch(undefined),
+          type: z.string().max(20).catch('other'),
+        }),
+      )
+      .min(1)
+      .max(4),
+    confidence: z.enum(['high', 'medium']),
+    quiz: z.array(quizItem).min(1).max(3),
+    action_step: z.string().trim().min(5).max(300),
+    dimension_tags: z.array(z.enum(DIMENSIONS)).min(1).max(3),
+  }),
+]);
+
+/** Translation output: only the text fields; theory name, sources, tags are copied from the master. */
+export const translationResponseSchema = {
+  type: 'object',
+  properties: {
+    title: { type: 'string' },
+    summary: { type: 'string' },
+    body_md: { type: 'string' },
+    quiz: { type: 'array', maxItems: 3, items: quizItemJson },
+    action_step: { type: 'string' },
+  },
+  required: ['title', 'summary', 'body_md', 'quiz', 'action_step'],
+};
+
+export const translationZod = z.object({
+  title: z.string().trim().min(2).max(200),
+  summary: z.string().trim().min(5).max(600),
+  body_md: z.string().trim().min(100).max(6000),
+  quiz: z.array(quizItem).max(3),
+  action_step: z.string().trim().max(400),
+});
