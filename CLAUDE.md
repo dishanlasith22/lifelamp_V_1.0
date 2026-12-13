@@ -1556,7 +1556,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - Category catalog + "Choose your life categories" screen with free limit (paid slots wired in M4).
 - **Dev mode login**: when `NODE_ENV=development` and `PI_SANDBOX=true`, allow a mock Pi user (`/auth/dev`) so the app can be built and tested outside the Pi Browser. This route must not exist in production builds.
 
-**Status:** M0 ✅, M1 ✅, M2 ✅ and M3 ✅ (see "Implementation decisions" below). Next: M4.
+**Status:** M0 ✅, M1 ✅, M2 ✅, M3 ✅ and M4 ✅ (see "Implementation decisions" below). Next: M5.
 
 **Implementation decisions (M0–M1)** — keep this list current:
 - **Migrations**: `0005_service_role_grants.sql` grants the service role explicit table/sequence/function access (newer Supabase projects don't auto-grant; anon/authenticated get no table grants). `0001_init.sql` (all Section 6 tables, RLS on every table), `0002_category_functions.sql` (`add_user_category`, `remove_user_category`, `user_category_modes`, `user_category_usage`, `user_category_changes_30d`, `setting_int`, age-band range guard trigger), `0003_rls_policies.sql` (policies, skipped when the `auth` schema is absent). Seeds live in `supabase/seed/` in the order of `supabase/seed_order.txt`; `npm run db:bundle` builds `supabase/dist/setup.sql`.
@@ -1606,6 +1606,18 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - **Per-user generation budget counts only successful calls**, so model outages don't use up a user's lessons.
 - **Model choice (tested Dec 2026 on a free key)**: the `flash` models were overloaded or slow (≈50–60 s, frequent 503/429); `gemini-3.5-flash-lite` produced valid, theory-backed articles with real sources in ≈3 s, so it is the default for chat, articles and moderation.
 - Not built: "Save" on cards (no table in the spec).
+
+**Implementation decisions (M4)** — keep this list current:
+- **Migration `0007_wallet_payments.sql`**: `charge_points` (atomic, never negative, idempotent by ledger key), `add_user_category(user, category, allow_paid)` (replaces the 2-arg version), `remove_user_category` (freeing a free slot promotes the oldest paid category into it, so the user stops paying for it), `bill_week` / `bill_due_weeks`, `resume_paused_categories`, `complete_pi_payment`, `wallet_overview`, `notify_wallet_reminders`.
+- **Paid extra categories**: adding beyond the free limit needs an explicit `paid: true` (the UI shows the weekly cost first); the current week is charged immediately. The ledger key `week:<week_start>:user:<id>:cat:<id>` is shared by the add-time charge and weekly billing, so a category is never charged twice in one week (also after remove + re-add).
+- **Weekly billing** charges paid categories oldest first; when points run out, that category and all newer paid ones are paused (bell notification `category_paused`). A completed top-up resumes paused categories oldest first, charging the current week.
+- **Payments**: approve checks Pi's `user_uid` = JWT user's `pi_uid`, `metadata.appUserId` = JWT user id, `direction = user_to_app`, package id + amount against the server price list (and rejects Testnet payments when `PI_SANDBOX=false`); `points_to_credit` is frozen at approve time. Complete re-fetches the payment from Pi, requires the txid to match and the blockchain tx to be verified, calls Pi `/complete` (no credit if that fails), then `complete_pi_payment` credits exactly once (`credited` false → true in the same transaction).
+- **Incomplete payments**: always re-fetched from Pi (the client copy is only used for its id). Signed + verified → complete and credit; never approved by us → cancelled at Pi (`POST /v2/payments/{id}/cancel`) so the user is unblocked; approved but unsigned → left pending.
+- **Reconciliation** (every 10 min, only when `PI_API_KEY` is set): rows in created/approved not updated for 10 min are settled the same way; approved-but-unsigned rows older than 24 h are marked cancelled on our side.
+- **Jobs** (in-process, `jobs/paymentsJobs.js`): weekly billing hourly, reconciliation every 10 min, wallet reminders hourly (low balance at most once a week and only for users who spent points in the last 14 days; monthly top-up reminder 30 days after the last top-up).
+- **Weeks left** = balance ÷ max(average weekly spend over the last 4 weeks, known weekly category charge); null when the user spends nothing.
+- **Dev top-up**: `POST /api/dev/topup` (same switch as the dev login: development + sandbox only, module not loaded otherwise) credits a package through `complete_pi_payment` with a `dev-` payment id, so the wallet can be tested outside the Pi Browser.
+- **Client**: `TopUpProvider` lets any screen open `PiTopUpModal` (402 `INSUFFICIENT_POINTS` from chat or categories). The Wallet, Chat, Reminders and Privacy pages are lazy-loaded to keep the main bundle under 500 KB. Block-explorer link base is `VITE_PI_EXPLORER_TX_URL` (optional).
 
 **M2 — Companion Chat (Objective 2) ★ core loop**
 - Gemini wrapper with `ai_call_log` token/cost logging, chat prompt v1 with the six role modules + role chips, safety pre-filter + CrisisSupportCard, growth key saving, weekly free allowance counting, reminder suggestions + Reminders page + notification bell, voice input (Web Speech API), "What LifeLamp knows about me" screen.

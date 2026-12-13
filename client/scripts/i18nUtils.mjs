@@ -23,11 +23,18 @@ export function unflatten(flat) {
   return out;
 }
 
-export const placeholders = (s) => [...String(s).matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort().join(',');
+export const placeholders = (s) =>
+  [...String(s).matchAll(/\{\{\s*(\w+)\s*\}\}/g)]
+    .map((m) => m[1])
+    .sort()
+    .join(',');
 
 export function loadAll() {
   const files = readdirSync(I18N_DIR).filter((f) => f.endsWith('.json'));
   return Object.fromEntries(
-    files.map((f) => [f.replace('.json', ''), flatten(JSON.parse(readFileSync(new URL(f, I18N_DIR), 'utf8')))]),
+    files.map((f) => [
+      f.replace('.json', ''),
+      flatten(JSON.parse(readFileSync(new URL(f, I18N_DIR), 'utf8'))),
+    ]),
   );
 }

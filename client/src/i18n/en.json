@@ -192,10 +192,12 @@
     "lessons": "{{count}} lessons",
     "noResults": "No categories match your search.",
     "limitTitle": "All free slots used",
-    "limitBody": "Extra categories will cost {{cost}} points per week. Paid slots are coming soon; for now, remove one to add another.",
+    "limitBody": "All free slots are used. Extra categories cost {{cost}} points per week: charged now for this week, then every Monday.",
     "changeLimit": "You've reached this month's change limit. You can change categories again later.",
     "continueToFeed": "Continue to my feed",
-    "pickAtLeastOne": "Pick at least one category to get started."
+    "pickAtLeastOne": "Pick at least one category to get started.",
+    "addPaid": "Add for {{cost}} points/week",
+    "paidSlot": "Paid slot"
   },
   "home": {
     "welcome": "Welcome, {{name}}",
@@ -303,7 +305,12 @@
     "title": "Notifications",
     "empty": "No notifications yet.",
     "reminderDue": "Reminder: {{text}}",
-    "markAllRead": "Mark all as read"
+    "markAllRead": "Mark all as read",
+    "types": {
+      "low_balance": "Your points are running low ({{balance}} left). Top up with Pi to keep going.",
+      "monthly_topup": "It's been a month since your last top-up. Balance: {{balance}} points.",
+      "category_paused": "{{count}} extra categories were paused: not enough points for this week."
+    }
   },
   "privacy": {
     "title": "What LifeLamp knows about me",
@@ -405,6 +412,71 @@
       "started": "Started. Drafts will appear in the review queue.",
       "running": "A run is in progress…",
       "nothing": "Everything for this choice already exists."
+    }
+  },
+  "wallet": {
+    "topUpTitle": "Top up with Pi",
+    "choosePackage": "Choose a package",
+    "piAmount": "{{amount}} π",
+    "pointsValue": "{{count}} points",
+    "bonus": "+{{count}} bonus points",
+    "payWithPi": "Pay {{amount}} π",
+    "devTopUp": "Simulate top-up (dev only)",
+    "paying": "Waiting for Pi…",
+    "memo": "LifeLamp wallet top-up: {{points}} points",
+    "policy": "Points are LifeLamp app credits. They can only be used inside LifeLamp, cannot be transferred to other users, cannot be withdrawn or converted back to Pi, and are non-refundable.",
+    "openInPi": "Open LifeLamp in the Pi Browser to top up.",
+    "neededNote": "You need {{count}} more points for this.",
+    "successTitle": "{{points}} points added!",
+    "newBalance": "New balance: {{balance}} points",
+    "error": {
+      "cancelled": "Payment cancelled. Nothing was charged.",
+      "failed": "The payment didn't go through. If Pi was taken, your points will be added automatically within a few minutes.",
+      "blocked": "Top-ups are not available for this account right now."
+    },
+    "balance": "Points balance",
+    "weeksLeft": "Lasts about {{count}} weeks at your current usage",
+    "weeksLeftUnknown": "You haven't spent points yet",
+    "lowBalance": "Your balance is low. Top up to keep chatting after your free messages.",
+    "monthlyHint": "Tip: one top-up a month is usually enough.",
+    "thisWeek": "This week's free allowance",
+    "meters": {
+      "chat": "Chat messages",
+      "voice": "Voice transcriptions",
+      "goods": "Goods searches",
+      "match": "Match chats"
+    },
+    "afterFree": "After the free allowance, each chat message costs {{chat}} point. Feed lessons are always free.",
+    "categoriesTitle": "Extra categories",
+    "paidCategories": "{{active}} active, {{paused}} paused",
+    "upcomingCharge": "Next charge: {{points}} points on {{date}}",
+    "noUpcomingCharge": "No weekly charges. Your categories are all free.",
+    "tabs": {
+      "points": "Points history",
+      "payments": "Pi payments"
+    },
+    "noHistory": "No points activity yet.",
+    "noPayments": "No Pi payments yet.",
+    "loadMore": "Load more",
+    "balanceAfter": "Balance {{count}}",
+    "viewTx": "View transaction",
+    "reasons": {
+      "topup": "Top-up with Pi",
+      "chat_message": "Chat message",
+      "voice_transcription": "Voice transcription",
+      "extra_category_week": "Extra category (week)",
+      "match_chat_open": "Match chat opened",
+      "goods_search": "Goods search",
+      "where_to_find": "\"Where to find\" guidance",
+      "admin_adjust": "Adjustment by LifeLamp",
+      "reversal": "Refund"
+    },
+    "status": {
+      "created": "Started",
+      "approved": "Waiting",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "failed": "Failed"
     }
   }
 }

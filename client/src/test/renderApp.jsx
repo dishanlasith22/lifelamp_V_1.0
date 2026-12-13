@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '../lib/i18n.js';
 import { ThemeProvider } from '../lib/theme.jsx';
 import { AuthProvider } from '../lib/auth.jsx';
+import { TopUpProvider } from '../lib/topup.jsx';
 
 /** Render a page with all providers. `routes` lets tests assert on navigation targets. */
 export function renderWithProviders(ui, { path = '/', routes = {} } = {}) {
@@ -13,12 +14,14 @@ export function renderWithProviders(ui, { path = '/', routes = {} } = {}) {
       <MemoryRouter initialEntries={[path]}>
         <ThemeProvider>
           <AuthProvider>
-            <Routes>
-              <Route path={path.split('?')[0]} element={ui} />
-              {Object.entries(routes).map(([p, el]) => (
-                <Route key={p} path={p} element={el} />
-              ))}
-            </Routes>
+            <TopUpProvider>
+              <Routes>
+                <Route path={path.split('?')[0]} element={ui} />
+                {Object.entries(routes).map(([p, el]) => (
+                  <Route key={p} path={p} element={el} />
+                ))}
+              </Routes>
+            </TopUpProvider>
           </AuthProvider>
         </ThemeProvider>
       </MemoryRouter>

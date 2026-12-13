@@ -6,6 +6,7 @@ import { BellPlus, Check, Coins, MapPin, Plus, Send, Sparkles, Tag, Trash2, X } 
 import { endpoints } from '../api/endpoints.js';
 import { pickLabel } from '../lib/languages.js';
 import { formatDateTime } from '../lib/dates.js';
+import { useTopUp } from '../lib/topup.jsx';
 import { Button } from './ui/Button.jsx';
 import { ErrorState } from './ui/States.jsx';
 import { Skeleton } from './ui/Skeleton.jsx';
@@ -41,6 +42,7 @@ function ReplyExtras({ extras, onDismiss }) {
   const qc = useQueryClient();
   const [reminderSaved, setReminderSaved] = useState(false);
   const [categoryAdded, setCategoryAdded] = useState(false);
+  const { openTopUp } = useTopUp();
   const saveReminder = useMutation({
     mutationFn: () => endpoints.createReminder({ ...extras.reminderSuggestion, source: 'chat' }),
     onSuccess: () => {
@@ -49,11 +51,18 @@ function ReplyExtras({ extras, onDismiss }) {
     },
   });
   const addCategory = useMutation({
-    mutationFn: () => endpoints.addCategory(extras.categorySuggestion.categoryId),
+    mutationFn: () =>
+      endpoints.addCategory(extras.categorySuggestion.categoryId, {
+        paid: !(extras.categorySuggestion.freeSlotsLeft > 0),
+      }),
     onSuccess: () => {
       setCategoryAdded(true);
       qc.invalidateQueries({ queryKey: ['catalog'] });
       qc.invalidateQueries({ queryKey: ['myCategories'] });
+      qc.invalidateQueries({ queryKey: ['me'] });
+    },
+    onError: (err) => {
+      if (err.code === 'INSUFFICIENT_POINTS') openTopUp({ needed: err.details?.needed });
     },
   });
   const r = extras.reminderSuggestion;
@@ -141,6 +150,7 @@ function ReplyExtras({ extras, onDismiss }) {
 
 export function ChatPanel() {
   const { t } = useTranslation();
+  const { openTopUp } = useTopUp();
   const qc = useQueryClient();
   const history = useQuery({ queryKey: ['chatMessages'], queryFn: endpoints.chatMessages });
   const [roleMode, setRoleMode] = useState(null);
@@ -262,9 +272,13 @@ export function ChatPanel() {
           className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100"
         >
           <span>{t('chat.outOfFree')}</span>
-          <Link to="/wallet" className="inline-flex items-center gap-1 font-semibold underline">
+          <button
+            type="button"
+            onClick={() => openTopUp()}
+            className="inline-flex items-center gap-1 font-semibold underline"
+          >
             <Coins className="size-4" aria-hidden /> {t('chat.topUp')}
-          </Link>
+          </button>
         </div>
       )}
       {(notice === 'error' || notice === 'voice') && (

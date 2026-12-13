@@ -71,7 +71,7 @@ export function ReminderBell() {
                     <span>
                       {n.type === 'reminder_due'
                         ? t('bell.reminderDue', { text: n.payload?.text ?? '' })
-                        : n.type}
+                        : t(`bell.types.${n.type}`, { ...n.payload, defaultValue: n.type })}
                       <span className="block text-xs text-muted">
                         {formatDateTime(n.createdAt, i18n.language)}
                       </span>

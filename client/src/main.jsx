@@ -6,6 +6,7 @@ import './index.css';
 import './lib/i18n.js';
 import { ThemeProvider } from './lib/theme.jsx';
 import { AuthProvider } from './lib/auth.jsx';
+import { TopUpProvider } from './lib/topup.jsx';
 import { initPi } from './pi/piSdk.js';
 import App from './App.jsx';
 
@@ -26,7 +27,9 @@ createRoot(document.getElementById('root')).render(
       <BrowserRouter>
         <ThemeProvider>
           <AuthProvider>
-            <App />
+            <TopUpProvider>
+              <App />
+            </TopUpProvider>
           </AuthProvider>
         </ThemeProvider>
       </BrowserRouter>

@@ -10,12 +10,13 @@ import Home from './pages/Home.jsx';
 import InfoPage from './pages/InfoPage.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import NotFound from './pages/NotFound.jsx';
-import Chat from './pages/Chat.jsx';
-import Reminders from './pages/Reminders.jsx';
-import Privacy from './pages/Privacy.jsx';
 
 // Admin is rarely used: load it on demand to keep the main bundle small for the Pi Browser.
 const Admin = lazy(() => import('./pages/Admin.jsx'));
+const Chat = lazy(() => import('./pages/Chat.jsx'));
+const Wallet = lazy(() => import('./pages/Wallet.jsx'));
+const Reminders = lazy(() => import('./pages/Reminders.jsx'));
+const Privacy = lazy(() => import('./pages/Privacy.jsx'));
 
 /** Signed in + session loaded. `onboarded` additionally requires a complete profile. */
 function Guard({ children, onboarded = true }) {
@@ -81,12 +82,40 @@ export default function App() {
         >
           <Route path="/home" element={<Home />} />
           <Route path="/categories" element={<Categories />} />
-          <Route path="/chat" element={<Chat />} />
+          <Route
+            path="/chat"
+            element={
+              <Suspense fallback={<FullPageSpinner />}>
+                <Chat />
+              </Suspense>
+            }
+          />
           <Route path="/plan" element={<ComingSoon titleKey="nav.plan" />} />
           <Route path="/find" element={<ComingSoon titleKey="nav.find" />} />
-          <Route path="/reminders" element={<Reminders />} />
-          <Route path="/wallet" element={<ComingSoon titleKey="nav.wallet" />} />
-          <Route path="/privacy" element={<Privacy />} />
+          <Route
+            path="/reminders"
+            element={
+              <Suspense fallback={<FullPageSpinner />}>
+                <Reminders />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/wallet"
+            element={
+              <Suspense fallback={<FullPageSpinner />}>
+                <Wallet />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/privacy"
+            element={
+              <Suspense fallback={<FullPageSpinner />}>
+                <Privacy />
+              </Suspense>
+            }
+          />
           <Route
             path="/admin"
             element={

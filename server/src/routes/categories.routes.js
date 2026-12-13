@@ -18,8 +18,10 @@ router.get(
 router.post(
   '/me/categories',
   ah(async (req, res) => {
-    const { categoryId } = z.object({ categoryId: uuid }).parse(req.body);
-    res.status(201).json(await addCategory(req.auth.userId, categoryId));
+    const { categoryId, paid } = z
+      .object({ categoryId: uuid, paid: z.boolean().default(false) })
+      .parse(req.body);
+    res.status(201).json(await addCategory(req.auth.userId, categoryId, { paid }));
   }),
 );
 

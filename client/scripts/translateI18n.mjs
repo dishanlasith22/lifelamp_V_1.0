@@ -20,9 +20,27 @@ if (!KEY || !MODEL) {
   process.exit(1);
 }
 
-const NAMES = { si: 'Sinhala', ta: 'Tamil', hi: 'Hindi', bn: 'Bengali', ur: 'Urdu', ar: 'Arabic', es: 'Spanish',
-  pt: 'Portuguese', fr: 'French', zh: 'Simplified Chinese', ja: 'Japanese', ko: 'Korean', vi: 'Vietnamese',
-  th: 'Thai', id: 'Indonesian', ms: 'Malay', fil: 'Filipino', ru: 'Russian', de: 'German' };
+const NAMES = {
+  si: 'Sinhala',
+  ta: 'Tamil',
+  hi: 'Hindi',
+  bn: 'Bengali',
+  ur: 'Urdu',
+  ar: 'Arabic',
+  es: 'Spanish',
+  pt: 'Portuguese',
+  fr: 'French',
+  zh: 'Simplified Chinese',
+  ja: 'Japanese',
+  ko: 'Korean',
+  vi: 'Vietnamese',
+  th: 'Thai',
+  id: 'Indonesian',
+  ms: 'Malay',
+  fil: 'Filipino',
+  ru: 'Russian',
+  de: 'German',
+};
 
 const only = process.argv.find((a) => a.startsWith('--lang='))?.split('=')[1];
 const all = loadAll();

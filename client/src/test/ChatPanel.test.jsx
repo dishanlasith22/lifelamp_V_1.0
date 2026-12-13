@@ -69,7 +69,7 @@ describe('ChatPanel', () => {
     expect(JSON.parse(call[1].body)).toMatchObject({ text: 'Pay the bill', source: 'chat' });
   });
 
-  it('links to the wallet when free messages and points are used up', async () => {
+  it('offers a Pi top-up when free messages and points are used up', async () => {
     mockFetch({
       ...base,
       '/chat/message': {
@@ -80,7 +80,8 @@ describe('ChatPanel', () => {
     renderWithProviders(<ChatPanel />, { path: '/chat' });
     await userEvent.type(await screen.findByRole('textbox'), 'hello');
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
-    expect(await screen.findByRole('link', { name: /Top up with Pi/ })).toHaveAttribute('href', '/wallet');
+    await userEvent.click(await screen.findByRole('button', { name: /Top up with Pi/ }));
+    expect(await screen.findByRole('dialog', { name: 'Top up with Pi' })).toBeInTheDocument();
     expect(screen.getByRole('textbox')).toHaveValue('hello');
   });
 });

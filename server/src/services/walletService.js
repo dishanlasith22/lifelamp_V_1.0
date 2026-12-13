@@ -1,6 +1,5 @@
 import { db } from '../db.js';
 import { AppError, unwrap } from '../utils/errors.js';
-import { getSetting } from './settingsService.js';
 
 /** Minimal wallet summary for /me. The full wallet dashboard arrives in M4. */
 export async function getWalletSummary(userId) {
@@ -28,10 +27,9 @@ export async function spend(userId, action, refId, idempotencyKey) {
       } catch {
         /* keep default */
       }
-      const [wallet, packages] = await Promise.all([
-        getWalletSummary(userId),
-        getSetting('topup_packages', []),
-      ]);
+      // Server-computed packages (points included), same as GET /payments/packages.
+      const { getPackages } = await import('./paymentService.js');
+      const [wallet, { packages }] = await Promise.all([getWalletSummary(userId), getPackages()]);
       throw new AppError(402, 'INSUFFICIENT_POINTS', 'Not enough points', {
         needed,
         balance: wallet.balance,
@@ -48,4 +46,47 @@ export async function spend(userId, action, refId, idempotencyKey) {
 export async function refund(idempotencyKey) {
   const { error } = await db().rpc('refund_spend', { p_idempotency_key: idempotencyKey });
   if (error) throw error;
+}
+
+/** Wallet dashboard (Section 10.3): balance, weeks left, this week's usage vs free limits, upcoming charge. */
+export async function getWalletOverview(userId) {
+  const o = unwrap(await db().rpc('wallet_overview', { p_user_id: userId }));
+  return {
+    balance: Number(o.balance),
+    lifetimeToppedUp: Number(o.lifetime_topped_up),
+    lifetimeSpent: Number(o.lifetime_spent),
+    lastTopupAt: o.last_topup_at,
+    weekStart: o.week_start,
+    nextWeekStart: o.next_week_start,
+    usage: o.usage,
+    free: o.free,
+    costs: o.costs,
+    paidCategories: o.paid_categories,
+    nextWeeklyCharge: o.next_weekly_charge,
+    avgWeeklySpend: Number(o.avg_weekly_spend),
+    weeksLeft: o.weeks_left,
+    lowBalance: Boolean(o.low_balance),
+  };
+}
+
+/** Points history, newest first (cursor = last id seen). */
+export async function getLedger(userId, { before = null, limit = 30 } = {}) {
+  let q = db()
+    .from('points_ledger')
+    .select('id, delta, reason, ref_type, balance_after, created_at')
+    .eq('user_id', userId)
+    .order('id', { ascending: false })
+    .limit(Math.min(100, limit));
+  if (before) q = q.lt('id', before);
+  const rows = unwrap(await q);
+  return {
+    entries: rows.map((r) => ({
+      id: r.id,
+      delta: r.delta,
+      reason: r.reason,
+      balanceAfter: Number(r.balance_after),
+      createdAt: r.created_at,
+    })),
+    nextCursor: rows.length === Math.min(100, limit) ? rows[rows.length - 1].id : null,
+  };
 }

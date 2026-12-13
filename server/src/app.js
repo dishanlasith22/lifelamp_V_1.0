@@ -17,6 +17,7 @@ import growthKeysRoutes from './routes/growthKeys.routes.js';
 import remindersRoutes from './routes/reminders.routes.js';
 import feedRoutes from './routes/feed.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import paymentsRoutes from './routes/payments.routes.js';
 
 export async function createApp() {
   const config = getConfig();
@@ -61,7 +62,13 @@ export async function createApp() {
   api.use(growthKeysRoutes);
   api.use(remindersRoutes);
   api.use(feedRoutes);
+  api.use(paymentsRoutes);
   api.use(adminRoutes);
+  if (config.devLoginEnabled) {
+    const { default: devWalletRoutes } = await import('./routes/devWallet.routes.js');
+    api.use(devWalletRoutes);
+    logger.warn('DEV TOP-UP ENABLED (/api/dev/topup) — simulated points, never in production');
+  }
 
   app.use('/api', api);
   app.use(notFound);

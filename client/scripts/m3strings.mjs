@@ -9,7 +9,8 @@ const S = {
       preparingBody: 'LifeLamp is writing this one now. It will appear here in a moment.',
       limitReached: "That's all for today. New lessons tomorrow!",
       emptyTitle: 'No lessons yet',
-      emptyBody: 'Add life categories or chat with LifeLamp, and lessons made for you will start appearing here.',
+      emptyBody:
+        'Add life categories or chat with LifeLamp, and lessons made for you will start appearing here.',
       addCategories: 'Choose categories',
       starterTitle: 'While you wait, start with these',
       lesson: 'Lesson {{n}}',
@@ -31,12 +32,18 @@ const S = {
       reportDetails: 'Details (optional)',
       reportSend: 'Send report',
       reportThanks: 'Thank you. Our team will check this lesson.',
-      feedbackThanks: 'Thanks for your feedback'
+      feedbackThanks: 'Thanks for your feedback',
     },
     admin: {
       title: 'Admin',
       noAccess: 'You do not have access to this page.',
-      tabs: { draft: 'Review queue', reported: 'Reported', approved: 'Approved', rejected: 'Rejected', pregen: 'Pre-generate' },
+      tabs: {
+        draft: 'Review queue',
+        reported: 'Reported',
+        approved: 'Approved',
+        rejected: 'Rejected',
+        pregen: 'Pre-generate',
+      },
       filterLanguage: 'Language',
       all: 'All',
       empty: 'Nothing here.',
@@ -47,8 +54,15 @@ const S = {
       edit: 'Edit',
       save: 'Save changes',
       approveSelected: 'Approve selected ({{count}})',
-      bulkNote: 'Sensitive disciplines (health, mental health, law, safety, finance) must be reviewed one by one.',
-      fields: { title: 'Title', summary: 'Summary', body_md: 'Body', theory_name: 'Theory', action_step: 'Action step' },
+      bulkNote:
+        'Sensitive disciplines (health, mental health, law, safety, finance) must be reviewed one by one.',
+      fields: {
+        title: 'Title',
+        summary: 'Summary',
+        body_md: 'Body',
+        theory_name: 'Theory',
+        action_step: 'Action step',
+      },
       sources: 'Sources',
       quiz: 'Quiz',
       meta: 'Topic {{topic}} · band {{band}} · {{country}} · {{language}} · lesson {{lesson}}',
@@ -56,7 +70,8 @@ const S = {
       prev: 'Previous',
       next: 'Next',
       pregen: {
-        intro: 'Generate lesson drafts ahead of time so users get cards with no waiting and no AI cost. Country-specific topics are skipped.',
+        intro:
+          'Generate lesson drafts ahead of time so users get cards with no waiting and no AI cost. Country-specific topics are skipped.',
         category: 'Category',
         bands: 'Age bands',
         allBands: 'All bands',
@@ -70,9 +85,9 @@ const S = {
         noPricing: 'Estimated cost: unknown (add model prices in ai_model_pricing)',
         started: 'Started. Drafts will appear in the review queue.',
         running: 'A run is in progress…',
-        nothing: 'Everything for this choice already exists.'
-      }
-    }
+        nothing: 'Everything for this choice already exists.',
+      },
+    },
   },
   si: {
     home: { todayLessons: 'අද පාඩම්', lessonCount: 'අද {{limit}}න් {{count}}යි' },
@@ -103,12 +118,18 @@ const S = {
       reportDetails: 'විස්තර (අත්‍යවශ්‍ය නැත)',
       reportSend: 'වාර්තාව යවන්න',
       reportThanks: 'ස්තූතියි. අපේ කණ්ඩායම මෙම පාඩම පරීක්ෂා කරනු ඇත.',
-      feedbackThanks: 'ඔබේ ප්‍රතිචාරයට ස්තූතියි'
+      feedbackThanks: 'ඔබේ ප්‍රතිචාරයට ස්තූතියි',
     },
     admin: {
       title: 'පරිපාලක',
       noAccess: 'ඔබට මෙම පිටුවට ප්‍රවේශය නැත.',
-      tabs: { draft: 'සමාලෝචන පෝලිම', reported: 'වාර්තා කළ', approved: 'අනුමත', rejected: 'ප්‍රතික්ෂේප කළ', pregen: 'කලින් සකසන්න' },
+      tabs: {
+        draft: 'සමාලෝචන පෝලිම',
+        reported: 'වාර්තා කළ',
+        approved: 'අනුමත',
+        rejected: 'ප්‍රතික්ෂේප කළ',
+        pregen: 'කලින් සකසන්න',
+      },
       filterLanguage: 'භාෂාව',
       all: 'සියල්ල',
       empty: 'මෙහි කිසිවක් නැත.',
@@ -120,7 +141,13 @@ const S = {
       save: 'වෙනස්කම් සුරකින්න',
       approveSelected: 'තෝරාගත් ඒවා අනුමත කරන්න ({{count}})',
       bulkNote: 'සංවේදී විෂයයන් (සෞඛ්‍යය, මානසික සෞඛ්‍යය, නීතිය, ආරක්ෂාව, මූල්‍ය) එකින් එක සමාලෝචනය කළ යුතුය.',
-      fields: { title: 'මාතෘකාව', summary: 'සාරාංශය', body_md: 'අන්තර්ගතය', theory_name: 'න්‍යාය', action_step: 'ක්‍රියා පියවර' },
+      fields: {
+        title: 'මාතෘකාව',
+        summary: 'සාරාංශය',
+        body_md: 'අන්තර්ගතය',
+        theory_name: 'න්‍යාය',
+        action_step: 'ක්‍රියා පියවර',
+      },
       sources: 'මූලාශ්‍ර',
       quiz: 'ප්‍රශ්නාවලිය',
       meta: 'මාතෘකාව {{topic}} · වයස් කාණ්ඩය {{band}} · {{country}} · {{language}} · පාඩම {{lesson}}',
@@ -128,7 +155,8 @@ const S = {
       prev: 'පෙර',
       next: 'ඊළඟ',
       pregen: {
-        intro: 'පරිශීලකයින්ට රැඳී නොසිට සහ AI වියදමක් නැතිව කාඩ්පත් ලබා දීමට පාඩම් කෙටුම්පත් කලින් සකසන්න. රටට විශේෂිත මාතෘකා මඟ හරිනු ලැබේ.',
+        intro:
+          'පරිශීලකයින්ට රැඳී නොසිට සහ AI වියදමක් නැතිව කාඩ්පත් ලබා දීමට පාඩම් කෙටුම්පත් කලින් සකසන්න. රටට විශේෂිත මාතෘකා මඟ හරිනු ලැබේ.',
         category: 'කාණ්ඩය',
         bands: 'වයස් කාණ්ඩ',
         allBands: 'සියලු කාණ්ඩ',
@@ -142,9 +170,9 @@ const S = {
         noPricing: 'ඇස්තමේන්තුගත වියදම: නොදනී (ai_model_pricing හි මිල එක් කරන්න)',
         started: 'ආරම්භ විය. කෙටුම්පත් සමාලෝචන පෝලිමේ පෙනෙනු ඇත.',
         running: 'ධාවනයක් සිදුවෙමින් පවතී…',
-        nothing: 'මෙම තේරීම සඳහා සියල්ල දැනටමත් තිබේ.'
-      }
-    }
+        nothing: 'මෙම තේරීම සඳහා සියල්ල දැනටමත් තිබේ.',
+      },
+    },
   },
   ta: {
     home: { todayLessons: 'இன்றைய பாடங்கள்', lessonCount: 'இன்று {{limit}} இல் {{count}}' },
@@ -175,12 +203,18 @@ const S = {
       reportDetails: 'விவரங்கள் (விருப்பத்தேர்வு)',
       reportSend: 'புகாரை அனுப்பு',
       reportThanks: 'நன்றி. எங்கள் குழு இந்தப் பாடத்தைச் சரிபார்க்கும்.',
-      feedbackThanks: 'உங்கள் கருத்துக்கு நன்றி'
+      feedbackThanks: 'உங்கள் கருத்துக்கு நன்றி',
     },
     admin: {
       title: 'நிர்வாகி',
       noAccess: 'இந்தப் பக்கத்தை அணுக உங்களுக்கு அனுமதி இல்லை.',
-      tabs: { draft: 'மதிப்பாய்வு வரிசை', reported: 'புகாரளிக்கப்பட்டவை', approved: 'அங்கீகரிக்கப்பட்டவை', rejected: 'நிராகரிக்கப்பட்டவை', pregen: 'முன்கூட்டியே உருவாக்கு' },
+      tabs: {
+        draft: 'மதிப்பாய்வு வரிசை',
+        reported: 'புகாரளிக்கப்பட்டவை',
+        approved: 'அங்கீகரிக்கப்பட்டவை',
+        rejected: 'நிராகரிக்கப்பட்டவை',
+        pregen: 'முன்கூட்டியே உருவாக்கு',
+      },
       filterLanguage: 'மொழி',
       all: 'அனைத்தும்',
       empty: 'இங்கே எதுவும் இல்லை.',
@@ -192,7 +226,13 @@ const S = {
       save: 'மாற்றங்களைச் சேமி',
       approveSelected: 'தேர்ந்தெடுத்தவற்றை அங்கீகரி ({{count}})',
       bulkNote: 'உணர்திறன் துறைகள் (சுகாதாரம், மனநலம், சட்டம், பாதுகாப்பு, நிதி) ஒவ்வொன்றாக மதிப்பாய்வு செய்யப்பட வேண்டும்.',
-      fields: { title: 'தலைப்பு', summary: 'சுருக்கம்', body_md: 'உள்ளடக்கம்', theory_name: 'கோட்பாடு', action_step: 'செயல் படி' },
+      fields: {
+        title: 'தலைப்பு',
+        summary: 'சுருக்கம்',
+        body_md: 'உள்ளடக்கம்',
+        theory_name: 'கோட்பாடு',
+        action_step: 'செயல் படி',
+      },
       sources: 'ஆதாரங்கள்',
       quiz: 'வினாடி வினா',
       meta: 'தலைப்பு {{topic}} · வயதுக் குழு {{band}} · {{country}} · {{language}} · பாடம் {{lesson}}',
@@ -200,7 +240,8 @@ const S = {
       prev: 'முந்தைய',
       next: 'அடுத்து',
       pregen: {
-        intro: 'பயனர்கள் காத்திருக்காமலும் AI செலவு இல்லாமலும் அட்டைகளைப் பெற, பாட வரைவுகளை முன்கூட்டியே உருவாக்கவும். நாடு சார்ந்த தலைப்புகள் தவிர்க்கப்படும்.',
+        intro:
+          'பயனர்கள் காத்திருக்காமலும் AI செலவு இல்லாமலும் அட்டைகளைப் பெற, பாட வரைவுகளை முன்கூட்டியே உருவாக்கவும். நாடு சார்ந்த தலைப்புகள் தவிர்க்கப்படும்.',
         category: 'வகை',
         bands: 'வயதுக் குழுக்கள்',
         allBands: 'அனைத்துக் குழுக்கள்',
@@ -214,10 +255,10 @@ const S = {
         noPricing: 'மதிப்பிடப்பட்ட செலவு: தெரியாது (ai_model_pricing இல் விலைகளைச் சேர்க்கவும்)',
         started: 'தொடங்கியது. வரைவுகள் மதிப்பாய்வு வரிசையில் தோன்றும்.',
         running: 'ஒரு ஓட்டம் நடந்து கொண்டிருக்கிறது…',
-        nothing: 'இந்தத் தேர்வுக்கு அனைத்தும் ஏற்கனவே உள்ளன.'
-      }
-    }
-  }
+        nothing: 'இந்தத் தேர்வுக்கு அனைத்தும் ஏற்கனவே உள்ளன.',
+      },
+    },
+  },
 };
 
 const merge = (a, b) => {

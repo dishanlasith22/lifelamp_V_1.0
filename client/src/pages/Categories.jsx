@@ -11,6 +11,7 @@ import { CardSkeleton } from '../components/ui/Skeleton.jsx';
 import { EmptyState, ErrorState } from '../components/ui/States.jsx';
 import { endpoints } from '../api/endpoints.js';
 import { pickLabel } from '../lib/languages.js';
+import { useTopUp } from '../lib/topup.jsx';
 
 function CategoryRow({ c, lang, onAdd, onRemove, busy }) {
   const { t } = useTranslation();
@@ -27,6 +28,7 @@ function CategoryRow({ c, lang, onAdd, onRemove, busy }) {
           </p>
           <p className="text-xs text-muted">
             {t('categories.lessons', { count: c.topicCount })}
+            {c.slotSource === 'paid' && ` · ${t('categories.paidSlot')}`}
             {c.status === 'paused' && ` · ${t('categories.paused')}`}
           </p>
         </div>
@@ -72,19 +74,23 @@ export default function Categories() {
   const [limitInfo, setLimitInfo] = useState(null);
   const [notice, setNotice] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const { openTopUp } = useTopUp();
 
   const catalog = useQuery({ queryKey: ['catalog'], queryFn: endpoints.catalog });
 
   const onDone = () => qc.invalidateQueries({ queryKey: ['catalog'] });
-  const onError = (err) => {
-    if (err.code === 'CATEGORY_LIMIT_REACHED') setLimitInfo({ cost: err.details?.weeklyCost ?? 20 });
+  const onError = (err, c) => {
+    if (err.code === 'CATEGORY_LIMIT_REACHED')
+      setLimitInfo({ cost: err.details?.weeklyCost ?? 20, category: c });
+    else if (err.code === 'INSUFFICIENT_POINTS')
+      (setLimitInfo(null), openTopUp({ needed: err.details?.needed }));
     else if (err.code === 'CATEGORY_CHANGE_LIMIT') setNotice(t('categories.changeLimit'));
     else setNotice(err.message || t('common.error'));
   };
   const add = useMutation({
-    mutationFn: (c) => endpoints.addCategory(c.id),
+    mutationFn: (c) => endpoints.addCategory(c.id, { paid: Boolean(c.paid) }),
     onMutate: (c) => (setBusyId(c.id), setNotice(null)),
-    onSuccess: onDone,
+    onSuccess: () => (setLimitInfo(null), onDone()),
     onError,
     onSettled: () => setBusyId(null),
   });
@@ -217,10 +223,15 @@ export default function Categories() {
 
       <Modal open={Boolean(limitInfo)} onClose={() => setLimitInfo(null)} title={t('categories.limitTitle')}>
         <p className="text-muted">{t('categories.limitBody', { cost: limitInfo?.cost })}</p>
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={() => setLimitInfo(null)}>
             {t('common.close')}
           </Button>
+          {limitInfo?.category && (
+            <Button loading={add.isPending} onClick={() => add.mutate({ ...limitInfo.category, paid: true })}>
+              {t('categories.addPaid', { cost: limitInfo.cost })}
+            </Button>
+          )}
         </div>
       </Modal>
     </div>

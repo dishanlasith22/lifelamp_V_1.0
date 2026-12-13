@@ -192,10 +192,12 @@
     "lessons": "පාඩම් {{count}}",
     "noResults": "ඔබේ සෙවීමට ගැළපෙන ප්‍රවර්ග නැත.",
     "limitTitle": "සියලු නොමිලේ ස්ථාන භාවිත කර ඇත",
-    "limitBody": "අමතර ප්‍රවර්ග සඳහා සතියකට ලකුණු {{cost}}ක් වැය වේ. ගෙවන ස්ථාන ළඟදීම; දැනට, අලුත් එකක් එක් කිරීමට එකක් ඉවත් කරන්න.",
+    "limitBody": "නොමිලේ slots සියල්ල භාවිතා කර ඇත. අමතර කාණ්ඩයකට සතියකට points {{cost}}ක් වැය වේ: මේ සතියට දැන්ම, ඉන්පසු සෑම සඳුදාවකම.",
     "changeLimit": "ඔබ මෙම මාසයේ වෙනස් කිරීම් සීමාවට ළඟා වී ඇත. පසුව නැවත ප්‍රවර්ග වෙනස් කළ හැක.",
     "continueToFeed": "මගේ පුවත් පෙළට යන්න",
-    "pickAtLeastOne": "ආරම්භ කිරීමට අවම වශයෙන් එක් ප්‍රවර්ගයක් තෝරන්න."
+    "pickAtLeastOne": "ආරම්භ කිරීමට අවම වශයෙන් එක් ප්‍රවර්ගයක් තෝරන්න.",
+    "addPaid": "සතියකට points {{cost}}කට එක් කරන්න",
+    "paidSlot": "ගෙවන slot"
   },
   "home": {
     "welcome": "ආයුබෝවන්, {{name}}",
@@ -303,7 +305,12 @@
     "title": "දැනුම්දීම්",
     "empty": "තවම දැනුම්දීම් නැත.",
     "reminderDue": "සිහිකැඳවීම: {{text}}",
-    "markAllRead": "සියල්ල කියවූ ලෙස සලකුණු කරන්න"
+    "markAllRead": "සියල්ල කියවූ ලෙස සලකුණු කරන්න",
+    "types": {
+      "low_balance": "ඔබේ points අඩු වෙමින් (ඉතිරි {{balance}}). දිගටම භාවිතා කිරීමට Pi මඟින් top up කරන්න.",
+      "monthly_topup": "අවසන් top-up එකට මාසයක් ගත වුණා. ශේෂය: points {{balance}}.",
+      "category_paused": "මේ සතියට points මදි නිසා අමතර කාණ්ඩ {{count}}ක් නතර කළා."
+    }
   },
   "privacy": {
     "title": "LifeLamp මා ගැන දන්නා දේ",
@@ -405,6 +412,71 @@
       "started": "ආරම්භ විය. කෙටුම්පත් සමාලෝචන පෝලිමේ පෙනෙනු ඇත.",
       "running": "ධාවනයක් සිදුවෙමින් පවතී…",
       "nothing": "මෙම තේරීම සඳහා සියල්ල දැනටමත් තිබේ."
+    }
+  },
+  "wallet": {
+    "topUpTitle": "Pi මඟින් top up කරන්න",
+    "choosePackage": "පැකේජයක් තෝරන්න",
+    "piAmount": "{{amount}} π",
+    "pointsValue": "points {{count}}",
+    "bonus": "+ bonus points {{count}}",
+    "payWithPi": "{{amount}} π ගෙවන්න",
+    "devTopUp": "Top-up අනුකරණය (dev පමණි)",
+    "paying": "Pi එනතුරු රැඳී සිටී…",
+    "memo": "LifeLamp wallet top-up: points {{points}}",
+    "policy": "Points යනු LifeLamp app credits ය. ඒවා LifeLamp තුළ පමණක් භාවිතා කළ හැකි අතර, වෙනත් අයට මාරු කළ නොහැක, ආපසු Pi බවට හරවා ගැනීමට හෝ ලබා ගැනීමට නොහැක, ආපසු ගෙවනු නොලැබේ.",
+    "openInPi": "Top up කිරීමට LifeLamp, Pi Browser තුළ විවෘත කරන්න.",
+    "neededNote": "මේ සඳහා තවත් points {{count}}ක් අවශ්‍යයි.",
+    "successTitle": "points {{points}}ක් එකතු කළා!",
+    "newBalance": "නව ශේෂය: points {{balance}}",
+    "error": {
+      "cancelled": "ගෙවීම අවලංගු කළා. කිසිවක් අය කළේ නැහැ.",
+      "failed": "ගෙවීම සාර්ථක වුණේ නැහැ. Pi අඩු වී ඇත්නම්, මිනිත්තු කිහිපයකින් ඔබේ points ස්වයංක්‍රීයව එකතු වේ.",
+      "blocked": "මේ ගිණුමට දැනට top-up කළ නොහැක."
+    },
+    "balance": "Points ශේෂය",
+    "weeksLeft": "වර්තමාන භාවිතයට අනුව සති {{count}}ක් පමණ ප්‍රමාණවත්",
+    "weeksLeftUnknown": "ඔබ තවම points වැය කර නැහැ",
+    "lowBalance": "ඔබේ ශේෂය අඩුයි. නොමිලේ පණිවිඩවලින් පසුවත් chat කිරීමට top up කරන්න.",
+    "monthlyHint": "ඉඟිය: සාමාන්‍යයෙන් මාසයකට එක් top-up එකක් ප්‍රමාණවත්.",
+    "thisWeek": "මේ සතියේ නොමිලේ සීමාව",
+    "meters": {
+      "chat": "Chat පණිවිඩ",
+      "voice": "හඬ පරිවර්තන",
+      "goods": "භාණ්ඩ සෙවීම්",
+      "match": "Match chats"
+    },
+    "afterFree": "නොමිලේ සීමාවෙන් පසු, සෑම chat පණිවිඩයකටම point {{chat}}ක්. Feed පාඩම් සැමවිටම නොමිලේ.",
+    "categoriesTitle": "අමතර කාණ්ඩ",
+    "paidCategories": "සක්‍රිය {{active}}, නතර කළ {{paused}}",
+    "upcomingCharge": "ඊළඟ අයකිරීම: {{date}} දින points {{points}}",
+    "noUpcomingCharge": "සතිපතා අයකිරීම් නැහැ. ඔබේ කාණ්ඩ සියල්ල නොමිලේ.",
+    "tabs": {
+      "points": "Points ඉතිහාසය",
+      "payments": "Pi ගෙවීම්"
+    },
+    "noHistory": "තවම points ක්‍රියාකාරකම් නැහැ.",
+    "noPayments": "තවම Pi ගෙවීම් නැහැ.",
+    "loadMore": "තවත් පෙන්වන්න",
+    "balanceAfter": "ශේෂය {{count}}",
+    "viewTx": "ගනුදෙනුව බලන්න",
+    "reasons": {
+      "topup": "Pi මඟින් top-up",
+      "chat_message": "Chat පණිවිඩය",
+      "voice_transcription": "හඬ පරිවර්තනය",
+      "extra_category_week": "අමතර කාණ්ඩය (සතිය)",
+      "match_chat_open": "Match chat විවෘත කළා",
+      "goods_search": "භාණ්ඩ සෙවීම",
+      "where_to_find": "\"කොහෙන් ලබාගන්නද\" උපදෙස්",
+      "admin_adjust": "LifeLamp සකස් කිරීම",
+      "reversal": "ආපසු ගෙවීම"
+    },
+    "status": {
+      "created": "ආරම්භ කළා",
+      "approved": "රැඳී සිටී",
+      "completed": "සම්පූර්ණයි",
+      "cancelled": "අවලංගුයි",
+      "failed": "අසාර්ථකයි"
     }
   }
 }

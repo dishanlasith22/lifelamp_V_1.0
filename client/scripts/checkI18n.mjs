@@ -12,7 +12,9 @@ for (const [lang, strings] of Object.entries(all).sort()) {
   const extra = keys.filter((k) => !(k in en));
   const badVars = keys.filter((k) => k in en && placeholders(strings[k]) !== placeholders(en[k]));
   const covered = keys.length - extra.length;
-  console.log(`${lang.padEnd(4)} ${String(Math.round((covered / total) * 100)).padStart(3)}%  (${covered}/${total})`);
+  console.log(
+    `${lang.padEnd(4)} ${String(Math.round((covered / total) * 100)).padStart(3)}%  (${covered}/${total})`,
+  );
   for (const k of extra) console.log(`     ✗ not in en: ${k}`);
   for (const k of badVars) console.log(`     ✗ placeholders differ: ${k}`);
   problems += extra.length + badVars.length;

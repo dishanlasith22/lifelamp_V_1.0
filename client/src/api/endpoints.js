@@ -16,7 +16,8 @@ export const endpoints = {
   // categories
   catalog: () => api('/categories'),
   myCategories: () => api('/me/categories'),
-  addCategory: (categoryId) => api('/me/categories', { method: 'POST', body: { categoryId } }),
+  addCategory: (categoryId, { paid = false } = {}) =>
+    api('/me/categories', { method: 'POST', body: { categoryId, paid } }),
   removeCategory: (categoryId) => api(`/me/categories/${categoryId}`, { method: 'DELETE' }),
   // public
   publicFeed: (lang) => api(`/public/feed?lang=${encodeURIComponent(lang)}`),
@@ -54,6 +55,18 @@ export const endpoints = {
   adminBulkApprove: (ids) => api('/admin/articles/bulk-approve', { method: 'POST', body: { ids } }),
   adminPregenStatus: () => api('/admin/pregenerate'),
   adminPregenerate: (body) => api('/admin/pregenerate', { method: 'POST', body }),
-  // payments (incomplete-payment handler is wired fully in M4)
+  // payments & wallet (M4). Only ids go to the server; amounts and points come from the server price list.
+  packages: () => api('/payments/packages'),
+  payments: () => api('/payments'),
+  approvePayment: (paymentId) => api('/payments/approve', { method: 'POST', body: { paymentId } }),
+  completePayment: (paymentId, txid) =>
+    api('/payments/complete', { method: 'POST', body: { paymentId, txid } }),
+  cancelPayment: (paymentId) => api('/payments/cancel', { method: 'POST', body: { paymentId } }),
   incompletePayment: (payment) => api('/payments/incomplete', { method: 'POST', body: { payment } }),
+  wallet: () => api('/wallet'),
+  walletLedger: (before) => api(`/wallet/ledger${before ? `?before=${before}` : ''}`),
+  // Dev-only simulated top-up (server route exists only in development + sandbox).
+  devTopup: import.meta.env.DEV
+    ? (packageId) => api('/dev/topup', { method: 'POST', body: { packageId } })
+    : undefined,
 };

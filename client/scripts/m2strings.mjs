@@ -30,7 +30,7 @@ const S = {
       addCategoryFree: '{{count}} free slot left',
       addCategoryPaid: 'Add it for {{cost}} points/week',
       add: 'Add',
-      dismiss: 'Not now'
+      dismiss: 'Not now',
     },
     crisis: {
       title: 'You are not alone',
@@ -38,7 +38,7 @@ const S = {
       trusted: 'Talk to someone you trust now: a family member, a friend or a neighbour.',
       call: 'Call {{number}}',
       directory: 'Find a helpline in your country',
-      unverified: 'Numbers are being verified. If one does not work, call your local emergency number.'
+      unverified: 'Numbers are being verified. If one does not work, call your local emergency number.',
     },
     reminders: {
       title: 'Reminders',
@@ -47,7 +47,13 @@ const S = {
       date: 'Date',
       time: 'Time',
       repeat: 'Repeat',
-      repeats: { none: 'Does not repeat', daily: 'Every day', weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' },
+      repeats: {
+        none: 'Does not repeat',
+        daily: 'Every day',
+        weekly: 'Every week',
+        monthly: 'Every month',
+        yearly: 'Every year',
+      },
       save: 'Save',
       empty: 'No reminders yet. Add one here, or ask LifeLamp in chat to remind you.',
       upcoming: 'Upcoming',
@@ -57,17 +63,18 @@ const S = {
       delete: 'Delete',
       today: 'Today',
       fromChat: 'From chat',
-      overdue: 'Due'
+      overdue: 'Due',
     },
     bell: {
       title: 'Notifications',
       empty: 'No notifications yet.',
       reminderDue: 'Reminder: {{text}}',
-      markAllRead: 'Mark all as read'
+      markAllRead: 'Mark all as read',
     },
     privacy: {
       title: 'What LifeLamp knows about me',
-      intro: 'From your chats, LifeLamp notes topics to pick lessons for you. Only you can see this list. You can mute or delete anything.',
+      intro:
+        'From your chats, LifeLamp notes topics to pick lessons for you. Only you can see this list. You can mute or delete anything.',
       autoTagging: 'Learn from my chats',
       autoTaggingHelp: 'When off, LifeLamp will not note new topics from your chats.',
       empty: 'Nothing noted yet.',
@@ -77,9 +84,9 @@ const S = {
       unmute: 'Track again',
       muted: 'Not tracked',
       delete: 'Delete',
-      chatRetention: 'Chat messages are deleted automatically after 30 days.'
+      chatRetention: 'Chat messages are deleted automatically after 30 days.',
     },
-    rail: { todayEmpty: 'Nothing due today.' }
+    rail: { todayEmpty: 'Nothing due today.' },
   },
   si: {
     chat: {
@@ -109,7 +116,7 @@ const S = {
       addCategoryFree: 'නොමිලේ ස්ථාන {{count}}ක් ඉතිරියි',
       addCategoryPaid: 'සතියකට ලකුණු {{cost}}කට එක් කරන්න',
       add: 'එක් කරන්න',
-      dismiss: 'දැන් නොවේ'
+      dismiss: 'දැන් නොවේ',
     },
     crisis: {
       title: 'ඔබ තනි නැහැ',
@@ -117,7 +124,7 @@ const S = {
       trusted: 'දැන්ම ඔබ විශ්වාස කරන කෙනෙකු සමඟ කතා කරන්න: පවුලේ අයෙකු, මිතුරෙකු හෝ අසල්වැසියෙකු.',
       call: '{{number}} අමතන්න',
       directory: 'ඔබේ රටේ උපකාරක සේවාවක් සොයන්න',
-      unverified: 'අංක තහවුරු කරමින් පවතී. එකක් ක්‍රියා නොකරයි නම්, ප්‍රාදේශීය හදිසි අංකයට අමතන්න.'
+      unverified: 'අංක තහවුරු කරමින් පවතී. එකක් ක්‍රියා නොකරයි නම්, ප්‍රාදේශීය හදිසි අංකයට අමතන්න.',
     },
     reminders: {
       title: 'සිහිකැඳවීම්',
@@ -126,7 +133,13 @@ const S = {
       date: 'දිනය',
       time: 'වේලාව',
       repeat: 'නැවත නැවත',
-      repeats: { none: 'නැවත නොවේ', daily: 'සෑම දිනකම', weekly: 'සෑම සතියකම', monthly: 'සෑම මාසයකම', yearly: 'සෑම වසරකම' },
+      repeats: {
+        none: 'නැවත නොවේ',
+        daily: 'සෑම දිනකම',
+        weekly: 'සෑම සතියකම',
+        monthly: 'සෑම මාසයකම',
+        yearly: 'සෑම වසරකම',
+      },
       save: 'සුරකින්න',
       empty: 'තවම සිහිකැඳවීම් නැත. මෙතැනින් එකක් එක් කරන්න, නැතහොත් කතාබහේදී LifeLamp ට මතක් කරන්න කියන්න.',
       upcoming: 'ඉදිරියට',
@@ -136,17 +149,18 @@ const S = {
       delete: 'මකන්න',
       today: 'අද',
       fromChat: 'කතාබහෙන්',
-      overdue: 'නියමිතයි'
+      overdue: 'නියමිතයි',
     },
     bell: {
       title: 'දැනුම්දීම්',
       empty: 'තවම දැනුම්දීම් නැත.',
       reminderDue: 'සිහිකැඳවීම: {{text}}',
-      markAllRead: 'සියල්ල කියවූ ලෙස සලකුණු කරන්න'
+      markAllRead: 'සියල්ල කියවූ ලෙස සලකුණු කරන්න',
     },
     privacy: {
       title: 'LifeLamp මා ගැන දන්නා දේ',
-      intro: 'ඔබේ කතාබහෙන්, ඔබට පාඩම් තෝරාගැනීමට LifeLamp මාතෘකා සටහන් කරයි. මෙම ලැයිස්තුව දැකිය හැක්කේ ඔබට පමණි. ඕනෑම දෙයක් නිහඬ කිරීමට හෝ මකා දැමීමට හැක.',
+      intro:
+        'ඔබේ කතාබහෙන්, ඔබට පාඩම් තෝරාගැනීමට LifeLamp මාතෘකා සටහන් කරයි. මෙම ලැයිස්තුව දැකිය හැක්කේ ඔබට පමණි. ඕනෑම දෙයක් නිහඬ කිරීමට හෝ මකා දැමීමට හැක.',
       autoTagging: 'මගේ කතාබහෙන් ඉගෙන ගන්න',
       autoTaggingHelp: 'අක්‍රිය කළ විට, LifeLamp ඔබේ කතාබහෙන් නව මාතෘකා සටහන් නොකරයි.',
       empty: 'තවම කිසිවක් සටහන් කර නැත.',
@@ -156,9 +170,9 @@ const S = {
       unmute: 'නැවත සටහන් කරන්න',
       muted: 'සටහන් නොකෙරේ',
       delete: 'මකන්න',
-      chatRetention: 'කතාබහ පණිවිඩ දින 30කට පසු ස්වයංක්‍රීයව මැකේ.'
+      chatRetention: 'කතාබහ පණිවිඩ දින 30කට පසු ස්වයංක්‍රීයව මැකේ.',
     },
-    rail: { todayEmpty: 'අද කිසිවක් නැත.' }
+    rail: { todayEmpty: 'අද කිසිවක් නැත.' },
   },
   ta: {
     chat: {
@@ -188,7 +202,7 @@ const S = {
       addCategoryFree: '{{count}} இலவச இடம் மீதமுள்ளது',
       addCategoryPaid: 'வாரத்திற்கு {{cost}} புள்ளிகளுக்குச் சேர்க்கவும்',
       add: 'சேர்',
-      dismiss: 'இப்போது வேண்டாம்'
+      dismiss: 'இப்போது வேண்டாம்',
     },
     crisis: {
       title: 'நீங்கள் தனியாக இல்லை',
@@ -196,7 +210,7 @@ const S = {
       trusted: 'இப்போதே நீங்கள் நம்பும் ஒருவரிடம் பேசுங்கள்: குடும்ப உறுப்பினர், நண்பர் அல்லது அயலவர்.',
       call: '{{number}} அழை',
       directory: 'உங்கள் நாட்டில் உதவி எண்ணைக் கண்டறியவும்',
-      unverified: 'எண்கள் சரிபார்க்கப்படுகின்றன. ஒன்று வேலை செய்யாவிட்டால், உள்ளூர் அவசர எண்ணை அழையுங்கள்.'
+      unverified: 'எண்கள் சரிபார்க்கப்படுகின்றன. ஒன்று வேலை செய்யாவிட்டால், உள்ளூர் அவசர எண்ணை அழையுங்கள்.',
     },
     reminders: {
       title: 'நினைவூட்டல்கள்',
@@ -205,7 +219,13 @@ const S = {
       date: 'தேதி',
       time: 'நேரம்',
       repeat: 'மீண்டும்',
-      repeats: { none: 'மீண்டும் இல்லை', daily: 'தினமும்', weekly: 'வாரந்தோறும்', monthly: 'மாதந்தோறும்', yearly: 'ஆண்டுதோறும்' },
+      repeats: {
+        none: 'மீண்டும் இல்லை',
+        daily: 'தினமும்',
+        weekly: 'வாரந்தோறும்',
+        monthly: 'மாதந்தோறும்',
+        yearly: 'ஆண்டுதோறும்',
+      },
       save: 'சேமி',
       empty: 'இதுவரை நினைவூட்டல்கள் இல்லை. இங்கே ஒன்றைச் சேர்க்கவும், அல்லது உரையாடலில் LifeLamp-இடம் நினைவூட்டச் சொல்லுங்கள்.',
       upcoming: 'வரவிருப்பவை',
@@ -215,17 +235,18 @@ const S = {
       delete: 'நீக்கு',
       today: 'இன்று',
       fromChat: 'உரையாடலிலிருந்து',
-      overdue: 'நேரம் வந்தது'
+      overdue: 'நேரம் வந்தது',
     },
     bell: {
       title: 'அறிவிப்புகள்',
       empty: 'இதுவரை அறிவிப்புகள் இல்லை.',
       reminderDue: 'நினைவூட்டல்: {{text}}',
-      markAllRead: 'அனைத்தையும் படித்ததாகக் குறி'
+      markAllRead: 'அனைத்தையும் படித்ததாகக் குறி',
     },
     privacy: {
       title: 'LifeLamp என்னைப் பற்றி அறிந்தவை',
-      intro: 'உங்கள் உரையாடல்களிலிருந்து, உங்களுக்கான பாடங்களைத் தேர்ந்தெடுக்க LifeLamp தலைப்புகளைக் குறிக்கிறது. இந்தப் பட்டியலை நீங்கள் மட்டுமே பார்க்க முடியும். எதையும் நிறுத்தலாம் அல்லது நீக்கலாம்.',
+      intro:
+        'உங்கள் உரையாடல்களிலிருந்து, உங்களுக்கான பாடங்களைத் தேர்ந்தெடுக்க LifeLamp தலைப்புகளைக் குறிக்கிறது. இந்தப் பட்டியலை நீங்கள் மட்டுமே பார்க்க முடியும். எதையும் நிறுத்தலாம் அல்லது நீக்கலாம்.',
       autoTagging: 'என் உரையாடல்களிலிருந்து கற்றுக்கொள்',
       autoTaggingHelp: 'அணைக்கப்பட்டால், LifeLamp உங்கள் உரையாடல்களிலிருந்து புதிய தலைப்புகளைக் குறிக்காது.',
       empty: 'இதுவரை எதுவும் குறிக்கப்படவில்லை.',
@@ -235,10 +256,10 @@ const S = {
       unmute: 'மீண்டும் கண்காணி',
       muted: 'கண்காணிக்கப்படவில்லை',
       delete: 'நீக்கு',
-      chatRetention: 'உரையாடல் செய்திகள் 30 நாட்களுக்குப் பிறகு தானாக நீக்கப்படும்.'
+      chatRetention: 'உரையாடல் செய்திகள் 30 நாட்களுக்குப் பிறகு தானாக நீக்கப்படும்.',
     },
-    rail: { todayEmpty: 'இன்று எதுவும் இல்லை.' }
-  }
+    rail: { todayEmpty: 'இன்று எதுவும் இல்லை.' },
+  },
 };
 
 const merge = (a, b) => {

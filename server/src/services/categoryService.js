@@ -44,7 +44,7 @@ export async function getCatalog(userId) {
       .then(unwrap),
     db()
       .from('user_categories')
-      .select('category_id, status')
+      .select('category_id, status, slot_source')
       .eq('user_id', userId)
       .is('removed_at', null)
       .then(unwrap),
@@ -52,6 +52,7 @@ export async function getCatalog(userId) {
   ]);
   const modeById = new Map(modes.map((m) => [m.category_id, m.mode]));
   const mineById = new Map(mine.map((m) => [m.category_id, m.status]));
+  const slotById = new Map(mine.map((m) => [m.category_id, m.slot_source]));
   const categories = cats
     .filter((c) => modeById.get(c.id) !== 'hidden')
     .map((c) => ({
@@ -66,6 +67,7 @@ export async function getCatalog(userId) {
       recommended: modeById.get(c.id) === 'recommended',
       added: mineById.has(c.id),
       status: mineById.get(c.id) ?? null,
+      slotSource: slotById.get(c.id) ?? null,
     }));
   return { categories, usage, extraCategoryWeeklyCost: await weeklyExtraCost() };
 }
@@ -96,9 +98,29 @@ export async function getMyCategories(userId) {
   };
 }
 
-export async function addCategory(userId, categoryId) {
-  const { error } = await db().rpc('add_user_category', { p_user_id: userId, p_category_id: categoryId });
+/**
+ * Add a category. Free slots first; with `paid`, a category beyond the free limit becomes a paid
+ * slot and this week is charged now (402 INSUFFICIENT_POINTS opens the top-up modal).
+ */
+export async function addCategory(userId, categoryId, { paid = false } = {}) {
+  const { error } = await db().rpc('add_user_category', {
+    p_user_id: userId,
+    p_category_id: categoryId,
+    p_allow_paid: paid,
+  });
   if (error) {
+    if (error.message?.includes('INSUFFICIENT_POINTS')) {
+      const [{ getWalletSummary }, { getPackages }] = await Promise.all([
+        import('./walletService.js'),
+        import('./paymentService.js'),
+      ]);
+      const cost = await weeklyExtraCost();
+      throw new AppError(402, 'INSUFFICIENT_POINTS', 'Not enough points', {
+        needed: cost,
+        balance: (await getWalletSummary(userId)).balance,
+        packages: (await getPackages()).packages,
+      });
+    }
     const e = fromDbError(error);
     if (e.code === 'CATEGORY_LIMIT_REACHED') {
       throw new AppError(402, e.code, e.message, { weeklyCost: await weeklyExtraCost() });

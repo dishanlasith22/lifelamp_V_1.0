@@ -39,7 +39,7 @@ export async function flushIncompletePayments() {
     try {
       await endpoints.incompletePayment(payment);
     } catch {
-      // Endpoint arrives in M4; the server-side reconciliation job also resolves stuck payments.
+      // The server-side reconciliation job also resolves stuck payments.
     }
   }
 }
@@ -54,4 +54,53 @@ export async function piAuthenticate() {
     setTimeout(() => reject(new PiUnavailableError()), AUTH_TIMEOUT_MS),
   );
   return Promise.race([auth, timeout]);
+}
+
+export class PiPaymentError extends Error {
+  constructor(code, message) {
+    super(message ?? code);
+    this.code = code;
+  }
+}
+
+/**
+ * Wallet top-up via Pi U2A (Section 9.3). The server approves and completes; this only relays ids.
+ * Resolves with the server's completion result ({ status, credited, points, balance }).
+ * @param {{ piAmount: number, memo: string, packageId: string, appUserId: string }} p
+ */
+export function piTopUp({ piAmount, memo, packageId, appUserId }) {
+  if (!canUsePi()) return Promise.reject(new PiUnavailableError());
+  initPi();
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const finish = (fn, v) => {
+      if (!done) {
+        done = true;
+        fn(v);
+      }
+    };
+    window.Pi.createPayment(
+      { amount: piAmount, memo, metadata: { packageId, appUserId } },
+      {
+        onReadyForServerApproval: (paymentId) => {
+          endpoints.approvePayment(paymentId).catch((err) => finish(reject, err));
+        },
+        onReadyForServerCompletion: (paymentId, txid) => {
+          endpoints
+            .completePayment(paymentId, txid)
+            .then((r) => finish(resolve, r))
+            .catch((err) => finish(reject, err));
+        },
+        onCancel: (paymentId) => {
+          endpoints.cancelPayment(paymentId).catch(() => {});
+          finish(reject, new PiPaymentError('CANCELLED'));
+        },
+        onError: (error, payment) => {
+          // A payment that reached the blockchain is settled by the server (incomplete handler).
+          if (payment?.identifier) endpoints.incompletePayment(payment).catch(() => {});
+          finish(reject, new PiPaymentError('PI_ERROR', error?.message));
+        },
+      },
+    );
+  });
 }
