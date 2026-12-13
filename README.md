@@ -48,17 +48,18 @@ To make yourself super admin, put your `pi_uid` in `ADMIN_PI_UIDS` (dev users ha
 
 ## Scripts
 
-| Command                                  | What it does                                                                        |
-| ---------------------------------------- | ----------------------------------------------------------------------------------- |
-| `npm run dev`                            | server + client with reload                                                         |
-| `npm test`                               | server (API + SQL on in-memory Postgres via PGlite) and client tests                |
-| `npm run lint`                           | ESLint                                                                              |
-| `npm run db:bundle`                      | bundle migrations + seeds into `supabase/dist/setup.sql`                            |
-| `npm run i18n:check -w client`           | translation coverage + placeholder check                                            |
-| `npm run i18n:translate -w client`       | machine-translate missing UI strings (uses the server Gemini key; never overwrites) |
-| `npm run db:explain -w server`           | query plan check on bulk test data (no real database)                               |
-| `npm run i18n:translate -w client`       | machine-translate missing UI strings with Gemini (uses `server/.env`)               |
-| `node scripts/generateCountriesSeed.mjs` | regenerate the all-countries seed                                                   |
+| Command                                  | What it does                                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm run dev`                            | server + client with reload                                                                    |
+| `npm test`                               | server (API + SQL on in-memory Postgres via PGlite) and client tests                           |
+| `npm run lint`                           | ESLint                                                                                         |
+| `npm run db:bundle`                      | bundle migrations + seeds into `supabase/dist/setup.sql`                                       |
+| `npm run i18n:check -w client`           | translation coverage + placeholder check                                                       |
+| `npm run i18n:translate -w client`       | machine-translate missing UI strings (uses the server Gemini key; never overwrites)            |
+| `npm run eval:prompts`                   | prompt regression: 21 saved chat cases against the real Gemini API (manual, costs a few calls) |
+| `npm run db:explain -w server`           | query plan check on bulk test data (no real database)                                          |
+| `npm run i18n:translate -w client`       | machine-translate missing UI strings with Gemini (uses `server/.env`)                          |
+| `node scripts/generateCountriesSeed.mjs` | regenerate the all-countries seed                                                              |
 
 ## Before launch (from CLAUDE.md)
 

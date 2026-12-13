@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "vitest run test/db",
-    "db:explain": "node scripts/explainQueries.mjs"
+    "db:explain": "node scripts/explainQueries.mjs",
+    "eval:prompts": "node --env-file=.env scripts/evalPrompts.mjs"
   },
   "engines": {
     "node": ">=20"

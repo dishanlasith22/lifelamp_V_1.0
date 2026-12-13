@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "db:bundle": "node scripts/bundleSql.mjs",
-    "db:test": "npm run test:db -w server"
+    "db:test": "npm run test:db -w server",
+    "eval:prompts": "npm run eval:prompts -w server --"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
