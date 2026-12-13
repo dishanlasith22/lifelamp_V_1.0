@@ -145,7 +145,9 @@ export default function Onboarding() {
   const isLast = stepIndex >= steps.length - 1;
 
   // Pick the UI language as the default profile language when the user switches it here.
-  useEffect(() => setForm((f) => ({ ...f, language: lang })), [lang]);
+  useEffect(() => {
+    setForm((f) => ({ ...f, language: lang }));
+  }, [lang]);
 
   const decline = useMutation({
     mutationFn: endpoints.declineAdult,

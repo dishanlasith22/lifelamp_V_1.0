@@ -381,7 +381,10 @@ export function Assistant({ onGenerate }) {
     onSuccess: (r) =>
       setMessages((m) => [...m, { role: 'assistant', text: r.reply, suggestions: r.suggestions }]),
   });
-  useEffect(() => end.current?.scrollIntoView?.({ block: 'nearest' }), [messages.length, send.isPending]);
+  // Braces: newer browsers return a Promise from scrollIntoView, and an effect may only return a cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [messages.length, send.isPending]);
   const submit = (e) => {
     e.preventDefault();
     const v = text.trim();

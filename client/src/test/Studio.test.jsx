@@ -77,6 +77,25 @@ describe('Content studio', () => {
     );
   });
 
+  it('does not crash when scrollIntoView returns a Promise (newer Chrome)', async () => {
+    const orig = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = () => Promise.resolve();
+    try {
+      mockFetch({
+        '/admin/studio/costs': costs,
+        '/admin/studio/jobs': { jobs: [] },
+        '/admin/options': { categories: [], ageGroups: [], languages: [] },
+        '/me': session('admin'),
+      });
+      renderWithProviders(<AdminApp />, { path: '/admin/studio', routePath: '/admin/*' });
+      expect(await screen.findByText(/never asks for card numbers/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('tab', { name: 'AI assistant' }));
+      expect(await screen.findByRole('button', { name: 'Send' })).toBeInTheDocument();
+    } finally {
+      Element.prototype.scrollIntoView = orig;
+    }
+  });
+
   it('JSON batch: bad JSON is caught locally; a checked batch lists each request', async () => {
     const preview = {
       requests: [
