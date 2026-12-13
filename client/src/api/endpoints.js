@@ -55,8 +55,6 @@ export const endpoints = {
   adminEditArticle: (id, body) => api(`/admin/articles/${id}`, { method: 'PATCH', body }),
   adminReview: (id, decision) => api(`/admin/articles/${id}/${decision}`, { method: 'POST' }),
   adminBulkApprove: (ids) => api('/admin/articles/bulk-approve', { method: 'POST', body: { ids } }),
-  adminPregenStatus: () => api('/admin/pregenerate'),
-  adminPregenerate: (body) => api('/admin/pregenerate', { method: 'POST', body }),
   // life plan & weekly reflection (M5)
   plan: () => api('/plan'),
   planNodeStatus: (id, status) => api(`/plan/nodes/${id}/status`, { method: 'POST', body: { status } }),

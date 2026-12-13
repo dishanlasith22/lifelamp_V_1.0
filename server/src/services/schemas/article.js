@@ -64,7 +64,7 @@ export const articleZod = z.union([
     insufficient_theory: z.literal(false).catch(false),
     title: z.string().trim().min(3).max(140),
     summary: z.string().trim().min(10).max(400),
-    body_md: z.string().trim().min(200).max(4000),
+    body_md: z.string().trim().min(200).max(6000), // up to ~800 words (content studio word range)
     theory_name: z.string().trim().min(3).max(160),
     discipline: z.string().trim().min(2).max(40),
     source_refs: z

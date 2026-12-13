@@ -166,6 +166,8 @@ export async function generateJson(p) {
     purpose: p.purpose,
     ai_role: p.aiRole ?? null,
     prompt_version: p.promptVersion ?? null,
+    // Content-studio jobs tag their calls so the job's real cost can be summed exactly.
+    ...(p.jobId ? { job_id: p.jobId } : {}),
   };
   const imageParts = (p.images ?? []).map((img) => ({
     inlineData: { mimeType: img.mimeType, data: img.data },

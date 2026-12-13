@@ -85,7 +85,7 @@ export async function aiModels() {
 const listUsersSchema = z.object({
   q: z.string().trim().max(60).optional(),
   status: z.enum(['active', 'suspended', 'banned', 'age_review']).optional(),
-  role: z.enum(['user', 'moderator', 'admin', 'super_admin']).optional(),
+  role: z.enum(['user', 'reviewer', 'moderator', 'admin', 'super_admin']).optional(),
   country: z
     .string()
     .regex(/^[A-Z]{2}$/)
@@ -182,6 +182,7 @@ export async function clearMatchingSuspension(actor, userId) {
 }
 
 export async function setUserRole(actor, userId, body) {
+  // Article reviewers are granted on the Reviewers page, where categories are required.
   const { role } = z.object({ role: z.enum(['user', 'moderator', 'admin', 'super_admin']) }).parse(body);
   if (actor.id === userId) throw new AppError(400, 'CANNOT_ACT_ON_SELF', 'You cannot change your own role.');
   const t = unwrap(
@@ -189,6 +190,8 @@ export async function setUserRole(actor, userId, body) {
   );
   if (!t) throw new AppError(404, 'USER_NOT_FOUND', 'User not found');
   unwrap(await db().from('users').update({ role }).eq('id', userId));
+  // A new role replaces any category-scoped review access.
+  unwrap(await db().from('reviewer_categories').delete().eq('user_id', userId));
   await logAudit(actor.id, 'user.role', 'user', userId, { from: t.role, to: role });
   return { role };
 }

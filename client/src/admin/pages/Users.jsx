@@ -94,7 +94,7 @@ export default function Users() {
             label={t('common.role')}
             value={f.role}
             onChange={(v) => set('role', v)}
-            options={['user', 'moderator', 'admin', 'super_admin']}
+            options={['user', 'reviewer', 'moderator', 'admin', 'super_admin']}
           />
           <label className="text-xs text-muted" htmlFor="u-country">
             {t('common.country')}

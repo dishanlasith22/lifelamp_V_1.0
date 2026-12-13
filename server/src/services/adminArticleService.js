@@ -17,8 +17,29 @@ export const listQuery = z.object({
   status: z.enum(['draft', 'approved', 'rejected', 'archived', 'reported']).default('draft'),
   language: z.string().max(5).optional(),
   discipline: z.string().max(40).optional(),
+  categoryId: z.string().uuid().optional(),
+  jobId: z.string().uuid().optional(),
   page: z.coerce.number().int().min(1).default(1),
 });
+
+/**
+ * Review scope (Section 13 + content studio): article reviewers see only the topics of the categories
+ * an admin gave them. null = no restriction (moderators and above).
+ * @returns {Promise<string[]|null>}
+ */
+export async function reviewScope(user) {
+  if (user.role !== 'reviewer') return null;
+  const { data, error } = await db().rpc('reviewer_topic_keys', { p_user: user.id });
+  if (error) throw error;
+  return data ?? [];
+}
+
+async function assertInScope(id, scope) {
+  if (!scope) return;
+  const a = unwrap(await db().from('articles_library').select('topic_key').eq('id', id).maybeSingle());
+  // 404, not 403: a reviewer must not learn which articles exist outside their categories.
+  if (!a || !scope.includes(a.topic_key)) throw new AppError(404, 'NOT_FOUND', 'Article not found');
+}
 
 async function openReportCounts(ids) {
   if (!ids.length) return new Map();
@@ -35,10 +56,22 @@ async function openReportCounts(ids) {
   return m;
 }
 
-export async function listArticles(params) {
-  const p = listQuery.parse(params);
+export async function listArticles(params, scope = null) {
+  const p = listQuery.parse(Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '')));
   const PAGE = 25;
   let q = db().from('articles_library').select(LIST_COLS, { count: 'exact' }).is('deleted_at', null);
+  let keys = scope;
+  if (p.categoryId) {
+    const inCat = unwrap(await db().from('category_topics').select('topic_key').eq('category_id', p.categoryId)).map(
+      (r) => r.topic_key,
+    );
+    keys = keys ? keys.filter((k) => inCat.includes(k)) : inCat;
+  }
+  if (keys) {
+    if (!keys.length) return { articles: [], total: 0, page: p.page, pageSize: PAGE };
+    q = q.in('topic_key', keys);
+  }
+  if (p.jobId) q = q.eq('generation_job_id', p.jobId);
   if (p.status === 'reported') {
     const reported = unwrap(
       await db()
@@ -73,7 +106,8 @@ export async function listArticles(params) {
   };
 }
 
-export async function getArticle(id) {
+export async function getArticle(id, scope = null) {
+  await assertInScope(id, scope);
   const a = unwrap(
     await db().from('articles_library').select('*').eq('id', id).is('deleted_at', null).maybeSingle(),
   );
@@ -102,8 +136,9 @@ export const editSchema = z
   .partial()
   .strict();
 
-export async function editArticle(actorId, id, input) {
+export async function editArticle(actorId, id, input, scope = null) {
   const patch = editSchema.parse(input);
+  await assertInScope(id, scope);
   const a = unwrap(
     await db()
       .from('articles_library')
@@ -118,8 +153,12 @@ export async function editArticle(actorId, id, input) {
   return getArticle(id);
 }
 
-/** Approve or reject. Approving dismisses open reports; rejecting actions them. */
-export async function reviewArticle(actorId, id, decision) {
+/**
+ * Approve or reject. Approving dismisses open reports; rejecting actions them.
+ * For a master article the same decision applies to its draft translations.
+ */
+export async function reviewArticle(actorId, id, decision, scope = null) {
+  await assertInScope(id, scope);
   const status = decision === 'approve' ? 'approved' : 'rejected';
   const a = unwrap(
     await db()
@@ -127,10 +166,16 @@ export async function reviewArticle(actorId, id, decision) {
       .update({ status, reviewed_by: actorId, reviewed_at: new Date().toISOString() })
       .eq('id', id)
       .is('deleted_at', null)
-      .select('id')
+      .select('id, translated_from_id')
       .maybeSingle(),
   );
   if (!a) throw new AppError(404, 'NOT_FOUND', 'Article not found');
+  let translations = 0;
+  if (!a.translated_from_id) {
+    const { data, error } = await db().rpc('cascade_article_review', { p_master: id, p_status: status, p_actor: actorId });
+    if (error) throw error;
+    translations = Number(data ?? 0);
+  }
   unwrap(
     await db()
       .from('reports')
@@ -143,17 +188,18 @@ export async function reviewArticle(actorId, id, decision) {
       .eq('target_id', id)
       .in('status', ['open', 'reviewing']),
   );
-  await logAudit(actorId, `article.${decision}`, 'article', id);
-  return { id, status };
+  await logAudit(actorId, `article.${decision}`, 'article', id, translations ? { translations } : undefined);
+  return { id, status, translations };
 }
 
 /** Bulk approve drafts — refuses sensitive disciplines, which must be reviewed one by one. */
-export async function bulkApprove(actorId, ids) {
-  const rows = unwrap(await db().from('articles_library').select('id, discipline, status').in('id', ids));
+export async function bulkApprove(actorId, ids, scope = null) {
+  const rows = unwrap(await db().from('articles_library').select('id, topic_key, discipline, status').in('id', ids));
   const ok = rows
     .filter((r) => r.status === 'draft' && !SENSITIVE_DISCIPLINES.includes(r.discipline))
+    .filter((r) => !scope || scope.includes(r.topic_key))
     .map((r) => r.id);
-  for (const id of ok) await reviewArticle(actorId, id, 'approve');
+  for (const id of ok) await reviewArticle(actorId, id, 'approve', scope);
   return { approved: ok.length, skipped: ids.length - ok.length };
 }
 

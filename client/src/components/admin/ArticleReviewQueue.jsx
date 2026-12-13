@@ -215,13 +215,21 @@ function Row({ a, selected, onSelect, onDone }) {
   );
 }
 
-export function ArticleReviewQueue({ status }) {
+/** jobId: show only the articles of one content-studio job; onClearJob removes that filter. */
+export function ArticleReviewQueue({ status, jobId = null, onClearJob }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [language, setLanguage] = useState('');
+  const [categoryId, setCategoryId] = useState('');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(new Set());
-  const params = { status, page, ...(language ? { language } : {}) };
+  const params = {
+    status,
+    page,
+    ...(language ? { language } : {}),
+    ...(categoryId ? { categoryId } : {}),
+    ...(jobId ? { jobId } : {}),
+  };
   const q = useQuery({ queryKey: ['adminArticles', params], queryFn: () => endpoints.adminArticles(params) });
   const options = useQuery({
     queryKey: ['adminOptions'],
@@ -266,6 +274,49 @@ export function ArticleReviewQueue({ status }) {
             ))}
           </select>
         </label>
+        {(options.data?.categories ?? []).length > 0 && (
+          <label className="text-sm">
+            {t('admin.filterCategory')}{' '}
+            <select
+              value={categoryId}
+              onChange={(e) => {
+                setCategoryId(e.target.value);
+                setPage(1);
+              }}
+              className="h-9 rounded-lg border border-line bg-card px-2"
+            >
+              <option value="">{t('admin.all')}</option>
+              {options.data.categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.labels?.en ?? c.key}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {jobId && (
+          <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-800 dark:bg-brand-800/30 dark:text-brand-100">
+            {t('admin.jobFilter')}
+            {onClearJob && (
+              <button type="button" className="underline" onClick={onClearJob}>
+                {t('admin.clearFilter')}
+              </button>
+            )}
+          </span>
+        )}
+        {status === 'draft' && (q.data?.articles ?? []).length > 0 && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() =>
+              setSelected((s) =>
+                s.size === q.data.articles.length ? new Set() : new Set(q.data.articles.map((a) => a.id)),
+              )
+            }
+          >
+            {selected.size === (q.data?.articles ?? []).length ? t('admin.selectNone') : t('admin.selectAll')}
+          </Button>
+        )}
         {status === 'draft' && selected.size > 0 && (
           <Button size="sm" onClick={() => bulk.mutate()} loading={bulk.isPending}>
             {t('admin.approveSelected', { count: selected.size })}

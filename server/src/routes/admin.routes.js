@@ -13,6 +13,7 @@ import {
   listArticles,
   pregenerate,
   reviewArticle,
+  reviewScope,
 } from '../services/adminArticleService.js';
 import { adminListIntents, adminReviewIntent } from '../services/intentService.js';
 
@@ -21,49 +22,52 @@ const router = Router();
 const id = z.string().uuid();
 const mod = requireRole('moderator');
 const admin = requireRole('admin');
+// Article review is open to category-scoped reviewers; the scope is applied in every call below.
+const reviewer = requireRole('reviewer');
+const scope = (req) => reviewScope(req.user);
 
 router.get(
   '/admin/articles',
-  mod,
-  ah(async (req, res) => res.json(await listArticles(req.query))),
+  reviewer,
+  ah(async (req, res) => res.json(await listArticles(req.query, await scope(req)))),
 );
 router.get(
   '/admin/articles/:id',
-  mod,
-  ah(async (req, res) => res.json(await getArticle(id.parse(req.params.id)))),
+  reviewer,
+  ah(async (req, res) => res.json(await getArticle(id.parse(req.params.id), await scope(req)))),
 );
 router.patch(
   '/admin/articles/:id',
-  mod,
-  ah(async (req, res) => res.json(await editArticle(req.user.id, id.parse(req.params.id), req.body))),
+  reviewer,
+  ah(async (req, res) =>
+    res.json(await editArticle(req.user.id, id.parse(req.params.id), req.body, await scope(req))),
+  ),
 );
 router.post(
-  '/admin/articles/:id/approve',
-  mod,
-  ah(async (req, res) => res.json(await reviewArticle(req.user.id, id.parse(req.params.id), 'approve'))),
-);
-router.post(
-  '/admin/articles/:id/reject',
-  mod,
-  ah(async (req, res) => res.json(await reviewArticle(req.user.id, id.parse(req.params.id), 'reject'))),
+  '/admin/articles/:id/:decision',
+  reviewer,
+  ah(async (req, res) => {
+    const decision = z.enum(['approve', 'reject']).parse(req.params.decision);
+    res.json(await reviewArticle(req.user.id, id.parse(req.params.id), decision, await scope(req)));
+  }),
 );
 router.post(
   '/admin/articles/bulk-approve',
-  mod,
+  reviewer,
   ah(async (req, res) => {
     const { ids } = z.object({ ids: z.array(z.string().uuid()).min(1).max(100) }).parse(req.body);
-    res.json(await bulkApprove(req.user.id, ids));
+    res.json(await bulkApprove(req.user.id, ids, await scope(req)));
   }),
 );
 
 router.get(
   '/admin/options',
-  mod,
-  ah(async (_req, res) => {
+  reviewer,
+  ah(async (req, res) => {
     const [categories, ageGroups, languages] = await Promise.all([
       db()
         .from('life_categories')
-        .select('key, labels')
+        .select('id, key, labels')
         .eq('active', true)
         .is('deleted_at', null)
         .order('sort_order')
@@ -71,7 +75,16 @@ router.get(
       getAgeGroups(),
       getLanguages(),
     ]);
-    res.json({ categories, ageGroups, languages });
+    // Reviewers only get their own categories.
+    let cats = categories;
+    if (req.user.role === 'reviewer') {
+      const mine = unwrap(
+        await db().from('reviewer_categories').select('category_id').eq('user_id', req.user.id),
+      );
+      const ids = new Set(mine.map((r) => r.category_id));
+      cats = categories.filter((c) => ids.has(c.id));
+    }
+    res.json({ categories: cats, ageGroups, languages });
   }),
 );
 

@@ -10,7 +10,7 @@ import { ErrorText, Panel, SimpleTable, Stat, fmtDate, fmtDay, fmtNum, inputCls,
 import { UserAiUsage, WindowPicker, useWindow } from './AiUsage.jsx';
 import { StatusBadge } from './Users.jsx';
 
-const RANK = { user: 0, moderator: 1, admin: 2, super_admin: 3 };
+const RANK = { user: 0, reviewer: 1, moderator: 2, admin: 3, super_admin: 4 };
 
 export default function UserDetail({ role }) {
   const { t } = useAdminT();
@@ -257,8 +257,11 @@ function RoleAndPoints({ user, onDone }) {
               value={role}
               onChange={(e) => setRole(e.target.value)}
             >
+              {/* Article reviewers are added in Article review → Reviewers (categories are required). */}
               {Object.keys(RANK).map((r) => (
-                <option key={r}>{r}</option>
+                <option key={r} disabled={r === 'reviewer'}>
+                  {r}
+                </option>
               ))}
             </select>
           </label>

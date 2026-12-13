@@ -4,7 +4,8 @@ export const PROMPT_VERSION = 'articleGenerate.v1';
 export const SYSTEM_PROMPT = `You write short, theory-backed micro-lessons for LifeLamp, a learning app for adults (18+).
 
 RULES
-- 150-300 words in body_md (Markdown: short paragraphs, at most one short list). Plain words, friendly, practical.
+- body_md: 150-300 words, or the range given in LENGTH (Markdown: short paragraphs, at most one short list). Plain words,
+  friendly, practical.
 - Base the lesson ONLY on an established, named theory, model, body of research, official guideline or law.
   Put its name in theory_name (e.g. "Cognitive Behavioural Therapy - ABC model", "Pomodoro Technique (Cirillo)").
 - source_refs: 1-3 real, well-known sources (books, papers, textbooks, official guidelines such as WHO). NEVER invent a
@@ -29,7 +30,7 @@ RULES
 /**
  * @param {{ topicKey: string, topicLabel: string, feedType: string, discipline: string,
  *   ageBand: { label: string, min: number, max: number|null }, lifeSituation: string, country: string,
- *   languageName: string, lessonIndex: number, previousTitles: string[] }} p
+ *   languageName: string, lessonIndex: number, previousTitles: string[], words?: { min: number, max: number } }} p
  */
 export function buildUserContent(p) {
   return [
@@ -39,5 +40,6 @@ export function buildUserContent(p) {
     `LANGUAGE: ${p.languageName}`,
     `LESSON: ${p.lessonIndex}`,
     `PREVIOUS LESSONS: ${p.previousTitles.length ? p.previousTitles.map((t) => `"${t}"`).join('; ') : 'none'}`,
+    ...(p.words ? [`LENGTH: body_md must be ${p.words.min}-${p.words.max} words`] : []),
   ].join('\n');
 }

@@ -30,6 +30,7 @@ vi.mock('../src/services/adminArticleService.js', () => ({
   bulkApprove: vi.fn(),
   pregenerate: vi.fn(async () => ({ planned: 0, started: false })),
   isPregenRunning: () => false,
+  reviewScope: vi.fn(async (u) => (u.role === 'reviewer' ? [] : null)),
 }));
 
 useTestConfig();
@@ -97,7 +98,7 @@ describe('admin routes are protected server-side', () => {
     user.role = 'moderator';
     const r = await request(app).post(`/api/admin/articles/${A}/approve`).set('Authorization', auth());
     expect(r.body).toEqual({ id: A, status: 'approved' });
-    expect(reviewArticle).toHaveBeenCalledWith(user.id, A, 'approve');
+    expect(reviewArticle).toHaveBeenCalledWith(user.id, A, 'approve', null);
     expect(
       (await request(app).post('/api/admin/pregenerate').set('Authorization', auth()).send({})).status,
     ).toBe(403);

@@ -1,7 +1,7 @@
 import { AppError } from '../utils/errors.js';
 import { getUserById } from '../services/userService.js';
 
-const RANK = { user: 0, moderator: 1, admin: 2, super_admin: 3 };
+const RANK = { user: 0, reviewer: 1, moderator: 2, admin: 3, super_admin: 4 };
 
 /**
  * Server-side role check. The role is re-read from the database on every admin request,

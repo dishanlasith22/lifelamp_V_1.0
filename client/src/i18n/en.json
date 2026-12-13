@@ -433,7 +433,12 @@
     "intents": {
       "empty": "No posts waiting for review.",
       "reasons": "Flags"
-    }
+    },
+    "filterCategory": "Category",
+    "jobFilter": "Articles from one generation job",
+    "clearFilter": "Show all",
+    "selectAll": "Select all on this page",
+    "selectNone": "Clear selection"
   },
   "wallet": {
     "topUpTitle": "Top up with Pi",

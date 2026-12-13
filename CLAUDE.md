@@ -570,7 +570,7 @@ create table users (
   region text,                                   -- district/city code only, optional
   preferred_language text not null default 'en' references languages(code),
   timezone text not null default 'UTC',          -- IANA tz from browser; used for weekly cycle & reminders
-  role text not null default 'user' check (role in ('user','moderator','admin','super_admin')),
+  role text not null default 'user' check (role in ('user','reviewer','moderator','admin','super_admin')),
   auto_tagging_enabled boolean not null default true,
   terms_accepted_at timestamptz,
   adult_confirmed_at timestamptz,                -- 18+ age gate confirmation (required)
@@ -1454,7 +1454,7 @@ Global fallback: show a link to an international helpline directory (e.g. findah
 
 A powerful, professional admin console at `/admin` (same React app, separate layout with a left nav, data tables with search/filter/sort/pagination, CSV export, charts).
 
-**Roles**: `super_admin` (everything, including pricing, roles, kill switch), `admin` (content, users, settings except pricing/roles), `moderator` (review queues and reports only). Bootstrap super admins from `ADMIN_PI_UIDS`. Every admin route is protected **server-side** (`requireRole`), never by hiding UI. Every change writes `audit_log`.
+**Roles**: `super_admin` (everything, including pricing, roles, kill switch), `admin` (content, users, settings except pricing/roles), `moderator` (review queues and reports only), `reviewer` (article review for assigned categories only). Bootstrap super admins from `ADMIN_PI_UIDS`. Every admin route is protected **server-side** (`requireRole`), never by hiding UI. Every change writes `audit_log`.
 
 Sections:
 1. **Overview dashboard**: daily/weekly active users, new users, users by country / language / age band / life situation, most-added categories, Pi received (today/week/month), points issued vs spent, Gemini calls & tokens & estimated cost (today/week/month, by purpose and by role), feed cache hit rate, open reports, payment errors.
@@ -1660,6 +1660,15 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - **Accessibility**: `eslint-plugin-jsx-a11y` (recommended rules) runs with lint; clickable table rows are keyboard reachable; directional icons mirror in RTL.
 - **Performance**: `npm run db:explain -w server` loads bulk data into PGlite and checks the plans of the hot queries (AI caps, bell, wallet, admin lists/dashboard).
 - **Security review**: `npm audit` clean; no secrets in the client build; all new SQL functions are revoked from anon/authenticated; CSV exports neutralise spreadsheet formulas; helpline links must be https.
+
+**Implementation decisions (Content studio, after M7)** — keep this list current:
+- **Migration `0011_content_studio.sql`**: role `reviewer`, `reviewer_categories`, `generation_jobs`, `articles_library.generation_job_id`, `ai_call_log.job_id`, setting `generation_pace_seconds` (4), functions `cascade_article_review`, `reviewer_topic_keys`, `generation_job_cost`, `ai_cost_summary`; deleting an account drops its reviewer categories.
+- **Content studio** (`/admin/studio`, admin+) replaces the old pre-generate form. **Bulk generate**: categories × age bands × lesson range, a country (GLOBAL by default), a master language plus languages to translate into, and a word range (80–800, default 150–300, passed to the article prompt as `LENGTH`). The plan comes from the DB (no Gemini call): existing rows are skipped, topics above a band's age are skipped, country-sensitive topics are generated only for a chosen country, and everything else is GLOBAL, situation `any`. Cost estimate from `ai_model_pricing`. At most 600 steps per job.
+- **Jobs** run in-process, one at a time, in order topic → band → lesson (master, then its translations), pausing `generation_pace_seconds` between Gemini calls (free-tier rate limits). Every bulk article is a **draft**, even non-sensitive ones (`forceDraft`); translations are made from the draft master and stay drafts. Each job has a **spending cap** (default estimate + 50%), checked before every call against its own `ai_call_log` rows (`job_id`). Cancel stops before the next call. A restart re-queues running jobs and re-plans them (saved rows are skipped). Kill switch / caps stop the job as failed.
+- **Approving or rejecting a master** applies the same decision to its draft translations (`cascade_article_review`).
+- **Bill**: today / month / last 30 days estimated Gemini cost (all purposes and content only), with a warning for models that have no price. **No card or PIN entry is built**: the Gemini bill is paid to Google (AI Studio / Cloud Billing); LifeLamp never handles card data. The page links to AI Studio usage/billing.
+- **Reviewers**: admins grant review access by Pi username with **at least one category** (Article review → Reviewers). The account must exist, must not be staff already and must not be banned. A reviewer sees only Article review, and the server limits the list, detail, edit, approve/reject and bulk approve to topics of their categories (others → 404). The generic role picker cannot set `reviewer`; changing a reviewer's role removes their categories.
+- **AI assistant**: an admin chats with Gemini (`studio_chat`, logged like every call; the chat itself is not stored; the last 16 messages are sent with the existing category/topic keys). Proposals come back as editable category/topic cards (keys snake_cased, enums enforced, existing rows marked); nothing is saved until "Add". **Paste & import** parses JSON or `Category: Name` + `- topic | discipline | type` text into the same editable preview. Import creates missing categories and topics and links them; existing rows are never changed; health/mental_health/law/safety/finance topics are always `sensitive`.
 
 **M2 — Companion Chat (Objective 2) ★ core loop**
 - Gemini wrapper with `ai_call_log` token/cost logging, chat prompt v1 with the six role modules + role chips, safety pre-filter + CrisisSupportCard, growth key saving, weekly free allowance counting, reminder suggestions + Reminders page + notification bell, voice input (Web Speech API), "What LifeLamp knows about me" screen.

@@ -592,5 +592,5 @@ export function resourceMeta(name, r, role) {
   };
 }
 
-export const RANK = { user: 0, moderator: 1, admin: 2, super_admin: 3 };
+export const RANK = { user: 0, reviewer: 1, moderator: 2, admin: 3, super_admin: 4 };
 export const hasRole = (role, min) => (RANK[role] ?? 0) >= RANK[min];

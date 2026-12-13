@@ -14,6 +14,8 @@ import {
   updateRow,
 } from '../services/admin/crudService.js';
 import { listSettings, updateSetting } from '../services/admin/settingsAdmin.js';
+import * as studio from '../services/admin/contentStudioService.js';
+import { grantReviewer, listReviewers, revokeReviewer } from '../services/admin/reviewerService.js';
 
 // Super admin console (Section 13). Roles are checked here on the server for every route
 // (moderator: review queues & reports; admin: content, users, settings; super_admin: pricing, roles,
@@ -180,6 +182,65 @@ router.get(
   '/admin/r/:name/:id/history',
   mod,
   ah(async (req, res) => res.json(await rowHistory(req.user.role, req.params.name, req.params.id))),
+);
+
+// Content studio (admin): bulk generation jobs, bill summary, AI assistant, catalog import.
+router.get(
+  '/admin/studio/costs',
+  admin,
+  ah(async (_req, res) => res.json(await studio.costSummary())),
+);
+router.post(
+  '/admin/studio/plan',
+  admin,
+  ah(async (req, res) => res.json(await studio.previewJob(req.body))),
+);
+router.get(
+  '/admin/studio/jobs',
+  admin,
+  ah(async (_req, res) => res.json(await studio.listJobs())),
+);
+router.post(
+  '/admin/studio/jobs',
+  admin,
+  ah(async (req, res) => res.status(201).json(await studio.createJob(actor(req), req.body))),
+);
+router.get(
+  '/admin/studio/jobs/:id',
+  admin,
+  ah(async (req, res) => res.json(await studio.getJob(req.params.id))),
+);
+router.post(
+  '/admin/studio/jobs/:id/cancel',
+  admin,
+  ah(async (req, res) => res.json(await studio.cancelJob(actor(req), req.params.id))),
+);
+router.post(
+  '/admin/studio/chat',
+  admin,
+  ah(async (req, res) => res.json(await studio.studioChat(actor(req), req.body))),
+);
+router.post(
+  '/admin/studio/import',
+  admin,
+  ah(async (req, res) => res.json(await studio.importCatalog(actor(req), req.body))),
+);
+
+// Article reviewers (category-scoped review access by Pi username).
+router.get(
+  '/admin/reviewers',
+  admin,
+  ah(async (_req, res) => res.json(await listReviewers())),
+);
+router.put(
+  '/admin/reviewers',
+  admin,
+  ah(async (req, res) => res.json(await grantReviewer(actor(req), req.body))),
+);
+router.delete(
+  '/admin/reviewers/:id',
+  admin,
+  ah(async (req, res) => res.json(await revokeReviewer(actor(req), req.params.id))),
 );
 
 export default router;

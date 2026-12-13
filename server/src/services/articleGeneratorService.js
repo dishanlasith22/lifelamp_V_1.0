@@ -72,9 +72,11 @@ export async function needsReview(topic) {
  * exactly one caller call Gemini; others get 'locked'. Output without a real theory is discarded.
  * @param {{ topicKey: string, ageGroupId: string, lifeSituation: string, country: string, language: string,
  *   lessonIndex: number }} k
- * @param {{ userId?: string|null }} [opts] user who triggered it (for AI usage accounting), null for admin jobs
+ * @param {{ userId?: string|null, jobId?: string|null, words?: {min:number,max:number}|null, forceDraft?: boolean }} [opts]
+ *   userId: who triggered it (AI usage accounting), null for admin jobs. Content-studio jobs pass their id,
+ *   a word range, and forceDraft (every bulk article waits for a human review).
  */
-export async function generateArticle(k, { userId = null } = {}) {
+export async function generateArticle(k, { userId = null, jobId = null, words = null, forceDraft = false } = {}) {
   const key = cacheKeyOf(k);
   if (isNegativeCached(key)) return { status: 'skipped' };
   return withLock(key, async () => {
@@ -128,6 +130,7 @@ export async function generateArticle(k, { userId = null } = {}) {
         languageName: languages.find((l) => l.code === k.language)?.english_name ?? 'English',
         lessonIndex: k.lessonIndex,
         previousTitles: previous.map((p) => p.title),
+        words: words ?? undefined,
       }),
       responseSchema: articleResponseSchema,
       zodSchema: articleZod,
@@ -137,6 +140,7 @@ export async function generateArticle(k, { userId = null } = {}) {
       // (tested: valid, theory-backed output) instead of leaving users without lessons.
       fallbackModel: getConfig().GEMINI_MODEL_CHAT,
       userId,
+      jobId,
       promptVersion: gen.PROMPT_VERSION,
     });
     if (!result.ok) {
@@ -148,7 +152,7 @@ export async function generateArticle(k, { userId = null } = {}) {
       markNegative(key);
       return { status: 'insufficient_theory' };
     }
-    const review = await needsReview(topic);
+    const review = forceDraft || (await needsReview(topic));
     return insertArticle({
       topic_key: k.topicKey,
       feed_type: topic.feed_type,
@@ -171,6 +175,7 @@ export async function generateArticle(k, { userId = null } = {}) {
       status: review ? 'draft' : 'approved',
       generated_by_model: result.model ?? model,
       prompt_version: gen.PROMPT_VERSION,
+      ...(jobId ? { generation_job_id: jobId } : {}),
     });
   });
 }
@@ -178,12 +183,15 @@ export async function generateArticle(k, { userId = null } = {}) {
 /**
  * Translate an APPROVED master into another language (Section 2C): one cheaper call, inherits approval.
  * Theory name, sources, tags and quiz answers are copied from the master, so facts cannot drift.
+ * Content-studio jobs may translate a DRAFT master (allowDraft): the translation is then a draft too, and
+ * approving or rejecting the master applies to it (cascade_article_review).
  */
-export async function translateArticle(masterId, language, { userId = null } = {}) {
+export async function translateArticle(masterId, language, { userId = null, jobId = null, allowDraft = false } = {}) {
   const master = unwrap(
     await db().from('articles_library').select('*').eq('id', masterId).is('deleted_at', null).maybeSingle(),
   );
-  if (!master || master.status !== 'approved') return { status: 'invalid' };
+  const okStatus = master?.status === 'approved' || (allowDraft && master?.status === 'draft');
+  if (!master || !okStatus) return { status: 'invalid' };
   const k = {
     topicKey: master.topic_key,
     ageGroupId: master.age_group_id,
@@ -209,6 +217,7 @@ export async function translateArticle(masterId, language, { userId = null } = {
       zodSchema: translationZod,
       timeoutMs: 45_000,
       userId,
+      jobId,
       promptVersion: tr.PROMPT_VERSION,
     });
     const masterQuiz = master.quiz ?? [];
@@ -240,13 +249,15 @@ export async function translateArticle(masterId, language, { userId = null } = {
       quiz: t.quiz.map((q, i) => ({ ...q, answer_index: masterQuiz[i].answer_index })),
       action_step: t.action_step || master.action_step,
       dimension_tags: master.dimension_tags,
-      status: 'approved', // a translation of an approved master inherits approval (Section 2C)
+      // A translation of an approved master inherits approval (Section 2C); of a draft, it waits with it.
+      status: master.status === 'approved' ? 'approved' : 'draft',
       reviewed_by: master.reviewed_by,
       reviewed_at: master.reviewed_at,
       generated_by_model: model,
       prompt_version: tr.PROMPT_VERSION,
       translated_from_id: master.translated_from_id ?? master.id,
       machine_translated: true,
+      ...(jobId ? { generation_job_id: jobId } : {}),
     });
   });
 }

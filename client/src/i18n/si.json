@@ -433,7 +433,12 @@
     "intents": {
       "empty": "සමාලෝචනය සඳහා පළ කිරීම් නැත.",
       "reasons": "සලකුණු"
-    }
+    },
+    "filterCategory": "කාණ්ඩය",
+    "jobFilter": "එක් generation job එකක articles",
+    "clearFilter": "සියල්ල පෙන්වන්න",
+    "selectAll": "මෙම පිටුවේ සියල්ල තෝරන්න",
+    "selectNone": "තේරීම ඉවත් කරන්න"
   },
   "wallet": {
     "topUpTitle": "Pi මඟින් top up කරන්න",

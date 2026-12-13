@@ -105,7 +105,7 @@ export function TopBar() {
                 >
                   <ShieldCheck className="size-4" aria-hidden /> {t('nav.privacy')}
                 </Link>
-                {['moderator', 'admin', 'super_admin'].includes(session?.user?.role) && (
+                {['reviewer', 'moderator', 'admin', 'super_admin'].includes(session?.user?.role) && (
                   <Link
                     role="menuitem"
                     to="/admin"

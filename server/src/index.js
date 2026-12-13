@@ -5,6 +5,7 @@ import { startDueRemindersJob } from './jobs/dueReminders.js';
 import { startPurgeOldChatsJob } from './jobs/purgeOldChats.js';
 import { startPaymentJobs } from './jobs/paymentsJobs.js';
 import { startMatchingJobs } from './jobs/matchingJobs.js';
+import { resumeJobs } from './services/admin/contentStudioService.js';
 
 let config;
 try {
@@ -19,4 +20,5 @@ startDueRemindersJob();
 startPurgeOldChatsJob();
 startPaymentJobs();
 startMatchingJobs();
+resumeJobs(); // content studio: continue a bulk generation job interrupted by a restart
 app.listen(config.PORT, () => logger.info(`LifeLamp API listening on :${config.PORT} (${config.NODE_ENV})`));

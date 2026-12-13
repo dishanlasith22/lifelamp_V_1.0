@@ -44,6 +44,8 @@ panel that uses a mock Pi user via `POST /api/auth/dev`. That route and panel do
 
 To make yourself super admin, put your `pi_uid` in `ADMIN_PI_UIDS` (dev users have uid `dev-<username>`).
 
+**Content studio** (`/admin/studio`): bulk-generate draft articles with a progress bar and cost, chat with Gemini to plan new categories and topics, and paste/import lists. Give someone article-review access for chosen categories in Article review → Reviewers (they must sign in with Pi once first). Run `supabase/migrations/0011_content_studio.sql` first.
+
 ## Scripts
 
 | Command                                  | What it does                                                                        |

@@ -16,6 +16,7 @@ import {
   Receipt,
   Settings,
   ShieldAlert,
+  Sparkles,
   Users,
   UserCog,
 } from 'lucide-react';
@@ -26,7 +27,7 @@ import { useAdminT } from './ui.jsx';
 
 ensureAdminStrings();
 
-const RANK = { user: 0, moderator: 1, admin: 2, super_admin: 3 };
+const RANK = { user: 0, reviewer: 1, moderator: 2, admin: 3, super_admin: 4 };
 const page = (load) => lazy(load);
 const Overview = page(() => import('./pages/Overview.jsx'));
 const AiUsage = page(() => import('./pages/AiUsage.jsx'));
@@ -35,6 +36,7 @@ const UserDetail = page(() => import('./pages/UserDetail.jsx'));
 const Pricing = page(() => import('./pages/Pricing.jsx'));
 const Payments = page(() => import('./pages/Payments.jsx'));
 const Articles = page(() => import('./pages/Articles.jsx'));
+const Studio = page(() => import('./pages/Studio.jsx'));
 const Coverage = page(() => import('./pages/Coverage.jsx'));
 const Catalog = page(() => import('./pages/Catalog.jsx'));
 const ProfileLists = page(() => import('./pages/ProfileLists.jsx'));
@@ -53,7 +55,8 @@ const SECTIONS = [
   ['users', 'users', Users, 'admin', UsersPage],
   ['pricing', 'pricing', Coins, 'admin', Pricing],
   ['payments', 'payments', Receipt, 'admin', Payments],
-  ['articles', 'articles', BookOpenCheck, 'moderator', Articles],
+  ['studio', 'studio', Sparkles, 'admin', Studio],
+  ['articles', 'articles', BookOpenCheck, 'reviewer', Articles],
   ['coverage', 'coverage', Grid3x3, 'admin', Coverage],
   ['catalog', 'catalog', ListTree, 'admin', Catalog],
   ['profile', 'profile', UserCog, 'admin', ProfileLists],
@@ -71,7 +74,7 @@ export default function AdminApp() {
   const { t } = useAdminT();
   const { session } = useAuth();
   const role = session?.user?.role ?? 'user';
-  if (RANK[role] < RANK.moderator) {
+  if (RANK[role] < RANK.reviewer) {
     return (
       <div className="mx-auto max-w-md p-6">
         <EmptyState icon={ShieldAlert} title={t('title')} body="403" />

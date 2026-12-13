@@ -38,4 +38,17 @@ export const adminApi = {
   updateRow: (name, id, body) => api(`/admin/r/${enc(name)}/${enc(id)}`, { method: 'PATCH', body }),
   removeRow: (name, id) => api(`/admin/r/${enc(name)}/${enc(id)}`, { method: 'DELETE' }),
   history: (name, id) => api(`/admin/r/${enc(name)}/${enc(id)}/history`),
+  // content studio
+  studioCosts: () => api('/admin/studio/costs'),
+  studioPlan: (body) => api('/admin/studio/plan', { method: 'POST', body }),
+  studioJobs: () => api('/admin/studio/jobs'),
+  studioStart: (body) => api('/admin/studio/jobs', { method: 'POST', body }),
+  studioCancel: (id) => api(`/admin/studio/jobs/${id}/cancel`, { method: 'POST' }),
+  studioChat: (messages) => api('/admin/studio/chat', { method: 'POST', body: { messages } }),
+  studioImport: (categories) => api('/admin/studio/import', { method: 'POST', body: { categories } }),
+  studioOptions: () => api('/admin/options'),
+  // article reviewers
+  reviewers: () => api('/admin/reviewers'),
+  grantReviewer: (body) => api('/admin/reviewers', { method: 'PUT', body }),
+  revokeReviewer: (id) => api(`/admin/reviewers/${id}`, { method: 'DELETE' }),
 };
