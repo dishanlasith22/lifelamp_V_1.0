@@ -201,3 +201,79 @@ describe('content studio runner', () => {
     expect(jobUpdates().at(-1)).toMatchObject({ status: 'cancelled', error: 'BUDGET_REACHED' });
   });
 });
+
+describe('content studio JSON batch', () => {
+  const batchTables = () => {
+    tables.life_categories = () => ({ data: [{ id: C, key: 'money' }], error: null });
+    tables.category_topics = (ops) =>
+      ops.some((o) => o[0] === 'select' && o[1] === 'category_id, topic_key')
+        ? {
+            data: topicRows.map((r) => ({ category_id: C, topic_key: r.taxonomy_topics.topic_key })),
+            error: null,
+          }
+        : { data: topicRows, error: null };
+    let n = 0;
+    tables.generation_jobs = (ops) =>
+      hasOp(ops, 'insert')
+        ? { data: { id: `job${++n}` }, error: null }
+        : hasOp(ops, 'maybeSingle')
+          ? { data: null, error: null }
+          : { data: null, error: null };
+  };
+
+  it('resolves keys, applies defaults and does not count a step twice', async () => {
+    batchTables();
+    const b = await studio.resolveBatch({
+      defaults: { translateTo: ['si', 'ta'], lessons: [1, 2] },
+      requests: [
+        { category: 'money', ageBands: ['18-22'], topics: ['budgeting'] },
+        { category: 'money', ageBands: 'all' },
+      ],
+    });
+    expect(b.totals.errors).toBe(0);
+    expect(b.requests[0].plan.params).toMatchObject({ ageGroupIds: [B1], lessonFrom: 1, lessonTo: 2 });
+    // Request 1: budgeting/18-22 = 1 generation + 3 translations (lesson 1 en+si exist).
+    expect(b.requests[0].counts).toMatchObject({ generations: 1, translations: 3 });
+    // Request 2 covers the same budgeting/18-22 steps again: they are not counted twice.
+    expect(b.requests[1].counts).toMatchObject({ generations: 4, translations: 8 });
+    expect(b.totals.steps).toBe(16);
+  });
+
+  it('reports unknown keys and outside topics per request; a single object or array is accepted', async () => {
+    batchTables();
+    const b = await studio.resolveBatch([
+      { category: 'nope', ageBands: ['99-100'] },
+      { category: 'money', topics: ['chess'] },
+    ]);
+    expect(b.requests[0].errors.join(' ')).toMatch(/Unknown category: nope/);
+    expect(b.requests[0].errors.join(' ')).toMatch(/age band: 99-100/);
+    expect(b.requests[1].errors.join(' ')).toMatch(/not in these categories: chess/);
+    expect(b.totals.errors).toBe(3);
+    const one = await studio.resolveBatch({ category: 'money', language: 'xx' });
+    expect(one.requests[0].errors.join(' ')).toMatch(/language/i);
+    await expect(studio.resolveBatch({ requests: [{ category: 'money', evil: 1 }] })).rejects.toMatchObject({
+      code: 'BAD_BATCH',
+    });
+  });
+
+  it('creates one job per request with work, in order, and refuses a batch with errors', async () => {
+    batchTables();
+    const actor = { id: 'admin1' };
+    const r = await studio.createBatch(actor, {
+      spec: [
+        { category: 'money', ageBands: ['18-22'], lessons: 1 }, // everything exists → no job
+        { category: 'money', ageBands: ['18-22'], lessons: 2, budgetUsd: 0.2 },
+      ],
+    });
+    expect(r.jobs).toEqual(['job1']);
+    const inserts = fake.calls
+      .filter((c) => c.table === 'generation_jobs' && hasOp(c.ops, 'insert'))
+      .map((c) => c.ops.find((o) => o[0] === 'insert')[1]);
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0]).toMatchObject({ budget_usd: 0.2, created_by: 'admin1' });
+    expect(inserts[0].params).toMatchObject({ lessonFrom: 2, lessonTo: 2, ageGroupIds: [B1] });
+    await expect(studio.createBatch(actor, { spec: { category: 'nope' } })).rejects.toMatchObject({
+      code: 'BATCH_INVALID',
+    });
+  });
+});

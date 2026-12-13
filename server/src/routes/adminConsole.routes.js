@@ -205,6 +205,16 @@ router.post(
   admin,
   ah(async (req, res) => res.status(201).json(await studio.createJob(actor(req), req.body))),
 );
+router.post(
+  '/admin/studio/batch/preview',
+  admin,
+  ah(async (req, res) => res.json(await studio.previewBatch(req.body))),
+);
+router.post(
+  '/admin/studio/batch',
+  admin,
+  ah(async (req, res) => res.status(201).json(await studio.createBatch(actor(req), req.body))),
+);
 router.get(
   '/admin/studio/jobs/:id',
   admin,

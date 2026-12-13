@@ -195,8 +195,16 @@ export async function createJob(actor, body) {
       `At most ${MAX_STEPS} steps per job. Pick fewer topics, bands or lessons.`,
     );
   }
+  const job = await insertJob(actor, plan, budgetUsd, 'studio.job_create');
+  kickRunner();
+  return job;
+}
+
+async function insertJob(actor, plan, budgetUsd, action, meta = {}) {
   // DECISION: every job has a spending cap (default: estimate + 50%), so a wrong estimate can never run up the bill.
-  const budget = budgetUsd ?? (plan.estimatedUsd != null ? Math.max(0.01, plan.estimatedUsd * 1.5) : null);
+  const budget =
+    budgetUsd ??
+    (plan.estimatedUsd != null ? Math.max(0.01, Number((plan.estimatedUsd * 1.5).toFixed(4))) : null);
   const job = unwrap(
     await db()
       .from('generation_jobs')
@@ -210,13 +218,219 @@ export async function createJob(actor, body) {
       .select('*')
       .single(),
   );
-  await logAudit(actor.id, 'studio.job_create', 'generation_job', job.id, {
+  await logAudit(actor.id, action, 'generation_job', job.id, {
     ...plan.counts,
     estimatedUsd: plan.estimatedUsd,
     budgetUsd: budget,
+    ...meta,
   });
-  kickRunner();
   return job;
+}
+
+// ---------------------------------------------------------------------------
+// JSON batch: a list of generation requests (pasted or uploaded as a .json file) that become jobs,
+// run one after another in the order given. Uses readable keys (category keys, band keys, language codes).
+// ---------------------------------------------------------------------------
+export const MAX_BATCH_REQUESTS = 50;
+export const MAX_BATCH_STEPS = 5000;
+
+const intRange = (lo, hi) =>
+  z.union([
+    z.number().int().min(lo).max(hi),
+    z.tuple([z.number().int().min(lo).max(hi), z.number().int().min(lo).max(hi)]),
+  ]);
+const keyList = z.array(z.string().trim().min(1).max(60)).max(200);
+const batchRequestSchema = z
+  .object({
+    note: z.string().max(300).optional(),
+    category: z.string().trim().min(1).max(60).optional(),
+    categories: keyList.optional(),
+    topics: keyList.optional(),
+    ageBands: z.union([z.literal('all'), keyList]).optional(),
+    country: z.string().trim().min(2).max(6).optional(),
+    language: z.string().trim().min(2).max(3).optional(),
+    translateTo: z.union([z.literal('none'), z.array(z.string().trim().min(2).max(3)).max(19)]).optional(),
+    lessons: intRange(1, 12).optional(),
+    words: z.tuple([z.number().int().min(80).max(800), z.number().int().min(80).max(800)]).optional(),
+    budgetUsd: z.number().positive().max(10000).optional(),
+  })
+  .strict();
+const batchSpecSchema = z.preprocess(
+  (v) =>
+    Array.isArray(v)
+      ? { requests: v }
+      : v && typeof v === 'object' && !('requests' in v)
+        ? { requests: [v] }
+        : v,
+  z
+    .object({
+      defaults: batchRequestSchema.optional(),
+      requests: z.array(batchRequestSchema).min(1).max(MAX_BATCH_REQUESTS),
+    })
+    .strict(),
+);
+
+const zodIssues = (err) =>
+  err instanceof z.ZodError
+    ? err.issues.map((i) => `${i.path.join('.') || 'value'}: ${i.message}`)
+    : [String(err.message ?? err)];
+
+/** Resolve and plan every request of a batch. Nothing is saved; no Gemini call. */
+export async function resolveBatch(spec) {
+  let parsed;
+  try {
+    parsed = batchSpecSchema.parse(spec);
+  } catch (err) {
+    throw new AppError(400, 'BAD_BATCH', 'The JSON does not match the batch format.', {
+      details: err.issues,
+    });
+  }
+  const [cats, bands] = await Promise.all([
+    db().from('life_categories').select('id, key').eq('active', true).is('deleted_at', null).then(unwrap),
+    getAgeGroups(),
+  ]);
+  const catByKey = new Map(cats.map((c) => [c.key, c.id]));
+  const bandByKey = new Map(bands.map((b) => [b.key, b.id]));
+  const links = unwrap(await db().from('category_topics').select('category_id, topic_key').limit(20000));
+
+  const seen = new Set();
+  const out = [];
+  for (const [index, raw] of parsed.requests.entries()) {
+    const r = { ...parsed.defaults, ...raw };
+    const errors = [];
+    const warnings = [];
+    const catKeys = [...new Set([...(r.category ? [r.category] : []), ...(r.categories ?? [])])];
+    if (!catKeys.length) errors.push('category: give "category" or "categories"');
+    const unknownCats = catKeys.filter((k) => !catByKey.has(k));
+    if (unknownCats.length) errors.push(`Unknown category: ${unknownCats.join(', ')}`);
+    const categoryIds = catKeys.filter((k) => catByKey.has(k)).map((k) => catByKey.get(k));
+    let ageGroupIds = bands.map((b) => b.id);
+    if (Array.isArray(r.ageBands)) {
+      const unknown = r.ageBands.filter((k) => !bandByKey.has(k));
+      if (unknown.length)
+        errors.push(
+          `Unknown or inactive age band: ${unknown.join(', ')} (use ${[...bandByKey.keys()].join(', ')})`,
+        );
+      ageGroupIds = r.ageBands.filter((k) => bandByKey.has(k)).map((k) => bandByKey.get(k));
+    }
+    if (r.topics?.length) {
+      const inCats = new Set(
+        links.filter((l) => categoryIds.includes(l.category_id)).map((l) => l.topic_key),
+      );
+      const outside = r.topics.filter((t) => !inCats.has(t));
+      if (outside.length) errors.push(`Topic not in these categories: ${outside.join(', ')}`);
+    }
+    const [lessonFrom, lessonTo] = Array.isArray(r.lessons) ? r.lessons : [r.lessons ?? 1, r.lessons ?? 1];
+    const [wordsMin, wordsMax] = r.words ?? [150, 300];
+    const params = {
+      categoryIds,
+      ...(r.topics?.length ? { topicKeys: r.topics } : {}),
+      ageGroupIds,
+      country: (r.country ?? 'GLOBAL').toUpperCase(),
+      language: (r.language ?? 'en').toLowerCase(),
+      translateTo:
+        r.translateTo === 'none' || !r.translateTo ? [] : r.translateTo.map((l) => l.toLowerCase()),
+      lessonFrom,
+      lessonTo,
+      wordsMin,
+      wordsMax,
+    };
+    const label =
+      r.note ||
+      `${catKeys.join(', ') || '?'}${r.topics?.length ? ` · ${r.topics.length} topics` : ''} · L${lessonFrom}–${lessonTo}`;
+    let plan = null;
+    if (!errors.length) {
+      try {
+        plan = await planJob(params);
+      } catch (err) {
+        errors.push(...zodIssues(err));
+      }
+    }
+    let steps = [];
+    if (plan) {
+      // A step planned by an earlier request of this batch is not counted twice (it will exist by then).
+      steps = plan.steps.filter((st) => {
+        const k = `${st.type}|${st.topicKey}|${st.ageGroupId}|${st.country}|${st.language}|${st.lesson}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      if (steps.length > MAX_STEPS)
+        errors.push(`${steps.length} steps: at most ${MAX_STEPS} per request. Split it.`);
+      if (!steps.length) warnings.push('Nothing to do: these articles already exist.');
+      if (plan.counts.countryOnlySkipped)
+        warnings.push(
+          `${plan.counts.countryOnlySkipped} country-law lessons skipped (set "country" to generate them).`,
+        );
+    }
+    const generations = steps.filter((st) => st.type === 'generate').length;
+    out.push({
+      index,
+      label,
+      errors,
+      warnings,
+      budgetUsd: r.budgetUsd ?? null,
+      counts: plan
+        ? { generations, translations: steps.length - generations, existing: plan.counts.existing }
+        : null,
+      estimatedUsd: plan ? await estimateJob(steps, plan.params) : null,
+      plan: plan ? { ...plan, steps } : null,
+    });
+  }
+  const totalSteps = out.reduce(
+    (n, r) => n + (r.counts ? r.counts.generations + r.counts.translations : 0),
+    0,
+  );
+  const priced = out.every((r) => !r.plan || r.estimatedUsd != null);
+  return {
+    requests: out,
+    totals: {
+      requests: out.length,
+      steps: totalSteps,
+      estimatedUsd: priced ? Number(out.reduce((n, r) => n + (r.estimatedUsd ?? 0), 0).toFixed(4)) : null,
+      errors: out.reduce((n, r) => n + r.errors.length, 0),
+      maxSteps: MAX_BATCH_STEPS,
+    },
+  };
+}
+
+const publicBatch = (b) => ({
+  ...b,
+  requests: b.requests.map(({ plan: _plan, ...r }) => r),
+});
+
+export async function previewBatch(body) {
+  return publicBatch(await resolveBatch(z.object({ spec: z.unknown() }).parse(body ?? {}).spec));
+}
+
+/** Create one job per request, queued in the order given (the runner takes the oldest first). */
+export async function createBatch(actor, body) {
+  const { spec } = z.object({ spec: z.unknown() }).parse(body ?? {});
+  const b = await resolveBatch(spec);
+  if (b.totals.errors) {
+    throw new AppError(400, 'BATCH_INVALID', 'Fix the errors in the batch first.', publicBatch(b));
+  }
+  if (b.totals.steps > MAX_BATCH_STEPS) {
+    throw new AppError(400, 'BATCH_TOO_BIG', `At most ${MAX_BATCH_STEPS} steps per batch. Split the file.`);
+  }
+  const todo = b.requests.filter((r) => r.plan.steps.length);
+  if (!todo.length) throw new AppError(400, 'NOTHING_TO_DO', 'Every article in this batch already exists.');
+  const jobs = [];
+  for (const r of todo) {
+    jobs.push(
+      await insertJob(
+        actor,
+        { ...r.plan, estimatedUsd: r.estimatedUsd },
+        r.budgetUsd,
+        'studio.batch_job_create',
+        {
+          batchIndex: r.index,
+        },
+      ),
+    );
+  }
+  kickRunner();
+  return { jobs: jobs.map((j) => j.id), ...publicBatch(b) };
 }
 
 const JOB_COLS =

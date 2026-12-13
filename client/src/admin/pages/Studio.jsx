@@ -10,6 +10,7 @@ import { useOptions } from '../ResourceTable.jsx';
 import { ErrorText, Panel, Stat, Tabs, fmtDate, fmtNum, fmtUsd, inputCls, useAdminT } from '../ui.jsx';
 import { CategoryPicker } from './Reviewers.jsx';
 import { Assistant, PasteImport } from './StudioAssistant.jsx';
+import { BatchImport } from './StudioBatch.jsx';
 
 // Google AI Studio is where a Gemini API key's billing (card) is managed. LifeLamp never handles card data.
 const BILLING_URL = 'https://aistudio.google.com/usage';
@@ -423,9 +424,10 @@ export default function Studio() {
         label={t('nav.studio')}
         value={tab}
         onChange={setTab}
-        tabs={['generate', 'jobs', 'assistant', 'import'].map((k) => [k, t(`studio.tabs.${k}`)])}
+        tabs={['generate', 'batch', 'jobs', 'assistant', 'import'].map((k) => [k, t(`studio.tabs.${k}`)])}
       />
       {tab === 'generate' && <Generate preselect={preselect} onStarted={() => setTab('jobs')} />}
+      {tab === 'batch' && <BatchImport onStarted={() => setTab('jobs')} />}
       {tab === 'jobs' && <Jobs />}
       {/* Kept mounted so the conversation survives switching tabs. */}
       <div hidden={tab !== 'assistant'}>

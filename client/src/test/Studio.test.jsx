@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import AdminApp from '../admin/AdminApp.jsx';
 import { parseCatalog } from '../admin/pages/StudioAssistant.jsx';
 import { renderWithProviders, mockFetch } from './renderApp.jsx';
@@ -75,6 +75,51 @@ describe('Content studio', () => {
       'href',
       '/admin/articles?job=j1',
     );
+  });
+
+  it('JSON batch: bad JSON is caught locally; a checked batch lists each request', async () => {
+    const preview = {
+      requests: [
+        {
+          index: 0,
+          label: 'Money basics',
+          errors: [],
+          warnings: [],
+          counts: { generations: 4, translations: 8, existing: 0 },
+          estimatedUsd: 0.02,
+        },
+        {
+          index: 1,
+          label: 'vehicles',
+          errors: ['Unknown category: vehiclez'],
+          warnings: [],
+          counts: null,
+          estimatedUsd: null,
+        },
+      ],
+      totals: { requests: 2, steps: 12, estimatedUsd: 0.02, errors: 1, maxSteps: 5000 },
+    };
+    const fetchFn = mockFetch({
+      '/admin/studio/batch/preview': preview,
+      '/admin/studio/costs': costs,
+      '/admin/studio/jobs': { jobs: [] },
+      '/admin/options': { categories: [], ageGroups: [], languages: [] },
+      '/me': session('admin'),
+    });
+    renderWithProviders(<AdminApp />, { path: '/admin/studio', routePath: '/admin/*' });
+    (await screen.findByRole('tab', { name: 'JSON batch' })).click();
+    const box = await screen.findByRole('textbox', { name: 'JSON' });
+    fireEvent.change(box, { target: { value: '{ nope' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Check batch' }));
+    expect(await screen.findByText(/not valid JSON/)).toBeInTheDocument();
+    expect(fetchFn.mock.calls.some(([u]) => String(u).includes('/batch/preview'))).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Insert example' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check batch' }));
+    expect(await screen.findByText(/Unknown category: vehiclez/)).toBeInTheDocument();
+    expect(screen.getByText(/new 4 · translations 8/)).toBeInTheDocument();
+    expect(screen.getByText(/Fix the errors above/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Create \d+ jobs/ })).not.toBeInTheDocument();
   });
 });
 

@@ -128,10 +128,24 @@ describe('article reviewers', () => {
 
 describe('content studio', () => {
   it('needs admin', async () => {
-    expect(
-      (await request(app).post('/api/admin/studio/plan').set('Authorization', as('moderator')).send({}))
-        .status,
-    ).toBe(403);
+    for (const url of [
+      '/api/admin/studio/plan',
+      '/api/admin/studio/batch/preview',
+      '/api/admin/studio/batch',
+    ]) {
+      expect((await request(app).post(url).set('Authorization', as('moderator')).send({})).status, url).toBe(
+        403,
+      );
+    }
+  });
+
+  it('batch preview rejects a malformed batch with 400', async () => {
+    const res = await request(app)
+      .post('/api/admin/studio/batch/preview')
+      .set('Authorization', as('admin'))
+      .send({ spec: { requests: [] } });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('BAD_BATCH');
   });
 
   it('assistant suggestions get clean keys, known enums, sensitive flags and "exists" marks', async () => {
