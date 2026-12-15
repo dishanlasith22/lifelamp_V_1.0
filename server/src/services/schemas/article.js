@@ -48,7 +48,7 @@ export const articleResponseSchema = {
   required: ['insufficient_theory'],
 };
 
-const quizItem = z
+export const quizItem = z
   .object({
     q: z.string().trim().min(3).max(300),
     options: z.array(z.string().trim().min(1).max(200)).min(2).max(4),

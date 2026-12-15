@@ -144,58 +144,76 @@ export async function generateCatalogArticle(
     const a = result.data;
     if (a.insufficient_theory) return { status: 'insufficient_theory', reason: 'insufficient_theory' };
 
-    // DECISION (Dec 2026, admin choice 1-a): catalog articles in sensitive subjects (health, mental health, law,
-    // safety, finance, or a sub category marked sensitive) wait in the review queue as drafts; all other catalog
-    // articles are published at once (44,722 titles cannot all be reviewed by hand).
-    const review = isSensitive({ subSensitive: sub.sensitive, topic, discipline });
-    const row = {
-      title_id: t.id,
-      category_id: sub.category_id,
-      subcategory_id: sub.id,
-      slug: `${slugify(t.title) || 'article'}-${slugify(titleKeyOf(t, sub.code))}`,
-      title: t.title, // the planned title, exactly
-      summary: a.summary,
-      body_md: a.body_md,
-      tags: [
-        ...new Set((a.tags ?? []).map((x) => String(x).trim().toLowerCase()).filter((x) => x.length > 1)),
-      ].slice(0, 6),
-      format: t.format ?? null,
-      theory_name: a.theory_name,
-      // DECISION: the taxonomy's discipline is authoritative (it drives the review rule), not the model's.
+    return saveCatalogArticle({
+      title: t,
+      sub,
+      topic,
       discipline,
-      source_refs: a.source_refs,
-      confidence: a.confidence,
-      quiz: a.quiz,
-      action_step: a.action_step,
-      dimension_tags: [...new Set(a.dimension_tags)],
-      status: review ? 'draft' : 'published',
-      model: result.model ?? useModel,
-      prompt_version: gen.PROMPT_VERSION,
-      input_tokens: usage.input,
-      output_tokens: usage.output,
-      cost_usd: usage.cost,
-      ...(jobId ? { generation_job_id: jobId } : {}),
-    };
-    let { data, error } = await db().from('articles').insert(row).select('id').single();
-    if (error?.code === '23505' && /slug/.test(error.message ?? '')) {
-      ({ data, error } = await db()
-        .from('articles')
-        .insert({ ...row, slug: `${row.slug}-${t.id.slice(0, 8)}` })
-        .select('id')
-        .single());
-    }
-    if (error?.code === '23505') return { status: 'exists' };
-    if (error) throw error;
-    await db()
-      .from('article_titles')
-      .update({ status: 'done', article_id: data.id, error: null })
-      .eq('id', t.id)
-      .then(unwrap);
-    return { status: 'created', articleId: data.id };
+      article: a,
+      meta: {
+        model: result.model ?? useModel,
+        prompt_version: gen.PROMPT_VERSION,
+        input_tokens: usage.input,
+        output_tokens: usage.output,
+        cost_usd: usage.cost,
+        ...(jobId ? { generation_job_id: jobId } : {}),
+      },
+    });
   });
   if (!jobId && ['failed', 'insufficient_theory'].includes(out.status))
     negative.set(negKey, Date.now() + NEGATIVE_TTL_MS);
   return { ...out, usage };
+}
+
+/**
+ * Save the English article of one catalog title (written by Gemini or by an admin) and mark the title done.
+ * The `articles` trigger mirrors it into articles_library for the feed (needs the title in topic_lesson_titles).
+ * @returns {Promise<{ status: 'created'|'exists', articleId?: string }>}
+ */
+export async function saveCatalogArticle({ title: t, sub, topic, discipline, article: a, meta }) {
+  // DECISION (Dec 2026, admin choice 1-a): catalog articles in sensitive subjects (health, mental health, law,
+  // safety, finance, or a sub category marked sensitive) wait in the review queue as drafts; all other catalog
+  // articles are published at once (44,722 titles cannot all be reviewed by hand).
+  const review = isSensitive({ subSensitive: sub.sensitive, topic, discipline });
+  const row = {
+    title_id: t.id,
+    category_id: sub.category_id,
+    subcategory_id: sub.id,
+    slug: `${slugify(t.title) || 'article'}-${slugify(titleKeyOf(t, sub.code))}`,
+    title: t.title, // the planned title, exactly
+    summary: a.summary,
+    body_md: a.body_md,
+    tags: [
+      ...new Set((a.tags ?? []).map((x) => String(x).trim().toLowerCase()).filter((x) => x.length > 1)),
+    ].slice(0, 6),
+    format: t.format ?? null,
+    theory_name: a.theory_name,
+    // DECISION: the taxonomy's discipline is authoritative (it drives the review rule), not the model's.
+    discipline,
+    source_refs: a.source_refs,
+    confidence: a.confidence,
+    quiz: a.quiz,
+    action_step: a.action_step,
+    dimension_tags: [...new Set(a.dimension_tags)],
+    status: review ? 'draft' : 'published',
+    ...meta,
+  };
+  let { data, error } = await db().from('articles').insert(row).select('id').single();
+  if (error?.code === '23505' && /slug/.test(error.message ?? '')) {
+    ({ data, error } = await db()
+      .from('articles')
+      .insert({ ...row, slug: `${row.slug}-${t.id.slice(0, 8)}` })
+      .select('id')
+      .single());
+  }
+  if (error?.code === '23505') return { status: 'exists' };
+  if (error) throw error;
+  await db()
+    .from('article_titles')
+    .update({ status: 'done', article_id: data.id, error: null })
+    .eq('id', t.id)
+    .then(unwrap);
+  return { status: 'created', articleId: data.id };
 }
 
 /**

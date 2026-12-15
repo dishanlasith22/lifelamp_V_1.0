@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye } from 'lucide-react';
+import { Eye, Plus } from 'lucide-react';
 import { endpoints } from '../../api/endpoints.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { CardSkeleton } from '../../components/ui/Skeleton.jsx';
@@ -10,6 +10,8 @@ import { useOptions } from '../ResourceTable.jsx';
 import { Dialog, ErrorText, Pager, Panel, fmtDay, humanize, inputCls, useAdminT } from '../ui.jsx';
 
 const STATUSES = ['all', 'approved', 'draft', 'rejected', 'archived'];
+const FORMATS = ['profile', 'facts-list', 'myth-vs-fact', 'how-to', 'explainer', 'story'];
+const DIMENSIONS = ['language', 'thinking', 'attitude', 'knowledge', 'skills', 'values'];
 const EDIT_FIELDS = ['title', 'summary', 'theory_name', 'body_md', 'action_step'];
 
 /** Catalog → Articles: pick a category and a sub category, then edit / deactivate / remove its articles. */
@@ -21,6 +23,9 @@ export default function CatalogArticles() {
   const [topic, setTopic] = useState('');
   const [status, setStatus] = useState('all');
   const [page, setPage] = useState(1);
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(null);
+  const qc = useQueryClient();
 
   const subs = useQuery({
     queryKey: ['adminRows', 'category_topics', { f_category_id: cat, pageSize: 1000 }],
@@ -96,8 +101,47 @@ export default function CatalogArticles() {
               ))}
             </select>
           </label>
+          <Button
+            className="ms-auto"
+            onClick={() => {
+              setAdded(null);
+              setAdding(true);
+            }}
+            disabled={!cat || !topic}
+            title={!topic ? t('catalog.add.pickSub') : undefined}
+          >
+            <Plus className="size-4" aria-hidden />
+            {t('catalog.add.button')}
+          </Button>
         </div>
+        {cat && !topic && <p className="mt-2 text-xs text-muted">{t('catalog.add.pickSub')}</p>}
+        {added && (
+          <p className="mt-2 text-sm" role="status">
+            {t(added.status === 'draft' ? 'catalog.add.savedDraft' : 'catalog.add.savedPublished')}
+          </p>
+        )}
       </Panel>
+      {adding && (
+        <Dialog
+          title={t('catalog.add.title', { sub: topicLabel.get(topic) ?? topic })}
+          onClose={() => setAdding(false)}
+        >
+          <AddArticle
+            categoryId={cat}
+            topicKey={topic}
+            onClose={() => setAdding(false)}
+            onDone={(r) => {
+              setAdded(r);
+              setAdding(false);
+              qc.invalidateQueries({ queryKey: ['catalogArticles'] });
+              qc.invalidateQueries({ queryKey: ['adminRows', 'category_topics'] });
+              qc.invalidateQueries({ queryKey: ['adminArticles'] });
+              for (const k of ['s2Options', 's2Subs', 's2Titles', 's2Dashboard'])
+                qc.invalidateQueries({ queryKey: [k] });
+            }}
+          />
+        </Dialog>
+      )}
       {cat ? (
         <ArticleList
           categoryId={cat}
@@ -265,6 +309,230 @@ function EditArticle({ id, onDone, onClose }) {
         </Button>
         <Button type="submit" loading={save.isPending}>
           {t('common.save')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** "Source title | Author or organisation | Year" per line → source_refs. */
+function parseSources(text) {
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.split('|').map((x) => x.trim()))
+    .filter((p) => p[0])
+    .map(([title, author, year]) => ({
+      title,
+      author_or_org: author ?? '',
+      ...(/^\d{4}$/.test(year ?? '') ? { year: Number(year) } : {}),
+      type: 'other',
+    }));
+}
+
+/** Catalog → Articles → Add article: write it by hand, or let the AI write it for a new title. */
+function AddArticle({ categoryId, topicKey, onDone, onClose }) {
+  const { t } = useAdminT();
+  const [mode, setMode] = useState('manual');
+  const [v, setV] = useState({
+    title: '',
+    format: '',
+    summary: '',
+    body_md: '',
+    theory_name: '',
+    sources: '',
+    confidence: 'medium',
+    action_step: '',
+    q: '',
+    options: '',
+    answer: 1,
+    explain: '',
+    dims: ['knowledge'],
+    tags: '',
+  });
+  const set = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.value }));
+  const options = v.options
+    .split(/\r?\n/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const save = useMutation({
+    mutationFn: () =>
+      adminApi.createCatalogArticle({
+        categoryId,
+        topicKey,
+        title: v.title.trim(),
+        ...(v.format ? { format: v.format } : {}),
+        mode,
+        ...(mode === 'manual'
+          ? {
+              article: {
+                summary: v.summary.trim(),
+                body_md: v.body_md.trim(),
+                theory_name: v.theory_name.trim(),
+                source_refs: parseSources(v.sources),
+                confidence: v.confidence,
+                quiz: v.q.trim()
+                  ? [
+                      {
+                        q: v.q.trim(),
+                        options,
+                        answer_index: Math.min(Number(v.answer) - 1, options.length - 1),
+                        explain: v.explain.trim(),
+                      },
+                    ]
+                  : [],
+                action_step: v.action_step.trim(),
+                dimension_tags: v.dims,
+                tags: v.tags
+                  .split(',')
+                  .map((x) => x.trim())
+                  .filter(Boolean),
+              },
+            }
+          : {}),
+      }),
+    onSuccess: onDone,
+  });
+  const field = (k, label, { rows, required, hint, mono } = {}) => {
+    const id = `add-art-${k}`;
+    return (
+      <div>
+        <label htmlFor={id} className="mb-1 block text-sm font-medium">
+          {label}
+          {required && <span aria-hidden> *</span>}
+        </label>
+        {rows ? (
+          <textarea
+            id={id}
+            rows={rows}
+            required={required}
+            className={`${inputCls} ${mono ? 'font-mono text-xs' : ''}`}
+            value={v[k]}
+            onChange={set(k)}
+          />
+        ) : (
+          <input id={id} required={required} className={inputCls} value={v[k]} onChange={set(k)} />
+        )}
+        {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
+      </div>
+    );
+  };
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+    >
+      <fieldset className="flex flex-wrap gap-4">
+        <legend className="mb-1 text-sm font-medium">{t('catalog.add.how')}</legend>
+        {['manual', 'ai'].map((m) => (
+          <label key={m} className="flex min-h-10 items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="add-art-mode"
+              className="size-4 accent-brand-700"
+              checked={mode === m}
+              onChange={() => setMode(m)}
+            />
+            {t(`catalog.add.mode.${m}`)}
+          </label>
+        ))}
+      </fieldset>
+      {field('title', t('catalog.add.f.title'), { required: true })}
+      <label className="block text-sm font-medium">
+        {t('catalog.add.f.format')}
+        <select className={`${inputCls} mt-1`} value={v.format} onChange={set('format')}>
+          <option value="">{t('catalog.add.formatAny')}</option>
+          {FORMATS.map((f) => (
+            <option key={f} value={f}>
+              {f}
+            </option>
+          ))}
+        </select>
+      </label>
+      {mode === 'ai' ? (
+        <p className="rounded-lg bg-subtle p-3 text-sm">{t('catalog.add.aiNote')}</p>
+      ) : (
+        <>
+          {field('summary', t('catalog.add.f.summary'), { rows: 2, required: true })}
+          {field('body_md', t('catalog.add.f.body'), {
+            rows: 12,
+            required: true,
+            mono: true,
+            hint: t('catalog.add.bodyHint'),
+          })}
+          {field('theory_name', t('catalog.add.f.theory'), {
+            required: true,
+            hint: t('catalog.add.theoryHint'),
+          })}
+          {field('sources', t('catalog.add.f.sources'), {
+            rows: 3,
+            required: true,
+            hint: t('catalog.add.sourcesHint'),
+          })}
+          <label className="block text-sm font-medium">
+            {t('catalog.add.f.confidence')}
+            <select className={`${inputCls} mt-1 w-40`} value={v.confidence} onChange={set('confidence')}>
+              <option value="high">high</option>
+              <option value="medium">medium</option>
+            </select>
+          </label>
+          <fieldset className="space-y-2 rounded-lg border border-line p-3">
+            <legend className="px-1 text-sm font-medium">{t('catalog.add.quiz')}</legend>
+            {field('q', t('catalog.add.f.question'))}
+            {field('options', t('catalog.add.f.options'), { rows: 4 })}
+            <label className="block text-sm font-medium">
+              {t('catalog.add.f.answer')}
+              <select
+                className={`${inputCls} mt-1 w-28`}
+                value={v.answer}
+                onChange={set('answer')}
+                disabled={!options.length}
+              >
+                {options.map((o, i) => (
+                  <option key={i} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {field('explain', t('catalog.add.f.explain'))}
+          </fieldset>
+          {field('action_step', t('catalog.add.f.action'), { hint: t('catalog.add.actionHint') })}
+          <fieldset>
+            <legend className="mb-1 text-sm font-medium">{t('catalog.add.f.dimensions')}</legend>
+            <div className="flex flex-wrap gap-3">
+              {DIMENSIONS.map((d) => (
+                <label key={d} className="flex min-h-9 items-center gap-1.5 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-brand-700"
+                    checked={v.dims.includes(d)}
+                    disabled={!v.dims.includes(d) && v.dims.length >= 3}
+                    onChange={(e) =>
+                      setV((s) => ({
+                        ...s,
+                        dims: e.target.checked ? [...s.dims, d] : s.dims.filter((x) => x !== d),
+                      }))
+                    }
+                  />
+                  {humanize(d)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {field('tags', t('catalog.add.f.tags'), { hint: t('catalog.add.tagsHint') })}
+        </>
+      )}
+      <p className="text-xs text-muted">{t('catalog.add.reviewNote')}</p>
+      <ErrorText error={save.error} />
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="secondary" onClick={onClose}>
+          {t('common.cancel')}
+        </Button>
+        <Button type="submit" loading={save.isPending} disabled={mode === 'manual' && !v.dims.length}>
+          {t(mode === 'ai' ? 'catalog.add.submitAi' : 'catalog.add.submit')}
         </Button>
       </div>
     </form>

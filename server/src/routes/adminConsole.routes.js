@@ -306,6 +306,11 @@ router.post(
   ah(async (req, res) => res.json(await studio2.importPlan(actor(req), req.body))),
 );
 router.post(
+  '/admin/catalog/articles',
+  admin,
+  ah(async (req, res) => res.status(201).json(await studio2.createArticle(actor(req), req.body))),
+);
+router.post(
   '/admin/studio/v2/subcategories/:id/titles',
   admin,
   ah(async (req, res) => res.status(201).json(await studio2.addTitles(actor(req), req.params.id, req.body))),

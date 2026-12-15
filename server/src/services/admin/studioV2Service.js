@@ -9,6 +9,12 @@ import { logAudit } from '../auditService.js';
 import { estimateCost } from '../aiUsageService.js';
 import { getLanguages } from '../lookupService.js';
 import { kickStudioWorker } from './studioWorker.js';
+import {
+  clearCatalogNegativeCache,
+  generateCatalogArticle,
+  saveCatalogArticle,
+} from '../catalogArticleService.js';
+import { DIMENSIONS, quizItem } from '../schemas/article.js';
 import * as gen from '../prompts/articleGenerate.v2.js';
 import * as tr from '../prompts/articleTranslate.v2.js';
 
@@ -688,4 +694,151 @@ export async function addTitles(actor, subcategoryId, body) {
   }
   await logAudit(actor.id, 'studio.titles_add', 'subcategory', sub.id, { added: rows.length, skipped });
   return { added: rows.length, skipped, titleIds: ids };
+}
+
+const manualArticle = z
+  .object({
+    summary: z.string().trim().min(10).max(400),
+    body_md: z.string().trim().min(50).max(6000),
+    theory_name: z.string().trim().min(3).max(160),
+    source_refs: z
+      .array(
+        z
+          .object({
+            title: z.string().trim().min(2).max(200),
+            author_or_org: z.string().trim().min(2).max(160),
+            year: z.number().int().min(1500).max(2100).optional(),
+            type: z.enum(['book', 'paper', 'guideline', 'law', 'textbook', 'other']).default('other'),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(4),
+    confidence: z.enum(['high', 'medium']).default('medium'),
+    quiz: z.array(quizItem).max(3).default([]),
+    action_step: z.string().trim().max(300).default(''),
+    dimension_tags: z.array(z.enum(DIMENSIONS)).min(1).max(3),
+    tags: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(6).default([]),
+  })
+  .strict()
+  // Section 2, Objective 1: every card ends with an action: a quiz or a small action step.
+  .refine((a) => a.quiz.length > 0 || a.action_step.length >= 5, {
+    message: 'Add a quiz question or a small action step',
+    path: ['action_step'],
+  });
+
+const createArticleSchema = z
+  .object({
+    categoryId: z.string().uuid(), // life_categories.id (Catalog tab)
+    topicKey: z.string().min(1).max(80),
+    title: z.string().trim().min(3).max(200),
+    format: z
+      .string()
+      .trim()
+      .max(40)
+      .regex(/^[a-z0-9-]*$/)
+      .optional(),
+    mode: z.enum(['manual', 'ai']),
+    article: z.unknown().optional(),
+  })
+  .strict();
+
+/**
+ * Catalog → Articles → Add article: one English article for a new (or not yet written) title of a
+ * sub category. "manual": the admin wrote it (no Gemini call). "ai": Gemini writes it now, like the studio.
+ * The title is added to the sub category, so the Content studio counts it; the feed gets it via the mirror.
+ */
+export async function createArticle(actor, body) {
+  const p = createArticleSchema.parse(body ?? {});
+  const manual = p.mode === 'manual' ? manualArticle.parse(p.article ?? {}) : null;
+  const sub = unwrap(
+    await db()
+      .from('subcategories')
+      .select('id, code, sensitive, category_id, topic_key, categories!inner(life_category_id)')
+      .eq('topic_key', p.topicKey)
+      .eq('categories.life_category_id', p.categoryId)
+      .order('sort_order')
+      .limit(1)
+      .maybeSingle(),
+  );
+  if (!sub)
+    throw new AppError(
+      400,
+      'NOT_IN_CATALOG',
+      'This sub category is not in the title catalog. Add it with “+ New sub category” first.',
+    );
+  const title = p.title.replace(/\s+/g, ' ');
+  const same = unwrap(
+    await db()
+      .from('article_titles')
+      .select('id, title, key, sort_order, format, status, article_id')
+      .eq('subcategory_id', sub.id)
+      .ilike(
+        'title',
+        title.replace(/[%_\\]/g, (c) => `\\${c}`),
+      )
+      .limit(1)
+      .maybeSingle(),
+  );
+  if (same?.article_id) throw new AppError(409, 'ARTICLE_EXISTS', 'This title already has an article.');
+  if (same && ['queued', 'generating'].includes(same.status))
+    throw new AppError(409, 'TITLE_BUSY', 'This title is being written by a studio job right now.');
+  let titleId = same?.id;
+  if (!titleId) {
+    const added = await addTitles(actor, sub.id, {
+      titles: [title],
+      ...(p.format ? { format: p.format } : {}),
+    });
+    titleId = added.titleIds[0];
+  }
+
+  let r;
+  if (manual) {
+    const [t, topic] = await Promise.all([
+      db()
+        .from('article_titles')
+        .select('id, title, key, sort_order, format')
+        .eq('id', titleId)
+        .single()
+        .then(unwrap),
+      db()
+        .from('taxonomy_topics')
+        .select('topic_key, discipline, sensitive')
+        .eq('topic_key', sub.topic_key)
+        .maybeSingle()
+        .then(unwrap),
+    ]);
+    r = await saveCatalogArticle({
+      title: t,
+      sub,
+      topic,
+      discipline: topic?.discipline ?? 'general',
+      article: manual,
+      meta: { model: 'manual', prompt_version: 'manual' },
+    });
+  } else {
+    clearCatalogNegativeCache(); // an admin asking again should get a fresh try
+    r = await generateCatalogArticle(titleId, { userId: actor.id });
+    if (r.status === 'insufficient_theory')
+      throw new AppError(
+        422,
+        'AI_DECLINED',
+        'The AI found no established source for this title. Write it by hand.',
+      );
+    if (r.status === 'locked')
+      throw new AppError(409, 'TITLE_BUSY', 'This title is being written right now.');
+    if (r.status === 'failed')
+      throw new AppError(
+        502,
+        'AI_FAILED',
+        r.errorStatus === 503 || r.errorStatus === 429
+          ? 'Gemini is busy right now. The title was saved: try again later, or write the article by hand.'
+          : 'The AI could not write this article. The title was saved: try again or write it by hand.',
+      );
+  }
+  if (r.status === 'exists') throw new AppError(409, 'ARTICLE_EXISTS', 'This title already has an article.');
+  if (r.status !== 'created') throw new AppError(500, 'NOT_SAVED', 'The article was not saved.');
+  const saved = unwrap(await db().from('articles').select('id, status').eq('id', r.articleId).single());
+  await logAudit(actor.id, 'catalog.article_create', 'article', saved.id, { mode: p.mode, titleId });
+  return { articleId: saved.id, status: saved.status, titleId };
 }

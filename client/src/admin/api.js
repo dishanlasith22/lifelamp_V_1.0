@@ -69,6 +69,7 @@ export const adminApi = {
   deactivateArticle: (id) => api(`/admin/articles/${id}/deactivate`, { method: 'POST' }),
   activateArticle: (id) => api(`/admin/articles/${id}/activate`, { method: 'POST' }),
   removeArticle: (id) => api(`/admin/articles/${id}`, { method: 'DELETE' }),
+  createCatalogArticle: (body) => api('/admin/catalog/articles', { method: 'POST', body }),
   // article reviewers
   reviewers: () => api('/admin/reviewers'),
   grantReviewer: (body) => api('/admin/reviewers', { method: 'PUT', body }),
