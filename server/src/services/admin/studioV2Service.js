@@ -218,7 +218,7 @@ export async function estimateFor(body) {
       type: z.enum(['generate', 'translate']),
       model: z.string().min(1).optional(),
       count: z.number().int().min(0).max(MAX_JOB_ITEMS),
-      concurrency: z.number().int().min(1).max(10).default(5),
+      concurrency: z.number().int().min(1).max(10).default(2),
     })
     .parse(body);
   const model = p.model ?? defaultModel(p.type);
@@ -241,7 +241,7 @@ const jobBody = z.discriminatedUnion('type', [
       type: z.literal('generate'),
       titleIds: z.array(uuid).min(1).max(MAX_JOB_ITEMS),
       model: z.string().min(1).optional(),
-      concurrency: z.number().int().min(1).max(10).default(5),
+      concurrency: z.number().int().min(1).max(10).default(2),
       wordsMin: z.number().int().min(80).max(800).default(150),
       wordsMax: z.number().int().min(80).max(800).default(300),
     })
@@ -256,7 +256,7 @@ const jobBody = z.discriminatedUnion('type', [
       lang,
       articleIds: z.array(uuid).min(1).max(MAX_JOB_ITEMS),
       model: z.string().min(1).optional(),
-      concurrency: z.number().int().min(1).max(10).default(5),
+      concurrency: z.number().int().min(1).max(10).default(2),
     })
     .strict(),
 ]);

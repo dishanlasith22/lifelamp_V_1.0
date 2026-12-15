@@ -101,7 +101,7 @@ describe('studio worker', () => {
     expect(state.jobStatus).toBe('completed');
   });
 
-  it('pauses the job after repeated 503 overloads', async () => {
+  it('repeated 503 overloads pause the job without failing the item', async () => {
     setup(1);
     vi.mocked(generateCatalogArticle).mockResolvedValue({
       status: 'failed',
@@ -111,7 +111,9 @@ describe('studio worker', () => {
     });
     await worker.runJob(job());
     expect(state.jobStatus).toBe('paused');
-    expect(state.jobUpdates.at(-1).paused_reason).toMatch(/overloaded/);
+    expect(state.jobUpdates.at(-1).paused_reason).toMatch(/busy/);
+    expect(state.finished).toHaveLength(0);
+    expect(state.items[0].status).toBe('pending');
   });
 
   it('retries a 503 with backoff and adds up the usage of every attempt', async () => {
@@ -127,7 +129,7 @@ describe('studio worker', () => {
     expect(state.finished[0]).toMatchObject({ p_status: 'done', p_in: 200, p_cost: 0.002 });
   });
 
-  it('marks the item failed after repeated 429s and pauses the job', async () => {
+  it('repeated 429s: the item goes back to the queue (not failed) and the job pauses', async () => {
     setup(2);
     vi.mocked(generateCatalogArticle).mockResolvedValue({
       status: 'failed',
@@ -137,15 +139,14 @@ describe('studio worker', () => {
     });
     await worker.runJob(job());
     expect(generateCatalogArticle).toHaveBeenCalledTimes(worker.MAX_ATTEMPTS);
-    expect(state.finished).toEqual([
-      expect.objectContaining({ p_status: 'failed', p_error: 'Gemini error 429' }),
-    ]);
+    expect(state.finished).toHaveLength(0);
+    expect(state.released).toHaveLength(1);
+    expect(state.items.map((i) => i.status)).toEqual(['pending', 'pending']);
     expect(state.jobStatus).toBe('paused');
     expect(state.jobUpdates.at(-1).paused_reason).toMatch(/429/);
-    expect(state.items[1].status).toBe('pending'); // the rest waits for "Resume"
   });
 
-  it('does not retry a refusal (no established theory)', async () => {
+  it('a refusal (no established theory) gets one more try, then fails', async () => {
     setup(1);
     vi.mocked(generateCatalogArticle).mockResolvedValue({
       status: 'insufficient_theory',
@@ -153,9 +154,18 @@ describe('studio worker', () => {
       usage: usage(),
     });
     await worker.runJob(job());
-    expect(generateCatalogArticle).toHaveBeenCalledTimes(1);
+    expect(generateCatalogArticle).toHaveBeenCalledTimes(2);
     expect(state.finished[0]).toMatchObject({ p_status: 'failed' });
     expect(state.jobStatus).toBe('completed');
+  });
+
+  it('a refusal followed by a good answer is saved', async () => {
+    setup(1);
+    vi.mocked(generateCatalogArticle)
+      .mockResolvedValueOnce({ status: 'insufficient_theory', reason: 'insufficient_theory', usage: usage() })
+      .mockResolvedValueOnce({ status: 'created', articleId: 'a1', usage: usage() });
+    await worker.runJob(job());
+    expect(state.finished[0]).toMatchObject({ p_status: 'done', p_in: 200 });
   });
 
   it('records an existing article as skipped (never generated twice)', async () => {

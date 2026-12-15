@@ -212,10 +212,11 @@ function PickList({ rows, selected, setSelected, isPending, truncated }) {
 function StartPanel({ type, count, options, extra, onStart, starting, error }) {
   const { t } = useAdminT();
   const [model, setModel] = useState(options.defaultModels[type]);
-  const [concurrency, setConcurrency] = useState(5);
+  // DECISION: 2 by default (a free Gemini key gets 429 / 503 quickly with more); paid keys can use up to 10.
+  const [concurrency, setConcurrency] = useState(2);
   const est = useQuery({
     queryKey: ['s2Estimate', type, model, count, concurrency],
-    queryFn: () => adminApi.s2Estimate({ type, model, count, concurrency: clampInt(concurrency, 1, 10, 5) }),
+    queryFn: () => adminApi.s2Estimate({ type, model, count, concurrency: clampInt(concurrency, 1, 10, 2) }),
     enabled: count > 0,
     staleTime: 30_000,
   });
@@ -248,6 +249,7 @@ function StartPanel({ type, count, options, extra, onStart, starting, error }) {
         </label>
         {extra}
       </div>
+      <p className="mt-1 text-xs text-muted">{t('studio2.concurrencyHint')}</p>
       <p className="mt-2 text-sm tabular-nums" aria-live="polite">
         {count === 0
           ? t('studio2.selectSomething')
@@ -285,7 +287,7 @@ function StartPanel({ type, count, options, extra, onStart, starting, error }) {
               model,
               usd: e?.totalUsd == null ? '?' : fmtUsd(e.totalUsd),
             }),
-          ) && onStart({ model, concurrency: clampInt(concurrency, 1, 10, 5) })
+          ) && onStart({ model, concurrency: clampInt(concurrency, 1, 10, 2) })
         }
       >
         {type === 'generate'

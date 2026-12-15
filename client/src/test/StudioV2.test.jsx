@@ -112,7 +112,7 @@ describe('Content studio v2', () => {
         type: 'generate',
         titleIds: ['t1', 't2'],
         model: 'gemini-flash-lite',
-        concurrency: 5,
+        concurrency: 2,
         wordsMin: 150,
         wordsMax: 300,
       });

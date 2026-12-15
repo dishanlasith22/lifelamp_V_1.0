@@ -205,20 +205,30 @@ async function processItem(job, item, ctl) {
       return finish(item, 'skipped', 'Already exists', r.articleId ?? r.translationId, usage);
 
     // 429 (quota) and 503 (model overloaded, "high demand") both need a long wait, not a quick retry.
-    const rateLimited = r.errorStatus === 429 || r.errorStatus === 503;
+    const overloaded = r.errorStatus === 429 || r.errorStatus === 503;
+    // A refusal is sometimes random (temperature): one more try, then it fails.
+    const refusal = r.reason === 'insufficient_theory';
     const retryable =
-      r.status === 'locked' || ['error', 'invalid_json', 'quiz_mismatch'].includes(r.reason ?? '');
+      overloaded ||
+      r.status === 'locked' ||
+      ['error', 'invalid_json', 'quiz_mismatch'].includes(r.reason ?? '') ||
+      (refusal && attempt < 2);
     if (!retryable || attempt >= MAX_ATTEMPTS) {
-      await finish(item, 'failed', describe(r), null, usage);
-      if (rateLimited) {
+      if (overloaded) {
+        // DECISION: a busy or rate-limited model is not the title's fault: the item goes back to the queue
+        // (never marked failed) and the job pauses; "Resume" continues later.
+        await db().rpc('studio_release_item', { p_item: item.id, p_error: describe(r) });
         ctl.stop = 'pause';
         ctl.reason =
           r.errorStatus === 503
-            ? 'Gemini is overloaded (503) after retries: paused. Resume later (or pick another model).'
-            : 'Gemini rate limit (429) after retries: paused. Resume later or lower the concurrency.';
+            ? 'Gemini is busy (503 high demand): paused, nothing was lost. Press Resume later, or pick another model.'
+            : 'Gemini rate limit (429): paused, nothing was lost. Press Resume later or use fewer parallel calls.';
+        return;
       }
+      await finish(item, 'failed', describe(r), null, usage);
       return;
     }
+    const rateLimited = overloaded;
     // Wait, in short steps so a pause or cancel takes effect quickly.
     let left = backoffMs(attempt, rateLimited);
     while (left > 0) {

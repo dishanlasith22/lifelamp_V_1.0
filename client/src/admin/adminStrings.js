@@ -248,6 +248,8 @@ export const ADMIN_EN = {
     model: 'Model',
     noPrice: 'no price set',
     concurrency: 'Parallel calls',
+    concurrencyHint:
+      'Free Gemini key: use 1–2 parallel calls. If Gemini is busy (503) or rate limited (429), the job pauses and nothing is lost: press Resume later.',
     words: 'Words',
     wordsMin: 'Minimum words',
     wordsMax: 'Maximum words',
@@ -654,5 +656,13 @@ export const ADMIN_EN = {
 };
 
 export function ensureAdminStrings() {
-  if (!i18n.hasResourceBundle('en', 'admin')) i18n.addResourceBundle('en', 'admin', ADMIN_EN, true, true);
+  // Always merge (deep, overwrite): cheap, and after a hot reload or an update the new keys are added too.
+  // (Adding only when the bundle was missing left new keys showing as raw "studio2.…" text.)
+  i18n.addResourceBundle('en', 'admin', ADMIN_EN, true, true);
+}
+
+// Vite hot reload: push edited strings into the running i18n instance.
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  ensureAdminStrings();
 }
