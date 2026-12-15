@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "test:db": "vitest run test/db",
     "db:explain": "node scripts/explainQueries.mjs",
-    "eval:prompts": "node --env-file=.env scripts/evalPrompts.mjs"
+    "eval:prompts": "node --env-file=.env scripts/evalPrompts.mjs",
+    "db:import-titles": "node --env-file=.env scripts/importTitleCatalog.mjs"
   },
   "engines": {
     "node": ">=20"

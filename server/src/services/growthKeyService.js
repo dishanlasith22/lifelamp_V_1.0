@@ -1,6 +1,7 @@
 import { db } from '../db.js';
 import { getConfig } from '../config.js';
 import { unwrap } from '../utils/errors.js';
+import { selectAll } from '../utils/selectAll.js';
 import { logAiCall } from './aiUsageService.js';
 
 export const MIN_CONFIDENCE = 0.7;
@@ -14,17 +15,18 @@ export const clearTaxonomyCache = () => {
 /** Active taxonomy: topics by key, alias → key, keys grouped by feed type (for the prompt). */
 export async function getTaxonomy() {
   if (cache.value && cache.expires > Date.now()) return cache.value;
-  const rows = unwrap(
-    await db()
-      .from('taxonomy_topics')
-      .select('topic_key, feed_type, labels, aliases, sensitive')
-      .eq('active', true),
+  // DECISION: '*' so this keeps working before migration 0014 adds chat_taggable.
+  const rows = await selectAll(() =>
+    db().from('taxonomy_topics').select('*').eq('active', true).order('topic_key'),
   );
-  const byKey = new Map(rows.map((r) => [r.topic_key, r]));
+  // Only chat-taggable topics are offered to Gemini (the imported title catalog has ~1,500 topics that
+  // would make every chat prompt far bigger).
+  const taggable = rows.filter((r) => r.chat_taggable !== false);
+  const byKey = new Map(taggable.map((r) => [r.topic_key, r]));
   const aliasToKey = new Map();
-  for (const r of rows) for (const a of r.aliases ?? []) aliasToKey.set(String(a).toLowerCase(), r.topic_key);
+  for (const r of taggable) for (const a of r.aliases ?? []) aliasToKey.set(String(a).toLowerCase(), r.topic_key);
   const byType = {};
-  for (const r of rows) (byType[r.feed_type] ??= []).push(r.topic_key);
+  for (const r of taggable) (byType[r.feed_type] ??= []).push(r.topic_key);
   cache = { value: { byKey, aliasToKey, byType }, expires: Date.now() + TTL };
   return cache.value;
 }

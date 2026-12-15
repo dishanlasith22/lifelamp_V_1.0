@@ -5,6 +5,7 @@ import { db } from '../../db.js';
 import { getConfig } from '../../config.js';
 import { logger } from '../../logger.js';
 import { AppError, unwrap } from '../../utils/errors.js';
+import { selectAll } from '../../utils/selectAll.js';
 import { logAudit } from '../auditService.js';
 import { estimateCost } from '../aiUsageService.js';
 import { AiUnavailableError, generateJson } from '../geminiService.js';
@@ -65,15 +66,17 @@ export async function planJob(input) {
   const bands = bandsAll.filter((b) => p.ageGroupIds.includes(b.id));
   if (!bands.length) throw new AppError(400, 'BAD_AGE_GROUP', 'Pick at least one active age band');
 
-  const links = unwrap(
-    await db()
+  const links = await selectAll(() =>
+    db()
       .from('category_topics')
       .select(
         'category_id, sort_order, taxonomy_topics!inner(topic_key, labels, active, country_sensitive, min_age)',
       )
       .in('category_id', p.categoryIds)
       .eq('active', true)
-      .order('sort_order'),
+      .order('sort_order')
+      .order('category_id')
+      .order('topic_key'),
   );
   const topics = [];
   const seen = new Set();
@@ -292,7 +295,9 @@ export async function resolveBatch(spec) {
   ]);
   const catByKey = new Map(cats.map((c) => [c.key, c.id]));
   const bandByKey = new Map(bands.map((b) => [b.key, b.id]));
-  const links = unwrap(await db().from('category_topics').select('category_id, topic_key').eq('active', true).limit(20000));
+  const links = await selectAll(() =>
+    db().from('category_topics').select('category_id, topic_key').eq('active', true).order('category_id').order('topic_key'),
+  );
 
   const seen = new Set();
   const out = [];
@@ -705,7 +710,7 @@ export async function studioChat(actor, body) {
       .is('deleted_at', null)
       .order('sort_order')
       .then(unwrap),
-    db().from('taxonomy_topics').select('topic_key').then(unwrap),
+    selectAll(() => db().from('taxonomy_topics').select('topic_key').order('topic_key')),
   ]);
   const existingTopics = new Set(topics.map((t) => t.topic_key));
   const existingCats = new Set(cats.map((c) => c.key));

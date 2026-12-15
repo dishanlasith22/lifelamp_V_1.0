@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { db } from '../../db.js';
 import { AppError, fromDbError } from '../../utils/errors.js';
+import { selectAll } from '../../utils/selectAll.js';
 import { logAudit } from '../auditService.js';
 import { RESOURCES, REF_SOURCES, buildSchema, hasRole, resourceMeta } from './resources.js';
 
@@ -225,11 +226,12 @@ export async function refOptions(role, ref) {
     }));
   }
   const cols = [src.value, src.key, src.labels].filter(Boolean);
-  const { data } = res(
-    await db()
+  // Paged: the taxonomy has more rows than one Supabase response returns (max rows 1000).
+  const data = await selectAll(() =>
+    db()
       .from(src.table)
       .select([...new Set(cols)].join(', '))
-      .limit(2000),
+      .order(src.value),
   );
   return data
     .map((row) => ({

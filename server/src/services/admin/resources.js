@@ -67,6 +67,8 @@ export const RESOURCES = {
       { name: 'situation_sensitive', type: 'bool' },
       { name: 'min_age', type: 'int', min: 18, max: 120, default: 18 },
       { name: 'aliases', type: 'tags' },
+      // Offered to the companion chat for tagging (0014; the imported title catalog is not).
+      { name: 'chat_taggable', type: 'bool', default: true },
       { name: 'active', type: 'bool', default: true, list: true, filter: true },
     ],
   },
