@@ -121,6 +121,8 @@ export const RESOURCES = {
         immutable: true,
         list: true,
         badge: 'article_count',
+        // The form also offers "+ New sub category": the topic is created from a typed name (crudService).
+        creatable: true,
       },
       { name: 'sort_order', type: 'int', min: 0, max: 100000, default: 0, list: true },
       { name: 'active', type: 'bool', default: true, list: true, filter: true },
@@ -586,9 +588,11 @@ export function resourceMeta(name, r, role) {
         suggestions,
         help,
         badge,
+        creatable,
       }) => ({
         name: n,
         type,
+        creatable: Boolean(creatable),
         required: Boolean(required),
         immutable: Boolean(immutable),
         options,

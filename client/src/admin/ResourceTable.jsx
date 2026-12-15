@@ -121,7 +121,10 @@ function JsonInput({ value, onChange, disabled, id, onValidity }) {
   );
 }
 
-function RefSelect({ field, value, onChange, disabled, id }) {
+export const NEW_OPTION = '__new__';
+
+function RefSelect({ field, value, onChange, disabled, id, allowNew }) {
+  const { t } = useAdminT();
   const opts = useOptions(field.ref);
   return (
     <select
@@ -132,6 +135,7 @@ function RefSelect({ field, value, onChange, disabled, id }) {
       onChange={(e) => onChange(e.target.value || null)}
     >
       <option value="">{field.required ? '' : '—'}</option>
+      {allowNew && <option value={NEW_OPTION}>{t('common.newSubcategory')}</option>}
       {(opts.data ?? []).map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
@@ -141,7 +145,7 @@ function RefSelect({ field, value, onChange, disabled, id }) {
   );
 }
 
-export function FieldInput({ field, value, onChange, disabled, id, onValidity }) {
+export function FieldInput({ field, value, onChange, disabled, id, onValidity, allowNew }) {
   const common = { id, disabled };
   switch (field.type) {
     case 'bool':
@@ -217,7 +221,7 @@ export function FieldInput({ field, value, onChange, disabled, id, onValidity })
         />
       );
     case 'ref':
-      return <RefSelect {...common} field={field} value={value} onChange={onChange} />;
+      return <RefSelect {...common} field={field} value={value} onChange={onChange} allowNew={allowNew} />;
     case 'date':
       return (
         <input
@@ -263,6 +267,9 @@ function RowForm({ meta, row, fixed, onDone, onClose }) {
     );
   });
   const [jsonOk, setJsonOk] = useState(true);
+  // "+ New sub category": a typed name instead of picking an existing topic (creatable ref fields).
+  const [newTopic, setNewTopic] = useState({ label_en: '', label_si: '' });
+  const qc = useQueryClient();
   const save = useMutation({
     mutationFn: () => {
       const body = {};
@@ -271,11 +278,19 @@ function RowForm({ meta, row, fixed, onDone, onClose }) {
         const v = values[f.name];
         if (creating && (v === null || v === undefined || v === '')) continue;
         if (!creating && JSON.stringify(v) === JSON.stringify(row[f.name])) continue;
+        if (v === NEW_OPTION) {
+          body.new_topic = {
+            label_en: newTopic.label_en.trim(),
+            ...(newTopic.label_si.trim() ? { label_si: newTopic.label_si.trim() } : {}),
+          };
+          continue;
+        }
         body[f.name] = v;
       }
       return creating ? adminApi.createRow(meta.name, body) : adminApi.updateRow(meta.name, row._id, body);
     },
     onSuccess: () => {
+      if (Object.values(values).includes(NEW_OPTION)) qc.invalidateQueries({ queryKey: ['adminOptions'] });
       onDone();
       onClose();
     },
@@ -307,9 +322,37 @@ function RowForm({ meta, row, fixed, onDone, onClose }) {
               id={id}
               value={values[f.name]}
               disabled={locked}
+              allowNew={creating && f.creatable}
               onValidity={setJsonOk}
               onChange={(v) => setValues((s) => ({ ...s, [f.name]: v }))}
             />
+            {creating && f.creatable && values[f.name] === NEW_OPTION && (
+              <div className="mt-2 space-y-2 rounded-lg border border-line p-3">
+                <label htmlFor={`${id}-new-en`} className="block text-sm font-medium">
+                  {t('common.newNameEn')} <span aria-hidden>*</span>
+                </label>
+                <input
+                  id={`${id}-new-en`}
+                  className={inputCls}
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  value={newTopic.label_en}
+                  onChange={(e) => setNewTopic((s) => ({ ...s, label_en: e.target.value }))}
+                />
+                <label htmlFor={`${id}-new-si`} className="block text-sm font-medium">
+                  {t('common.newNameSi')}
+                </label>
+                <input
+                  id={`${id}-new-si`}
+                  className={inputCls}
+                  maxLength={120}
+                  value={newTopic.label_si}
+                  onChange={(e) => setNewTopic((s) => ({ ...s, label_si: e.target.value }))}
+                />
+                <p className="text-xs text-muted">{t('common.newSubcategoryHelp')}</p>
+              </div>
+            )}
             {f.help && <p className="mt-0.5 text-xs text-muted">{t(`help.${f.help}`)}</p>}
           </div>
         );

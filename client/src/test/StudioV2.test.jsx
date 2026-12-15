@@ -119,6 +119,44 @@ describe('Content studio v2', () => {
     });
   });
 
+  it('adds titles to a sub category (one per line) and selects the new ones', async () => {
+    const fetchFn = mockFetch({
+      '/admin/studio/costs': costs,
+      '/admin/studio/v2/options': options,
+      [`/admin/studio/v2/subcategories/${SUB}/titles`]: { added: 2, skipped: 0, titleIds: ['t1', 't2'] },
+      [`/admin/studio/v2/categories/${CAT}/subcategories`]: {
+        subcategories: [
+          { id: SUB, code: '1.26', name_en: 'Sleep', titles: 0, done: 0, pending: 0, queued: 0, failed: 0 },
+        ],
+      },
+      '/admin/studio/v2/titles': titles,
+      '/admin/studio/v2/estimate': {
+        perItemUsd: 0.002,
+        totalUsd: 0.004,
+        avgTokens: { input: 1600, output: 1100 },
+        fromHistory: 0,
+        minutes: 1,
+      },
+      '/admin/studio/v2/jobs': { jobs: [] },
+      '/me': session,
+    });
+    renderWithProviders(<AdminApp />, { path: '/admin/studio', routePath: '/admin/*' });
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Category' }), { target: { value: CAT } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Add titles to 1.26 Sleep' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText('Titles (one per line)'), {
+      target: { value: 'Title 1\n\n  Title 2  \n' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add 2 titles' }));
+    await vi.waitFor(() => {
+      const post = fetchFn.mock.calls.find(([u, i]) => String(u).includes('/titles') && i?.method === 'POST');
+      expect(JSON.parse(post[1].body)).toEqual({ titles: ['Title 1', 'Title 2'] });
+    });
+    // The dialog closes, the sub category is ticked and the new titles are selected.
+    expect(await screen.findByText('2 of 4 selected')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('shows live progress with ETA and lets the admin pause a job', async () => {
     const fetchFn = mockFetch({
       '/admin/studio/costs': costs,

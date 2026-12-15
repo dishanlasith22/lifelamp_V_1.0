@@ -631,3 +631,61 @@ export async function importPlan(actor, body) {
     subcategoryIds: [...new Set(todo.map((t) => t.subcategory_id))],
   };
 }
+
+const addTitlesSchema = z
+  .object({
+    titles: z.array(z.string().trim().min(3).max(200)).min(1).max(500),
+    format: z
+      .string()
+      .trim()
+      .max(40)
+      .regex(/^[a-z0-9-]*$/)
+      .optional(),
+  })
+  .strict();
+
+/**
+ * Add titles to a sub category by hand (one per line in the studio). New titles go to the end,
+ * get keys like "1.26-007" and status pending; titles already in the sub category (same text,
+ * case ignored) are skipped. The feed's lesson plan is refreshed afterwards.
+ */
+export async function addTitles(actor, subcategoryId, body) {
+  if (!z.string().uuid().safeParse(subcategoryId).success) throw new AppError(404, 'NOT_FOUND', 'Not found');
+  const p = addTitlesSchema.parse(body ?? {});
+  const sub = unwrap(
+    await db().from('subcategories').select('id, code, category_id').eq('id', subcategoryId).maybeSingle(),
+  );
+  if (!sub) throw new AppError(404, 'NOT_FOUND', 'Sub category not found');
+  const existing = await selectAll(() =>
+    db().from('article_titles').select('title, sort_order').eq('subcategory_id', sub.id).order('sort_order'),
+  );
+  const seen = new Set(existing.map((r) => r.title.trim().toLowerCase()));
+  let next = existing.reduce((m, r) => Math.max(m, r.sort_order), 0);
+  const rows = [];
+  let skipped = 0;
+  for (const raw of p.titles) {
+    const title = raw.replace(/\s+/g, ' ');
+    const k = title.toLowerCase();
+    if (seen.has(k)) {
+      skipped += 1;
+      continue;
+    }
+    seen.add(k);
+    next += 1;
+    rows.push({
+      subcategory_id: sub.id,
+      title,
+      sort_order: next,
+      key: `${sub.code}-${String(next).padStart(3, '0')}`,
+      format: p.format || null,
+      status: 'pending',
+    });
+  }
+  let ids = [];
+  if (rows.length) {
+    ids = unwrap(await db().from('article_titles').insert(rows).select('id')).map((r) => r.id);
+    unwrap(await db().rpc('sync_topic_lesson_titles'));
+  }
+  await logAudit(actor.id, 'studio.titles_add', 'subcategory', sub.id, { added: rows.length, skipped });
+  return { added: rows.length, skipped, titleIds: ids };
+}

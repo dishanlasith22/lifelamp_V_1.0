@@ -150,6 +150,164 @@ describe('generic editors', () => {
     expect(bad.status).toBe(400);
   });
 
+  it('adds a sub category from a typed name: creates the topic (copying the category), then links it', async () => {
+    const CAT = '11111111-1111-4111-8111-111111111111';
+    const inserted = {};
+    tables.taxonomy_topics = (ops) => {
+      const ins = ops.find((o) => o[0] === 'insert')?.[1];
+      if (ins) {
+        inserted.topic = ins;
+        return { data: null, error: null };
+      }
+      return { data: inserted.topic ?? null, error: null }; // no topic with this key until it is inserted
+    };
+    tables.category_topics = (ops) => {
+      const ins = ops.find((o) => o[0] === 'insert')?.[1];
+      if (ins) {
+        inserted.link = ins;
+        return { data: ins, error: null };
+      }
+      return {
+        data: [
+          { taxonomy_topics: { feed_type: 'world', discipline: 'health' } },
+          { taxonomy_topics: { feed_type: 'world', discipline: 'health' } },
+          { taxonomy_topics: { feed_type: 'tech', discipline: 'tech' } },
+        ],
+        error: null,
+      };
+    };
+    tables.categories = () => ({ data: { id: 'c-01', code: '01' }, error: null });
+    tables.subcategories = (ops) => {
+      const ins = ops.find((o) => o[0] === 'insert')?.[1];
+      if (ins) {
+        inserted.sub = ins;
+        return { data: null, error: null };
+      }
+      return {
+        data: [
+          { code: '1.1', sort_order: 1, topic_key: 'big_bang' },
+          { code: '1.25', sort_order: 25, topic_key: 'black_holes' },
+        ],
+        error: null,
+      };
+    };
+    const r = await request(app)
+      .post('/api/admin/r/category_topics')
+      .set('Authorization', as('admin'))
+      .send({ category_id: CAT, new_topic: { label_en: 'Sleep & Rest Basics', label_si: 'නින්ද' } });
+    expect(r.status).toBe(201);
+    expect(inserted.topic).toMatchObject({
+      topic_key: 'sleep_rest_basics',
+      labels: { en: 'Sleep & Rest Basics', si: 'නින්ද' },
+      feed_type: 'world',
+      discipline: 'health',
+      sensitive: true,
+      chat_taggable: false,
+    });
+    expect(inserted.link).toMatchObject({ category_id: CAT, topic_key: 'sleep_rest_basics' });
+    // The title catalog gets the sub category too (next code), so the Content studio shows it.
+    expect(inserted.sub).toMatchObject({
+      category_id: 'c-01',
+      code: '1.26',
+      name_en: 'Sleep & Rest Basics',
+      name_si: 'නින්ද',
+      sort_order: 26,
+      topic_key: 'sleep_rest_basics',
+      sensitive: true,
+    });
+    expect(logAudit).toHaveBeenCalledWith(
+      user.id,
+      'taxonomy.create',
+      'taxonomy',
+      'sleep_rest_basics',
+      expect.any(Object),
+    );
+
+    const both = await request(app)
+      .post('/api/admin/r/category_topics')
+      .set('Authorization', as('admin'))
+      .send({ category_id: CAT, topic_key: 'x_y', new_topic: { label_en: 'Other' } });
+    expect(both.status).toBe(400);
+    const empty = await request(app)
+      .post('/api/admin/r/category_topics')
+      .set('Authorization', as('admin'))
+      .send({ category_id: CAT, new_topic: { label_en: 'සිංහල' } });
+    expect(empty.status).toBe(400);
+    const otherTable = await request(app)
+      .post('/api/admin/r/audience_rules')
+      .set('Authorization', as('admin'))
+      .send({ category_id: CAT, mode: 'available', new_topic: { label_en: 'Sneaky' } });
+    expect(otherTable.status).toBe(400);
+  });
+
+  it('a sub category outside the title catalog gets no catalog row', async () => {
+    tables.categories = () => ({ data: null, error: null });
+    let subInsert = false;
+    tables.subcategories = (ops) => {
+      if (hasOp(ops, 'insert')) subInsert = true;
+      return { data: [], error: null };
+    };
+    tables.category_topics = (ops) => ({ data: ops.find((o) => o[0] === 'insert')?.[1] ?? [], error: null });
+    const r = await request(app)
+      .post('/api/admin/r/category_topics')
+      .set('Authorization', as('admin'))
+      .send({ category_id: '11111111-1111-4111-8111-111111111111', topic_key: 'chess' });
+    expect(r.status).toBe(201);
+    expect(subInsert).toBe(false);
+  });
+
+  it('studio: adds titles to a sub category at the end, skipping ones already there', async () => {
+    const SUB = '22222222-2222-4222-8222-222222222222';
+    let rows = null;
+    tables.subcategories = () => ({ data: { id: SUB, code: '1.26', category_id: 'c-01' }, error: null });
+    tables.article_titles = (ops) => {
+      const ins = ops.find((o) => o[0] === 'insert')?.[1];
+      if (ins) {
+        rows = ins;
+        return { data: ins.map((_, i) => ({ id: `t${i}` })), error: null };
+      }
+      return { data: [{ title: 'What Is Sleep?', sort_order: 1 }], error: null };
+    };
+    let synced = false;
+    rpcs.sync_topic_lesson_titles = () => {
+      synced = true;
+      return { data: {}, error: null };
+    };
+    const r = await request(app)
+      .post(`/api/admin/studio/v2/subcategories/${SUB}/titles`)
+      .set('Authorization', as('admin'))
+      .send({ titles: ['what is sleep?', 'Why  We Dream', 'Why We Dream'], format: 'facts-list' });
+    expect(r.status).toBe(201);
+    expect(r.body).toEqual({ added: 1, skipped: 2, titleIds: ['t0'] });
+    expect(rows).toEqual([
+      {
+        subcategory_id: SUB,
+        title: 'Why We Dream',
+        sort_order: 2,
+        key: '1.26-002',
+        format: 'facts-list',
+        status: 'pending',
+      },
+    ]);
+    expect(synced).toBe(true);
+    expect(
+      (
+        await request(app)
+          .post(`/api/admin/studio/v2/subcategories/${SUB}/titles`)
+          .set('Authorization', as('moderator'))
+          .send({ titles: ['A title'] })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .post(`/api/admin/studio/v2/subcategories/${SUB}/titles`)
+          .set('Authorization', as('admin'))
+          .send({ titles: [] })
+      ).status,
+    ).toBe(400);
+  });
+
   it('refuses invalid regex rules and deactivating English', async () => {
     const r = await request(app)
       .post('/api/admin/r/prohibited_rules')

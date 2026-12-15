@@ -3,6 +3,7 @@ import { db } from '../../db.js';
 import { AppError, fromDbError } from '../../utils/errors.js';
 import { selectAll } from '../../utils/selectAll.js';
 import { logAudit } from '../auditService.js';
+import { SENSITIVE_DISCIPLINES } from '../schemas/article.js';
 import { RESOURCES, REF_SOURCES, buildSchema, hasRole, resourceMeta } from './resources.js';
 
 const res = ({ data, error, count }) => {
@@ -152,9 +153,142 @@ function diff(before, after) {
   return { before: b, after: a };
 }
 
+const newTopicSchema = z
+  .object({
+    label_en: z.string().trim().min(2).max(120),
+    label_si: z.string().trim().max(120).optional(),
+  })
+  .strict();
+
+// Same as SQL title_catalog_slug(), so sync_title_catalog() maps the sub category to the same topic.
+const topicKeyOf = (label) =>
+  label
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 60)
+    .replace(/^_+|_+$/g, '');
+
+/**
+ * "+ New sub category": find or create the taxonomy topic for a typed name, so the admin
+ * does not have to create the topic first. Feed type and discipline are copied from the
+ * category's other sub categories (most common), like the title catalog sync does.
+ * An existing topic with the same key is reused unchanged.
+ * @returns {Promise<string>} topic_key
+ */
+async function ensureTopicForSub(actor, categoryId, input) {
+  const parsed = newTopicSchema.safeParse(input);
+  if (!parsed.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid input', parsed.error.issues);
+  const { label_en, label_si } = parsed.data;
+  const key = topicKeyOf(label_en);
+  if (key.length < 2 || !/^[a-z]/.test(key))
+    throw new AppError(400, 'INVALID_VALUE', 'The name must start with a Latin letter (English name).');
+  const { data: existing } = res(
+    await db().from('taxonomy_topics').select('topic_key').eq('topic_key', key).maybeSingle(),
+  );
+  if (existing) return key;
+  const { data: siblings } = res(
+    await db()
+      .from('category_topics')
+      .select('taxonomy_topics(feed_type, discipline)')
+      .eq('category_id', categoryId)
+      .limit(200),
+  );
+  const pick = (field, fallback) => {
+    const n = new Map();
+    for (const s of siblings ?? []) {
+      const v = s.taxonomy_topics?.[field];
+      if (v) n.set(v, (n.get(v) ?? 0) + 1);
+    }
+    return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? fallback;
+  };
+  // DECISION: with no siblings to copy from, a new topic is a general "hobby" / "skills" topic;
+  // the admin can change it in Taxonomy afterwards.
+  const discipline = pick('discipline', 'skills');
+  const row = {
+    topic_key: key,
+    labels: label_si ? { en: label_en, si: label_si } : { en: label_en },
+    feed_type: pick('feed_type', 'hobby'),
+    discipline,
+    sensitive: SENSITIVE_DISCIPLINES.includes(discipline),
+    chat_taggable: false,
+    active: true,
+  };
+  res(await db().from('taxonomy_topics').insert(row));
+  await Promise.all(['taxonomy', 'lookup'].map((c) => CLEARERS[c]?.().catch(() => {})));
+  await logAudit(actor.id, 'taxonomy.create', 'taxonomy', key, { after: row, via: 'category_topics' });
+  return key;
+}
+
+/**
+ * A sub category added to a category of the imported title catalog also gets a `subcategories`
+ * row (next code, e.g. "1.26"), so the Content studio shows it and titles can be added to it.
+ * (Without it, sync_title_catalog() would also deactivate the link on the next plan import.)
+ */
+async function ensureCatalogSub(link, nameHint) {
+  const { data: cat } = res(
+    await db().from('categories').select('id, code').eq('life_category_id', link.category_id).maybeSingle(),
+  );
+  if (!cat) return;
+  const { data: subs } = res(
+    await db().from('subcategories').select('code, sort_order, topic_key').eq('category_id', cat.id),
+  );
+  if ((subs ?? []).some((x) => x.topic_key === link.topic_key)) return;
+  const { data: topic } = res(
+    await db()
+      .from('taxonomy_topics')
+      .select('labels, sensitive')
+      .eq('topic_key', link.topic_key)
+      .maybeSingle(),
+  );
+  const minor = (subs ?? []).reduce((m, x) => Math.max(m, Number(String(x.code).split('.')[1]) || 0), 0) + 1;
+  const sort = (subs ?? []).reduce((m, x) => Math.max(m, x.sort_order ?? 0), 0) + 1;
+  // sync_title_catalog() re-keys every catalog sub from its English name, so the name must slug to the key.
+  // DECISION: an older topic whose label does not match its key is linked without a catalog row.
+  const named = [nameHint, topic?.labels].find((l) => l?.en && topicKeyOf(l.en) === link.topic_key);
+  if (!named) return;
+  const nameEn = named.en;
+  res(
+    await db()
+      .from('subcategories')
+      .insert({
+        category_id: cat.id,
+        code: `${Number(cat.code)}.${minor}`,
+        name_en: nameEn,
+        name_si: named.si || null,
+        sort_order: sort,
+        topic_key: link.topic_key,
+        slug: topicKeyOf(nameEn).replace(/_/g, '-'),
+        sensitive: Boolean(topic?.sensitive),
+      }),
+  );
+  // Keep the link's order in step with the catalog (sync_title_catalog uses the sub's sort_order).
+  if (!link.sort_order)
+    res(
+      await db()
+        .from('category_topics')
+        .update({ sort_order: sort })
+        .eq('category_id', link.category_id)
+        .eq('topic_key', link.topic_key),
+    );
+}
+
 export async function createRow(actor, name, body) {
   const r = getResource(name, actor.role, 'edit');
   if (r.create === false) throw new AppError(405, 'NOT_ALLOWED', 'Rows cannot be added here');
+  let newTopicName = null;
+  if (name === 'category_topics' && body?.new_topic) {
+    const { new_topic: newTopic, ...rest } = body;
+    if (rest.topic_key)
+      throw new AppError(400, 'VALIDATION_ERROR', 'Pick a topic or type a new one, not both.');
+    if (!rest.category_id) throw new AppError(400, 'VALIDATION_ERROR', 'category_id is required');
+    // Checks the category id format before anything is written.
+    const pre = buildSchema(r, 'create').safeParse({ ...rest, topic_key: 'placeholder' });
+    if (!pre.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid input', pre.error.issues);
+    body = { ...rest, topic_key: await ensureTopicForSub(actor, rest.category_id, newTopic) };
+    newTopicName = { en: newTopic.label_en?.trim(), si: newTopic.label_si?.trim() };
+  }
   const parsed = buildSchema(r, 'create').safeParse(body ?? {});
   if (!parsed.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid input', parsed.error.issues);
   const row = Object.fromEntries(
@@ -162,6 +296,7 @@ export async function createRow(actor, name, body) {
   );
   await validateRow(name, row, null);
   const { data } = res(await db().from(r.table).insert(row).select('*').single());
+  if (name === 'category_topics') await ensureCatalogSub(data, newTopicName);
   await afterWrite(r);
   await logAudit(actor.id, `${name}.create`, name, rowId(r, data), { after: row });
   return { _id: rowId(r, data), ...data };

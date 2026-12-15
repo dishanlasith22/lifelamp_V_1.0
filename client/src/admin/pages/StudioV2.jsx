@@ -3,7 +3,7 @@
 // browser loses nothing: this page only starts, controls and watches them.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, FileUp, Pause, Play, RotateCcw, Square } from 'lucide-react';
+import { ChevronDown, ChevronRight, FileUp, ListPlus, Pause, Play, RotateCcw, Square } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { CardSkeleton } from '../../components/ui/Skeleton.jsx';
 import { ErrorState } from '../../components/ui/States.jsx';
@@ -85,7 +85,7 @@ function CategorySelect({ categories, value, onChange }) {
   );
 }
 
-function SubList({ subs, selected, onChange, render }) {
+function SubList({ subs, selected, onChange, render, action }) {
   const { t } = useAdminT();
   const all = subs.length > 0 && subs.every((s) => selected.includes(s.id));
   return (
@@ -102,23 +102,25 @@ function SubList({ subs, selected, onChange, render }) {
       </div>
       <div className="max-h-80 overflow-y-auto rounded-xl border border-line">
         {subs.map((s) => (
-          <Check
-            key={s.id}
-            checked={selected.includes(s.id)}
-            onChange={(v) => onChange(v ? [...selected, s.id] : selected.filter((x) => x !== s.id))}
-            label={`${s.code} ${s.name_en}`}
-            className="border-b border-line/60 last:border-b-0"
-          >
-            <span className="font-medium">
-              {s.code} {s.name_en}
-            </span>
-            {s.sensitive && (
-              <span className="ms-1 rounded bg-amber-100 px-1 text-xs text-amber-950 dark:bg-amber-950/50 dark:text-amber-100">
-                {t('studio2.sensitive')}
+          <div key={s.id} className="flex items-start border-b border-line/60 last:border-b-0">
+            <Check
+              checked={selected.includes(s.id)}
+              onChange={(v) => onChange(v ? [...selected, s.id] : selected.filter((x) => x !== s.id))}
+              label={`${s.code} ${s.name_en}`}
+              className="min-w-0 flex-1"
+            >
+              <span className="font-medium">
+                {s.code} {s.name_en}
               </span>
-            )}
-            <span className="block text-xs tabular-nums text-muted">{render(s)}</span>
-          </Check>
+              {s.sensitive && (
+                <span className="ms-1 rounded bg-amber-100 px-1 text-xs text-amber-950 dark:bg-amber-950/50 dark:text-amber-100">
+                  {t('studio2.sensitive')}
+                </span>
+              )}
+              <span className="block text-xs tabular-nums text-muted">{render(s)}</span>
+            </Check>
+            {action?.(s)}
+          </div>
         ))}
       </div>
     </div>
@@ -381,6 +383,70 @@ function PlanUpload({ onImported }) {
   );
 }
 
+/** Add titles to one sub category by hand: one title per line. */
+function AddTitlesDialog({ sub, onClose, onAdded }) {
+  const { t } = useAdminT();
+  const [text, setText] = useState('');
+  const [format, setFormat] = useState('');
+  const titles = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const add = useMutation({
+    mutationFn: () => adminApi.s2AddTitles(sub.id, { titles, ...(format ? { format } : {}) }),
+    onSuccess: (r) => onAdded(r),
+  });
+  return (
+    <Dialog title={t('studio2.addTitles.title', { sub: `${sub.code} ${sub.name_en}` })} onClose={onClose}>
+      <form
+        className="space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          add.mutate();
+        }}
+      >
+        <label htmlFor="s2-add-titles" className="block text-sm font-medium">
+          {t('studio2.addTitles.lines')}
+        </label>
+        <textarea
+          id="s2-add-titles"
+          rows={10}
+          className={inputCls}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={t('studio2.addTitles.placeholder')}
+        />
+        <label className="block text-sm font-medium">
+          {t('studio2.addTitles.format')}
+          <select className={`${inputCls} mt-1`} value={format} onChange={(e) => setFormat(e.target.value)}>
+            <option value="">{t('studio2.addTitles.formatAny')}</option>
+            {['profile', 'facts-list', 'myth-vs-fact', 'how-to', 'explainer', 'story'].map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="text-xs text-muted">{t('studio2.addTitles.note', { n: titles.length })}</p>
+        {add.data && (
+          <p className="text-sm" role="status">
+            {t('studio2.addTitles.done', { added: add.data.added, skipped: add.data.skipped })}
+          </p>
+        )}
+        <ErrorText error={add.error} />
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button type="submit" loading={add.isPending} disabled={!titles.length || titles.length > 500}>
+            {t('studio2.addTitles.submit', { n: titles.length })}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
 function GenerateTab() {
   const { t } = useAdminT();
   const qc = useQueryClient();
@@ -391,6 +457,7 @@ function GenerateTab() {
   const [selected, setSelected] = useState([]);
   const [words, setWords] = useState({ min: 150, max: 300 });
   const [focus, setFocus] = useState(null);
+  const [addTo, setAddTo] = useState(null);
   const pendingSelect = useRef(null);
 
   const subs = useQuery({
@@ -486,6 +553,17 @@ function GenerateTab() {
               subs={subs.data.subcategories}
               selected={subIds}
               onChange={setSubIds}
+              action={(s) => (
+                <button
+                  type="button"
+                  className="m-1 inline-flex min-h-9 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium text-brand-700 hover:bg-subtle dark:text-brand-300"
+                  onClick={() => setAddTo(s)}
+                  aria-label={t('studio2.addTitles.buttonFor', { sub: `${s.code} ${s.name_en}` })}
+                >
+                  <ListPlus className="size-4" aria-hidden />
+                  {t('studio2.addTitles.button')}
+                </button>
+              )}
               render={(s) =>
                 t('studio2.subCounts', {
                   titles: s.titles,
@@ -498,6 +576,21 @@ function GenerateTab() {
             />
           )}
         </Panel>
+      )}
+      {addTo && (
+        <AddTitlesDialog
+          sub={addTo}
+          onClose={() => setAddTo(null)}
+          onAdded={(r) => {
+            invalidateAll(qc);
+            if (r.titleIds.length) {
+              pendingSelect.current = r.titleIds;
+              setStatus('pending');
+              setSubIds((ids) => (ids.includes(addTo.id) ? ids : [...ids, addTo.id]));
+              setAddTo(null);
+            }
+          }}
+        />
       )}
       {subIds.length > 0 && (
         <Panel title={t('studio2.gen.step3')}>

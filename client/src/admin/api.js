@@ -63,6 +63,8 @@ export const adminApi = {
   s2JobAction: (id, action) => api(`/admin/studio/v2/jobs/${enc(id)}/${action}`, { method: 'POST' }),
   s2Article: (id) => api(`/admin/studio/v2/articles/${enc(id)}`),
   s2ImportPlan: (plan) => api('/admin/studio/v2/import-plan', { method: 'POST', body: { plan } }),
+  s2AddTitles: (subId, body) =>
+    api(`/admin/studio/v2/subcategories/${encodeURIComponent(subId)}/titles`, { method: 'POST', body }),
   // Catalog → Articles tab
   deactivateArticle: (id) => api(`/admin/articles/${id}/deactivate`, { method: 'POST' }),
   activateArticle: (id) => api(`/admin/articles/${id}/activate`, { method: 'POST' }),

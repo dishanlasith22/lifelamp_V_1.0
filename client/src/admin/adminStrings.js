@@ -28,6 +28,11 @@ export const ADMIN_EN = {
     audit: 'Audit log',
   },
   common: {
+    newSubcategory: '+ New sub category (type a name)',
+    newNameEn: 'Name (English)',
+    newNameSi: 'Name (Sinhala, optional)',
+    newSubcategoryHelp:
+      'A new topic is created with this name. Feed type and discipline are copied from this category’s other sub categories (change them in Taxonomy if needed). If a topic with the same name exists, it is linked instead.',
     loading: 'Loading…',
     search: 'Search',
     all: 'All',
@@ -225,6 +230,18 @@ export const ADMIN_EN = {
     edit: 'Edit categories',
   },
   studio2: {
+    addTitles: {
+      button: 'Add titles',
+      buttonFor: 'Add titles to {{sub}}',
+      title: 'Add titles · {{sub}}',
+      lines: 'Titles (one per line)',
+      placeholder: 'What Is a Black Hole?\nMyth vs Fact: Black Holes Suck Everything In',
+      format: 'Format (optional)',
+      formatAny: 'Any (the AI chooses)',
+      note: '{{n}} titles. They are added at the end of this sub category as “not generated”; a title that is already there is skipped. Then select them and press Start to write the articles.',
+      submit: 'Add {{n}} titles',
+      done: 'Added {{added}}, skipped {{skipped}} (already there).',
+    },
     category: 'Category',
     pickCategory: 'Choose a category…',
     allSubs: 'All sub categories',
