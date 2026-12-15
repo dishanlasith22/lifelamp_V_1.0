@@ -117,7 +117,7 @@ beforeEach(() => {
 describe('content studio plan', () => {
   it('skips what exists, country-only topics for GLOBAL and topics above the band age; orders lessons', async () => {
     const p = await studio.planJob(params);
-    expect(p.counts).toEqual({ generations: 5, translations: 11, existing: 2, countryOnlySkipped: 4 });
+    expect(p.counts).toEqual({ generations: 5, translations: 11, existing: 2, countryOnlySkipped: 4, beyondPlanSkipped: 0 });
     expect(p.steps[0]).toMatchObject({
       type: 'translate',
       topicKey: 'budgeting',

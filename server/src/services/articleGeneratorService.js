@@ -61,6 +61,27 @@ async function insertArticle(row) {
   return { status: 'created', article: data };
 }
 
+/**
+ * Planned title of lesson N of a topic (topic_lesson_titles, from the imported title catalog) and the
+ * planned titles just before it (at most 12, so the prompt stays short). { title: null } when not planned.
+ */
+export async function getLessonPlan(topicKey, lessonIndex) {
+  const rows = unwrap(
+    await db()
+      .from('topic_lesson_titles')
+      .select('lesson_index, title')
+      .eq('topic_key', topicKey)
+      .lte('lesson_index', lessonIndex)
+      .gte('lesson_index', lessonIndex - 12)
+      .order('lesson_index'),
+  ) ?? [];
+  const current = rows.find((r) => r.lesson_index === lessonIndex);
+  return {
+    title: current?.title ?? null,
+    previous: rows.filter((r) => r.lesson_index < lessonIndex).map((r) => r.title),
+  };
+}
+
 /** Is this article publishable without a human review? */
 export async function needsReview(topic) {
   if (topic.sensitive || SENSITIVE_DISCIPLINES.includes(topic.discipline)) return true;
@@ -97,19 +118,24 @@ export async function generateArticle(k, { userId = null, jobId = null, words = 
     const band = bands.find((b) => b.id === k.ageGroupId);
     if (!topic || !band) return { status: 'invalid' };
 
-    const previous = unwrap(
-      await db()
-        .from('articles_library')
-        .select('title, lesson_index')
-        .eq('topic_key', k.topicKey)
-        .eq('age_group_id', k.ageGroupId)
-        .eq('language', k.language)
-        .lt('lesson_index', k.lessonIndex)
-        .in('status', ['approved', 'draft'])
-        .is('deleted_at', null)
-        .order('lesson_index')
-        .limit(11),
-    );
+    // The imported title catalog plans each lesson (0015). Without a plan, earlier articles are the context.
+    const plan = await getLessonPlan(k.topicKey, k.lessonIndex);
+    if (topic.planned_lessons && !plan.title) return { status: 'invalid' }; // beyond the planned lessons
+    const previous = plan.title
+      ? plan.previous
+      : unwrap(
+          await db()
+            .from('articles_library')
+            .select('title, lesson_index')
+            .eq('topic_key', k.topicKey)
+            .eq('age_group_id', k.ageGroupId)
+            .eq('language', k.language)
+            .lt('lesson_index', k.lessonIndex)
+            .in('status', ['approved', 'draft'])
+            .is('deleted_at', null)
+            .order('lesson_index')
+            .limit(11),
+        ).map((p) => p.title);
 
     const model = getConfig().GEMINI_MODEL_ARTICLE;
     const result = await generateJson({
@@ -129,7 +155,8 @@ export async function generateArticle(k, { userId = null, jobId = null, words = 
         country: k.country,
         languageName: languages.find((l) => l.code === k.language)?.english_name ?? 'English',
         lessonIndex: k.lessonIndex,
-        previousTitles: previous.map((p) => p.title),
+        previousTitles: previous,
+        lessonTitle: plan.title ?? undefined,
         words: words ?? undefined,
       }),
       responseSchema: articleResponseSchema,
@@ -161,7 +188,8 @@ export async function generateArticle(k, { userId = null, jobId = null, words = 
       country: k.country,
       language: k.language,
       lesson_index: k.lessonIndex,
-      title: a.title,
+      // DECISION: an English lesson keeps its planned title exactly; other languages use the model's translation.
+      title: plan.title && k.language === 'en' ? plan.title : a.title,
       summary: a.summary,
       body_md: a.body_md,
       theory_name: a.theory_name,

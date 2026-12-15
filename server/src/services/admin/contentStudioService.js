@@ -20,6 +20,8 @@ const uuid = z.string().uuid();
 const lang = z.string().regex(/^[a-z]{2,3}$/);
 const KEY = /^[a-z][a-z0-9_]{1,59}$/;
 export const MAX_STEPS = 600; // one job = at most this many Gemini calls (split bigger plans)
+// Highest lesson number a job can ask for (title-catalog topics have up to ~70 planned lessons).
+export const MAX_LESSON = 100;
 
 export const jobParamsSchema = z
   .object({
@@ -32,8 +34,8 @@ export const jobParamsSchema = z
       .default('GLOBAL'),
     language: lang.default('en'),
     translateTo: z.array(lang).max(19).default([]),
-    lessonFrom: z.number().int().min(1).max(12).default(1),
-    lessonTo: z.number().int().min(1).max(12).default(1),
+    lessonFrom: z.number().int().min(1).max(MAX_LESSON).default(1),
+    lessonTo: z.number().int().min(1).max(MAX_LESSON).default(1),
     wordsMin: z.number().int().min(80).max(800).default(150),
     wordsMax: z.number().int().min(80).max(800).default(300),
   })
@@ -70,7 +72,7 @@ export async function planJob(input) {
     db()
       .from('category_topics')
       .select(
-        'category_id, sort_order, taxonomy_topics!inner(topic_key, labels, active, country_sensitive, min_age)',
+        'category_id, sort_order, taxonomy_topics!inner(topic_key, labels, active, country_sensitive, min_age, planned_lessons)',
       )
       .in('category_id', p.categoryIds)
       .eq('active', true)
@@ -91,8 +93,8 @@ export async function planJob(input) {
   const languagesNeeded = [p.language, ...translateTo];
   const countries = p.country === 'GLOBAL' ? ['GLOBAL'] : ['GLOBAL', p.country];
   const existing = topics.length
-    ? unwrap(
-        await db()
+    ? await selectAll(() =>
+        db()
           .from('articles_library')
           .select('id, topic_key, age_group_id, country, language, lesson_index, status')
           .in(
@@ -109,7 +111,7 @@ export async function planJob(input) {
           .gte('lesson_index', p.lessonFrom)
           .lte('lesson_index', p.lessonTo)
           .is('deleted_at', null)
-          .limit(20000),
+          .order('id'),
       )
     : [];
   const have = new Map(
@@ -119,11 +121,17 @@ export async function planJob(input) {
   const steps = [];
   let existingCount = 0;
   let countryOnly = 0;
+  let beyondPlan = 0;
   // Order: topic → band → lesson, so lesson N+1 is written after lesson N (it builds on the earlier titles).
   for (const t of topics) {
     for (const b of bands) {
       if (t.min_age > (b.max_age ?? 150)) continue;
       for (let lesson = p.lessonFrom; lesson <= p.lessonTo; lesson++) {
+        // A topic from the title catalog has exactly planned_lessons lessons (one per planned title).
+        if (t.planned_lessons && lesson > t.planned_lessons) {
+          beyondPlan++;
+          continue;
+        }
         const country = t.country_sensitive ? (p.country === 'GLOBAL' ? null : p.country) : 'GLOBAL';
         if (!country) {
           countryOnly++;
@@ -154,6 +162,7 @@ export async function planJob(input) {
       translations: steps.filter((s) => s.type === 'translate').length,
       existing: existingCount,
       countryOnlySkipped: countryOnly,
+      beyondPlanSkipped: beyondPlan,
     },
     estimatedUsd: est,
     // Rough: pace between calls + ~6 s per generation, ~3 s per translation.
@@ -254,7 +263,7 @@ const batchRequestSchema = z
     country: z.string().trim().min(2).max(6).optional(),
     language: z.string().trim().min(2).max(3).optional(),
     translateTo: z.union([z.literal('none'), z.array(z.string().trim().min(2).max(3)).max(19)]).optional(),
-    lessons: intRange(1, 12).optional(),
+    lessons: intRange(1, MAX_LESSON).optional(),
     words: z.tuple([z.number().int().min(80).max(800), z.number().int().min(80).max(800)]).optional(),
     budgetUsd: z.number().positive().max(10000).optional(),
   })
@@ -367,6 +376,10 @@ export async function resolveBatch(spec) {
       if (plan.counts.countryOnlySkipped)
         warnings.push(
           `${plan.counts.countryOnlySkipped} country-law lessons skipped (set "country" to generate them).`,
+        );
+      if (plan.counts.beyondPlanSkipped)
+        warnings.push(
+          `${plan.counts.beyondPlanSkipped} lessons skipped: past the last planned title of their topic.`,
         );
     }
     const generations = steps.filter((st) => st.type === 'generate').length;

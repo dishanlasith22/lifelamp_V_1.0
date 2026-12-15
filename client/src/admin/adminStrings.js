@@ -288,6 +288,7 @@ export const ADMIN_EN = {
     planTranslations: 'Translations',
     planExisting: 'Already exist (skipped)',
     planCountryOnly: 'Country-only topics skipped',
+    planBeyondPlan: 'Past the last planned title',
     planCost: 'Estimated cost',
     planTime: 'Estimated time',
     minutes: '≈ {{n}} min',

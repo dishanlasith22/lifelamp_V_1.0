@@ -201,8 +201,8 @@ function Generate({ preselect, onStarted }) {
       <Panel title={t('studio.step4')}>
         <div className="flex flex-wrap gap-3">
           {[
-            ['lessonFrom', 1, 12],
-            ['lessonTo', 1, 12],
+            ['lessonFrom', 1, 100],
+            ['lessonTo', 1, 100],
             ['wordsMin', 80, 800],
             ['wordsMax', 80, 800],
           ].map(([k, lo, hi]) => (
@@ -239,6 +239,9 @@ function Generate({ preselect, onStarted }) {
             <Stat label={t('studio.planTranslations')} value={fmtNum(p.counts.translations)} />
             <Stat label={t('studio.planExisting')} value={fmtNum(p.counts.existing)} />
             <Stat label={t('studio.planCountryOnly')} value={fmtNum(p.counts.countryOnlySkipped)} />
+            {p.counts.beyondPlanSkipped > 0 && (
+              <Stat label={t('studio.planBeyondPlan')} value={fmtNum(p.counts.beyondPlanSkipped)} />
+            )}
             <Stat
               label={t('studio.planCost')}
               value={p.estimatedUsd == null ? t('studio.noPrice') : fmtUsd(p.estimatedUsd)}

@@ -63,7 +63,7 @@ const topicRow = {
 };
 
 /** A DB with: candidates from feed_candidates, today's delivered rows, an in-memory lock, inserts recorded. */
-function makeDb({ candidates = [], delivered = [], master = null } = {}) {
+function makeDb({ candidates = [], delivered = [], master = null, plan = null } = {}) {
   const locks = new Set();
   const inserted = [];
   const deliveredNow = [...delivered];
@@ -88,7 +88,16 @@ function makeDb({ candidates = [], delivered = [], master = null } = {}) {
     tables: {
       user_delivered_articles: () => ({ data: deliveredNow }),
       user_article_progress: () => ({ data: [] }),
-      taxonomy_topics: (ops) => (hasOp(ops, 'maybeSingle') ? { data: topicRow } : { data: [] }),
+      taxonomy_topics: (ops) =>
+        hasOp(ops, 'maybeSingle')
+          ? { data: plan ? { ...topicRow, planned_lessons: plan.length } : topicRow }
+          : { data: [] },
+      topic_lesson_titles: (ops) => {
+        const hi = opArg(ops, 'lte', 'lesson_index');
+        const lo = opArg(ops, 'gte', 'lesson_index');
+        const rows = (plan ?? []).map((title, i) => ({ lesson_index: i + 1, title }));
+        return { data: rows.filter((r) => r.lesson_index <= hi && r.lesson_index >= lo) };
+      },
       articles_library: (ops) => {
         if (hasOp(ops, 'insert')) {
           const row = ops.find((o) => o[0] === 'insert')[1];
@@ -184,6 +193,21 @@ describe('feed: DB-first', () => {
     expect(results.filter((r) => r.status === 'created')).toHaveLength(1);
     // afterwards the key exists → no new call
     await generateArticle(k);
+    expect(generateJson).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes lesson N about planned title N (English keeps the title exactly)', async () => {
+    generateJson.mockResolvedValue({ ok: true, data: goodArticle });
+    const { inserted } = makeDb({ plan: ['What Was the Big Bang?', 'The Universe Is 13.8 Billion Years Old'] });
+    const k = { topicKey: 'procrastination', ageGroupId: 'b1', lifeSituation: 'any', country: 'GLOBAL', language: 'en' };
+    await generateArticle({ ...k, lessonIndex: 2 });
+    const content = generateJson.mock.calls[0][0].userContent;
+    expect(content).toContain('LESSON TITLE: The Universe Is 13.8 Billion Years Old');
+    expect(content).toContain('PREVIOUS LESSONS: "What Was the Big Bang?"');
+    expect(inserted[0].title).toBe('The Universe Is 13.8 Billion Years Old');
+
+    // past the last planned title: nothing is generated
+    expect((await generateArticle({ ...k, language: 'si', lessonIndex: 3 })).status).toBe('invalid');
     expect(generateJson).toHaveBeenCalledTimes(1);
   });
 
