@@ -49,6 +49,20 @@ export const adminApi = {
   studioChat: (messages) => api('/admin/studio/chat', { method: 'POST', body: { messages } }),
   studioImport: (categories) => api('/admin/studio/import', { method: 'POST', body: { categories } }),
   studioOptions: () => api('/admin/options'),
+  // content studio v2 (one article per catalog title)
+  s2Options: () => api('/admin/studio/v2/options'),
+  s2Subs: (categoryId, lang) =>
+    api(`/admin/studio/v2/categories/${enc(categoryId)}/subcategories${qs({ lang })}`),
+  s2Titles: (p) => api(`/admin/studio/v2/titles${qs(p)}`),
+  s2Translatable: (p) => api(`/admin/studio/v2/translatable${qs(p)}`),
+  s2Estimate: (body) => api('/admin/studio/v2/estimate', { method: 'POST', body }),
+  s2Dashboard: () => api('/admin/studio/v2/dashboard'),
+  s2Jobs: () => api('/admin/studio/v2/jobs'),
+  s2Job: (id) => api(`/admin/studio/v2/jobs/${enc(id)}`),
+  s2CreateJob: (body) => api('/admin/studio/v2/jobs', { method: 'POST', body }),
+  s2JobAction: (id, action) => api(`/admin/studio/v2/jobs/${enc(id)}/${action}`, { method: 'POST' }),
+  s2Article: (id) => api(`/admin/studio/v2/articles/${enc(id)}`),
+  s2ImportPlan: (plan) => api('/admin/studio/v2/import-plan', { method: 'POST', body: { plan } }),
   // Catalog → Articles tab
   deactivateArticle: (id) => api(`/admin/articles/${id}/deactivate`, { method: 'POST' }),
   activateArticle: (id) => api(`/admin/articles/${id}/activate`, { method: 'POST' }),

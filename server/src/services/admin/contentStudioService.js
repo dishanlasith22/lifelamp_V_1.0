@@ -305,7 +305,12 @@ export async function resolveBatch(spec) {
   const catByKey = new Map(cats.map((c) => [c.key, c.id]));
   const bandByKey = new Map(bands.map((b) => [b.key, b.id]));
   const links = await selectAll(() =>
-    db().from('category_topics').select('category_id, topic_key').eq('active', true).order('category_id').order('topic_key'),
+    db()
+      .from('category_topics')
+      .select('category_id, topic_key')
+      .eq('active', true)
+      .order('category_id')
+      .order('topic_key'),
   );
 
   const seen = new Set();
@@ -460,14 +465,24 @@ const JOB_COLS =
 export async function listJobs() {
   return {
     jobs: unwrap(
-      await db().from('generation_jobs').select(JOB_COLS).order('created_at', { ascending: false }).limit(30),
+      await db()
+        .from('generation_jobs')
+        .select(JOB_COLS)
+        .eq('type', 'legacy') // v2 (title) jobs have their own list (studioV2Service)
+        .order('created_at', { ascending: false })
+        .limit(30),
     ),
   };
 }
 
 export async function getJob(id) {
   const j = unwrap(
-    await db().from('generation_jobs').select(JOB_COLS).eq('id', uuid.parse(id)).maybeSingle(),
+    await db()
+      .from('generation_jobs')
+      .select(JOB_COLS)
+      .eq('id', uuid.parse(id))
+      .eq('type', 'legacy')
+      .maybeSingle(),
   );
   if (!j) throw new AppError(404, 'NOT_FOUND', 'Job not found');
   return j;
@@ -509,7 +524,13 @@ export function kickRunner() {
 
 export async function resumeJobs() {
   try {
-    unwrap(await db().from('generation_jobs').update({ status: 'queued' }).eq('status', 'running'));
+    unwrap(
+      await db()
+        .from('generation_jobs')
+        .update({ status: 'queued' })
+        .eq('status', 'running')
+        .eq('type', 'legacy'),
+    );
     kickRunner();
   } catch (err) {
     logger.warn({ err: err.message }, 'content studio: could not resume jobs (migration 0011 not applied?)');
@@ -523,6 +544,7 @@ async function runLoop() {
         .from('generation_jobs')
         .select('*')
         .eq('status', 'queued')
+        .eq('type', 'legacy') // v2 jobs run in studioWorker.js
         .order('created_at')
         .limit(1)
         .maybeSingle(),

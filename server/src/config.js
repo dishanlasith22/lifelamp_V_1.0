@@ -33,6 +33,17 @@ const schema = z
     GEMINI_EMBEDDING_MODEL: modelId,
     GEMINI_TIMEOUT_MS: z.coerce.number().int().positive().default(20000),
     GEMINI_DAILY_GLOBAL_CALL_CAP: z.coerce.number().int().positive().default(5000),
+    // Models the content studio may pick from (comma-separated). Empty = the article and chat models.
+    GEMINI_STUDIO_MODELS: z
+      .string()
+      .optional()
+      .default('')
+      .transform((s) =>
+        s
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean),
+      ),
 
     PI_API_KEY: z.string().optional().default(''),
     PI_API_BASE: z.string().url().default('https://api.minepi.com'),

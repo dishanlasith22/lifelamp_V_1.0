@@ -1,4 +1,4 @@
-// Tiny, safe Markdown subset renderer for article bodies (paragraphs, **bold**, *italic*, lists).
+// Tiny, safe Markdown subset renderer for article bodies (paragraphs, ### headings, **bold**, *italic*, lists).
 // Builds React elements; never uses dangerouslySetInnerHTML.
 import { Fragment } from 'react';
 
@@ -25,12 +25,26 @@ function inline(text) {
 }
 
 export function Markdown({ text }) {
+  // A heading line becomes its own block (catalog articles use "###" sub-headings, migration 0016).
   const blocks = String(text ?? '')
     .trim()
-    .split(/\n{2,}/);
+    .split(/\n{2,}/)
+    .flatMap((b) => b.split(/\n(?=#{1,6}\s)/))
+    .flatMap((b) => {
+      const m = /^(#{1,6}\s+[^\n]*)\n([\s\S]+)$/.exec(b);
+      return m ? [m[1], m[2]] : [b];
+    });
   return (
     <div className="space-y-3 leading-relaxed">
       {blocks.map((block, bi) => {
+        const h = /^#{1,6}\s+(.*)$/.exec(block);
+        if (h) {
+          return (
+            <h3 key={bi} className="pt-1 font-semibold">
+              {inline(h[1].replace(/#+\s*$/, ''))}
+            </h3>
+          );
+        }
         const lines = block.split('\n');
         if (lines.every((l) => /^\s*[-*]\s+/.test(l))) {
           return (

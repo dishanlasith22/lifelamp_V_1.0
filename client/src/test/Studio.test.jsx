@@ -65,7 +65,8 @@ describe('Content studio', () => {
     });
     renderWithProviders(<AdminApp />, { path: '/admin/studio', routePath: '/admin/*' });
     expect(await screen.findByText(/never asks for card numbers/)).toBeInTheDocument();
-    screen.getByRole('tab', { name: 'Jobs & progress' }).click();
+    fireEvent.click(screen.getByRole('tab', { name: 'Legacy (topic × band)' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Jobs & progress' }));
     const bar = await screen.findByRole('progressbar');
     expect(bar).toHaveAttribute('aria-valuenow', '10');
     expect(bar).toHaveAttribute('aria-valuemax', '40');
@@ -126,7 +127,8 @@ describe('Content studio', () => {
       '/me': session('admin'),
     });
     renderWithProviders(<AdminApp />, { path: '/admin/studio', routePath: '/admin/*' });
-    (await screen.findByRole('tab', { name: 'JSON batch' })).click();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Legacy (topic × band)' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'JSON batch' }));
     const box = await screen.findByRole('textbox', { name: 'JSON' });
     fireEvent.change(box, { target: { value: '{ nope' } });
     fireEvent.click(screen.getByRole('button', { name: 'Check batch' }));

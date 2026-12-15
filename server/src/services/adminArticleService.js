@@ -115,7 +115,8 @@ export async function listArticles(params, scope = null) {
   return {
     articles: data.map((a) => ({
       ...a,
-      age_band: bands.find((b) => b.id === a.age_group_id)?.key ?? '?',
+      // Catalog articles (0016) have no band: they serve every adult band.
+      age_band: a.age_group_id ? (bands.find((b) => b.id === a.age_group_id)?.key ?? '?') : 'all',
       sensitive: SENSITIVE_DISCIPLINES.includes(a.discipline),
       open_reports: reports.get(a.id) ?? 0,
       views: views.get(a.id) ?? 0,

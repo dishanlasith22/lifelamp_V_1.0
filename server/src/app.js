@@ -43,13 +43,17 @@ export async function createApp() {
   const smallJson = express.json({ limit: '100kb' });
   const audioJson = express.json({ limit: '2mb' });
   const photoJson = express.json({ limit: '8mb' });
+  // Content studio plan files (article-plans/category-XX.json, up to ~800 titles) and job id lists.
+  const studioJson = express.json({ limit: '2mb' });
   app.use((req, res, next) => {
     const parser =
       req.path === '/api/chat/transcribe'
         ? audioJson
         : req.path === '/api/intents' && req.method === 'POST'
           ? photoJson
-          : smallJson;
+          : req.path === '/api/admin/studio/v2/import-plan' || req.path === '/api/admin/studio/v2/jobs'
+            ? studioJson
+            : smallJson;
     return parser(req, res, next);
   });
   if (config.NODE_ENV !== 'test')

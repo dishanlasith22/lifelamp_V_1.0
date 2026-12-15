@@ -57,31 +57,49 @@ const quizItem = z
   })
   .refine((x) => x.answer_index < x.options.length, 'answer_index out of range');
 
+/** One written lesson (shared by the topic-lesson and the catalog-title generators). */
+const articleObject = z.object({
+  insufficient_theory: z.literal(false).catch(false),
+  title: z.string().trim().min(3).max(140),
+  summary: z.string().trim().min(10).max(400),
+  body_md: z.string().trim().min(200).max(6000), // up to ~800 words (content studio word range)
+  theory_name: z.string().trim().min(3).max(160),
+  discipline: z.string().trim().min(2).max(40),
+  source_refs: z
+    .array(
+      z.object({
+        title: z.string().trim().min(2).max(200),
+        author_or_org: z.string().trim().min(2).max(160),
+        year: z.number().int().min(1500).max(2100).optional().catch(undefined),
+        type: z.string().max(20).catch('other'),
+      }),
+    )
+    .min(1)
+    .max(4),
+  confidence: z.enum(['high', 'medium']),
+  quiz: z.array(quizItem).min(1).max(3),
+  action_step: z.string().trim().min(5).max(300),
+  dimension_tags: z.array(z.enum(DIMENSIONS)).min(1).max(3),
+});
+
 /** Strict validation: anything missing → the output is discarded, never saved half-valid. */
 export const articleZod = z.union([
   z.object({ insufficient_theory: z.literal(true) }).passthrough(),
-  z.object({
-    insufficient_theory: z.literal(false).catch(false),
-    title: z.string().trim().min(3).max(140),
-    summary: z.string().trim().min(10).max(400),
-    body_md: z.string().trim().min(200).max(6000), // up to ~800 words (content studio word range)
-    theory_name: z.string().trim().min(3).max(160),
-    discipline: z.string().trim().min(2).max(40),
-    source_refs: z
-      .array(
-        z.object({
-          title: z.string().trim().min(2).max(200),
-          author_or_org: z.string().trim().min(2).max(160),
-          year: z.number().int().min(1500).max(2100).optional().catch(undefined),
-          type: z.string().max(20).catch('other'),
-        }),
-      )
-      .min(1)
-      .max(4),
-    confidence: z.enum(['high', 'medium']),
-    quiz: z.array(quizItem).min(1).max(3),
-    action_step: z.string().trim().min(5).max(300),
-    dimension_tags: z.array(z.enum(DIMENSIONS)).min(1).max(3),
+  articleObject,
+]);
+
+/** Catalog article (content studio v2): the same lesson plus 3-6 short tags. */
+export const catalogArticleResponseSchema = {
+  ...articleResponseSchema,
+  properties: {
+    ...articleResponseSchema.properties,
+    tags: { type: 'array', maxItems: 6, items: { type: 'string' } },
+  },
+};
+export const catalogArticleZod = z.union([
+  z.object({ insufficient_theory: z.literal(true) }).passthrough(),
+  articleObject.extend({
+    tags: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(6).catch([]).default([]),
   }),
 ]);
 

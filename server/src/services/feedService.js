@@ -11,6 +11,7 @@ import {
   needsReview,
   translateArticle,
 } from './articleGeneratorService.js';
+import { generateCatalogArticle, isSensitive, translateCatalogArticle } from './catalogArticleService.js';
 import { getSetting } from './settingsService.js';
 import { getUserById } from './userService.js';
 
@@ -114,6 +115,39 @@ export async function getTodayFeed(userId) {
   };
 }
 
+/**
+ * For the (at most 2) misses of a request: which masters are catalog articles (migration 0016: translate them into
+ * article_translations) and which lessons have a planned catalog title (generate the article for that title).
+ */
+async function catalogFacts(misses) {
+  const masterIds = misses.map((c) => c.master_id).filter(Boolean);
+  const topics = [...new Set(misses.filter((c) => !c.master_id).map((c) => c.topic_key))];
+  const [masters, plans] = await Promise.all([
+    masterIds.length
+      ? db().from('articles_library').select('id, catalog_mirror').in('id', masterIds).then(unwrap)
+      : [],
+    topics.length
+      ? db()
+          .from('topic_lesson_titles')
+          .select('topic_key, lesson_index, article_title_id')
+          .in('topic_key', topics)
+          .in(
+            'lesson_index',
+            misses.map((c) => c.lesson_index),
+          )
+          .then(unwrap)
+      : [],
+  ]);
+  return {
+    catalogMasters: new Set(masters.filter((m) => m.catalog_mirror).map((m) => m.id)),
+    planTitles: new Map(
+      plans
+        .filter((p) => p.article_title_id)
+        .map((p) => [`${p.topic_key}|${p.lesson_index}`, p.article_title_id]),
+    ),
+  };
+}
+
 /** Start background generation/translation for cache misses, within the user's daily budget. */
 async function startMisses(user, misses) {
   if (!misses.length) return 0;
@@ -122,7 +156,10 @@ async function startMisses(user, misses) {
   const used = await countCallsToday(user.id, ['article', 'translation'], { successOnly: true });
   let left = Math.max(0, budget - used);
   let visible = 0;
+  const { catalogMasters, planTitles } = await catalogFacts(misses);
   for (const c of misses) {
+    c.master_catalog = catalogMasters.has(c.master_id);
+    c.plan_title_id = planTitles.get(`${c.topic_key}|${c.lesson_index}`) ?? null;
     if (left <= 0) break;
     const k = {
       topicKey: c.topic_key,
@@ -136,7 +173,18 @@ async function startMisses(user, misses) {
     left -= 1;
     if (c.master_id) {
       visible += 1; // translations of approved masters are approved immediately
-      runInBackground(() => translateArticle(c.master_id, user.preferred_language, { userId: user.id }));
+      // Catalog articles (one per title, every band) are translated into article_translations (0016).
+      runInBackground(() =>
+        c.master_catalog
+          ? translateCatalogArticle(c.master_id, user.preferred_language, { userId: user.id })
+          : translateArticle(c.master_id, user.preferred_language, { userId: user.id }),
+      );
+    } else if (c.plan_title_id) {
+      // A planned catalog lesson: write the English article for its title once (served to every band).
+      // Other languages are translated from it on a later refresh.
+      const publishable = !isSensitive({ topic: { sensitive: c.sensitive }, discipline: c.discipline });
+      if (publishable && user.preferred_language === 'en') visible += 1;
+      runInBackground(() => generateCatalogArticle(c.plan_title_id, { userId: user.id }));
     } else {
       if (!(await needsReview({ sensitive: c.sensitive, discipline: c.discipline }))) visible += 1;
       runInBackground(() => generateArticle(k, { userId: user.id }));

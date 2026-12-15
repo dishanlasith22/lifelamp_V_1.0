@@ -60,8 +60,17 @@ const isRetryable = (err) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function callOnce({ model, systemPrompt, contents, responseSchema, meta, timeoutMs: customTimeout }) {
+async function callOnce({
+  model,
+  systemPrompt,
+  contents,
+  responseSchema,
+  meta: metaIn,
+  timeoutMs: customTimeout,
+}) {
   const started = Date.now();
+  // onUsage (optional) receives the call's tokens and estimated cost; it is not logged.
+  const { onUsage, ...meta } = metaIn;
   const timeoutMs = customTimeout ?? getConfig().GEMINI_TIMEOUT_MS;
   try {
     const res = await getClient().models.generateContent({
@@ -79,7 +88,7 @@ async function callOnce({ model, systemPrompt, contents, responseSchema, meta, t
     const usage = res.usageMetadata ?? {};
     const blocked =
       Boolean(res.promptFeedback?.blockReason) || res.candidates?.[0]?.finishReason === 'SAFETY';
-    await logAiCall({
+    const cost = await logAiCall({
       ...meta,
       model,
       input_tokens: usage.promptTokenCount ?? null,
@@ -88,6 +97,12 @@ async function callOnce({ model, systemPrompt, contents, responseSchema, meta, t
       latency_ms: Date.now() - started,
       success: !blocked,
       error_code: blocked ? 'safety_block' : null,
+    });
+    // Usage is returned so callers that keep per-item costs (content studio) don't need a second query.
+    onUsage?.({
+      input: usage.promptTokenCount ?? 0,
+      output: usage.candidatesTokenCount ?? 0,
+      cost: cost ?? 0,
     });
     return { text: res.text ?? '', blocked };
   } catch (err) {
@@ -156,8 +171,10 @@ function parseJson(text) {
  * @param {{ purpose: string, model: string, systemPrompt: string, userContent: string,
  *   responseSchema: object, zodSchema: import('zod').ZodTypeAny, userId?: string|null,
  *   aiRole?: string|null, promptVersion?: string, timeoutMs?: number, fallbackModel?: string,
- *   images?: { mimeType: string, data: string }[] }} p  images = base64, kept in memory only
- * @returns {Promise<{ ok: true, data: any, model: string } | { ok: false, reason: 'safety_block'|'invalid_json'|'error' }>}
+ *   images?: { mimeType: string, data: string }[], jobId?: string|null,
+ *   onUsage?: (u: { input: number, output: number, cost: number }) => void }} p
+ *   images = base64, kept in memory only; onUsage is called once per Gemini call
+ * @returns {Promise<{ ok: true, data: any, model: string } | { ok: false, reason: 'safety_block'|'invalid_json'|'error', status?: number|null }>}
  */
 export async function generateJson(p) {
   await assertAiAllowed(p.userId);
@@ -168,6 +185,7 @@ export async function generateJson(p) {
     prompt_version: p.promptVersion ?? null,
     // Content-studio jobs tag their calls so the job's real cost can be summed exactly.
     ...(p.jobId ? { job_id: p.jobId } : {}),
+    ...(p.onUsage ? { onUsage: p.onUsage } : {}),
   };
   const imageParts = (p.images ?? []).map((img) => ({
     inlineData: { mimeType: img.mimeType, data: img.data },
@@ -202,7 +220,8 @@ export async function generateJson(p) {
         },
         'Gemini call failed',
       );
-      return { ok: false, reason: 'error' };
+      // status lets callers tell a rate limit (429) from other failures (content studio backoff).
+      return { ok: false, reason: 'error', status: err?.status ?? null };
     }
     if (out.blocked) return { ok: false, reason: 'safety_block' };
     try {

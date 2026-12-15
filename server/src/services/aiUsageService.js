@@ -29,10 +29,12 @@ export async function estimateCost(model, inputTokens = 0, outputTokens = 0) {
 /**
  * One row per Gemini call (success or failure). Never stores user content.
  * Logging must never break the user's request, so errors are only logged.
+ * @returns {Promise<number|null>} the estimated cost of the call (null when the model has no price)
  */
 export async function logAiCall(row) {
+  let est = null;
   try {
-    const est = await estimateCost(row.model, row.input_tokens ?? 0, row.output_tokens ?? 0);
+    est = await estimateCost(row.model, row.input_tokens ?? 0, row.output_tokens ?? 0);
     const { error } = await db()
       .from('ai_call_log')
       .insert({ ...row, est_cost_usd: est });
@@ -40,6 +42,7 @@ export async function logAiCall(row) {
   } catch (err) {
     logger.error({ err }, 'ai_call_log insert failed');
   }
+  return est;
 }
 
 const startOfUtcDay = () => {

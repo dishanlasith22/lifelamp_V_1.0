@@ -1,0 +1,633 @@
+// Content studio v2 (admin): generate one English article per catalog title, translate them, and track it all.
+// Jobs are stored in Postgres (generation_jobs + generation_job_items) and run by studioWorker.js.
+import { z } from 'zod';
+import { db } from '../../db.js';
+import { getConfig } from '../../config.js';
+import { AppError, unwrap } from '../../utils/errors.js';
+import { selectAll } from '../../utils/selectAll.js';
+import { logAudit } from '../auditService.js';
+import { estimateCost } from '../aiUsageService.js';
+import { getLanguages } from '../lookupService.js';
+import { kickStudioWorker } from './studioWorker.js';
+import * as gen from '../prompts/articleGenerate.v2.js';
+import * as tr from '../prompts/articleTranslate.v2.js';
+
+const uuid = z.string().uuid();
+const lang = z.string().regex(/^[a-z]{2,3}$/);
+export const MAX_JOB_ITEMS = 2000;
+const MAX_LIST = 5000;
+const MAX_SUBS = 300;
+
+const JOB_COLS =
+  'id, type, status, lang_code, model, concurrency, words_min, words_max, total, done, created_count, ' +
+  'skipped_count, failed_count, current_item, est_cost_usd, cost_usd, input_tokens, output_tokens, ' +
+  'paused_reason, error, started_at, run_started_at, run_base_done, finished_at, created_at, updated_at, ' +
+  'creator:users!generation_jobs_created_by_fkey(pi_username)';
+
+/** Models the admin may pick (GEMINI_STUDIO_MODELS, else the article + chat models). */
+export function studioModels() {
+  const c = getConfig();
+  const list = c.GEMINI_STUDIO_MODELS?.length
+    ? c.GEMINI_STUDIO_MODELS
+    : [c.GEMINI_MODEL_ARTICLE, c.GEMINI_MODEL_CHAT];
+  return [...new Set(list.filter(Boolean))];
+}
+const defaultModel = (type) =>
+  type === 'translate' && studioModels().includes(getConfig().GEMINI_MODEL_CHAT)
+    ? getConfig().GEMINI_MODEL_CHAT
+    : studioModels().includes(getConfig().GEMINI_MODEL_ARTICLE)
+      ? getConfig().GEMINI_MODEL_ARTICLE
+      : studioModels()[0];
+
+const rpc = async (name, args) => {
+  const { data, error } = await db().rpc(name, args);
+  if (error) {
+    const m = /(BAD_LANGUAGE|JOB_NOT_ACTIVE|JOB_NOT_FOUND|JOB_ACTIVE)/.exec(error.message ?? '');
+    if (m) {
+      const status = m[1] === 'JOB_NOT_FOUND' ? 404 : m[1] === 'BAD_LANGUAGE' ? 400 : 409;
+      throw new AppError(status, m[1], m[1].replace(/_/g, ' ').toLowerCase());
+    }
+    throw error;
+  }
+  return data;
+};
+
+// ---------------------------------------------------------------------------
+// Options, counts and lists
+// ---------------------------------------------------------------------------
+export async function options() {
+  const [languages, categories, pricing] = await Promise.all([
+    getLanguages(),
+    rpc('studio_category_counts', {}),
+    db().from('ai_model_pricing').select('model').then(unwrap),
+  ]);
+  const priced = new Set(pricing.map((p) => p.model));
+  return {
+    models: studioModels().map((m) => ({ id: m, priced: priced.has(m) })),
+    defaultModels: { generate: defaultModel('generate'), translate: defaultModel('translate') },
+    languages: languages
+      .filter((l) => l.code !== 'en')
+      .map((l) => ({ code: l.code, name: l.english_name, native: l.native_name })),
+    categories,
+    maxJobItems: MAX_JOB_ITEMS,
+  };
+}
+
+export async function subcategories(categoryId, language) {
+  return {
+    subcategories: await rpc('studio_subcategory_counts', {
+      p_category: uuid.parse(categoryId),
+      p_lang: language ? lang.parse(language) : null,
+    }),
+  };
+}
+
+const idList = (v) =>
+  z
+    .array(uuid)
+    .min(1)
+    .max(MAX_SUBS)
+    .parse(
+      String(v ?? '')
+        .split(',')
+        .filter(Boolean),
+    );
+
+const TITLE_FILTERS = {
+  pending: ['pending'],
+  failed: ['failed'],
+  done: ['done'],
+  queued: ['queued', 'generating'],
+};
+
+/** Titles of the chosen sub categories (default: not generated yet). */
+export async function titles(query) {
+  const subIds = idList(query.subcategoryIds);
+  const status = z.enum(['pending', 'failed', 'done', 'queued', 'all']).catch('pending').parse(query.status);
+  const [subs, rows] = await Promise.all([
+    db().from('subcategories').select('id, code, sort_order').in('id', subIds).then(unwrap),
+    selectAll(() => {
+      let q = db()
+        .from('article_titles')
+        .select('id, subcategory_id, title, sort_order, key, format, status, error, article_id')
+        .in('subcategory_id', subIds);
+      if (status !== 'all') q = q.in('status', TITLE_FILTERS[status]);
+      return q.order('subcategory_id').order('sort_order');
+    }),
+  ]);
+  const subOrder = new Map(subs.map((s) => [s.id, s]));
+  rows.sort(
+    (a, b) =>
+      subOrder.get(a.subcategory_id).sort_order - subOrder.get(b.subcategory_id).sort_order ||
+      a.sort_order - b.sort_order,
+  );
+  return {
+    titles: rows.slice(0, MAX_LIST).map((r) => ({ ...r, sub_code: subOrder.get(r.subcategory_id)?.code })),
+    truncated: rows.length > MAX_LIST,
+  };
+}
+
+/** English articles of the chosen sub categories and whether they exist in `lang` (default: missing only). */
+export async function translatable(query) {
+  const subIds = idList(query.subcategoryIds);
+  const language = lang.parse(query.lang);
+  const show = z.enum(['missing', 'translated', 'all']).catch('missing').parse(query.show);
+  const [subs, articles] = await Promise.all([
+    db().from('subcategories').select('id, code, sort_order').in('id', subIds).then(unwrap),
+    selectAll(() =>
+      db()
+        .from('articles')
+        .select(
+          'id, subcategory_id, title, status, title_id, article_titles!articles_title_id_fkey(sort_order)',
+        )
+        .in('subcategory_id', subIds)
+        .in('status', ['published', 'draft'])
+        .order('id'),
+    ),
+  ]);
+  const ids = articles.map((a) => a.id);
+  const done = new Map();
+  for (let i = 0; i < ids.length; i += 300) {
+    const rows = unwrap(
+      await db()
+        .from('article_translations')
+        .select('article_id, status')
+        .eq('lang_code', language)
+        .in('article_id', ids.slice(i, i + 300)),
+    );
+    for (const r of rows) done.set(r.article_id, r.status);
+  }
+  const subOrder = new Map(subs.map((s) => [s.id, s]));
+  const list = articles
+    .map((a) => ({
+      id: a.id,
+      subcategory_id: a.subcategory_id,
+      sub_code: subOrder.get(a.subcategory_id)?.code,
+      title: a.title,
+      status: a.status,
+      sort_order: a.article_titles?.sort_order ?? 0,
+      translation: done.get(a.id) ?? null,
+    }))
+    .filter((a) => (show === 'all' ? true : show === 'missing' ? !a.translation : Boolean(a.translation)))
+    .sort(
+      (a, b) =>
+        subOrder.get(a.subcategory_id).sort_order - subOrder.get(b.subcategory_id).sort_order ||
+        a.sort_order - b.sort_order,
+    );
+  return { articles: list.slice(0, MAX_LIST), truncated: list.length > MAX_LIST };
+}
+
+// ---------------------------------------------------------------------------
+// Cost estimate: average tokens of earlier v2 calls of the same kind (or a conservative default) × price.
+// ---------------------------------------------------------------------------
+const DEFAULT_TOKENS = { generate: { input: 1600, output: 1100 }, translate: { input: 1300, output: 1600 } };
+const SECONDS_PER_ITEM = { generate: 12, translate: 10 };
+
+export async function estimate({ type, model, count }) {
+  const purpose = type === 'generate' ? 'article' : 'translation';
+  const version = type === 'generate' ? gen.PROMPT_VERSION : tr.PROMPT_VERSION;
+  const rows = unwrap(
+    await db()
+      .from('ai_call_log')
+      .select('input_tokens, output_tokens')
+      .eq('purpose', purpose)
+      .eq('prompt_version', version)
+      .eq('success', true)
+      .not('output_tokens', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(200),
+  );
+  const avg = rows.length
+    ? {
+        input: Math.round(rows.reduce((s, r) => s + (r.input_tokens ?? 0), 0) / rows.length),
+        output: Math.round(rows.reduce((s, r) => s + (r.output_tokens ?? 0), 0) / rows.length),
+      }
+    : DEFAULT_TOKENS[type];
+  const per = await estimateCost(model, avg.input, avg.output);
+  return {
+    perItemUsd: per,
+    totalUsd: per == null ? null : Number((per * count).toFixed(4)),
+    avgTokens: avg,
+    fromHistory: rows.length,
+  };
+}
+
+export async function estimateFor(body) {
+  const p = z
+    .object({
+      type: z.enum(['generate', 'translate']),
+      model: z.string().min(1).optional(),
+      count: z.number().int().min(0).max(MAX_JOB_ITEMS),
+      concurrency: z.number().int().min(1).max(10).default(5),
+    })
+    .parse(body);
+  const model = p.model ?? defaultModel(p.type);
+  if (!studioModels().includes(model)) throw new AppError(400, 'BAD_MODEL', 'This model is not allowed');
+  const e = await estimate({ type: p.type, model, count: p.count });
+  return {
+    ...e,
+    model,
+    count: p.count,
+    minutes: Math.ceil((p.count * SECONDS_PER_ITEM[p.type]) / p.concurrency / 60),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Jobs
+// ---------------------------------------------------------------------------
+const jobBody = z.discriminatedUnion('type', [
+  z
+    .object({
+      type: z.literal('generate'),
+      titleIds: z.array(uuid).min(1).max(MAX_JOB_ITEMS),
+      model: z.string().min(1).optional(),
+      concurrency: z.number().int().min(1).max(10).default(5),
+      wordsMin: z.number().int().min(80).max(800).default(150),
+      wordsMax: z.number().int().min(80).max(800).default(300),
+    })
+    .strict()
+    .refine((p) => p.wordsMax >= p.wordsMin + 20, {
+      message: 'Word range must be at least 20 words wide',
+      path: ['wordsMax'],
+    }),
+  z
+    .object({
+      type: z.literal('translate'),
+      lang,
+      articleIds: z.array(uuid).min(1).max(MAX_JOB_ITEMS),
+      model: z.string().min(1).optional(),
+      concurrency: z.number().int().min(1).max(10).default(5),
+    })
+    .strict(),
+]);
+
+export async function createJob(actor, body) {
+  const p = jobBody.parse(body);
+  const model = p.model ?? defaultModel(p.type);
+  if (!studioModels().includes(model)) throw new AppError(400, 'BAD_MODEL', 'This model is not allowed');
+  const ids = p.type === 'generate' ? p.titleIds : p.articleIds;
+  const est = await estimate({ type: p.type, model, count: ids.length });
+  const r =
+    p.type === 'generate'
+      ? await rpc('studio_create_generate_job', {
+          p_actor: actor.id,
+          p_title_ids: ids,
+          p_model: model,
+          p_concurrency: p.concurrency,
+          p_words_min: p.wordsMin,
+          p_words_max: p.wordsMax,
+          p_est: est.totalUsd,
+        })
+      : await rpc('studio_create_translate_job', {
+          p_actor: actor.id,
+          p_lang: p.lang,
+          p_article_ids: ids,
+          p_model: model,
+          p_concurrency: p.concurrency,
+          p_est: est.totalUsd,
+        });
+  if (!r.job_id) {
+    throw new AppError(409, 'NOTHING_TO_DO', 'All selected items are already done or queued in another job.');
+  }
+  // The estimate was for everything selected; store it for what was actually queued.
+  if (est.perItemUsd != null)
+    await db()
+      .from('generation_jobs')
+      .update({ est_cost_usd: Number((est.perItemUsd * r.total).toFixed(6)) })
+      .eq('id', r.job_id)
+      .then(unwrap);
+  await logAudit(actor.id, `studio.${p.type}_job_create`, 'generation_job', r.job_id, {
+    items: r.total,
+    skipped: r.skipped,
+    model,
+    concurrency: p.concurrency,
+    ...(p.type === 'translate' ? { lang: p.lang } : { words: [p.wordsMin, p.wordsMax] }),
+  });
+  kickStudioWorker();
+  return { jobId: r.job_id, total: r.total, skipped: r.skipped };
+}
+
+export async function listJobs() {
+  return {
+    jobs: unwrap(
+      await db()
+        .from('generation_jobs')
+        .select(JOB_COLS)
+        .in('type', ['generate', 'translate'])
+        .order('created_at', { ascending: false })
+        .limit(30),
+    ),
+  };
+}
+
+async function loadJob(id) {
+  const j = unwrap(
+    await db()
+      .from('generation_jobs')
+      .select(JOB_COLS)
+      .eq('id', uuid.parse(id))
+      .in('type', ['generate', 'translate'])
+      .maybeSingle(),
+  );
+  if (!j) throw new AppError(404, 'NOT_FOUND', 'Job not found');
+  return j;
+}
+
+/** One job with its failed items and the latest saved ones (to preview). */
+export async function getJob(id) {
+  const job = await loadJob(id);
+  const itemCols =
+    'id, position, status, error, attempts, result_id, title_id, article_id, cost_usd, input_tokens, output_tokens, ' +
+    'finished_at, article_titles(title, key), articles(title)';
+  const [failed, recent] = await Promise.all([
+    db()
+      .from('generation_job_items')
+      .select(itemCols)
+      .eq('job_id', job.id)
+      .eq('status', 'failed')
+      .order('position')
+      .limit(200)
+      .then(unwrap),
+    db()
+      .from('generation_job_items')
+      .select(itemCols)
+      .eq('job_id', job.id)
+      .eq('status', 'done')
+      .order('finished_at', { ascending: false })
+      .limit(20)
+      .then(unwrap),
+  ]);
+  const label = (i) => i.article_titles?.title ?? i.articles?.title ?? '';
+  const slim = (i) => ({
+    id: i.id,
+    position: i.position,
+    status: i.status,
+    error: i.error,
+    attempts: i.attempts,
+    resultId: i.result_id,
+    title: label(i),
+    key: i.article_titles?.key ?? null,
+    costUsd: i.cost_usd,
+    tokens: (i.input_tokens ?? 0) + (i.output_tokens ?? 0),
+  });
+  return { job, failed: failed.map(slim), recent: recent.map(slim) };
+}
+
+export async function pauseJob(actor, id) {
+  const j = await loadJob(id);
+  if (!['queued', 'running'].includes(j.status))
+    throw new AppError(409, 'JOB_NOT_ACTIVE', 'Job is not running');
+  unwrap(
+    await db()
+      .from('generation_jobs')
+      .update({ status: 'paused', paused_reason: 'Paused by an admin', current_item: null })
+      .eq('id', j.id)
+      .in('status', ['queued', 'running']),
+  );
+  await logAudit(actor.id, 'studio.job_pause', 'generation_job', j.id, null);
+  return loadJob(id);
+}
+
+export async function resumeJob(actor, id) {
+  const j = await loadJob(id);
+  if (j.status !== 'paused') throw new AppError(409, 'JOB_NOT_PAUSED', 'Only a paused job can be resumed');
+  unwrap(
+    await db()
+      .from('generation_jobs')
+      .update({ status: 'queued', paused_reason: null })
+      .eq('id', j.id)
+      .eq('status', 'paused'),
+  );
+  await logAudit(actor.id, 'studio.job_resume', 'generation_job', j.id, null);
+  kickStudioWorker();
+  return loadJob(id);
+}
+
+export async function cancelJob(actor, id) {
+  const j = await loadJob(id);
+  const r = await rpc('studio_cancel_job', { p_job: j.id });
+  await logAudit(actor.id, 'studio.job_cancel', 'generation_job', j.id, r);
+  return loadJob(id);
+}
+
+export async function retryFailed(actor, id) {
+  const j = await loadJob(id);
+  const r = await rpc('studio_retry_failed', { p_job: j.id });
+  await logAudit(actor.id, 'studio.job_retry_failed', 'generation_job', j.id, r);
+  if (r.retried) kickStudioWorker();
+  return { ...r, job: await loadJob(id) };
+}
+
+/** Preview one catalog article and the languages it exists in. */
+export async function getArticle(id) {
+  const a = unwrap(await db().from('articles').select('*').eq('id', uuid.parse(id)).maybeSingle());
+  if (!a) {
+    const t = unwrap(
+      await db().from('article_translations').select('*').eq('id', uuid.parse(id)).maybeSingle(),
+    );
+    if (!t) throw new AppError(404, 'NOT_FOUND', 'Article not found');
+    return { translation: t, article: await getArticle(t.article_id).then((x) => x.article) };
+  }
+  const translations = unwrap(
+    await db().from('article_translations').select('id, lang_code, status, title').eq('article_id', a.id),
+  );
+  return { article: a, translations };
+}
+
+export async function dashboard() {
+  const [totals, categories, jobs] = await Promise.all([
+    rpc('studio_totals', {}),
+    rpc('studio_category_counts', {}),
+    listJobs(),
+  ]);
+  return { totals, categories, jobs: jobs.jobs.slice(0, 15) };
+}
+
+// ---------------------------------------------------------------------------
+// JSON plan import (article-plans/category-XX.json): adds or updates the category, its sub categories and
+// titles, then returns the ids of the titles still to generate so the Generate tab can select them.
+// ---------------------------------------------------------------------------
+const planArticle = z
+  .object({
+    key: z.string().trim().max(40).optional(),
+    index: z.number().int().min(1).max(10_000),
+    title: z.string().trim().min(3).max(300),
+    angle: z.string().trim().max(500).optional().nullable(),
+    format: z.string().trim().max(40).optional().nullable(),
+  })
+  .passthrough();
+const planSub = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .regex(/^\d{1,3}\.\d{1,3}$/),
+    slug: z.string().trim().max(120).optional(),
+    name_en: z.string().trim().min(2).max(200),
+    name_si: z.string().trim().max(200).optional().nullable(),
+    description: z.string().trim().max(500).optional().nullable(),
+    sensitive: z.boolean().optional(),
+    articles: z.array(planArticle).max(500),
+  })
+  .passthrough();
+export const planSchema = z
+  .object({
+    category: z
+      .object({
+        no: z.number().int().min(1).max(999),
+        slug: z.string().trim().max(120).optional(),
+        name_en: z.string().trim().min(2).max(200),
+        name_si: z.string().trim().max(200).optional().nullable(),
+      })
+      .passthrough(),
+    subcategories: z.array(planSub).min(1).max(200),
+  })
+  .passthrough();
+
+export async function importPlan(actor, body) {
+  const plan = planSchema.parse(body?.plan);
+  const code = String(plan.category.no).padStart(2, '0');
+  const prefix = `${plan.category.no}.`;
+  const badSub = plan.subcategories.find((s) => !s.code.startsWith(prefix));
+  if (badSub)
+    throw new AppError(400, 'BAD_PLAN', `Sub category ${badSub.code} does not belong to category ${code}`);
+
+  let cat = unwrap(await db().from('categories').select('id').eq('code', code).maybeSingle());
+  let newRows = false;
+  const catPatch = {
+    slug: plan.category.slug ?? null,
+    name_en: plan.category.name_en,
+    ...(plan.category.name_si ? { name_si: plan.category.name_si } : {}),
+  };
+  if (cat) unwrap(await db().from('categories').update(catPatch).eq('id', cat.id));
+  else {
+    cat = unwrap(
+      await db()
+        .from('categories')
+        .insert({ code, sort_order: plan.category.no, ...catPatch })
+        .select('id')
+        .single(),
+    );
+    newRows = true;
+  }
+
+  const existingSubs = unwrap(await db().from('subcategories').select('id, code').eq('category_id', cat.id));
+  const subId = new Map(existingSubs.map((s) => [s.code, s.id]));
+  for (const s of plan.subcategories) {
+    const patch = {
+      category_id: cat.id,
+      slug: s.slug ?? null,
+      name_en: s.name_en,
+      ...(s.name_si ? { name_si: s.name_si } : {}),
+      description: s.description ?? null,
+      sensitive: Boolean(s.sensitive),
+    };
+    if (subId.has(s.code)) {
+      unwrap(await db().from('subcategories').update(patch).eq('id', subId.get(s.code)));
+    } else {
+      const row = unwrap(
+        await db()
+          .from('subcategories')
+          .insert({ code: s.code, sort_order: Number(s.code.split('.')[1]), ...patch })
+          .select('id')
+          .single(),
+      );
+      subId.set(s.code, row.id);
+      newRows = true;
+    }
+  }
+
+  const ids = [...subId.values()];
+  const existing = await selectAll(() =>
+    db()
+      .from('article_titles')
+      .select('id, subcategory_id, sort_order, title, key, format, angle, status, article_id')
+      .in('subcategory_id', ids)
+      .order('id'),
+  );
+  const byPos = new Map(existing.map((t) => [`${t.subcategory_id}|${t.sort_order}`, t]));
+  const counts = { inserted: 0, updated: 0, unchanged: 0 };
+  const conflicts = [];
+  const inserts = [];
+  let titlesChanged = false;
+  for (const s of plan.subcategories) {
+    const sid = subId.get(s.code);
+    for (const a of s.articles) {
+      const meta = { key: a.key ?? null, format: a.format || null, angle: a.angle || null };
+      const cur = byPos.get(`${sid}|${a.index}`);
+      if (!cur) {
+        inserts.push({ subcategory_id: sid, sort_order: a.index, title: a.title, ...meta });
+        continue;
+      }
+      const sameTitle = cur.title === a.title;
+      const sameMeta = cur.key === meta.key && cur.format === meta.format && cur.angle === meta.angle;
+      if (sameTitle && sameMeta) {
+        counts.unchanged++;
+        continue;
+      }
+      const locked = cur.article_id || ['done', 'queued', 'generating'].includes(cur.status);
+      if (!sameTitle && locked) {
+        // DECISION: a title that already has (or is getting) an article is never renamed by an import.
+        conflicts.push({ key: a.key ?? `${s.code}-${a.index}`, current: cur.title, file: a.title });
+        if (!sameMeta) unwrap(await db().from('article_titles').update(meta).eq('id', cur.id));
+        continue;
+      }
+      unwrap(
+        await db()
+          .from('article_titles')
+          .update({ title: a.title, ...meta })
+          .eq('id', cur.id),
+      );
+      counts.updated++;
+      if (!sameTitle) titlesChanged = true;
+    }
+  }
+  for (let i = 0; i < inserts.length; i += 500) {
+    unwrap(
+      await db()
+        .from('article_titles')
+        .insert(inserts.slice(i, i + 500)),
+    );
+  }
+  counts.inserted = inserts.length;
+
+  // New sub categories / titles must reach the app catalog and the lesson plans (0014 / 0015).
+  if (newRows) await rpc('sync_title_catalog', {});
+  if (newRows || inserts.length || titlesChanged) await rpc('sync_topic_lesson_titles', {});
+
+  const all = await selectAll(() =>
+    db()
+      .from('article_titles')
+      .select('id, subcategory_id, sort_order, status')
+      .in('subcategory_id', ids)
+      .order('id'),
+  );
+  const inFile = new Set(
+    plan.subcategories.flatMap((s) => s.articles.map((a) => `${subId.get(s.code)}|${a.index}`)),
+  );
+  const subOrder = new Map(plan.subcategories.map((s, i) => [subId.get(s.code), i]));
+  const todo = all
+    .filter(
+      (t) => inFile.has(`${t.subcategory_id}|${t.sort_order}`) && ['pending', 'failed'].includes(t.status),
+    )
+    .sort(
+      (a, b) =>
+        subOrder.get(a.subcategory_id) - subOrder.get(b.subcategory_id) || a.sort_order - b.sort_order,
+    );
+
+  await logAudit(actor.id, 'studio.plan_import', 'category', cat.id, {
+    code,
+    ...counts,
+    conflicts: conflicts.length,
+  });
+  return {
+    categoryId: cat.id,
+    code,
+    subcategories: plan.subcategories.length,
+    ...counts,
+    conflicts: conflicts.slice(0, 50),
+    conflictCount: conflicts.length,
+    titleIds: todo.map((t) => t.id),
+    subcategoryIds: [...new Set(todo.map((t) => t.subcategory_id))],
+  };
+}

@@ -11,6 +11,7 @@ import { ErrorText, Panel, Stat, Tabs, fmtDate, fmtNum, fmtUsd, inputCls, useAdm
 import { CategoryPicker } from './Reviewers.jsx';
 import { Assistant, PasteImport } from './StudioAssistant.jsx';
 import { BatchImport } from './StudioBatch.jsx';
+import { GenerateTab, SummaryTab, TranslateTab } from './StudioV2.jsx';
 
 // Google AI Studio is where a Gemini API key's billing (card) is managed. LifeLamp never handles card data.
 const BILLING_URL = 'https://aistudio.google.com/usage';
@@ -413,14 +414,20 @@ export function Jobs() {
   );
 }
 
-/** Content studio (admin): bulk generation with progress + bill, AI assistant, paste & import. */
+/**
+ * Content studio (admin): Generate (one English article per catalog title), Translate, Summary, the AI assistant,
+ * paste & import, and the legacy topic × age-band generator (kept for categories made with the assistant).
+ */
 export default function Studio() {
   const { t } = useAdminT();
   const [tab, setTab] = useState('generate');
+  const [legacyTab, setLegacyTab] = useState('generate');
   const [preselect, setPreselect] = useState(null);
+  // The assistant creates app categories (not catalog titles): those use the legacy topic × band generator.
   const generateFor = (categoryIds) => {
     setPreselect(categoryIds);
-    setTab('generate');
+    setLegacyTab('generate');
+    setTab('legacy');
   };
   return (
     <div className="space-y-4">
@@ -430,16 +437,35 @@ export default function Studio() {
         label={t('nav.studio')}
         value={tab}
         onChange={setTab}
-        tabs={['generate', 'batch', 'jobs', 'assistant', 'import'].map((k) => [k, t(`studio.tabs.${k}`)])}
+        tabs={['generate', 'translate', 'summary', 'assistant', 'import', 'legacy'].map((k) => [
+          k,
+          t(`studio.tabs.${k}`),
+        ])}
       />
-      {tab === 'generate' && <Generate preselect={preselect} onStarted={() => setTab('jobs')} />}
-      {tab === 'batch' && <BatchImport onStarted={() => setTab('jobs')} />}
-      {tab === 'jobs' && <Jobs />}
+      {tab === 'generate' && <GenerateTab />}
+      {tab === 'translate' && <TranslateTab />}
+      {tab === 'summary' && <SummaryTab />}
       {/* Kept mounted so the conversation survives switching tabs. */}
       <div hidden={tab !== 'assistant'}>
         <Assistant onGenerate={generateFor} />
       </div>
       {tab === 'import' && <PasteImport onGenerate={generateFor} />}
+      {tab === 'legacy' && (
+        <div className="space-y-3">
+          <p className="text-sm text-muted">{t('studio.legacyNote')}</p>
+          <Tabs
+            label={t('studio.tabs.legacy')}
+            value={legacyTab}
+            onChange={setLegacyTab}
+            tabs={['generate', 'batch', 'jobs'].map((k) => [k, t(`studio.legacyTabs.${k}`)])}
+          />
+          {legacyTab === 'generate' && (
+            <Generate preselect={preselect} onStarted={() => setLegacyTab('jobs')} />
+          )}
+          {legacyTab === 'batch' && <BatchImport onStarted={() => setLegacyTab('jobs')} />}
+          {legacyTab === 'jobs' && <Jobs />}
+        </div>
+      )}
     </div>
   );
 }

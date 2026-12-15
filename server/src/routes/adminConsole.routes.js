@@ -15,6 +15,7 @@ import {
 } from '../services/admin/crudService.js';
 import { listSettings, updateSetting } from '../services/admin/settingsAdmin.js';
 import * as studio from '../services/admin/contentStudioService.js';
+import * as studio2 from '../services/admin/studioV2Service.js';
 import { grantReviewer, listReviewers, revokeReviewer } from '../services/admin/reviewerService.js';
 
 // Super admin console (Section 13). Roles are checked here on the server for every route
@@ -234,6 +235,75 @@ router.post(
   '/admin/studio/import',
   admin,
   ah(async (req, res) => res.json(await studio.importCatalog(actor(req), req.body))),
+);
+
+// Content studio v2 (admin): one English article per catalog title, translations, jobs, dashboard.
+router.get(
+  '/admin/studio/v2/options',
+  admin,
+  ah(async (_req, res) => res.json(await studio2.options())),
+);
+router.get(
+  '/admin/studio/v2/categories/:id/subcategories',
+  admin,
+  ah(async (req, res) => res.json(await studio2.subcategories(req.params.id, req.query.lang))),
+);
+router.get(
+  '/admin/studio/v2/titles',
+  admin,
+  ah(async (req, res) => res.json(await studio2.titles(req.query))),
+);
+router.get(
+  '/admin/studio/v2/translatable',
+  admin,
+  ah(async (req, res) => res.json(await studio2.translatable(req.query))),
+);
+router.post(
+  '/admin/studio/v2/estimate',
+  admin,
+  ah(async (req, res) => res.json(await studio2.estimateFor(req.body))),
+);
+router.get(
+  '/admin/studio/v2/dashboard',
+  admin,
+  ah(async (_req, res) => res.json(await studio2.dashboard())),
+);
+router.get(
+  '/admin/studio/v2/jobs',
+  admin,
+  ah(async (_req, res) => res.json(await studio2.listJobs())),
+);
+router.post(
+  '/admin/studio/v2/jobs',
+  admin,
+  ah(async (req, res) => res.status(201).json(await studio2.createJob(actor(req), req.body))),
+);
+router.get(
+  '/admin/studio/v2/jobs/:id',
+  admin,
+  ah(async (req, res) => res.json(await studio2.getJob(req.params.id))),
+);
+for (const [action, fn] of [
+  ['pause', studio2.pauseJob],
+  ['resume', studio2.resumeJob],
+  ['cancel', studio2.cancelJob],
+  ['retry-failed', studio2.retryFailed],
+]) {
+  router.post(
+    `/admin/studio/v2/jobs/:id/${action}`,
+    admin,
+    ah(async (req, res) => res.json(await fn(actor(req), req.params.id))),
+  );
+}
+router.get(
+  '/admin/studio/v2/articles/:id',
+  admin,
+  ah(async (req, res) => res.json(await studio2.getArticle(req.params.id))),
+);
+router.post(
+  '/admin/studio/v2/import-plan',
+  admin,
+  ah(async (req, res) => res.json(await studio2.importPlan(actor(req), req.body))),
 );
 
 // Article reviewers (category-scoped review access by Pi username).
