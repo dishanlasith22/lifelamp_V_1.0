@@ -72,6 +72,7 @@ export async function planJob(input) {
         'category_id, sort_order, taxonomy_topics!inner(topic_key, labels, active, country_sensitive, min_age)',
       )
       .in('category_id', p.categoryIds)
+      .eq('active', true)
       .order('sort_order'),
   );
   const topics = [];
@@ -291,7 +292,7 @@ export async function resolveBatch(spec) {
   ]);
   const catByKey = new Map(cats.map((c) => [c.key, c.id]));
   const bandByKey = new Map(bands.map((b) => [b.key, b.id]));
-  const links = unwrap(await db().from('category_topics').select('category_id, topic_key').limit(20000));
+  const links = unwrap(await db().from('category_topics').select('category_id, topic_key').eq('active', true).limit(20000));
 
   const seen = new Set();
   const out = [];

@@ -194,3 +194,43 @@ describe('report_article', () => {
     expect(r.r.back_to_review).toBe(true);
   });
 });
+
+describe('sub categories (category_topics.active) and admin counts', () => {
+  it('feed skips deactivated sub categories; counts articles per topic and views per article', async () => {
+    const u = await makeUser();
+    await addCategory(u, 'financial_literacy');
+    const cat = (await one(`select id from life_categories where key = 'financial_literacy'`)).id;
+    const before = (await candidates(u)).map((r) => r.topic_key);
+    const off = before[0];
+    await db.query(`update category_topics set active = false where category_id = $1 and topic_key = $2`, [
+      cat,
+      off,
+    ]);
+    const after = (await candidates(u)).map((r) => r.topic_key);
+    expect(after).not.toContain(off);
+    await db.query(`update category_topics set active = true where category_id = $1 and topic_key = $2`, [
+      cat,
+      off,
+    ]);
+
+    const countChess = async () =>
+      Number((await one(`select articles from admin_topic_article_counts(array['chess'])`))?.articles ?? 0);
+    const base = await countChess();
+    const a1 = await article({ topic: 'chess', lesson: 7 });
+    await article({ topic: 'chess', lesson: 8, status: 'draft' });
+    await db.query(
+      `update articles_library set deleted_at = now() where topic_key = 'chess' and lesson_index = 8`,
+    );
+    await article({ topic: 'chess', lesson: 9, status: 'archived' });
+    expect(await countChess()).toBe(base + 2); // the deleted row is not counted
+
+    const u2 = await makeUser();
+    await db.query(`insert into user_delivered_articles (user_id, article_id) values ($1, $3), ($2, $3)`, [
+      u,
+      u2,
+      a1,
+    ]);
+    const views = await q(`select * from admin_article_views(array[$1]::uuid[])`, [a1]);
+    expect(Number(views[0].views)).toBe(2);
+  });
+});

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ResourceTable, useOptions } from '../ResourceTable.jsx';
 import { Panel, Tabs, inputCls, useAdminT } from '../ui.jsx';
+import CatalogArticles from './CatalogArticles.jsx';
 
 export default function Catalog() {
   const { t } = useAdminT();
@@ -12,12 +13,14 @@ export default function Catalog() {
         label={t('nav.catalog')}
         value={tab}
         onChange={setTab}
-        tabs={['taxonomy', 'categories', 'category_topics', 'audience_rules'].map((k) => [
+        tabs={['taxonomy', 'categories', 'category_topics', 'articles', 'audience_rules'].map((k) => [
           k,
           t(`catalog.${k}`),
         ])}
       />
-      {tab === 'category_topics' || tab === 'audience_rules' ? (
+      {tab === 'articles' ? (
+        <CatalogArticles />
+      ) : tab === 'category_topics' || tab === 'audience_rules' ? (
         <PerCategory name={tab} title={t(`catalog.${tab}`)} />
       ) : (
         <ResourceTable key={tab} name={tab} title={t(`catalog.${tab}`)} />

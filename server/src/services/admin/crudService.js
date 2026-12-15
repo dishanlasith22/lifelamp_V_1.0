@@ -90,6 +90,13 @@ export async function listRows(role, name, query) {
   if (sortCol !== r.pk[0]) qb = qb.order(r.pk[0], { ascending: true });
   const from = (p.page - 1) * p.pageSize;
   const { data, count } = res(await qb.range(from, from + p.pageSize - 1));
+  if (r.counts === 'articles' && data.length) {
+    const { data: counts } = res(
+      await db().rpc('admin_topic_article_counts', { p_keys: [...new Set(data.map((x) => x.topic_key))] }),
+    );
+    const byKey = new Map((counts ?? []).map((x) => [x.topic_key, Number(x.articles)]));
+    for (const row of data) row.article_count = byKey.get(row.topic_key) ?? 0;
+  }
   return {
     meta: resourceMeta(name, r, role),
     rows: data.map((row) => ({ _id: rowId(r, row), ...row })),

@@ -14,7 +14,11 @@ const LIST_COLS =
   'discipline, theory_name, confidence, status, machine_translated, translated_from_id, created_at, reviewed_at';
 
 export const listQuery = z.object({
-  status: z.enum(['draft', 'approved', 'rejected', 'archived', 'reported']).default('draft'),
+  status: z.enum(['draft', 'approved', 'rejected', 'archived', 'reported', 'all']).default('draft'),
+  topicKey: z
+    .string()
+    .regex(/^[a-z0-9_]{2,60}$/)
+    .optional(),
   language: z.string().max(5).optional(),
   discipline: z.string().max(40).optional(),
   categoryId: z.string().uuid().optional(),
@@ -56,20 +60,32 @@ async function openReportCounts(ids) {
   return m;
 }
 
+/** Views = users the article was delivered to (user_delivered_articles). */
+async function viewCounts(ids) {
+  if (!ids.length) return new Map();
+  const { data, error } = await db().rpc('admin_article_views', { p_ids: ids });
+  if (error) throw error;
+  return new Map((data ?? []).map((r) => [r.article_id, Number(r.views)]));
+}
+
 export async function listArticles(params, scope = null) {
   const p = listQuery.parse(Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '')));
   const PAGE = 25;
   let q = db().from('articles_library').select(LIST_COLS, { count: 'exact' }).is('deleted_at', null);
   let keys = scope;
   if (p.categoryId) {
-    const inCat = unwrap(await db().from('category_topics').select('topic_key').eq('category_id', p.categoryId)).map(
-      (r) => r.topic_key,
-    );
+    const inCat = unwrap(
+      await db().from('category_topics').select('topic_key').eq('category_id', p.categoryId),
+    ).map((r) => r.topic_key);
     keys = keys ? keys.filter((k) => inCat.includes(k)) : inCat;
   }
   if (keys) {
     if (!keys.length) return { articles: [], total: 0, page: p.page, pageSize: PAGE };
     q = q.in('topic_key', keys);
+  }
+  if (p.topicKey) {
+    if (keys && !keys.includes(p.topicKey)) return { articles: [], total: 0, page: p.page, pageSize: PAGE };
+    q = q.eq('topic_key', p.topicKey);
   }
   if (p.jobId) q = q.eq('generation_job_id', p.jobId);
   if (p.status === 'reported') {
@@ -84,21 +100,25 @@ export async function listArticles(params, scope = null) {
     const ids = [...new Set(reported.map((r) => r.target_id))];
     if (!ids.length) return { articles: [], total: 0, page: p.page, pageSize: PAGE };
     q = q.in('id', ids);
-  } else q = q.eq('status', p.status);
+  } else if (p.status !== 'all') q = q.eq('status', p.status);
   if (p.language) q = q.eq('language', p.language);
   if (p.discipline) q = q.eq('discipline', p.discipline);
   const { data, error, count } = await q
     .order('created_at', { ascending: p.status === 'draft' })
     .range((p.page - 1) * PAGE, p.page * PAGE - 1);
   if (error) throw error;
-  const reports = await openReportCounts(data.map((a) => a.id));
-  const bands = await getAgeGroups();
+  const [reports, views, bands] = await Promise.all([
+    openReportCounts(data.map((a) => a.id)),
+    viewCounts(data.map((a) => a.id)),
+    getAgeGroups(),
+  ]);
   return {
     articles: data.map((a) => ({
       ...a,
       age_band: bands.find((b) => b.id === a.age_group_id)?.key ?? '?',
       sensitive: SENSITIVE_DISCIPLINES.includes(a.discipline),
       open_reports: reports.get(a.id) ?? 0,
+      views: views.get(a.id) ?? 0,
     })),
     total: count ?? 0,
     page: p.page,
@@ -172,7 +192,11 @@ export async function reviewArticle(actorId, id, decision, scope = null) {
   if (!a) throw new AppError(404, 'NOT_FOUND', 'Article not found');
   let translations = 0;
   if (!a.translated_from_id) {
-    const { data, error } = await db().rpc('cascade_article_review', { p_master: id, p_status: status, p_actor: actorId });
+    const { data, error } = await db().rpc('cascade_article_review', {
+      p_master: id,
+      p_status: status,
+      p_actor: actorId,
+    });
     if (error) throw error;
     translations = Number(data ?? 0);
   }
@@ -192,9 +216,48 @@ export async function reviewArticle(actorId, id, decision, scope = null) {
   return { id, status, translations };
 }
 
+/**
+ * Deactivate (status archived: never served) or activate an article.
+ * DECISION: activating sends it back to the review queue as a draft instead of straight to approved,
+ * so an archived article is always checked again before users see it (Section 1, rule 4 / review queue).
+ */
+export async function setArticleActive(actorId, id, active) {
+  const a = unwrap(
+    await db()
+      .from('articles_library')
+      .update(active ? { status: 'draft' } : { status: 'archived' })
+      .eq('id', id)
+      .is('deleted_at', null)
+      .in('status', active ? ['archived'] : ['draft', 'approved', 'rejected'])
+      .select('id, status')
+      .maybeSingle(),
+  );
+  if (!a) throw new AppError(404, 'NOT_FOUND', 'Article not found or already in that state');
+  await logAudit(actorId, active ? 'article.activate' : 'article.deactivate', 'article', id);
+  return a;
+}
+
+/** Remove = soft delete (deleted_at). Its cache key becomes free, so the lesson can be generated again. */
+export async function removeArticle(actorId, id) {
+  const a = unwrap(
+    await db()
+      .from('articles_library')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', id)
+      .is('deleted_at', null)
+      .select('id')
+      .maybeSingle(),
+  );
+  if (!a) throw new AppError(404, 'NOT_FOUND', 'Article not found');
+  await logAudit(actorId, 'article.remove', 'article', id);
+  return { id, status: 'removed' };
+}
+
 /** Bulk approve drafts — refuses sensitive disciplines, which must be reviewed one by one. */
 export async function bulkApprove(actorId, ids, scope = null) {
-  const rows = unwrap(await db().from('articles_library').select('id, topic_key, discipline, status').in('id', ids));
+  const rows = unwrap(
+    await db().from('articles_library').select('id, topic_key, discipline, status').in('id', ids),
+  );
   const ok = rows
     .filter((r) => r.status === 'draft' && !SENSITIVE_DISCIPLINES.includes(r.discipline))
     .filter((r) => !scope || scope.includes(r.topic_key))
@@ -238,6 +301,7 @@ export async function pregenerate(actorId, input) {
       .from('category_topics')
       .select('topic_key, sort_order, taxonomy_topics!inner(topic_key, active, country_sensitive, min_age)')
       .eq('category_id', cat.id)
+      .eq('active', true)
       .order('sort_order'),
   ).filter((t) => t.taxonomy_topics.active && !t.taxonomy_topics.country_sensitive);
 

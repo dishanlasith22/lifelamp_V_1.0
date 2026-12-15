@@ -49,6 +49,10 @@ export const adminApi = {
   studioChat: (messages) => api('/admin/studio/chat', { method: 'POST', body: { messages } }),
   studioImport: (categories) => api('/admin/studio/import', { method: 'POST', body: { categories } }),
   studioOptions: () => api('/admin/options'),
+  // Catalog → Articles tab
+  deactivateArticle: (id) => api(`/admin/articles/${id}/deactivate`, { method: 'POST' }),
+  activateArticle: (id) => api(`/admin/articles/${id}/activate`, { method: 'POST' }),
+  removeArticle: (id) => api(`/admin/articles/${id}`, { method: 'DELETE' }),
   // article reviewers
   reviewers: () => api('/admin/reviewers'),
   grantReviewer: (body) => api('/admin/reviewers', { method: 'PUT', body }),

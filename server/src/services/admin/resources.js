@@ -96,7 +96,10 @@ export const RESOURCES = {
     pk: ['category_id', 'topic_key'],
     view: 'admin',
     edit: 'admin',
-    remove: 'hard',
+    // Shown as "Sub categories". DECISION: deactivate, not delete: the feed skips inactive links,
+    // while past deliveries and reviewer scope keep working.
+    remove: 'deactivate',
+    counts: 'articles', // each row carries article_count (non-deleted articles of the topic)
     sort: 'sort_order',
     fields: [
       {
@@ -108,8 +111,17 @@ export const RESOURCES = {
         list: true,
         filter: true,
       },
-      { name: 'topic_key', type: 'ref', ref: 'taxonomy', required: true, immutable: true, list: true },
+      {
+        name: 'topic_key',
+        type: 'ref',
+        ref: 'taxonomy',
+        required: true,
+        immutable: true,
+        list: true,
+        badge: 'article_count',
+      },
       { name: 'sort_order', type: 'int', min: 0, max: 100000, default: 0, list: true },
+      { name: 'active', type: 'bool', default: true, list: true, filter: true },
     ],
   },
   audience_rules: {
@@ -571,6 +583,7 @@ export function resourceMeta(name, r, role) {
         default: d,
         suggestions,
         help,
+        badge,
       }) => ({
         name: n,
         type,
@@ -587,6 +600,7 @@ export function resourceMeta(name, r, role) {
         default: d,
         suggestions,
         help,
+        badge,
       }),
     ),
   };

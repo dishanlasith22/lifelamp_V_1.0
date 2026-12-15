@@ -30,6 +30,8 @@ vi.mock('../src/services/adminArticleService.js', () => ({
   bulkApprove: vi.fn(),
   pregenerate: vi.fn(async () => ({ planned: 0, started: false })),
   isPregenRunning: () => false,
+  setArticleActive: vi.fn(async (_a, id, active) => ({ id, status: active ? 'draft' : 'archived' })),
+  removeArticle: vi.fn(async (_a, id) => ({ id, status: 'removed' })),
   reviewScope: vi.fn(async (u) => (u.role === 'reviewer' ? [] : null)),
 }));
 
@@ -37,7 +39,8 @@ useTestConfig();
 const { createApp } = await import('../src/app.js');
 const { signAppToken } = await import('../src/services/tokenService.js');
 const { recordProgress, reportArticle } = await import('../src/services/feedService.js');
-const { reviewArticle, pregenerate } = await import('../src/services/adminArticleService.js');
+const { reviewArticle, pregenerate, setArticleActive, removeArticle } =
+  await import('../src/services/adminArticleService.js');
 const app = await createApp();
 const auth = () => `Bearer ${signAppToken(user)}`;
 const A = '33333333-3333-4333-8333-333333333333';
@@ -112,5 +115,29 @@ describe('admin routes are protected server-side', () => {
       ).status,
     ).toBe(200);
     expect(pregenerate).toHaveBeenCalled();
+  });
+});
+
+describe('catalog article actions', () => {
+  it('only admins can deactivate, activate or remove an article', async () => {
+    user.role = 'moderator';
+    expect(
+      (await request(app).post(`/api/admin/articles/${A}/deactivate`).set('Authorization', auth())).status,
+    ).toBe(403);
+    expect((await request(app).delete(`/api/admin/articles/${A}`).set('Authorization', auth())).status).toBe(
+      403,
+    );
+    expect(setArticleActive).not.toHaveBeenCalled();
+    expect(removeArticle).not.toHaveBeenCalled();
+
+    user.role = 'admin';
+    const off = await request(app).post(`/api/admin/articles/${A}/deactivate`).set('Authorization', auth());
+    expect(off.body).toMatchObject({ status: 'archived' });
+    expect(setArticleActive).toHaveBeenCalledWith(user.id, A, false);
+    const on = await request(app).post(`/api/admin/articles/${A}/activate`).set('Authorization', auth());
+    expect(on.body).toMatchObject({ status: 'draft' });
+    const del = await request(app).delete(`/api/admin/articles/${A}`).set('Authorization', auth());
+    expect(del.body).toMatchObject({ status: 'removed' });
+    expect(reviewArticle).not.toHaveBeenCalled();
   });
 });

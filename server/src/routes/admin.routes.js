@@ -12,8 +12,10 @@ import {
   isPregenRunning,
   listArticles,
   pregenerate,
+  removeArticle,
   reviewArticle,
   reviewScope,
+  setArticleActive,
 } from '../services/adminArticleService.js';
 import { adminListIntents, adminReviewIntent } from '../services/intentService.js';
 
@@ -42,6 +44,22 @@ router.patch(
   ah(async (req, res) =>
     res.json(await editArticle(req.user.id, id.parse(req.params.id), req.body, await scope(req))),
   ),
+);
+// Articles tab (Catalog): deactivate / activate / remove — admins only, registered before /:decision.
+router.post(
+  '/admin/articles/:id/deactivate',
+  admin,
+  ah(async (req, res) => res.json(await setArticleActive(req.user.id, id.parse(req.params.id), false))),
+);
+router.post(
+  '/admin/articles/:id/activate',
+  admin,
+  ah(async (req, res) => res.json(await setArticleActive(req.user.id, id.parse(req.params.id), true))),
+);
+router.delete(
+  '/admin/articles/:id',
+  admin,
+  ah(async (req, res) => res.json(await removeArticle(req.user.id, id.parse(req.params.id)))),
 );
 router.post(
   '/admin/articles/:id/:decision',

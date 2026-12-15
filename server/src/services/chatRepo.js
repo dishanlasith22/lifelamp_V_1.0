@@ -132,6 +132,7 @@ export async function findCategorySuggestion(userId, topicKeys) {
       .from('category_topics')
       .select('topic_key, life_categories!inner(id, key, labels, icon, is_free_always, active, deleted_at)')
       .in('topic_key', topicKeys)
+      .eq('active', true)
       .then(unwrap),
   ]);
   const mineIds = new Set(mine.map((m) => m.category_id));

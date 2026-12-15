@@ -502,6 +502,13 @@ export function ResourceTable({ name, title, description, fixed, pageSize = 25 }
                     title={typeof r[f.name] === 'string' ? r[f.name] : undefined}
                   >
                     {f.type === 'ref' ? <RefCell field={f} value={r[f.name]} /> : display(f, r[f.name])}
+                    {f.badge && r[f.badge] != null && (
+                      <span className="ms-2 rounded-full bg-subtle px-1.5 py-0.5 text-[11px] text-muted">
+                        {t(`catalog.${f.badge === 'article_count' ? 'articleCount' : f.badge}`, {
+                          count: r[f.badge],
+                        })}
+                      </span>
+                    )}
                   </td>
                 ))}
                 <td className="whitespace-nowrap px-2 py-1 text-end">
