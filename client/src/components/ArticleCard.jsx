@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ChevronDown, Footprints, Lock } from 'lucide-react';
+import { BookOpen, ChevronDown, Lock } from 'lucide-react';
 import { Card } from './ui/Card.jsx';
 import { Icon } from './ui/Icon.jsx';
 import { PhotoCredit, PhotoGrid } from './PhotoGrid.jsx';
@@ -35,16 +35,15 @@ function Avatar({ category }) {
  * header = category picture + article title + sub category name (small, grey); then the text, cut to
  * 6 lines with "See more"; then the photos (text above photos); then theory & sources, the photo
  * credit and the footer (action bar). `locked` shows only the summary with a sign-in gate.
- * FeedCard passes `chips` (extra meta after the sub category), `actionSlot` (replaces the plain action
- * block) and `children` (quiz), shown when the text is open.
+ * FeedCard passes `chips` (extra meta after the sub category) and `onExpand` (called on each "See more"). No quiz or action step is shown (admin
+ * decision, Dec 2026).
  */
 export function ArticleCard({
   article,
   locked = false,
   footer = null,
   chips = null,
-  actionSlot = null,
-  children = null,
+  onExpand = null,
   defaultExpanded = false,
 }) {
   const { t, i18n } = useTranslation();
@@ -113,24 +112,15 @@ export function ArticleCard({
             {(expanded || overflows) && (
               <button
                 type="button"
-                onClick={() => setExpanded((v) => !v)}
+                onClick={() => {
+                  if (!expanded) onExpand?.();
+                  setExpanded((v) => !v);
+                }}
                 className="mt-1 text-sm font-semibold text-muted hover:underline"
                 aria-expanded={expanded}
               >
                 {expanded ? t('common.showLess') : t('common.readMore')}
               </button>
-            )}
-
-            {expanded && children}
-            {expanded && actionSlot}
-            {expanded && !actionSlot && article.action_step && (
-              <div className="mt-4 flex gap-3 rounded-xl bg-amber-50 p-3 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
-                <Footprints className="mt-0.5 size-5 shrink-0" aria-hidden />
-                <div>
-                  <p className="text-sm font-semibold">{t('common.todayAction')}</p>
-                  <p className="text-sm">{article.action_step}</p>
-                </div>
-              </div>
             )}
           </>
         )}

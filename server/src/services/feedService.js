@@ -48,7 +48,7 @@ async function enrich(userId, rows) {
   const [progress, topics, cats, repeats, photos] = await Promise.all([
     db()
       .from('user_article_progress')
-      .select('article_id, quiz_score, action_done')
+      .select('article_id, quiz_score, action_done, read_at')
       .eq('user_id', userId)
       .in('article_id', ids)
       .then(unwrap),
@@ -79,7 +79,11 @@ async function enrich(userId, rows) {
       repeatShown: r.repeatShown ?? null,
       feedback: r.feedback,
       progress: prog.has(r.article_id)
-        ? { quizScore: prog.get(r.article_id).quiz_score, actionDone: prog.get(r.article_id).action_done }
+        ? {
+            quizScore: prog.get(r.article_id).quiz_score,
+            actionDone: prog.get(r.article_id).action_done,
+            readAt: prog.get(r.article_id).read_at ?? null,
+          }
         : null,
     };
   });
@@ -300,13 +304,14 @@ async function startMisses(user, misses) {
   return visible;
 }
 
-export async function recordProgress(userId, articleId, { quizScore = null, actionDone = false }) {
+export async function recordProgress(userId, articleId, { quizScore = null, actionDone = false, read = false }) {
   const res = unwrap(
     await db().rpc('record_article_progress', {
       p_user_id: userId,
       p_article_id: articleId,
       p_quiz_score: quizScore,
       p_action_done: actionDone,
+      p_read: read,
     }),
   );
   return { pointsAwarded: res?.points_awarded ?? 0 };

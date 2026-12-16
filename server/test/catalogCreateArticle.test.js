@@ -116,10 +116,7 @@ describe('catalog: add an article', () => {
     expect(r.status).toBe('draft');
   });
 
-  it('every card needs a quiz or an action step, and real sources', async () => {
-    await expect(
-      studio.createArticle(actor, { ...base, mode: 'manual', article: { ...manual, action_step: '' } }),
-    ).rejects.toThrow(/quiz question or a small action step/);
+  it('quiz and action step are optional, real sources are required', async () => {
     await expect(
       studio.createArticle(actor, { ...base, mode: 'manual', article: { ...manual, source_refs: [] } }),
     ).rejects.toThrow();

@@ -39,18 +39,31 @@ const posted = (fetchMock, path) =>
     .map(([, init]) => JSON.parse(init.body));
 
 describe('FeedCard', () => {
-  it('runs the quiz, saves the score and the action, and shows growth points', async () => {
+  it('opening "See more" completes the lesson once', async () => {
     const fetchMock = mockFetch({ '/progress': { pointsAwarded: 1 } });
+    renderWithProviders(<FeedCard card={card} />);
+    await userEvent.click(screen.getByRole('button', { name: 'See more' }));
+    await userEvent.click(screen.getByRole('button', { name: 'See less' }));
+    await userEvent.click(screen.getByRole('button', { name: 'See more' }));
+    await waitFor(() => expect(posted(fetchMock, '/feed/a1/progress')).toEqual([{ read: true }]));
+  });
+
+  it('does not send it again for a lesson already read', async () => {
+    const fetchMock = mockFetch({ '/progress': { pointsAwarded: 0 } });
+    renderWithProviders(<FeedCard card={{ ...card, progress: { readAt: '2026-12-16T08:00:00Z' } }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'See more' }));
+    expect(posted(fetchMock, '/feed/a1/progress')).toEqual([]);
+  });
+
+  it('shows no quiz and no action step under the article', async () => {
+    mockFetch({ '/progress': { pointsAwarded: 0 } });
     renderWithProviders(<FeedCard card={card} />);
     expect(screen.getByText('Beating procrastination')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'See more' }));
-    await userEvent.click(screen.getByRole('radio', { name: 'Starting small' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Check' }));
-    expect(await screen.findByText('You got 1 of 1')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'I did it' }));
-    expect(await screen.findByText('Done. Well done!')).toBeInTheDocument();
-    expect(posted(fetchMock, '/feed/a1/progress')).toEqual([{ quizScore: 1 }, { actionDone: true }]);
-    await waitFor(() => expect(screen.getByText(/\+2 growth points/)).toBeInTheDocument());
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.queryByText('Starting small')).toBeNull();
+    expect(screen.queryByText('Work on one task for two minutes.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'I did it' })).toBeNull();
   });
 
   it('looks like a post: category picture, title, sub category, text above the photos, photo credit', () => {
@@ -58,7 +71,12 @@ describe('FeedCard', () => {
       <FeedCard
         card={{
           ...card,
-          category: { key: 'study', labels: { en: 'Study' }, icon: 'book', imageUrl: 'https://cdn.test/study.jpg' },
+          category: {
+            key: 'study',
+            labels: { en: 'Study' },
+            icon: 'book',
+            imageUrl: 'https://cdn.test/study.jpg',
+          },
           photos: [
             {
               provider: 'pexels',

@@ -113,8 +113,8 @@ describe('Content studio v2', () => {
         titleIds: ['t1', 't2'],
         model: 'gemini-flash-lite',
         concurrency: 2,
-        wordsMin: 150,
-        wordsMax: 300,
+        wordsMin: 400,
+        wordsMax: 600,
       });
     });
   });

@@ -234,3 +234,29 @@ describe('sub categories (category_topics.active) and admin counts', () => {
     expect(Number(views[0].views)).toBe(2);
   });
 });
+
+describe('reading a lesson completes it (0018)', () => {
+  it('counts a read once, gives +1 per dimension, and counts as a completed lesson', async () => {
+    const u = await makeUser();
+    const a = await article({ topic: 'decision_making', lesson: 7, tags: '{thinking}' });
+    await db.query(`select deliver_feed_articles($1, array[$2]::uuid[], $3::date)`, [u, a, DAY]);
+    const r1 = await one(`select record_article_progress($1, $2, null, false, true) as r`, [u, a]);
+    expect(r1.r.points_awarded).toBe(1);
+    const r2 = await one(`select record_article_progress($1, $2, null, false, true) as r`, [u, a]);
+    expect(r2.r.points_awarded).toBe(0);
+    const p = await one(`select read_at from user_article_progress where user_id = $1 and article_id = $2`, [
+      u,
+      a,
+    ]);
+    expect(p.read_at).not.toBeNull();
+    const prog = await one(`select * from dimension_progress($1) where dimension_key = 'thinking'`, [u]);
+    expect(prog.lessons_completed).toBe(1);
+  });
+
+  it('asks for no small actions in the rubric any more', async () => {
+    const n = await one(
+      `select count(*)::int as n from dimension_levels where coalesce((criteria->>'actions_done')::int, 0) > 0`,
+    );
+    expect(n.n).toBe(0);
+  });
+});

@@ -419,6 +419,21 @@ describe('settings', () => {
   });
 });
 
+describe('content studio settings', () => {
+  it('article word range: admin can set it; at least 20 words apart, 80-800', async () => {
+    tables.app_settings = () => ({ data: { value: { min: 400, max: 600 } }, error: null });
+    const put = (value) =>
+      request(app)
+        .put('/api/admin/settings/article_word_range')
+        .set('Authorization', as('admin'))
+        .send({ value });
+    expect((await put({ min: 300, max: 500 })).status).toBe(200);
+    expect((await put({ min: 500, max: 510 })).status).toBe(400);
+    expect((await put({ min: 50, max: 500 })).status).toBe(400);
+    expect((await put({ min: 400, max: 600, extra: 1 })).status).toBe(400);
+  });
+});
+
 describe('user actions', () => {
   it('cannot act on yourself or on staff at your level; suspend needs days', async () => {
     tables.users = () => ({ data: { id: OTHER, role: 'admin', status: 'active' }, error: null });

@@ -8,6 +8,7 @@ import { logger } from '../logger.js';
 import { unwrap } from '../utils/errors.js';
 import { generateJson } from './geminiService.js';
 import { getLanguages } from './lookupService.js';
+import { getSetting } from './settingsService.js';
 import {
   catalogArticleResponseSchema,
   catalogArticleZod,
@@ -61,6 +62,16 @@ const addUsage = (u) => (x) => {
 /** Is a catalog article in a subject that must be reviewed before users see it? */
 export const isSensitive = ({ subSensitive, topic, discipline }) =>
   Boolean(subSensitive || topic?.sensitive || SENSITIVE_DISCIPLINES.includes(discipline));
+
+/** Admin setting `article_word_range` (migration 0019); 400-600 when unset or invalid. */
+export async function defaultWordRange() {
+  const v = await getSetting('article_word_range', null);
+  const min = Number(v?.min);
+  const max = Number(v?.max);
+  return Number.isInteger(min) && Number.isInteger(max) && min >= 80 && max <= 800 && max >= min + 20
+    ? { min, max }
+    : { min: 400, max: 600 };
+}
 
 /**
  * Write the English article for one catalog title.
@@ -128,7 +139,7 @@ export async function generateCatalogArticle(
         angle: t.angle,
         discipline,
         siblings: siblings.map((s) => s.title),
-        words: words ?? undefined,
+        words: words ?? (await defaultWordRange()),
       }),
       responseSchema: catalogArticleResponseSchema,
       zodSchema: catalogArticleZod,
@@ -192,8 +203,8 @@ export async function saveCatalogArticle({ title: t, sub, topic, discipline, art
     discipline,
     source_refs: a.source_refs,
     confidence: a.confidence,
-    quiz: a.quiz,
-    action_step: a.action_step,
+    quiz: a.quiz?.length ? a.quiz : null, // none since prompt v2.4 (no quiz / action under articles)
+    action_step: a.action_step || null,
     dimension_tags: [...new Set(a.dimension_tags)],
     status: review ? 'draft' : 'published',
     ...meta,

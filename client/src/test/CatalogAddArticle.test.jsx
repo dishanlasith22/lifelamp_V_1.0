@@ -44,7 +44,7 @@ async function openForm() {
 describe('Catalog: add article', () => {
   beforeEach(() => localStorage.setItem('ll_token', 'test-token'));
 
-  it('hand-written: sends the article with parsed sources and quiz', async () => {
+  it('hand-written: sends the article with parsed sources (no quiz or action step)', async () => {
     const fetchFn = setup();
     const d = await openForm();
     const type = (label, value) => fireEvent.change(within(d).getByLabelText(label), { target: { value } });
@@ -53,9 +53,7 @@ describe('Catalog: add article', () => {
     type(/^Article text/, 'Sleep helps the brain store what you learned during the day.');
     type(/^Theory or field/, 'Memory consolidation');
     type(/^Sources/, 'Why We Sleep | Matthew Walker | 2017\n\n');
-    type('Question', 'When does the brain store memories?');
-    type(/^Answers/, 'During sleep\nAt lunch');
-    type(/^Today’s small action/, 'Go to bed 15 minutes earlier.');
+    expect(within(d).queryByLabelText('Question')).toBeNull();
     fireEvent.click(within(d).getByRole('button', { name: 'Save article' }));
     await vi.waitFor(() => {
       const post = fetchFn.mock.calls.find(
@@ -74,15 +72,6 @@ describe('Catalog: add article', () => {
             { title: 'Why We Sleep', author_or_org: 'Matthew Walker', year: 2017, type: 'other' },
           ],
           confidence: 'medium',
-          quiz: [
-            {
-              q: 'When does the brain store memories?',
-              options: ['During sleep', 'At lunch'],
-              answer_index: 0,
-              explain: '',
-            },
-          ],
-          action_step: 'Go to bed 15 minutes earlier.',
           dimension_tags: ['knowledge'],
           tags: [],
         },

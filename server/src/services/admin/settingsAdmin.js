@@ -39,8 +39,18 @@ export const SETTINGS = {
     type: 'longtext',
     schema: z.string().trim().min(1).max(2000),
   },
+  // Content studio & articles
+  article_word_range: {
+    group: 'studio',
+    role: 'admin',
+    type: 'json',
+    schema: z
+      .object({ min: int(80, 800), max: int(80, 800) })
+      .strict()
+      .refine((v) => v.max >= v.min + 20, 'The longest must be at least 20 words above the shortest'),
+  },
+  generation_pace_seconds: { group: 'studio', role: 'admin', type: 'int', schema: int(0, 60) },
   // AI
-  generation_pace_seconds: { group: 'ai', role: 'admin', type: 'int', schema: int(0, 60) },
   default_ai_daily_cap_per_user: { group: 'ai', role: 'admin', type: 'int', schema: int(0, 100000) },
   ai_kill_switch: { group: 'ai', role: 'super_admin', type: 'bool', schema: z.boolean() },
   // Points & pricing (super_admin)

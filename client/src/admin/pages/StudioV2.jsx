@@ -455,7 +455,9 @@ function GenerateTab() {
   const [subIds, setSubIds] = useState([]);
   const [status, setStatus] = useState('pending');
   const [selected, setSelected] = useState([]);
-  const [words, setWords] = useState({ min: 150, max: 300 });
+  // Starts from the admin setting article_word_range (Settings → Content studio & articles); editable per job.
+  const [wordsEdit, setWords] = useState(null);
+  const words = wordsEdit ?? options.data?.defaultWords ?? { min: 400, max: 600 };
   const [focus, setFocus] = useState(null);
   const [addTo, setAddTo] = useState(null);
   const pendingSelect = useRef(null);
@@ -634,7 +636,7 @@ function GenerateTab() {
                     aria-label={t('studio2.wordsMin')}
                     className={inputCls}
                     value={words.min}
-                    onChange={(e) => setWords((w) => ({ ...w, min: clampInt(e.target.value, 80, 800, 150) }))}
+                    onChange={(e) => setWords({ ...words, min: clampInt(e.target.value, 80, 800, words.min) })}
                   />
                   –
                   <input
@@ -644,7 +646,7 @@ function GenerateTab() {
                     aria-label={t('studio2.wordsMax')}
                     className={inputCls}
                     value={words.max}
-                    onChange={(e) => setWords((w) => ({ ...w, max: clampInt(e.target.value, 80, 800, 300) }))}
+                    onChange={(e) => setWords({ ...words, max: clampInt(e.target.value, 80, 800, words.max) })}
                   />
                 </span>
               </label>

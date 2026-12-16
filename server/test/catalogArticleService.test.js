@@ -9,6 +9,11 @@ let existingArticle;
 let topic;
 vi.mock('../src/db.js', () => ({ db: () => fake.client }));
 vi.mock('../src/services/geminiService.js', () => ({ generateJson: vi.fn() }));
+vi.mock('../src/services/settingsService.js', () => ({
+  getSetting: vi.fn(async (key, fallback) =>
+    key === 'article_word_range' ? { min: 300, max: 450 } : fallback,
+  ),
+}));
 vi.mock('../src/services/lookupService.js', () => ({
   getLanguages: async () => [
     { code: 'en', english_name: 'English' },
@@ -131,6 +136,7 @@ describe('generateCatalogArticle', () => {
     expect(call.userContent).toContain(`TITLE: ${TITLE.title}`);
     expect(call.userContent).toContain('DO NOT COVER: "Cosmic Inflation"; "The CMB"');
     expect(call.userContent).toContain('FORMAT: profile');
+    expect(call.userContent).toContain('LENGTH: body_md must be 150-300 words'); // the job's own range wins
     expect(call.fallbackModel).toBeUndefined(); // studio jobs never switch model silently
     expect(inserted[0]).toMatchObject({
       title_id: TITLE.id,
@@ -142,6 +148,14 @@ describe('generateCatalogArticle', () => {
       cost_usd: 0.0004,
       generation_job_id: 'j1',
     });
+  });
+
+  it('without a word range, uses the admin setting article_word_range', async () => {
+    vi.mocked(generateJson).mockResolvedValue({ ok: true, data: written, model: 'model-a' });
+    await svc.generateCatalogArticle(TITLE.id, { userId: 'u1' });
+    expect(vi.mocked(generateJson).mock.calls[0][0].userContent).toContain(
+      'LENGTH: body_md must be 300-450 words',
+    );
   });
 
   it('keeps sensitive subjects as drafts for review', async () => {

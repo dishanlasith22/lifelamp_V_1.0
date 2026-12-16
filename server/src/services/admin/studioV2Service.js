@@ -11,6 +11,7 @@ import { getLanguages } from '../lookupService.js';
 import { kickStudioWorker } from './studioWorker.js';
 import {
   clearCatalogNegativeCache,
+  defaultWordRange,
   generateCatalogArticle,
   saveCatalogArticle,
 } from '../catalogArticleService.js';
@@ -62,10 +63,11 @@ const rpc = async (name, args) => {
 // Options, counts and lists
 // ---------------------------------------------------------------------------
 export async function options() {
-  const [languages, categories, pricing] = await Promise.all([
+  const [languages, categories, pricing, words] = await Promise.all([
     getLanguages(),
     rpc('studio_category_counts', {}),
     db().from('ai_model_pricing').select('model').then(unwrap),
+    defaultWordRange(),
   ]);
   const priced = new Set(pricing.map((p) => p.model));
   return {
@@ -76,6 +78,7 @@ export async function options() {
       .map((l) => ({ code: l.code, name: l.english_name, native: l.native_name })),
     categories,
     maxJobItems: MAX_JOB_ITEMS,
+    defaultWords: words, // admin setting article_word_range
   };
 }
 
@@ -186,7 +189,7 @@ export async function translatable(query) {
 // ---------------------------------------------------------------------------
 // Cost estimate: average tokens of earlier v2 calls of the same kind (or a conservative default) × price.
 // ---------------------------------------------------------------------------
-const DEFAULT_TOKENS = { generate: { input: 1600, output: 1100 }, translate: { input: 1300, output: 1600 } };
+const DEFAULT_TOKENS = { generate: { input: 1900, output: 1800 }, translate: { input: 2000, output: 2600 } };
 const SECONDS_PER_ITEM = { generate: 12, translate: 10 };
 
 export async function estimate({ type, model, count }) {
@@ -248,8 +251,8 @@ const jobBody = z.discriminatedUnion('type', [
       titleIds: z.array(uuid).min(1).max(MAX_JOB_ITEMS),
       model: z.string().min(1).optional(),
       concurrency: z.number().int().min(1).max(10).default(2),
-      wordsMin: z.number().int().min(80).max(800).default(150),
-      wordsMax: z.number().int().min(80).max(800).default(300),
+      wordsMin: z.number().int().min(80).max(800).default(400),
+      wordsMax: z.number().int().min(80).max(800).default(600),
     })
     .strict()
     .refine((p) => p.wordsMax >= p.wordsMin + 20, {
@@ -720,12 +723,8 @@ const manualArticle = z
     dimension_tags: z.array(z.enum(DIMENSIONS)).min(1).max(3),
     tags: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(6).default([]),
   })
-  .strict()
-  // Section 2, Objective 1: every card ends with an action: a quiz or a small action step.
-  .refine((a) => a.quiz.length > 0 || a.action_step.length >= 5, {
-    message: 'Add a quiz question or a small action step',
-    path: ['action_step'],
-  });
+  // Quiz and action step are optional: they are no longer shown under articles (admin decision, Dec 2026).
+  .strict();
 
 const createArticleSchema = z
   .object({

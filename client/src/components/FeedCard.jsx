@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Check, Flag, Footprints, Languages, Repeat2, ThumbsUp } from 'lucide-react';
+import { Flag, Languages, Repeat2, ThumbsUp } from 'lucide-react';
 import { endpoints } from '../api/endpoints.js';
 import { ArticleCard } from './ArticleCard.jsx';
-import { QuizBlock } from './QuizBlock.jsx';
 import { Button } from './ui/Button.jsx';
 import { Modal } from './ui/Modal.jsx';
 
@@ -92,28 +91,28 @@ function RepeatToggle({ letter, label, on, onClick, busy }) {
 }
 
 /**
- * A personal feed card (Objective 1) in the social-post style. Action bar: Useful · Report, and at the
+ * A personal feed card (Objective 1) in the social-post style. No quiz or action step under the text (admin
+ * decision, Dec 2026). Action bar: Useful · Report, and at the
  * right end W / M (show this lesson again in a week / a month; tap again to switch off).
  */
 export function FeedCard({ card }) {
   const { t } = useTranslation();
-  const [progress, setProgress] = useState(card.progress ?? { quizScore: null, actionDone: false });
   const [feedback, setFeedback] = useState(card.feedback ?? null);
   const [repeat, setRepeat] = useState(card.repeat ?? null);
-  const [points, setPoints] = useState(0);
   const [reportOpen, setReportOpen] = useState(false);
   const [notice, setNotice] = useState(null);
 
-  const saveProgress = useMutation({
-    mutationFn: (body) => endpoints.feedProgress(card.id, body),
-    onSuccess: (r, body) => {
-      setProgress((p) => ({
-        quizScore: body.quizScore ?? p.quizScore,
-        actionDone: p.actionDone || Boolean(body.actionDone),
-      }));
-      if (r.pointsAwarded) setPoints((n) => n + r.pointsAwarded);
-    },
+  // Opening the full text ("See more") completes the lesson for the Life plan, once per card (migration 0018).
+  const [read, setRead] = useState(Boolean(card.progress?.readAt));
+  const markRead = useMutation({
+    mutationFn: () => endpoints.feedProgress(card.id, { read: true }),
+    onError: () => setRead(false),
   });
+  const onExpand = () => {
+    if (read) return;
+    setRead(true);
+    markRead.mutate();
+  };
   const sendFeedback = useMutation({
     mutationFn: (value) => endpoints.feedFeedback(card.id, value),
     onMutate: (value) => setFeedback(value),
@@ -149,34 +148,6 @@ export function FeedCard({ card }) {
     </>
   );
 
-  const actionSlot = card.action_step ? (
-    <div className="mt-4 rounded-xl bg-amber-50 p-3 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
-      <div className="flex gap-3">
-        <Footprints className="mt-0.5 size-5 shrink-0" aria-hidden />
-        <div className="flex-1">
-          <p className="text-sm font-semibold">{t('common.todayAction')}</p>
-          <p className="text-sm">{card.action_step}</p>
-        </div>
-      </div>
-      <div className="mt-2 flex justify-end">
-        {progress.actionDone ? (
-          <span className="inline-flex items-center gap-1 text-sm font-semibold">
-            <Check className="size-4" aria-hidden /> {t('feed.actionCompleted')}
-          </span>
-        ) : (
-          <Button
-            size="sm"
-            variant="soft"
-            onClick={() => saveProgress.mutate({ actionDone: true })}
-            loading={saveProgress.isPending && saveProgress.variables?.actionDone}
-          >
-            {t('feed.actionDone')}
-          </Button>
-        )}
-      </div>
-    </div>
-  ) : null;
-
   const footer = (
     <div className="mx-4 flex items-center gap-1 border-t border-line py-1">
       <Button
@@ -190,7 +161,9 @@ export function FeedCard({ card }) {
           className={`size-5 shrink-0 ${feedback === 'helpful' ? 'fill-current text-brand-700' : ''}`}
           aria-hidden
         />
-        <span className={`leading-tight ${feedback === 'helpful' ? 'text-brand-700 dark:text-brand-200' : ''}`}>
+        <span
+          className={`leading-tight ${feedback === 'helpful' ? 'text-brand-700 dark:text-brand-200' : ''}`}
+        >
           {t('feed.useful')}
         </span>
       </Button>
@@ -228,37 +201,27 @@ export function FeedCard({ card }) {
     </div>
   );
 
-  const status =
-    points > 0 || notice ? (
-      <p role="status" className="mx-4 pb-2 text-xs text-muted">
-        {points > 0 && t('feed.pointsEarned', { count: points })}
-        {points > 0 && notice && ' · '}
-        {notice === 'feedback' && t('feed.feedbackThanks')}
-        {notice === 'report' && t('feed.reportThanks')}
-        {notice === 'repeat_week' && t('feed.repeatWeekOn')}
-        {notice === 'repeat_month' && t('feed.repeatMonthOn')}
-        {notice === 'repeat_off' && t('feed.repeatOff')}
-      </p>
-    ) : null;
+  const status = notice ? (
+    <p role="status" className="mx-4 pb-2 text-xs text-muted">
+      {notice === 'feedback' && t('feed.feedbackThanks')}
+      {notice === 'report' && t('feed.reportThanks')}
+      {notice === 'repeat_week' && t('feed.repeatWeekOn')}
+      {notice === 'repeat_month' && t('feed.repeatMonthOn')}
+      {notice === 'repeat_off' && t('feed.repeatOff')}
+    </p>
+  ) : null;
 
   return (
     <ArticleCard
       article={card}
       chips={chips}
-      actionSlot={actionSlot}
+      onExpand={onExpand}
       footer={
         <>
           {footer}
           {status}
         </>
       }
-    >
-      <QuizBlock
-        quiz={card.quiz ?? []}
-        initialScore={progress.quizScore}
-        saving={saveProgress.isPending && saveProgress.variables?.quizScore != null}
-        onComplete={(score) => saveProgress.mutate({ quizScore: score })}
-      />
-    </ArticleCard>
+    />
   );
 }

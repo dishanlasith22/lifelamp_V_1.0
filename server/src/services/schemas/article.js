@@ -62,7 +62,7 @@ const articleObject = z.object({
   insufficient_theory: z.literal(false).catch(false),
   title: z.string().trim().min(3).max(140),
   summary: z.string().trim().min(10).max(400),
-  body_md: z.string().trim().min(200).max(6000), // up to ~800 words (content studio word range)
+  body_md: z.string().trim().min(200).max(10000), // up to ~800 words with lists and emojis (content studio word range)
   theory_name: z.string().trim().min(3).max(160),
   discipline: z.string().trim().min(2).max(40),
   source_refs: z
@@ -89,16 +89,20 @@ export const articleZod = z.union([
 ]);
 
 /** Catalog article (content studio v2): the same lesson plus 3-6 short tags. */
+// No quiz and no action step (admin decision, Dec 2026): the model is not asked for them.
+const { quiz: _quiz, action_step: _action, ...catalogProps } = articleResponseSchema.properties;
 export const catalogArticleResponseSchema = {
   ...articleResponseSchema,
   properties: {
-    ...articleResponseSchema.properties,
+    ...catalogProps,
     tags: { type: 'array', maxItems: 6, items: { type: 'string' } },
   },
 };
 export const catalogArticleZod = z.union([
   z.object({ insufficient_theory: z.literal(true) }).passthrough(),
   articleObject.extend({
+    quiz: z.array(quizItem).max(3).catch([]).default([]),
+    action_step: z.string().trim().max(300).catch('').default(''),
     tags: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(6).catch([]).default([]),
   }),
 ]);
@@ -119,7 +123,7 @@ export const translationResponseSchema = {
 export const translationZod = z.object({
   title: z.string().trim().min(2).max(200),
   summary: z.string().trim().min(5).max(600),
-  body_md: z.string().trim().min(100).max(6000),
+  body_md: z.string().trim().min(100).max(12000), // translations into long scripts (si, ta) need more characters
   quiz: z.array(quizItem).max(3),
   action_step: z.string().trim().max(400),
 });

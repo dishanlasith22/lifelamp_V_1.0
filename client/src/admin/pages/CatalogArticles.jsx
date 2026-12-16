@@ -13,7 +13,7 @@ import { Dialog, ErrorText, Pager, Panel, fmtDay, humanize, inputCls, useAdminT 
 const STATUSES = ['all', 'approved', 'draft', 'rejected', 'archived'];
 const FORMATS = ['profile', 'facts-list', 'myth-vs-fact', 'how-to', 'explainer', 'story'];
 const DIMENSIONS = ['language', 'thinking', 'attitude', 'knowledge', 'skills', 'values'];
-const EDIT_FIELDS = ['title', 'summary', 'theory_name', 'body_md', 'action_step'];
+const EDIT_FIELDS = ['title', 'summary', 'theory_name', 'body_md'];
 
 /** Catalog → Articles: pick a category and a sub category, then edit / deactivate / remove its articles. */
 export default function CatalogArticles() {
@@ -356,19 +356,10 @@ function AddArticle({ categoryId, topicKey, onDone, onClose }) {
     theory_name: '',
     sources: '',
     confidence: 'medium',
-    action_step: '',
-    q: '',
-    options: '',
-    answer: 1,
-    explain: '',
     dims: ['knowledge'],
     tags: '',
   });
   const set = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.value }));
-  const options = v.options
-    .split(/\r?\n/)
-    .map((x) => x.trim())
-    .filter(Boolean);
   const save = useMutation({
     mutationFn: () =>
       adminApi.createCatalogArticle({
@@ -385,17 +376,6 @@ function AddArticle({ categoryId, topicKey, onDone, onClose }) {
                 theory_name: v.theory_name.trim(),
                 source_refs: parseSources(v.sources),
                 confidence: v.confidence,
-                quiz: v.q.trim()
-                  ? [
-                      {
-                        q: v.q.trim(),
-                        options,
-                        answer_index: Math.min(Number(v.answer) - 1, options.length - 1),
-                        explain: v.explain.trim(),
-                      },
-                    ]
-                  : [],
-                action_step: v.action_step.trim(),
                 dimension_tags: v.dims,
                 tags: v.tags
                   .split(',')
@@ -493,28 +473,6 @@ function AddArticle({ categoryId, topicKey, onDone, onClose }) {
               <option value="medium">medium</option>
             </select>
           </label>
-          <fieldset className="space-y-2 rounded-lg border border-line p-3">
-            <legend className="px-1 text-sm font-medium">{t('catalog.add.quiz')}</legend>
-            {field('q', t('catalog.add.f.question'))}
-            {field('options', t('catalog.add.f.options'), { rows: 4 })}
-            <label className="block text-sm font-medium">
-              {t('catalog.add.f.answer')}
-              <select
-                className={`${inputCls} mt-1 w-28`}
-                value={v.answer}
-                onChange={set('answer')}
-                disabled={!options.length}
-              >
-                {options.map((o, i) => (
-                  <option key={i} value={i + 1}>
-                    {i + 1}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {field('explain', t('catalog.add.f.explain'))}
-          </fieldset>
-          {field('action_step', t('catalog.add.f.action'), { hint: t('catalog.add.actionHint') })}
           <fieldset>
             <legend className="mb-1 text-sm font-medium">{t('catalog.add.f.dimensions')}</legend>
             <div className="flex flex-wrap gap-3">

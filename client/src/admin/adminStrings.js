@@ -574,7 +574,7 @@ export const ADMIN_EN = {
       },
       formatAny: 'Any',
       quiz: 'Quiz question (optional)',
-      bodyHint: 'Simple English, 150–300 words. Markdown: ### heading, **bold**, - list.',
+      bodyHint: 'Simple English, about 400–600 words. Strong opening, no questions to the reader. Markdown: ### heading, **bold**, - 🔑 emoji list.',
       theoryHint:
         'e.g. “Planetary differentiation (geology)” or “Cognitive Behavioural Therapy – ABC model”.',
       sourcesHint:
@@ -582,7 +582,7 @@ export const ADMIN_EN = {
       actionHint: 'Every article needs a quiz question or a small action.',
       tagsHint: 'Comma separated, up to 6.',
       aiNote:
-        'Gemini writes the article for this title now (about 5–60 seconds), like the Content studio: only about this title, with a named theory, sources, quiz and action. The title is added to the sub category first, so it is not lost if the AI is busy.',
+        'Gemini writes the article for this title now (about 5–60 seconds), like the Content studio: only about this title, with a named theory and sources, at the length set in Settings → Content studio & articles (no quiz or action). The title is added to the sub category first, so it is not lost if the AI is busy.',
       reviewNote:
         'Health, mental health, law, safety and finance articles (or a sensitive sub category) go to Article review first; all others are shown to users at once. The title also appears in the Content studio.',
       submit: 'Save article',
@@ -657,6 +657,7 @@ export const ADMIN_EN = {
   settings: {
     groups: {
       feed: 'Feed & content',
+      studio: 'Content studio & articles',
       categories: 'Categories',
       retention: 'Data retention',
       safety: 'Safety',
@@ -669,9 +670,13 @@ export const ADMIN_EN = {
     labels: {
       daily_feed_limit: 'Lesson cards per user per day',
       weakness_drip_days: 'Days between weakness lessons',
-      max_lessons_per_topic: 'Max lessons per topic',
-      free_daily_article_generations: 'New AI lessons per user per day',
-      auto_approve_non_sensitive: 'Auto-approve non-sensitive lessons',
+      max_lessons_per_topic: 'Max lessons per topic (topics without planned titles)',
+      free_daily_article_generations: 'AI lessons and translations per user per day',
+      auto_approve_non_sensitive: 'Auto-approve non-sensitive lessons (Legacy topics only)',
+      article_word_range: 'Article length (words)',
+      generation_pace_seconds: 'Pause between AI calls in Legacy jobs (seconds)',
+      min: 'Shortest',
+      max: 'Longest',
       article_photos_per_article: 'Photos per article (1–4)',
       photo_autofill: 'Find photos for articles automatically',
       free_category_limit: 'Free life categories',
@@ -717,6 +722,17 @@ export const ADMIN_EN = {
       ai_kill_switch: 'Pauses every Gemini call at once.',
       photo_autofill:
         'Searches Pexels / Unsplash for a few articles every 2 minutes (needs PEXELS_API_KEY or UNSPLASH_ACCESS_KEY).',
+      daily_feed_limit: 'W / M repeats are shown on top of this limit.',
+      max_lessons_per_topic:
+        'Catalog topics stop after their last planned title (Content studio); this limit is for other topics only.',
+      free_daily_article_generations:
+        'Missing lessons and translations written while a user opens the feed. Content studio jobs are not counted.',
+      auto_approve_non_sensitive:
+        'Catalog articles follow their own rule: health, mental health, law, safety, finance or a sensitive sub category go to Article review, all others are published at once.',
+      article_word_range:
+        'Default length of new catalog articles: the Content studio form starts with it, and it is used for “Add article” with AI and for lessons written from the feed. At least 20 words apart, 80–800.',
+      generation_pace_seconds:
+        'Only for Content studio → Legacy jobs. Generate / Translate jobs use their own parallel lanes and back off on their own when Gemini is busy.',
     },
     lastChanged: 'Changed {{date}}',
   },
@@ -732,7 +748,8 @@ export const ADMIN_EN = {
   fields: {},
   help: {
     any_or_situation: '"any" or a life situation key',
-    criteria: 'e.g. {"lessons_completed": 5, "actions_done": 3, "reflections": 2}',
+    criteria:
+      'e.g. {"lessons_completed": 5, "reflections": 2}. A lesson is completed when it is read (See more); keep "actions_done" at 0 (no small actions any more).',
     pattern: 'Keyword, or a regular expression starting with "re:"',
     xx_global: 'ISO code; XX = global fallback',
   },

@@ -2,7 +2,13 @@ import { Router } from 'express';
 import { reportTarget } from '../services/matchService.js';
 import { z } from 'zod';
 import { ah } from '../utils/asyncHandler.js';
-import { getTodayFeed, recordProgress, reportArticle, setFeedback, setRepeat } from '../services/feedService.js';
+import {
+  getTodayFeed,
+  recordProgress,
+  reportArticle,
+  setFeedback,
+  setRepeat,
+} from '../services/feedService.js';
 
 const router = Router();
 const articleId = z.string().uuid();
@@ -16,8 +22,12 @@ router.post(
   '/feed/:articleId/progress',
   ah(async (req, res) => {
     const body = z
-      .object({ quizScore: z.number().int().min(0).max(3).nullish(), actionDone: z.boolean().optional() })
-      .refine((b) => b.quizScore != null || b.actionDone, 'quizScore or actionDone required')
+      .object({
+        quizScore: z.number().int().min(0).max(3).nullish(),
+        actionDone: z.boolean().optional(),
+        read: z.boolean().optional(), // the full text was opened ("See more"): completes the lesson (0018)
+      })
+      .refine((b) => b.quizScore != null || b.actionDone || b.read, 'quizScore, actionDone or read required')
       .parse(req.body);
     res.json(await recordProgress(req.auth.userId, articleId.parse(req.params.articleId), body));
   }),
