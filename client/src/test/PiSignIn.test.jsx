@@ -1,0 +1,79 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { PiSignInButton } from '../components/PiSignInButton.jsx';
+import { renderWithProviders, mockFetch } from './renderApp.jsx';
+
+const session = {
+  token: 't1',
+  user: { id: 'u1', piUsername: 'pioneer' },
+  onboardingRequired: false,
+  wallet: { balance: 0 },
+};
+const authCalls = (fetchMock) =>
+  fetchMock.mock.calls.filter(([u, i]) => String(u).includes('/auth/pi') && i?.method === 'POST');
+
+let initDone;
+beforeEach(() => {
+  localStorage.clear();
+  initDone = false;
+  window.Pi = {
+    // A slow init (as in the Pi Browser): authenticate must wait for it.
+    init: vi.fn(() => new Promise((r) => setTimeout(() => ((initDone = true), r()), 50))),
+    authenticate: vi.fn(),
+  };
+});
+afterEach(() => {
+  delete window.Pi;
+});
+
+describe('Sign in with Pi', () => {
+  it('waits for Pi.init and retries once when the first authenticate fails', async () => {
+    window.Pi.authenticate
+      .mockImplementationOnce(async () => {
+        if (!initDone) throw new Error('called before init');
+        throw new Error('channel not ready');
+      })
+      .mockImplementationOnce(async () => ({
+        accessToken: 'pi-token',
+        user: { uid: 'x', username: 'pioneer' },
+      }));
+    const fetchMock = mockFetch({ '/auth/pi': session, '/me': session });
+    renderWithProviders(<PiSignInButton />);
+    await userEvent.click(screen.getByRole('button', { name: /Sign in with Pi/ }));
+    await waitFor(() => expect(authCalls(fetchMock)).toHaveLength(1), { timeout: 4000 });
+    expect(window.Pi.authenticate).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(authCalls(fetchMock)[0][1].body)).toEqual({ accessToken: 'pi-token' });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('retries the server once after a 502 and does not show the "Open in Pi Browser" panel', async () => {
+    window.Pi.authenticate.mockResolvedValue({ accessToken: 'pi-token', user: { uid: 'x', username: 'p' } });
+    let n = 0;
+    const fetchMock = mockFetch({
+      '/auth/pi': () =>
+        ++n === 1
+          ? { __status: 502, body: { error: { code: 'PI_UNAVAILABLE', message: 'Could not reach Pi' } } }
+          : session,
+      '/me': session,
+    });
+    renderWithProviders(<PiSignInButton />);
+    await userEvent.click(screen.getByRole('button', { name: /Sign in with Pi/ }));
+    await waitFor(() => expect(authCalls(fetchMock)).toHaveLength(2), { timeout: 4000 });
+    expect(screen.queryByText('Open LifeLamp in Pi Browser')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows a normal error (not the Pi Browser panel) when the server keeps failing', async () => {
+    window.Pi.authenticate.mockResolvedValue({ accessToken: 'pi-token', user: { uid: 'x', username: 'p' } });
+    mockFetch({
+      '/auth/pi': {
+        __status: 502,
+        body: { error: { code: 'PI_UNAVAILABLE', message: 'Could not reach Pi' } },
+      },
+    });
+    renderWithProviders(<PiSignInButton />);
+    await userEvent.click(screen.getByRole('button', { name: /Sign in with Pi/ }));
+    expect(await screen.findByRole('alert', {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(screen.queryByText('Open LifeLamp in Pi Browser')).toBeNull();
+  });
+});

@@ -51,7 +51,17 @@ export function AuthProvider({ children }) {
 
   const signInWithPi = useCallback(async () => {
     const { accessToken } = await piAuthenticate();
-    const me = startSession(await endpoints.authPi(accessToken));
+    // One retry when our server or the Pi API had a short hiccup (network error / 5xx); the same
+    // access token is still valid. 4xx (token refused) is not retried.
+    let result;
+    try {
+      result = await endpoints.authPi(accessToken);
+    } catch (err) {
+      if (err?.status && err.status < 500) throw err;
+      await new Promise((r) => setTimeout(r, 1_000));
+      result = await endpoints.authPi(accessToken);
+    }
+    const me = startSession(result);
     flushIncompletePayments();
     return me;
   }, [startSession]);

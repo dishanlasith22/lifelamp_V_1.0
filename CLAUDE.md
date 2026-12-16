@@ -1571,6 +1571,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - **Audience rules**: highest `priority` wins, ties go to the most specific rule; no matching rule = `available`. `hidden` categories cannot be added.
 - **Age bands**: editing `min_age`/`max_age` of a band used by users or articles raises `AGE_GROUP_IN_USE` (trigger).
 - **Auth token**: bearer JWT (Authorization header, stored in localStorage), not a cookie: cross-site cookies are unreliable in the Pi Browser webview. Roles are re-read from the DB on admin routes.
+- **Pi sign-in reliability**: the client waits for `Pi.init` (it may return a promise) before `Pi.authenticate`, retries `authenticate` once after 1 s when it rejects (not after a timeout), and retries `POST /auth/pi` once on a network error or 5xx. The authenticate timeout is 120 s inside the Pi Browser (first sign-in shows a consent screen) and 20 s elsewhere. Only the SDK's own `PI_UNAVAILABLE` (no HTTP status) opens the "Open in Pi Browser" panel; the server's `PI_UNAVAILABLE` (Pi API unreachable) shows the normal "try again" error.
 - **18+ decline**: the client calls `POST /me/decline-adult`, which deletes the user row, then shows `/age-blocked`.
 - **Incomplete Pi payments** found during `Pi.authenticate` are queued and sent to `/payments/incomplete` right after sign-in (the endpoint lands in M4; the reconciliation job is the backstop).
 - **Config**: Gemini/Pi keys optional in development/test, required in production; production also requires `PI_SANDBOX=false`.

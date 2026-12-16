@@ -2,9 +2,14 @@
 import { endpoints } from '../api/endpoints.js';
 
 const SANDBOX = import.meta.env.VITE_PI_SANDBOX === 'true';
+// Outside the Pi Browser the SDK can hang forever, so give up after 20 s there. Inside the Pi Browser the
+// first sign-in shows a "share your username" consent screen: give the user time to read it.
 const AUTH_TIMEOUT_MS = 20_000;
+const AUTH_TIMEOUT_PI_BROWSER_MS = 120_000;
+const RETRY_DELAY_MS = 1_000;
 
 let initialized = false;
+let ready = Promise.resolve();
 const pendingIncomplete = [];
 
 export class PiUnavailableError extends Error {
@@ -22,10 +27,19 @@ export const isPiBrowser = () => typeof navigator !== 'undefined' && /PiBrowser/
 export const canUsePi = () => isPiSdkLoaded() && (SANDBOX || isPiBrowser());
 
 export function initPi() {
-  if (initialized || !isPiSdkLoaded()) return;
-  window.Pi.init({ version: '2.0', sandbox: SANDBOX });
+  if (initialized || !isPiSdkLoaded()) return ready;
   initialized = true;
+  // Newer SDK builds return a promise from init(); wait for it before the first authenticate()
+  // (calling too early made the first sign-in fail and the second one work).
+  try {
+    ready = Promise.resolve(window.Pi.init({ version: '2.0', sandbox: SANDBOX })).catch(() => {});
+  } catch {
+    ready = Promise.resolve();
+  }
+  return ready;
 }
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Mandatory handler (Section 9.3): an unresolved payment blocks new ones. It is called during
 // authenticate(), before we have an app JWT, so queue it and flush right after sign-in.
@@ -45,15 +59,33 @@ export async function flushIncompletePayments() {
 }
 
 /** @returns {Promise<{ accessToken: string, user: { uid: string, username: string } }>} */
+function authenticateOnce() {
+  let timer;
+  const auth = Promise.resolve(window.Pi.authenticate(['username', 'payments'], onIncompletePaymentFound));
+  // Outside the Pi Browser the SDK can hang forever; time out and show the "open in Pi Browser" panel.
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(new PiUnavailableError()),
+      isPiBrowser() ? AUTH_TIMEOUT_PI_BROWSER_MS : AUTH_TIMEOUT_MS,
+    );
+  });
+  return Promise.race([auth, timeout]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Pi.authenticate with one automatic retry: the SDK sometimes rejects the first call of a page
+ * (channel to the Pi Browser not ready yet). A timeout is not retried (the user would wait twice).
+ */
 export async function piAuthenticate() {
   if (!canUsePi()) throw new PiUnavailableError();
-  initPi();
-  const auth = window.Pi.authenticate(['username', 'payments'], onIncompletePaymentFound);
-  // Outside the Pi Browser the SDK can hang forever; time out and show the "open in Pi Browser" panel.
-  const timeout = new Promise((_, reject) =>
-    setTimeout(() => reject(new PiUnavailableError()), AUTH_TIMEOUT_MS),
-  );
-  return Promise.race([auth, timeout]);
+  await initPi();
+  try {
+    return await authenticateOnce();
+  } catch (err) {
+    if (err instanceof PiUnavailableError) throw err;
+    await sleep(RETRY_DELAY_MS);
+    return authenticateOnce();
+  }
 }
 
 export class PiPaymentError extends Error {

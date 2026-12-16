@@ -25,7 +25,9 @@ export function PiSignInButton({ size = 'md', className = '' }) {
       const me = await signInWithPi();
       navigate(me.onboardingRequired ? '/onboarding' : '/home');
     } catch (err) {
-      if (err?.code === 'PI_UNAVAILABLE') setShowPanel(true);
+      // Only the SDK's own error means "not in the Pi Browser"; a server error with the same code
+      // (Pi API unreachable) has an HTTP status and is a normal "try again" failure.
+      if (err?.code === 'PI_UNAVAILABLE' && !err?.status) setShowPanel(true);
       else setError(t('pi.signInFailed'));
     } finally {
       setBusy(false);
