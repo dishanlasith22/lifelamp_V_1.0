@@ -76,7 +76,9 @@ export function ArticleCard({
         <header className="mb-2 flex items-center gap-2">
           <Avatar category={article.category} />
           <div className="min-w-0">
-            <h3 className="text-[15px] leading-tight font-semibold">{article.title}</h3>
+            <h3 lang={article.language} className="article-title text-[15px] leading-tight font-semibold">
+              {article.title}
+            </h3>
             <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
               <span className="capitalize">{sub}</span>
               {chips}
@@ -86,7 +88,9 @@ export function ArticleCard({
 
         {locked ? (
           <>
-            <p>{article.summary}</p>
+            <p lang={article.language} className="article-body">
+              {article.summary}
+            </p>
             <div className="mt-3 flex items-center gap-2 text-sm font-medium text-muted">
               <Lock className="size-4" aria-hidden /> {t('landing.gateTitle')}
             </div>
@@ -95,7 +99,8 @@ export function ArticleCard({
           <>
             <div
               ref={textRef}
-              className={expanded ? '' : 'max-h-[8em] overflow-hidden'}
+              lang={article.language}
+              className={`article-body ${expanded ? '' : 'article-clamp'}`}
               data-testid="article-text"
             >
               <p>{article.summary}</p>

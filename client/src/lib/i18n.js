@@ -54,6 +54,11 @@ function loadFont(family) {
   document.head.appendChild(link);
 }
 
+// Sinhala and Tamil articles can appear whatever the UI language is (index.css font list); the files
+// are split by unicode-range, so nothing is downloaded unless those letters are on the page.
+loadFont('Noto Sans Sinhala');
+loadFont('Noto Sans Tamil');
+
 /** Apply lang, dir (RTL for ar/ur) and font to <html>. */
 export function applyDocumentLanguage(code) {
   const meta = getLanguage(code);

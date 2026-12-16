@@ -54,7 +54,11 @@
 
 :root {
   /* No generic family in the list, so a script font placed after it is still reached (i18n.js). */
-  --system-font-list: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'Noto Sans';
+  /* Sinhala / Tamil text always gets Noto (not the device's fallback), also when the UI is in another
+     language; the Google Fonts files are split by unicode-range, so they download only when used. */
+  --system-font-list:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'Noto Sans', 'Noto Sans Sinhala',
+    'Noto Sans Tamil';
   --system-font: var(--system-font-list), sans-serif;
   --app-font-family: var(--system-font);
   --surface: #f0f2f5;
@@ -107,4 +111,28 @@ body {
   100% {
     transform: translateX(100%);
   }
+}
+
+/* Article text (feed cards, landing). Sinhala and Tamil letters carry vowel signs above and below the
+   line, so they get a larger size and more line spacing; "See more" cuts the text at 6 lines. */
+.article-body {
+  --article-lh: 1.45;
+  line-height: var(--article-lh);
+}
+.article-body * {
+  line-height: inherit;
+}
+.article-body:lang(si),
+.article-body:lang(ta) {
+  --article-lh: 1.7;
+  font-size: 1rem;
+}
+.article-clamp {
+  max-height: calc(var(--article-lh) * 6em);
+  overflow: hidden;
+}
+.article-title:lang(si),
+.article-title:lang(ta) {
+  font-size: 1.0625rem;
+  line-height: 1.45;
 }
