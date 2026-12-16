@@ -23,7 +23,8 @@ export default function Home() {
     queryFn: endpoints.feedToday,
     // While lessons are being written (or photos found) in the background, check again every 8 s.
     refetchInterval: (q) =>
-      (q.state.data?.preparing > 0 || q.state.data?.photosPending > 0) && q.state.dataUpdateCount < 15
+      (q.state.data?.preparing > 0 || q.state.data?.photosPending > 0 || q.state.data?.translating > 0) &&
+      q.state.dataUpdateCount < 15
         ? 8000
         : false,
   });
@@ -80,6 +81,11 @@ export default function Home() {
       </div>
 
       {feed.isPending && [0, 1].map((i) => <CardSkeleton key={i} />)}
+      {feed.data?.translating > 0 && (
+        <p role="status" className="flex items-center gap-2 text-sm text-muted">
+          <Loader2 className="size-4 animate-spin" aria-hidden /> {t('feed.translatingToday')}
+        </p>
+      )}
       {feed.isError && <ErrorState error={feed.error} onRetry={() => feed.refetch()} />}
       {/* W / M repeats come first; they are extra to the daily limit. */}
       {repeats.map((c) => (

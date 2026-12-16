@@ -71,6 +71,34 @@ export function AuthProvider({ children }) {
     [startSession],
   );
 
+  /**
+   * Language switch from the menu. The cached profile is updated first, so the profile→UI sync above
+   * never flips the UI back to the old language; then the server is told, and every other query is
+   * refetched so the feed, lists and labels come back in the new language at once.
+   */
+  const changeLanguage = useCallback(
+    async (lang) => {
+      const setPreferred = (l) =>
+        qc.setQueryData(['me'], (d) => (d?.user ? { ...d, user: { ...d.user, preferredLanguage: l } } : d));
+      const before = qc.getQueryData(['me'])?.user?.preferredLanguage;
+      setPreferred(lang);
+      await i18n.changeLanguage(lang);
+      if (!token) return;
+      try {
+        const s = await endpoints.setLanguage(lang);
+        if (s?.user) {
+          const { token: _t, isNew: _n, dev: _d, ...me } = s;
+          qc.setQueryData(['me'], me);
+        }
+      } catch {
+        if (before) setPreferred(before);
+        return;
+      }
+      await qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
+    },
+    [qc, i18n, token],
+  );
+
   const signOut = useCallback(() => {
     tokenStore.set(null);
     setToken(null);
@@ -87,6 +115,7 @@ export function AuthProvider({ children }) {
       refetchSession: session.refetch,
       signInWithPi,
       devSignIn,
+      changeLanguage,
       signOut,
     }),
     [
@@ -97,6 +126,7 @@ export function AuthProvider({ children }) {
       session.refetch,
       signInWithPi,
       devSignIn,
+      changeLanguage,
       signOut,
     ],
   );

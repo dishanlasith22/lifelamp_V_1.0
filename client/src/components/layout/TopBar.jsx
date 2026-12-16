@@ -7,7 +7,6 @@ import { Logo } from '../Logo.jsx';
 import { ThemeToggle } from '../ThemeToggle.jsx';
 import { LanguageSwitcher } from '../LanguageSwitcher.jsx';
 import { useAuth } from '../../lib/auth.jsx';
-import { endpoints } from '../../api/endpoints.js';
 import { MENU_PANEL } from '../ui/iconButton.js';
 import { TAB_ITEMS } from './navItems.js';
 
@@ -29,7 +28,7 @@ function useOutsideClose(open, setOpen) {
 
 export function TopBar() {
   const { t, i18n } = useTranslation();
-  const { session, signOut } = useAuth();
+  const { session, signOut, changeLanguage } = useAuth();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -119,10 +118,7 @@ export function TopBar() {
               <div role="menu" className={`absolute end-0 mt-2 w-72 ${MENU_PANEL}`}>
                 <p className="truncate px-3 py-2 text-sm font-semibold">@{username}</p>
                 <div className="px-3 py-2">
-                  <LanguageSwitcher
-                    className="w-full [&_select]:w-full"
-                    onChange={(lang) => endpoints.setLanguage(lang).catch(() => {})}
-                  />
+                  <LanguageSwitcher className="w-full [&_select]:w-full" onChange={changeLanguage} />
                 </div>
                 <Link
                   role="menuitem"

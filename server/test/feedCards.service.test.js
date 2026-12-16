@@ -16,12 +16,18 @@ vi.mock('../src/services/userService.js', () => ({
   })),
 }));
 vi.mock('../src/services/aiUsageService.js', () => ({ countCallsToday: vi.fn(async () => 0) }));
+vi.mock('../src/services/catalogArticleService.js', async (orig) => ({
+  ...(await orig()),
+  translateCatalogArticle: vi.fn(async () => ({ status: 'created' })),
+}));
 
-const { getTodayFeed, setRepeat } = await import('../src/services/feedService.js');
+const { getTodayFeed, setRepeat, drainBackgroundJobs } = await import('../src/services/feedService.js');
+const { translateCatalogArticle } = await import('../src/services/catalogArticleService.js');
 
 const art = (id, extra = {}) => ({
   id,
   topic_key: 'stars',
+  language: 'si',
   title: `Title ${id}`,
   summary: 's',
   body_md: 'b',
@@ -120,5 +126,65 @@ describe('feed cards', () => {
     expect(await setRepeat('u1', 'a1', 'week')).toEqual({ repeat: 'week', nextOn: '2026-12-23' });
     expect(calls[0]).toMatchObject({ p_user_id: 'u1', p_article_id: 'a1', p_every: 'week' });
     expect(calls[0].p_day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('shows cards delivered before a language change in the new language, translating missing ones', async () => {
+    // The user now reads Sinhala; two English cards were delivered earlier today.
+    fake = fakeDb({
+      tables: {
+        user_delivered_articles: (ops) =>
+          ops.find((o) => o[0] === 'in')
+            ? { data: [] }
+            : {
+                data: [
+                  {
+                    article_id: 'en1',
+                    feedback: null,
+                    articles_library: art('en1', { language: 'en', title: 'Stars' }),
+                  },
+                  {
+                    article_id: 'en2',
+                    feedback: null,
+                    articles_library: art('en2', { language: 'en', title: 'Moons' }),
+                  },
+                ],
+              },
+        user_article_progress: () => ({ data: [] }),
+        taxonomy_topics: () => ({ data: [] }),
+        user_article_repeats: () => ({ data: [] }),
+        article_photos: () => ({ data: [] }),
+        article_photo_state: () => ({ data: [] }),
+        articles_library: (ops) =>
+          ops.find((o) => o[0] === 'eq' && o[1] === 'language')
+            ? {
+                data: [
+                  art('si1', {
+                    language: 'si',
+                    title: 'තරු',
+                    translated_from_id: 'en1',
+                    machine_translated: true,
+                  }),
+                ],
+              }
+            : {
+                data: [
+                  { id: 'en1', status: 'approved', catalog_mirror: true },
+                  { id: 'en2', status: 'approved', catalog_mirror: true },
+                ],
+              },
+      },
+      rpc: {
+        feed_candidates: () => ({ data: [] }),
+        feed_card_categories: () => ({ data: [] }),
+        take_repeat_articles: () => ({ data: [] }),
+      },
+    });
+    const r = await getTodayFeed('u1');
+    await drainBackgroundJobs();
+    const [stars, moons] = r.cards;
+    expect(stars).toMatchObject({ id: 'en1', title: 'තරු', language: 'si', machine_translated: true });
+    expect(moons).toMatchObject({ id: 'en2', title: 'Moons', language: 'en' }); // not translated yet
+    expect(r.translating).toBe(1);
+    expect(translateCatalogArticle).toHaveBeenCalledWith('en2', 'si', { userId: 'u1' });
   });
 });

@@ -392,7 +392,8 @@
     "againWeek": "இந்த வாரம் மீண்டும்",
     "againMonth": "இந்த மாதம் மீண்டும்",
     "photosBy": "படங்கள்:",
-    "openPhoto": "படம் {{n}} / {{total}}: {{title}}"
+    "openPhoto": "படம் {{n}} / {{total}}: {{title}}",
+    "translatingToday": "இன்றைய பாடங்களை உங்கள் மொழிக்கு மொழிபெயர்க்கிறது…"
   },
   "admin": {
     "title": "நிர்வாகி",

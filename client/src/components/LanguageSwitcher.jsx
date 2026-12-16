@@ -10,10 +10,10 @@ export function LanguageSwitcher({ onChange, className = '' }) {
       <Languages className="pointer-events-none absolute start-2.5 size-4 text-muted" aria-hidden />
       <select
         value={i18n.language}
-        onChange={(e) => {
-          i18n.changeLanguage(e.target.value);
-          onChange?.(e.target.value);
-        }}
+        onChange={(e) =>
+          // With onChange the caller switches the language (and saves it); otherwise switch here.
+          onChange ? onChange(e.target.value) : i18n.changeLanguage(e.target.value)
+        }
         className="h-10 appearance-none rounded-xl border border-line bg-card ps-8 pe-3 text-sm text-ink"
       >
         {LANGUAGES.map((l) => (

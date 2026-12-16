@@ -392,7 +392,8 @@
     "againWeek": "මේ සතියේ ආයෙත්",
     "againMonth": "මේ මාසේ ආයෙත්",
     "photosBy": "ඡායාරූප:",
-    "openPhoto": "ඡායාරූප {{total}}න් {{n}}: {{title}}"
+    "openPhoto": "ඡායාරූප {{total}}න් {{n}}: {{title}}",
+    "translatingToday": "අද පාඩම් ඔබේ භාෂාවට පරිවර්තනය කරමින්…"
   },
   "admin": {
     "title": "පරිපාලක",

@@ -96,6 +96,54 @@ async function todaysCards(userId, day) {
   return enrich(userId, rows);
 }
 
+// Fields that differ between an article and its translation (the rest, e.g. sources and tags, are shared).
+const LANG_FIELDS = ['title', 'summary', 'body_md', 'quiz', 'action_step', 'language', 'machine_translated'];
+
+/**
+ * After a language change, cards already delivered today (and repeats) are shown in the user's current
+ * language: the approved translation of the same master replaces the text, the card keeps its id (so
+ * progress, feedback and W / M still apply). Missing translations are started in the background (at most
+ * 2 per request, same daily budget as the feed); the client checks again while `translating` > 0.
+ */
+async function inUserLanguage(user, cards) {
+  const lang = user.preferred_language;
+  const other = cards.filter((c) => c.language && c.language !== lang);
+  if (!other.length) return { cards, translating: 0 };
+  const masters = [...new Set(other.map((c) => c.master_id))];
+  const list = masters.join(',');
+  const [rows, masterRows] = await Promise.all([
+    db()
+      .from('articles_library')
+      .select(`${ARTICLE_COLS}, translated_from_id`)
+      .eq('language', lang)
+      .eq('status', 'approved')
+      .is('deleted_at', null)
+      .or(`id.in.(${list}),translated_from_id.in.(${list})`)
+      .then(unwrap),
+    db().from('articles_library').select('id, status, catalog_mirror').in('id', masters).then(unwrap),
+  ]);
+  const byMaster = new Map((rows ?? []).map((r) => [r.translated_from_id ?? r.id, r]));
+  const out = cards.map((c) => {
+    const tr = c.language !== lang ? byMaster.get(c.master_id) : null;
+    if (!tr) return c;
+    return { ...c, ...Object.fromEntries(LANG_FIELDS.map((f) => [f, tr[f]])) };
+  });
+
+  const missing = (masterRows ?? []).filter((m) => m.status === 'approved' && !byMaster.has(m.id));
+  if (!missing.length) return { cards: out, translating: 0 };
+  const budget = Number(await getSetting('free_daily_article_generations', 3));
+  const used = await countCallsToday(user.id, ['article', 'translation'], { successOnly: true });
+  const take = missing.slice(0, Math.max(0, Math.min(MAX_MISSES_PER_REQUEST, budget - used)));
+  for (const m of take) {
+    runInBackground(() =>
+      m.catalog_mirror
+        ? translateCatalogArticle(m.id, lang, { userId: user.id })
+        : translateArticle(m.id, lang, { userId: user.id }),
+    );
+  }
+  return { cards: out, translating: take.length };
+}
+
 /** Today's W / M repeats (shown in addition to daily_feed_limit; admin decision). */
 async function repeatCards(userId, day, todayIds) {
   const due = (unwrap(await db().rpc('take_repeat_articles', { p_user_id: userId, p_day: day })) ?? []).filter(
@@ -153,7 +201,11 @@ export async function getTodayFeed(userId) {
     preparing = await startMisses(user, misses);
   }
 
-  const repeats = await repeatCards(userId, day, new Set(cards.map((c) => c.id)));
+  const rawRepeats = await repeatCards(userId, day, new Set(cards.map((c) => c.id)));
+  // Cards delivered before a language change are shown in the current language (translated if needed).
+  const shown = await inUserLanguage(user, [...cards, ...rawRepeats]);
+  cards = shown.cards.slice(0, cards.length);
+  const repeats = shown.cards.slice(cards.length);
   // Cards without photos: search in the background (at most 2 per request); the client checks again.
   const noPhotos = await unsearched([...cards, ...repeats].filter((c) => !c.photos.length).map((c) => c.master_id));
   const photosPending = queuePhotoFill(noPhotos);
@@ -165,6 +217,7 @@ export async function getTodayFeed(userId) {
     repeats,
     preparing,
     photosPending,
+    translating: shown.translating,
     limitReached: cards.length >= limit,
   };
 }
