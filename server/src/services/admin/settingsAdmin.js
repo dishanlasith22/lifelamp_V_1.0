@@ -19,6 +19,8 @@ export const SETTINGS = {
   max_lessons_per_topic: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 100) },
   free_daily_article_generations: { group: 'feed', role: 'admin', type: 'int', schema: int(0, 100) },
   auto_approve_non_sensitive: { group: 'feed', role: 'admin', type: 'bool', schema: z.boolean() },
+  article_photos_per_article: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 4) },
+  photo_autofill: { group: 'feed', role: 'admin', type: 'bool', schema: z.boolean() },
   // Categories
   free_category_limit: { group: 'categories', role: 'admin', type: 'int', schema: int(0, 50) },
   category_change_limit_per_30d: { group: 'categories', role: 'admin', type: 'int', schema: int(0, 100) },

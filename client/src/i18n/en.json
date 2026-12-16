@@ -35,8 +35,8 @@
     "cancel": "Cancel",
     "close": "Close",
     "optional": "optional",
-    "readMore": "Read more",
-    "showLess": "Show less",
+    "readMore": "See more",
+    "showLess": "See less",
     "sources": "Theory & sources",
     "theory": "Theory",
     "todayAction": "Today's small action",
@@ -195,7 +195,12 @@
     "continueToFeed": "Continue to my feed",
     "pickAtLeastOne": "Pick at least one category to get started.",
     "addPaid": "Add for {{cost}} points/week",
-    "paidSlot": "Paid slot"
+    "paidSlot": "Paid slot",
+    "showSubs": "Show sub categories of {{name}}",
+    "subTicked": "{{count}} of {{total}} sub categories in your feed",
+    "subAddFirst": "Add this category to choose its sub categories.",
+    "subTickAll": "Tick all",
+    "subMinOne": "Keep at least one sub category ticked."
   },
   "home": {
     "welcome": "Welcome, {{name}}",
@@ -376,7 +381,18 @@
     "reportDetails": "Details (optional)",
     "reportSend": "Send report",
     "reportThanks": "Thank you. Our team will check this lesson.",
-    "feedbackThanks": "Thanks for your feedback"
+    "feedbackThanks": "Thanks for your feedback",
+    "useful": "Useful",
+    "reportShort": "Report",
+    "repeatWeek": "Show this again in a week",
+    "repeatMonth": "Show this again in a month",
+    "repeatWeekOn": "This lesson will come back every week. Tap W again to stop.",
+    "repeatMonthOn": "This lesson will come back every month. Tap M again to stop.",
+    "repeatOff": "This lesson won't come back.",
+    "againWeek": "Again this week",
+    "againMonth": "Again this month",
+    "photosBy": "Photos:",
+    "openPhoto": "Photo {{n}} of {{total}}: {{title}}"
   },
   "admin": {
     "title": "Admin",

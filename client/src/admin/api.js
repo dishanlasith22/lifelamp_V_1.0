@@ -69,6 +69,13 @@ export const adminApi = {
   deactivateArticle: (id) => api(`/admin/articles/${id}/deactivate`, { method: 'POST' }),
   activateArticle: (id) => api(`/admin/articles/${id}/activate`, { method: 'POST' }),
   removeArticle: (id) => api(`/admin/articles/${id}`, { method: 'DELETE' }),
+  categoryImages: () => api('/admin/category-images'),
+  setCategoryImage: (id, imageBase64) =>
+    api(`/admin/categories/${id}/image`, { method: 'POST', body: { imageBase64 } }),
+  removeCategoryImage: (id) => api(`/admin/categories/${id}/image`, { method: 'DELETE' }),
+  articlePhotos: (id) => api(`/admin/articles/${id}/photos`),
+  refreshArticlePhotos: (id) => api(`/admin/articles/${id}/photos/refresh`, { method: 'POST' }),
+  removeArticlePhoto: (id, position) => api(`/admin/articles/${id}/photos/${position}`, { method: 'DELETE' }),
   createCatalogArticle: (body) => api('/admin/catalog/articles', { method: 'POST', body }),
   // article reviewers
   reviewers: () => api('/admin/reviewers'),

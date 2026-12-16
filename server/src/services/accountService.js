@@ -22,5 +22,16 @@ export async function deleteAccount(userId) {
 
 /** GET /me/export: the user's own data as JSON. */
 export async function exportData(userId) {
-  return rpc('export_user_data', { p_user_id: userId });
+  const data = await rpc('export_user_data', { p_user_id: userId });
+  if (!data) return data;
+  // Feed choices added in migration 0017: un-ticked sub categories and W / M repeats.
+  const [excl, repeats] = await Promise.all([
+    db().from('user_topic_exclusions').select('category_id, topic_key, created_at').eq('user_id', userId),
+    db().from('user_article_repeats').select('article_id, every, next_on, created_at').eq('user_id', userId),
+  ]);
+  return {
+    ...data,
+    unticked_sub_categories: excl.data ?? [],
+    article_repeats: repeats.data ?? [],
+  };
 }

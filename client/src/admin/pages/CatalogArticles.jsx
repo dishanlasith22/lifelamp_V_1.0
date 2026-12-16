@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, Plus } from 'lucide-react';
+import { Eye, Image as ImageIcon, Plus } from 'lucide-react';
+import { ArticlePhotos } from './FeedMedia.jsx';
 import { endpoints } from '../../api/endpoints.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { CardSkeleton } from '../../components/ui/Skeleton.jsx';
@@ -162,6 +163,7 @@ function ArticleList({ categoryId, topicKey, status, page, onPage, topicLabel })
   const { t } = useAdminT();
   const qc = useQueryClient();
   const [editing, setEditing] = useState(null);
+  const [photosOf, setPhotosOf] = useState(null);
   const params = { status, categoryId, topicKey, page };
   const list = useQuery({
     queryKey: ['catalogArticles', params],
@@ -221,6 +223,14 @@ function ArticleList({ categoryId, topicKey, status, page, onPage, topicLabel })
               <Button size="sm" variant="ghost" onClick={() => setEditing(a.id)}>
                 {t('common.edit')}
               </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setPhotosOf(a)}
+                aria-label={`${t('catalog.photos.button')}: ${a.title}`}
+              >
+                <ImageIcon className="size-4" aria-hidden /> {t('catalog.photos.button')}
+              </Button>
               {a.status === 'archived' ? (
                 <Button size="sm" variant="ghost" onClick={() => run('activate', a.id)}>
                   {t('catalog.activate')}
@@ -240,6 +250,11 @@ function ArticleList({ categoryId, topicKey, status, page, onPage, topicLabel })
       {!articles.length && <p className="p-3 text-sm text-muted">{t('common.empty')}</p>}
       <ErrorText error={act.error} />
       <Pager page={page} pageSize={pageSize} total={total} onPage={onPage} />
+      {photosOf && (
+        <Dialog title={t('catalog.photos.title', { title: photosOf.title })} onClose={() => setPhotosOf(null)}>
+          <ArticlePhotos id={photosOf.id} />
+        </Dialog>
+      )}
       {editing && (
         <Dialog title={t('common.edit')} onClose={() => setEditing(null)}>
           <EditArticle

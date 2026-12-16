@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ResourceTable, useOptions } from '../ResourceTable.jsx';
 import { Panel, Tabs, inputCls, useAdminT } from '../ui.jsx';
 import CatalogArticles from './CatalogArticles.jsx';
+import { CategoryPictures } from './FeedMedia.jsx';
 
 export default function Catalog() {
   const { t } = useAdminT();
@@ -22,6 +23,11 @@ export default function Catalog() {
         <CatalogArticles />
       ) : tab === 'category_topics' || tab === 'audience_rules' ? (
         <PerCategory name={tab} title={t(`catalog.${tab}`)} />
+      ) : tab === 'categories' ? (
+        <>
+          <CategoryPictures />
+          <ResourceTable key={tab} name={tab} title={t(`catalog.${tab}`)} />
+        </>
       ) : (
         <ResourceTable key={tab} name={tab} title={t(`catalog.${tab}`)} />
       )}

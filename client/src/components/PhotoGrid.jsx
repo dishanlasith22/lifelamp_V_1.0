@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Modal } from './ui/Modal.jsx';
+
+const PROVIDER = { pexels: 'Pexels', unsplash: 'Unsplash' };
+
+function Img({ p, className = '', onOpen, label }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`block overflow-hidden bg-subtle ${className}`}
+      aria-label={label}
+    >
+      <img
+        src={p.url}
+        alt={p.alt ?? ''}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className="size-full object-cover transition-opacity hover:opacity-95"
+      />
+    </button>
+  );
+}
+
+/** Photo credit, as the Pexels / Unsplash licences ask: photographer and provider, both linked. */
+export function PhotoCredit({ photos }) {
+  const { t } = useTranslation();
+  if (!photos?.length) return null;
+  const seen = new Set();
+  const list = photos.filter((p) => {
+    const k = `${p.provider}:${p.photographer}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  const link = (href, text) =>
+    href ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" className="hover:underline">
+        {text}
+      </a>
+    ) : (
+      text
+    );
+  return (
+    <p className="px-4 pt-1.5 text-xs text-muted">
+      {t('feed.photosBy')}{' '}
+      {list.map((p, i) => (
+        <span key={`${p.provider}:${p.photographer}`}>
+          {i > 0 && ', '}
+          {link(p.photographerUrl, p.photographer)} /{' '}
+          {link(p.providerUrl, PROVIDER[p.provider] ?? p.provider)}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/**
+ * Social-post photo layouts: 1 → one wide photo; 2 → side by side; 3 → one big + two stacked;
+ * 4 → a 2 × 2 grid. Edge to edge, 2px gaps. Tapping a photo opens it larger.
+ */
+export function PhotoGrid({ photos, title }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(null);
+  const list = (photos ?? []).slice(0, 4);
+  if (!list.length) return null;
+  const label = (i) => t('feed.openPhoto', { n: i + 1, total: list.length, title });
+  const cell = (p, i, className) => (
+    <Img key={i} p={p} className={className} onOpen={() => setOpen(p)} label={label(i)} />
+  );
+
+  let grid;
+  if (list.length === 1) grid = cell(list[0], 0, 'aspect-[3/2] w-full');
+  else if (list.length === 2)
+    grid = (
+      <div className="grid aspect-[2/1] grid-cols-2 gap-0.5">
+        {list.map((p, i) => cell(p, i, 'size-full'))}
+      </div>
+    );
+  else if (list.length === 3)
+    grid = (
+      <div className="grid aspect-[3/2] grid-cols-3 grid-rows-2 gap-0.5">
+        {cell(list[0], 0, 'col-span-2 row-span-2 size-full')}
+        {cell(list[1], 1, 'size-full')}
+        {cell(list[2], 2, 'size-full')}
+      </div>
+    );
+  else
+    grid = (
+      <div className="grid aspect-[4/3] grid-cols-2 grid-rows-2 gap-0.5">
+        {list.map((p, i) => cell(p, i, 'size-full'))}
+      </div>
+    );
+
+  return (
+    <div className="mt-3">
+      {grid}
+      <Modal open={Boolean(open)} onClose={() => setOpen(null)} title={title}>
+        {open && (
+          <figure>
+            <img
+              src={open.url}
+              alt={open.alt ?? ''}
+              referrerPolicy="no-referrer"
+              className="w-full rounded-lg"
+            />
+            <figcaption className="mt-2">
+              <PhotoCredit photos={[open]} />
+            </figcaption>
+          </figure>
+        )}
+      </Modal>
+    </div>
+  );
+}

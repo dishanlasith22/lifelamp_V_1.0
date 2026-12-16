@@ -16,6 +16,7 @@ import {
 import { listSettings, updateSetting } from '../services/admin/settingsAdmin.js';
 import * as studio from '../services/admin/contentStudioService.js';
 import * as studio2 from '../services/admin/studioV2Service.js';
+import * as media from '../services/admin/feedMediaService.js';
 import { grantReviewer, listReviewers, revokeReviewer } from '../services/admin/reviewerService.js';
 
 // Super admin console (Section 13). Roles are checked here on the server for every route
@@ -314,6 +315,40 @@ router.post(
   '/admin/studio/v2/subcategories/:id/titles',
   admin,
   ah(async (req, res) => res.status(201).json(await studio2.addTitles(actor(req), req.params.id, req.body))),
+);
+
+// Feed cards: category pictures and article photos (Pexels / Unsplash).
+router.get(
+  '/admin/category-images',
+  admin,
+  ah(async (_req, res) => res.json(await media.listCategoryImages())),
+);
+router.post(
+  '/admin/categories/:id/image',
+  admin,
+  ah(async (req, res) => res.json(await media.setCategoryImage(actor(req), req.params.id, req.body))),
+);
+router.delete(
+  '/admin/categories/:id/image',
+  admin,
+  ah(async (req, res) => res.json(await media.removeCategoryImage(actor(req), req.params.id))),
+);
+router.get(
+  '/admin/articles/:id/photos',
+  admin,
+  ah(async (req, res) => res.json(await media.getArticlePhotos(req.params.id))),
+);
+router.post(
+  '/admin/articles/:id/photos/refresh',
+  admin,
+  ah(async (req, res) => res.json(await media.refreshArticlePhotos(actor(req), req.params.id))),
+);
+router.delete(
+  '/admin/articles/:id/photos/:position',
+  admin,
+  ah(async (req, res) =>
+    res.json(await media.removeArticlePhoto(actor(req), req.params.id, req.params.position)),
+  ),
 );
 
 // Article reviewers (category-scoped review access by Pi username).

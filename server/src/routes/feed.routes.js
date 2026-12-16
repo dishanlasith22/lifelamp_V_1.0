@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { reportTarget } from '../services/matchService.js';
 import { z } from 'zod';
 import { ah } from '../utils/asyncHandler.js';
-import { getTodayFeed, recordProgress, reportArticle, setFeedback } from '../services/feedService.js';
+import { getTodayFeed, recordProgress, reportArticle, setFeedback, setRepeat } from '../services/feedService.js';
 
 const router = Router();
 const articleId = z.string().uuid();
@@ -31,6 +31,15 @@ router.post(
       .parse(req.body);
     await setFeedback(req.auth.userId, articleId.parse(req.params.articleId), feedback);
     res.status(204).end();
+  }),
+);
+
+// W / M: show this article again every week / month (null = off).
+router.put(
+  '/feed/:articleId/repeat',
+  ah(async (req, res) => {
+    const { every } = z.object({ every: z.enum(['week', 'month']).nullable() }).parse(req.body);
+    res.json(await setRepeat(req.auth.userId, articleId.parse(req.params.articleId), every));
   }),
 );
 

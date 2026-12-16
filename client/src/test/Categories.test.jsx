@@ -102,3 +102,53 @@ describe('Categories page: paid extra category', () => {
     expect(screen.getByText('You need 20 more points for this.')).toBeInTheDocument();
   });
 });
+
+describe('Categories page: sub category ticks', () => {
+  beforeEach(() => localStorage.setItem('ll_token', 'test-token'));
+  const topics = (excluded = []) => ({
+    category: { id: 'a', key: 'a', labels: { en: 'Cat a' } },
+    added: true,
+    topics: ['stars', 'planets', 'moons'].map((k) => ({
+      topicKey: k,
+      labels: { en: k[0].toUpperCase() + k.slice(1) },
+      ticked: !excluded.includes(k),
+    })),
+  });
+
+  it('shows the sub categories of a category, all ticked, and saves an un-tick', async () => {
+    const fetchMock = mockFetch({
+      '/topics': (_u, init) =>
+        init?.method === 'PUT' ? topics(JSON.parse(init.body).excluded) : topics(),
+      '/categories': {
+        categories: [cat('a', { added: true })],
+        usage: { used: 1, freeLimit: 3, paidSlots: 0, changesLeft: 4 },
+      },
+      '/me': { user: { piUsername: 'p' }, onboardingRequired: false, wallet: { balance: 0 } },
+    });
+    renderWithProviders(<Categories />, { path: '/categories?q=cat' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Show sub categories of Cat a' }));
+    const planets = await screen.findByRole('checkbox', { name: 'Planets' });
+    expect(planets).toBeChecked();
+    expect(screen.getByText('3 of 3 sub categories in your feed')).toBeInTheDocument();
+    await userEvent.click(planets);
+    expect(await screen.findByText('2 of 3 sub categories in your feed')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Planets' })).not.toBeChecked();
+    const put = fetchMock.mock.calls.find(([u, i]) => String(u).includes('/me/categories/a/topics') && i?.method === 'PUT');
+    expect(JSON.parse(put[1].body)).toEqual({ excluded: ['planets'] });
+  });
+
+  it('keeps ticks read-only until the category is added', async () => {
+    mockFetch({
+      '/topics': { ...topics(), added: false },
+      '/categories': {
+        categories: [cat('a')],
+        usage: { used: 0, freeLimit: 3, paidSlots: 0, changesLeft: 4 },
+      },
+      '/me': { user: { piUsername: 'p' }, onboardingRequired: false, wallet: { balance: 0 } },
+    });
+    renderWithProviders(<Categories />, { path: '/categories?q=cat' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Show sub categories of Cat a' }));
+    expect(await screen.findByRole('checkbox', { name: 'Stars' })).toBeDisabled();
+    expect(screen.getByText('Add this category to choose its sub categories.')).toBeInTheDocument();
+  });
+});

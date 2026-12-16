@@ -36,7 +36,7 @@ export async function getCatalog(userId) {
     db()
       .from('life_categories')
       .select(
-        'id, key, parent_id, labels, descriptions, icon, is_free_always, sort_order, category_topics(count)',
+        'id, key, parent_id, labels, descriptions, icon, image_url, is_free_always, sort_order, category_topics(count)',
       )
       .eq('active', true)
       .is('deleted_at', null)
@@ -62,6 +62,7 @@ export async function getCatalog(userId) {
       labels: c.labels,
       descriptions: c.descriptions,
       icon: c.icon,
+      imageUrl: c.image_url ?? null,
       alwaysOn: c.is_free_always,
       topicCount: c.category_topics?.[0]?.count ?? 0,
       recommended: modeById.get(c.id) === 'recommended',
@@ -77,7 +78,7 @@ export async function getMyCategories(userId) {
     await db()
       .from('user_categories')
       .select(
-        'category_id, slot_source, status, added_at, life_categories(key, labels, icon, is_free_always)',
+        'category_id, slot_source, status, added_at, life_categories(key, labels, icon, image_url, is_free_always)',
       )
       .eq('user_id', userId)
       .is('removed_at', null)
@@ -89,6 +90,7 @@ export async function getMyCategories(userId) {
       key: r.life_categories?.key,
       labels: r.life_categories?.labels,
       icon: r.life_categories?.icon,
+      imageUrl: r.life_categories?.image_url ?? null,
       alwaysOn: r.life_categories?.is_free_always ?? false,
       slotSource: r.slot_source,
       status: r.status,
@@ -133,4 +135,67 @@ export async function addCategory(userId, categoryId, { paid = false } = {}) {
 export async function removeCategory(userId, categoryId) {
   unwrap(await db().rpc('remove_user_category', { p_user_id: userId, p_category_id: categoryId }));
   return getMyCategories(userId);
+}
+
+/**
+ * Sub categories of a visible category, with the user's ticks. Every sub category is ticked unless the
+ * user un-ticked it (user_topic_exclusions); ticks can be changed only after the category is added.
+ */
+export async function getCategoryTopics(userId, categoryId) {
+  const [cat, modes, links, mine, excl] = await Promise.all([
+    db()
+      .from('life_categories')
+      .select('id, key, labels, icon, image_url')
+      .eq('id', categoryId)
+      .eq('active', true)
+      .is('deleted_at', null)
+      .maybeSingle()
+      .then(unwrap),
+    db().rpc('user_category_modes', { p_user_id: userId }).then(unwrap),
+    db()
+      .from('category_topics')
+      .select('topic_key, sort_order, taxonomy_topics!inner(labels, active)')
+      .eq('category_id', categoryId)
+      .eq('active', true)
+      .eq('taxonomy_topics.active', true)
+      .order('sort_order')
+      .then(unwrap),
+    db()
+      .from('user_categories')
+      .select('category_id')
+      .eq('user_id', userId)
+      .eq('category_id', categoryId)
+      .is('removed_at', null)
+      .then(unwrap),
+    db()
+      .from('user_topic_exclusions')
+      .select('topic_key')
+      .eq('user_id', userId)
+      .eq('category_id', categoryId)
+      .then(unwrap),
+  ]);
+  if (!cat || (modes ?? []).some((m) => m.category_id === categoryId && m.mode === 'hidden')) {
+    throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Category not found.');
+  }
+  const off = new Set(excl.map((e) => e.topic_key));
+  return {
+    category: { id: cat.id, key: cat.key, labels: cat.labels, icon: cat.icon, imageUrl: cat.image_url },
+    added: mine.length > 0,
+    topics: links.map((l) => ({
+      topicKey: l.topic_key,
+      labels: l.taxonomy_topics?.labels ?? null,
+      ticked: !off.has(l.topic_key),
+    })),
+  };
+}
+
+export async function setCategoryTopics(userId, categoryId, excluded) {
+  unwrap(
+    await db().rpc('set_user_topic_selection', {
+      p_user_id: userId,
+      p_category_id: categoryId,
+      p_excluded: excluded,
+    }),
+  );
+  return getCategoryTopics(userId, categoryId);
 }

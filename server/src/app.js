@@ -49,7 +49,8 @@ export async function createApp() {
     const parser =
       req.path === '/api/chat/transcribe'
         ? audioJson
-        : req.path === '/api/intents' && req.method === 'POST'
+        : (req.path === '/api/intents' && req.method === 'POST') ||
+            (/^\/api\/admin\/categories\/[^/]+\/image$/.test(req.path) && req.method === 'POST')
           ? photoJson
           : req.path === '/api/admin/studio/v2/import-plan' || req.path === '/api/admin/studio/v2/jobs'
             ? studioJson

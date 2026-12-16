@@ -21,12 +21,16 @@ export default function Home() {
   const feed = useQuery({
     queryKey: ['feedToday'],
     queryFn: endpoints.feedToday,
-    // While lessons are being written in the background, check again every 8 s.
-    refetchInterval: (q) => (q.state.data?.preparing > 0 && q.state.dataUpdateCount < 15 ? 8000 : false),
+    // While lessons are being written (or photos found) in the background, check again every 8 s.
+    refetchInterval: (q) =>
+      (q.state.data?.preparing > 0 || q.state.data?.photosPending > 0) && q.state.dataUpdateCount < 15
+        ? 8000
+        : false,
   });
   const cards = feed.data?.cards ?? [];
+  const repeats = feed.data?.repeats ?? [];
   const preparing = feed.data?.preparing ?? 0;
-  const empty = feed.isSuccess && cards.length === 0 && preparing === 0;
+  const empty = feed.isSuccess && cards.length === 0 && repeats.length === 0 && preparing === 0;
   const starter = useQuery({
     queryKey: ['publicFeed', i18n.language],
     queryFn: () => endpoints.publicFeed(i18n.language),
@@ -77,6 +81,10 @@ export default function Home() {
 
       {feed.isPending && [0, 1].map((i) => <CardSkeleton key={i} />)}
       {feed.isError && <ErrorState error={feed.error} onRetry={() => feed.refetch()} />}
+      {/* W / M repeats come first; they are extra to the daily limit. */}
+      {repeats.map((c) => (
+        <FeedCard key={`r-${c.id}`} card={c} />
+      ))}
       {cards.map((c) => (
         <FeedCard key={c.id} card={c} />
       ))}

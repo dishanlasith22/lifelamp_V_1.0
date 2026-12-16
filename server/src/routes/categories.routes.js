@@ -1,7 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { ah } from '../utils/asyncHandler.js';
-import { addCategory, getCatalog, getMyCategories, removeCategory } from '../services/categoryService.js';
+import {
+  addCategory,
+  getCatalog,
+  getCategoryTopics,
+  getMyCategories,
+  removeCategory,
+  setCategoryTopics,
+} from '../services/categoryService.js';
 
 const router = Router();
 const uuid = z.string().uuid();
@@ -30,6 +37,22 @@ router.delete(
   ah(async (req, res) => {
     const categoryId = uuid.parse(req.params.categoryId);
     res.json(await removeCategory(req.auth.userId, categoryId));
+  }),
+);
+
+// Sub categories of a category with the user's ticks (all ticked by default).
+router.get(
+  '/categories/:categoryId/topics',
+  ah(async (req, res) => res.json(await getCategoryTopics(req.auth.userId, uuid.parse(req.params.categoryId)))),
+);
+
+router.put(
+  '/me/categories/:categoryId/topics',
+  ah(async (req, res) => {
+    const { excluded } = z
+      .object({ excluded: z.array(z.string().regex(/^[a-z0-9_]{1,80}$/)).max(500) })
+      .parse(req.body);
+    res.json(await setCategoryTopics(req.auth.userId, uuid.parse(req.params.categoryId), excluded));
   }),
 );
 

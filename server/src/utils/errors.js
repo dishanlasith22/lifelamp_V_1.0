@@ -24,6 +24,8 @@ const DB_ERRORS = {
   CATEGORY_ALWAYS_ON: [400, 'Personal growth is always on and cannot be removed.'],
   USER_NOT_FOUND: [404, 'User not found.'],
   NOT_DELIVERED: [404, 'This lesson is not in your feed.'],
+  SUBCATEGORY_MIN_ONE: [400, 'Keep at least one sub category ticked.'],
+  BAD_REPEAT: [400, 'Choose week or month.'],
   PAYMENT_NOT_FOUND: [404, 'Payment not found.'],
   PLAN_NODE_NOT_FOUND: [404, 'Plan step not found.'],
   INVALID_STATUS: [400, 'Invalid status.'],

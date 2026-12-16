@@ -20,7 +20,7 @@ describe('Landing page', () => {
     renderWithProviders(<Landing />);
     expect(await screen.findByText('Lesson 1')).toBeInTheDocument();
     expect(screen.getByText('Lesson 5')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Read more' })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: 'See more' })).toHaveLength(3);
     // No Authorization header on the public request.
     const [, init] = fetchMock.mock.calls[0];
     expect(init.headers.Authorization).toBeUndefined();
@@ -47,7 +47,7 @@ describe('Landing page', () => {
       '/public/feed': { articles: [{ ...article(1), body_md: '<img src=x onerror=alert(1)> **safe**' }] },
     });
     const { container } = renderWithProviders(<Landing />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Read more' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'See more' }));
     expect(container.querySelector('img[src="x"]')).toBeNull();
     expect(screen.getByText('safe').tagName).toBe('STRONG');
   });

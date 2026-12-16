@@ -43,7 +43,7 @@ describe('FeedCard', () => {
     const fetchMock = mockFetch({ '/progress': { pointsAwarded: 1 } });
     renderWithProviders(<FeedCard card={card} />);
     expect(screen.getByText('Beating procrastination')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Read more' }));
+    await userEvent.click(screen.getByRole('button', { name: 'See more' }));
     await userEvent.click(screen.getByRole('radio', { name: 'Starting small' }));
     await userEvent.click(screen.getByRole('button', { name: 'Check' }));
     expect(await screen.findByText('You got 1 of 1')).toBeInTheDocument();
@@ -53,12 +53,75 @@ describe('FeedCard', () => {
     await waitFor(() => expect(screen.getByText(/\+2 growth points/)).toBeInTheDocument());
   });
 
-  it('sends helpful feedback and an error report', async () => {
+  it('looks like a post: category picture, title, sub category, text above the photos, photo credit', () => {
+    renderWithProviders(
+      <FeedCard
+        card={{
+          ...card,
+          category: { key: 'study', labels: { en: 'Study' }, icon: 'book', imageUrl: 'https://cdn.test/study.jpg' },
+          photos: [
+            {
+              provider: 'pexels',
+              url: 'https://images.pexels.com/photos/1/a.jpeg',
+              alt: 'A desk',
+              photographer: 'Ana',
+              photographerUrl: 'https://www.pexels.com/@ana',
+              providerUrl: 'https://www.pexels.com',
+            },
+            {
+              provider: 'unsplash',
+              url: 'https://images.unsplash.com/photo-2',
+              alt: 'A clock',
+              photographer: 'Ben',
+              photographerUrl: 'https://unsplash.com/@ben?utm_source=lifelamp&utm_medium=referral',
+              providerUrl: 'https://unsplash.com/?utm_source=lifelamp&utm_medium=referral',
+            },
+          ],
+        }}
+      />,
+    );
+    const article = screen.getByRole('article');
+    expect(screen.getByRole('heading', { name: 'The two-minute rule' })).toBeInTheDocument();
+    expect(screen.getByText('Beating procrastination')).toBeInTheDocument();
+    expect(article.querySelector('img[src="https://cdn.test/study.jpg"]')).not.toBeNull();
+    const text = screen.getByTestId('article-text');
+    const photo = screen.getByRole('img', { name: 'A desk' });
+    // The article text comes before the photos.
+    expect(text.compareDocumentPosition(photo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Ana' })).toHaveAttribute('href', 'https://www.pexels.com/@ana');
+    expect(screen.getByRole('link', { name: 'Unsplash' })).toHaveAttribute(
+      'href',
+      'https://unsplash.com/?utm_source=lifelamp&utm_medium=referral',
+    );
+    expect(screen.queryByRole('button', { name: 'Not helpful' })).toBeNull();
+  });
+
+  it('turns W and M on and off', async () => {
+    const fetchMock = mockFetch({ '/repeat': { repeat: 'week' } });
+    renderWithProviders(<FeedCard card={card} />);
+    const w = screen.getByRole('button', { name: 'Show this again in a week' });
+    const m = screen.getByRole('button', { name: 'Show this again in a month' });
+    expect(w).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(w);
+    await waitFor(() => expect(w).toHaveAttribute('aria-pressed', 'true'));
+    expect(await screen.findByText(/come back every week/)).toBeInTheDocument();
+    await userEvent.click(m); // M replaces W
+    await waitFor(() => expect(m).toHaveAttribute('aria-pressed', 'true'));
+    expect(w).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(m); // off
+    await waitFor(() => expect(m).toHaveAttribute('aria-pressed', 'false'));
+    const puts = fetchMock.mock.calls
+      .filter(([url, init]) => String(url).includes('/feed/a1/repeat') && init?.method === 'PUT')
+      .map(([, init]) => JSON.parse(init.body));
+    expect(puts).toEqual([{ every: 'week' }, { every: 'month' }, { every: null }]);
+  });
+
+  it('sends useful feedback and an error report', async () => {
     const fetchMock = mockFetch({ '/feedback': { __status: 204, body: null }, '/reports': { reports: 1 } });
     renderWithProviders(<FeedCard card={card} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Helpful' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Useful' }));
     expect(posted(fetchMock, '/feed/a1/feedback')).toEqual([{ feedback: 'helpful' }]);
-    await userEvent.click(screen.getByRole('button', { name: 'Report an error' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Report' }));
     await userEvent.click(screen.getByRole('button', { name: 'Send report' }));
     expect(await screen.findByText(/Our team will check this lesson/)).toBeInTheDocument();
     expect(posted(fetchMock, '/reports')[0]).toMatchObject({
@@ -79,6 +142,25 @@ describe('Home feed', () => {
     expect(await screen.findByText('The two-minute rule')).toBeInTheDocument();
     expect(screen.getByText('Preparing a new lesson for you…')).toBeInTheDocument();
     expect(screen.getByText('1 of 5 today')).toBeInTheDocument();
+  });
+
+  it('shows W / M repeats first, marked as coming back', async () => {
+    mockFetch({
+      '/me/categories': { categories: [] },
+      '/feed/today': {
+        cards: [card],
+        repeats: [{ ...card, id: 'r1', title: 'Old lesson', repeat: 'week', repeatShown: 'week' }],
+        preparing: 0,
+        limit: 5,
+        limitReached: false,
+      },
+    });
+    renderWithProviders(<Home />, { path: '/home' });
+    expect(await screen.findByText('Old lesson')).toBeInTheDocument();
+    expect(screen.getByText(/Again this week/)).toBeInTheDocument();
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings.indexOf('Old lesson')).toBeLessThan(headings.indexOf('The two-minute rule'));
+    expect(screen.getByText('1 of 5 today')).toBeInTheDocument(); // repeats are extra to the limit
   });
 
   it('shows an empty state with starter lessons when nothing is available', async () => {

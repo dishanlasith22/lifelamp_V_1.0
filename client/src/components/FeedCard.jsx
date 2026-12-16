@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Check, Flag, Footprints, Languages, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Check, Flag, Footprints, Languages, Repeat2, ThumbsUp } from 'lucide-react';
 import { endpoints } from '../api/endpoints.js';
-import { pickLabel } from '../lib/languages.js';
 import { ArticleCard } from './ArticleCard.jsx';
 import { QuizBlock } from './QuizBlock.jsx';
 import { Button } from './ui/Button.jsx';
@@ -73,11 +72,34 @@ function ReportDialog({ articleId, open, onClose, onDone }) {
   );
 }
 
-/** A personal feed card: lesson + quiz + "today's small action" + feedback + report (Objective 1). */
+/** W / M: a small round on/off button at the right end of the action bar. */
+function RepeatToggle({ letter, label, on, onClick, busy }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors disabled:opacity-60 ${
+        on ? 'bg-brand-700 text-white' : 'bg-subtle text-muted hover:text-ink'
+      }`}
+    >
+      {letter}
+    </button>
+  );
+}
+
+/**
+ * A personal feed card (Objective 1) in the social-post style. Action bar: Useful · Report, and at the
+ * right end W / M (show this lesson again in a week / a month; tap again to switch off).
+ */
 export function FeedCard({ card }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [progress, setProgress] = useState(card.progress ?? { quizScore: null, actionDone: false });
   const [feedback, setFeedback] = useState(card.feedback ?? null);
+  const [repeat, setRepeat] = useState(card.repeat ?? null);
   const [points, setPoints] = useState(0);
   const [reportOpen, setReportOpen] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -98,11 +120,25 @@ export function FeedCard({ card }) {
     onSuccess: () => setNotice('feedback'),
     onError: () => setFeedback(card.feedback ?? null),
   });
+  const sendRepeat = useMutation({
+    mutationFn: (every) => endpoints.feedRepeat(card.id, every),
+    onMutate: (every) => {
+      const before = repeat;
+      setRepeat(every);
+      return { before };
+    },
+    onSuccess: (_r, every) => setNotice(every ? `repeat_${every}` : 'repeat_off'),
+    onError: (_e, _v, ctx) => setRepeat(ctx?.before ?? null),
+  });
+  const toggleRepeat = (every) => sendRepeat.mutate(repeat === every ? null : every);
 
   const chips = (
     <>
-      {card.topic_labels && (
-        <span className="font-medium">{pickLabel(card.topic_labels, i18n.language)}</span>
+      {card.repeatShown && (
+        <span className="inline-flex items-center gap-1 font-medium text-brand-700 dark:text-brand-200">
+          · <Repeat2 className="size-3.5" aria-hidden />
+          {t(card.repeatShown === 'month' ? 'feed.againMonth' : 'feed.againWeek')}
+        </span>
       )}
       {card.lesson_index > 1 && <span>· {t('feed.lesson', { n: card.lesson_index })}</span>}
       {card.machine_translated && (
@@ -142,7 +178,7 @@ export function FeedCard({ card }) {
   ) : null;
 
   const footer = (
-    <div className="mx-4 flex flex-wrap items-center gap-1 border-t border-line py-1">
+    <div className="mx-4 flex items-center gap-1 border-t border-line py-1">
       <Button
         size="sm"
         variant="ghost"
@@ -154,39 +190,35 @@ export function FeedCard({ card }) {
           className={`size-5 shrink-0 ${feedback === 'helpful' ? 'fill-current text-brand-700' : ''}`}
           aria-hidden
         />
-        <span className="leading-tight">{t('feed.helpful')}</span>
+        <span className={`leading-tight ${feedback === 'helpful' ? 'text-brand-700 dark:text-brand-200' : ''}`}>
+          {t('feed.useful')}
+        </span>
       </Button>
       <Button
         size="sm"
         variant="ghost"
         className="h-auto min-h-9 min-w-0 flex-1 px-1 py-1"
-        aria-pressed={feedback === 'not_helpful'}
-        onClick={() => sendFeedback.mutate(feedback === 'not_helpful' ? null : 'not_helpful')}
-      >
-        <ThumbsDown
-          className={`size-5 shrink-0 ${feedback === 'not_helpful' ? 'fill-current' : ''}`}
-          aria-hidden
-        />
-        <span className="leading-tight">{t('feed.notHelpful')}</span>
-      </Button>
-      {/* Icon only on narrow phones; the label stays for screen readers. */}
-      <Button
-        size="sm"
-        variant="ghost"
-        className="shrink-0 px-3 sm:flex-1"
         onClick={() => setReportOpen(true)}
       >
         <Flag className="size-5 shrink-0" aria-hidden />
-        <span className="sr-only sm:not-sr-only sm:truncate">{t('feed.report')}</span>
+        <span className="leading-tight">{t('feed.reportShort')}</span>
       </Button>
-      {(points > 0 || notice) && (
-        <p role="status" className="w-full px-2 text-xs text-muted">
-          {points > 0 && t('feed.pointsEarned', { count: points })}
-          {points > 0 && notice && ' · '}
-          {notice === 'feedback' && t('feed.feedbackThanks')}
-          {notice === 'report' && t('feed.reportThanks')}
-        </p>
-      )}
+      <div className="ms-auto flex shrink-0 items-center gap-1.5 ps-2">
+        <RepeatToggle
+          letter="W"
+          label={t('feed.repeatWeek')}
+          on={repeat === 'week'}
+          busy={sendRepeat.isPending}
+          onClick={() => toggleRepeat('week')}
+        />
+        <RepeatToggle
+          letter="M"
+          label={t('feed.repeatMonth')}
+          on={repeat === 'month'}
+          busy={sendRepeat.isPending}
+          onClick={() => toggleRepeat('month')}
+        />
+      </div>
       <ReportDialog
         articleId={card.id}
         open={reportOpen}
@@ -196,8 +228,31 @@ export function FeedCard({ card }) {
     </div>
   );
 
+  const status =
+    points > 0 || notice ? (
+      <p role="status" className="mx-4 pb-2 text-xs text-muted">
+        {points > 0 && t('feed.pointsEarned', { count: points })}
+        {points > 0 && notice && ' · '}
+        {notice === 'feedback' && t('feed.feedbackThanks')}
+        {notice === 'report' && t('feed.reportThanks')}
+        {notice === 'repeat_week' && t('feed.repeatWeekOn')}
+        {notice === 'repeat_month' && t('feed.repeatMonthOn')}
+        {notice === 'repeat_off' && t('feed.repeatOff')}
+      </p>
+    ) : null;
+
   return (
-    <ArticleCard article={card} chips={chips} actionSlot={actionSlot} footer={footer}>
+    <ArticleCard
+      article={card}
+      chips={chips}
+      actionSlot={actionSlot}
+      footer={
+        <>
+          {footer}
+          {status}
+        </>
+      }
+    >
       <QuizBlock
         quiz={card.quiz ?? []}
         initialScore={progress.quizScore}

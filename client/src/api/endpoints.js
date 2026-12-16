@@ -18,6 +18,9 @@ export const endpoints = {
   // categories
   catalog: () => api('/categories'),
   myCategories: () => api('/me/categories'),
+  categoryTopics: (categoryId) => api(`/categories/${categoryId}/topics`),
+  setCategoryTopics: (categoryId, excluded) =>
+    api(`/me/categories/${categoryId}/topics`, { method: 'PUT', body: { excluded } }),
   addCategory: (categoryId, { paid = false } = {}) =>
     api('/me/categories', { method: 'POST', body: { categoryId, paid } }),
   removeCategory: (categoryId) => api(`/me/categories/${categoryId}`, { method: 'DELETE' }),
@@ -47,6 +50,7 @@ export const endpoints = {
   feedToday: () => api('/feed/today'),
   feedProgress: (id, body) => api(`/feed/${id}/progress`, { method: 'POST', body }),
   feedFeedback: (id, feedback) => api(`/feed/${id}/feedback`, { method: 'POST', body: { feedback } }),
+  feedRepeat: (id, every) => api(`/feed/${id}/repeat`, { method: 'PUT', body: { every } }),
   report: (body) => api('/reports', { method: 'POST', body }),
   // admin
   adminOptions: () => api('/admin/options'),

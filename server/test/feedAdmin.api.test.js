@@ -21,6 +21,15 @@ vi.mock('../src/services/feedService.js', () => ({
   recordProgress: vi.fn(async () => ({ pointsAwarded: 1 })),
   setFeedback: vi.fn(async () => {}),
   reportArticle: vi.fn(async () => ({ reports: 1, backToReview: false })),
+  setRepeat: vi.fn(async (_u, _a, every) => ({ repeat: every, nextOn: every ? '2026-12-23' : null })),
+}));
+vi.mock('../src/services/admin/feedMediaService.js', () => ({
+  listCategoryImages: vi.fn(async () => ({ categories: [] })),
+  setCategoryImage: vi.fn(async (_a, id) => ({ id, imageUrl: 'https://x.supabase.co/x.jpg' })),
+  removeCategoryImage: vi.fn(),
+  getArticlePhotos: vi.fn(),
+  refreshArticlePhotos: vi.fn(),
+  removeArticlePhoto: vi.fn(),
 }));
 vi.mock('../src/services/adminArticleService.js', () => ({
   listArticles: vi.fn(async () => ({ articles: [], total: 0 })),
@@ -38,7 +47,8 @@ vi.mock('../src/services/adminArticleService.js', () => ({
 useTestConfig();
 const { createApp } = await import('../src/app.js');
 const { signAppToken } = await import('../src/services/tokenService.js');
-const { recordProgress, reportArticle } = await import('../src/services/feedService.js');
+const { recordProgress, reportArticle, setRepeat } = await import('../src/services/feedService.js');
+const { setCategoryImage } = await import('../src/services/admin/feedMediaService.js');
 const { reviewArticle, pregenerate, setArticleActive, removeArticle } =
   await import('../src/services/adminArticleService.js');
 const app = await createApp();
@@ -86,6 +96,32 @@ describe('feed routes', () => {
       .set('Authorization', auth())
       .send({ targetType: 'planet', targetId: A, reason: 'spam' });
     expect(bad.status).toBe(400);
+  });
+});
+
+describe('W / M repeat route', () => {
+  it('accepts week, month or null only', async () => {
+    const ok = await request(app).put(`/api/feed/${A}/repeat`).set('Authorization', auth()).send({ every: 'week' });
+    expect(ok.body).toEqual({ repeat: 'week', nextOn: '2026-12-23' });
+    expect(setRepeat).toHaveBeenCalledWith(user.id, A, 'week');
+    const off = await request(app).put(`/api/feed/${A}/repeat`).set('Authorization', auth()).send({ every: null });
+    expect(off.status).toBe(200);
+    const bad = await request(app).put(`/api/feed/${A}/repeat`).set('Authorization', auth()).send({ every: 'day' });
+    expect(bad.status).toBe(400);
+  });
+});
+
+describe('category pictures (admin only)', () => {
+  it('refuses normal users and accepts a large image body for admins', async () => {
+    expect((await request(app).get('/api/admin/category-images').set('Authorization', auth())).status).toBe(403);
+    user.role = 'admin';
+    const big = 'a'.repeat(300_000); // above the default 100 kb body limit
+    const r = await request(app)
+      .post(`/api/admin/categories/${A}/image`)
+      .set('Authorization', auth())
+      .send({ imageBase64: big });
+    expect(r.status).toBe(200);
+    expect(setCategoryImage).toHaveBeenCalled();
   });
 });
 

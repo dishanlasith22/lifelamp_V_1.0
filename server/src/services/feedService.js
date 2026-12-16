@@ -14,6 +14,7 @@ import {
 import { generateCatalogArticle, isSensitive, translateCatalogArticle } from './catalogArticleService.js';
 import { getSetting } from './settingsService.js';
 import { getUserById } from './userService.js';
+import { photosFor, queuePhotoFill, unsearched } from './photoService.js';
 
 // At most this many cache misses are started per feed request (cost + latency control).
 const MAX_MISSES_PER_REQUEST = 2;
@@ -34,44 +35,90 @@ function runInBackground(fn) {
   background.add(p);
 }
 
-async function todaysCards(userId, day) {
-  const rows = unwrap(
-    await db()
-      .from('user_delivered_articles')
-      .select(`article_id, feedback, articles_library (${ARTICLE_COLS})`)
+/**
+ * Card extras (feed cards look like social posts): the main category as the "profile picture", the sub
+ * category name, photos (from the master article), the user's W / M setting, progress and feedback.
+ */
+async function enrich(userId, rows) {
+  const arts = rows.filter((r) => r.articles_library);
+  if (!arts.length) return [];
+  const ids = arts.map((r) => r.article_id);
+  const topicKeys = [...new Set(arts.map((r) => r.articles_library.topic_key))];
+  const masterOf = (a) => a.translated_from_id ?? a.id;
+  const [progress, topics, cats, repeats, photos] = await Promise.all([
+    db()
+      .from('user_article_progress')
+      .select('article_id, quiz_score, action_done')
       .eq('user_id', userId)
-      .eq('delivered_on', day),
-  );
-  const ids = rows.map((r) => r.article_id);
-  const [progress, topics] = await Promise.all([
-    ids.length
-      ? db()
-          .from('user_article_progress')
-          .select('article_id, quiz_score, action_done')
-          .eq('user_id', userId)
-          .in('article_id', ids)
-          .then(unwrap)
-      : [],
-    ids.length
-      ? db()
-          .from('taxonomy_topics')
-          .select('topic_key, labels')
-          .in('topic_key', [...new Set(rows.map((r) => r.articles_library?.topic_key).filter(Boolean))])
-          .then(unwrap)
-      : [],
+      .in('article_id', ids)
+      .then(unwrap),
+    db().from('taxonomy_topics').select('topic_key, labels').in('topic_key', topicKeys).then(unwrap),
+    db().rpc('feed_card_categories', { p_user_id: userId, p_topic_keys: topicKeys }).then(unwrap),
+    db()
+      .from('user_article_repeats')
+      .select('article_id, every')
+      .eq('user_id', userId)
+      .in('article_id', ids)
+      .then(unwrap),
+    photosFor(arts.map((r) => masterOf(r.articles_library))),
   ]);
-  const prog = new Map(progress.map((p) => [p.article_id, p]));
-  const labels = new Map(topics.map((t) => [t.topic_key, t.labels]));
-  return rows
-    .filter((r) => r.articles_library)
-    .map((r) => ({
-      ...r.articles_library,
-      topic_labels: labels.get(r.articles_library.topic_key) ?? null,
+  const prog = new Map((progress ?? []).map((p) => [p.article_id, p]));
+  const labels = new Map((topics ?? []).map((t) => [t.topic_key, t.labels]));
+  const catBy = new Map((cats ?? []).map((c) => [c.topic_key, c]));
+  const rep = new Map((repeats ?? []).map((r) => [r.article_id, r.every]));
+  return arts.map((r) => {
+    const { translated_from_id: from, ...a } = r.articles_library;
+    const c = catBy.get(a.topic_key);
+    return {
+      ...a,
+      topic_labels: labels.get(a.topic_key) ?? null,
+      category: c ? { key: c.key, labels: c.labels, icon: c.icon, imageUrl: c.image_url } : null,
+      photos: photos.get(from ?? a.id) ?? [],
+      master_id: from ?? a.id,
+      repeat: rep.get(r.article_id) ?? null,
+      repeatShown: r.repeatShown ?? null,
       feedback: r.feedback,
       progress: prog.has(r.article_id)
         ? { quizScore: prog.get(r.article_id).quiz_score, actionDone: prog.get(r.article_id).action_done }
         : null,
-    }));
+    };
+  });
+}
+
+async function todaysCards(userId, day) {
+  const rows = unwrap(
+    await db()
+      .from('user_delivered_articles')
+      .select(`article_id, feedback, articles_library (${ARTICLE_COLS}, translated_from_id)`)
+      .eq('user_id', userId)
+      .eq('delivered_on', day),
+  );
+  return enrich(userId, rows);
+}
+
+/** Today's W / M repeats (shown in addition to daily_feed_limit; admin decision). */
+async function repeatCards(userId, day, todayIds) {
+  const due = (unwrap(await db().rpc('take_repeat_articles', { p_user_id: userId, p_day: day })) ?? []).filter(
+    (r) => !todayIds.has(r.article_id),
+  );
+  if (!due.length) return [];
+  const rows = unwrap(
+    await db()
+      .from('user_delivered_articles')
+      .select(`article_id, feedback, articles_library (${ARTICLE_COLS}, translated_from_id)`)
+      .eq('user_id', userId)
+      .in(
+        'article_id',
+        due.map((r) => r.article_id),
+      ),
+  );
+  const every = new Map(due.map((r) => [r.article_id, r.every]));
+  const order = new Map(due.map((r, i) => [r.article_id, i]));
+  rows.sort((a, b) => order.get(a.article_id) - order.get(b.article_id));
+  return enrich(
+    userId,
+    rows.map((r) => ({ ...r, repeatShown: every.get(r.article_id) })),
+  );
 }
 
 /**
@@ -106,11 +153,18 @@ export async function getTodayFeed(userId) {
     preparing = await startMisses(user, misses);
   }
 
+  const repeats = await repeatCards(userId, day, new Set(cards.map((c) => c.id)));
+  // Cards without photos: search in the background (at most 2 per request); the client checks again.
+  const noPhotos = await unsearched([...cards, ...repeats].filter((c) => !c.photos.length).map((c) => c.master_id));
+  const photosPending = queuePhotoFill(noPhotos);
+
   return {
     date: day,
     limit,
     cards,
+    repeats,
     preparing,
+    photosPending,
     limitReached: cards.length >= limit,
   };
 }
@@ -215,6 +269,21 @@ export async function setFeedback(userId, articleId, feedback) {
       .select('article_id'),
   );
   if (!rows.length) throw new AppError(404, 'NOT_DELIVERED', 'This lesson is not in your feed.');
+}
+
+/** W / M / off for an article in the user's feed. Dates are the user's local days. */
+export async function setRepeat(userId, articleId, every) {
+  const user = await getUserById(userId);
+  const day = localDateString(user?.timezone ?? 'UTC');
+  const next = unwrap(
+    await db().rpc('set_article_repeat', {
+      p_user_id: userId,
+      p_article_id: articleId,
+      p_every: every,
+      p_day: day,
+    }),
+  );
+  return { repeat: every, nextOn: next ?? null };
 }
 
 export async function reportArticle(userId, articleId, reason, details) {

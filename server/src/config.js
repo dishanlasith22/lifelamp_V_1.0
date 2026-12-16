@@ -45,6 +45,15 @@ const schema = z
           .filter(Boolean),
       ),
 
+    // Free stock photo APIs for feed card photos (optional; without keys cards have no photos).
+    PEXELS_API_KEY: z.string().optional().default(''),
+    UNSPLASH_ACCESS_KEY: z.string().optional().default(''),
+    UNSPLASH_APP_NAME: z
+      .string()
+      .regex(/^[a-z0-9_-]{1,40}$/)
+      .optional()
+      .default('lifelamp'),
+
     PI_API_KEY: z.string().optional().default(''),
     PI_API_BASE: z.string().url().default('https://api.minepi.com'),
     PI_SANDBOX: bool.default('true'),
