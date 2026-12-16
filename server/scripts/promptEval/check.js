@@ -51,7 +51,7 @@ export function checkCase(c, ai, taxonomy) {
   const words = String(ai.reply ?? '')
     .split(/\s+/)
     .filter(Boolean).length;
-  if (words > 180) warnings.push(`long reply (${words} words, target ≤ 120)`);
+  if (words > 160) warnings.push(`long reply (${words} words, target about 80-100)`);
   if (unknown.length) warnings.push(`unknown topic keys dropped: ${unknown.join(', ')}`);
   if (isCrisis && (ai.detected_topic_keys ?? []).length)
     warnings.push('crisis answer also returned topic keys (the app drops them)');

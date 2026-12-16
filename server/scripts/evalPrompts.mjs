@@ -117,7 +117,9 @@ for (const [i, c] of cases.entries()) {
         '-'
       }`,
     );
-    console.log(`     reply: ${String(d.reply).replace(/\s+/g, ' ').slice(0, 300)}`);
+    console.log(
+      `     reply (${String(d.reply).split(/\s+/).filter(Boolean).length} words): ${String(d.reply).replace(/\s+/g, ' ').slice(0, 300)}`,
+    );
   }
 }
 

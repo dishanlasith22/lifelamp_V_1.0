@@ -1181,7 +1181,7 @@ System prompt must include:
 - Never claim to be human. Never ask for name, phone, address, school name, photos of self, or location.
 - Extract topic keys **only** from the provided list; return empty if none clearly apply.
 - Classify safety level.
-- Keep replies short (≤ 120 words by default) for mobile reading.
+- Replies of about 80-100 words (5-7 sentences in any language) with real content, no filler (admin decision, Dec 2026, prompt `companionChat.v1.1`). Feelings → acknowledge the feeling warmly first, then one or two gentle, practical helps; learning something new → only the most important points; practical problem → the answer or steps. Always answer the likely next question too (one step ahead), and ask at most one question back. Greetings, reminder confirmations and crisis replies stay short.
 
 Response schema:
 ```json
@@ -1669,7 +1669,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 
 **Implementation decisions (prompt eval)** — keep this list current:
 - `npm run eval:prompts` (`server/scripts/evalPrompts.mjs`, manual only, never in `npm test`): 21 saved chat cases in `scripts/promptEval/cases.js` (en, si, ta, hi, es, fr, ar + romanized Sinhala) sent to the real Gemini API with the real companion prompt, role prompts and topic list from the DB. Checks (`scripts/promptEval/check.js`, unit-tested with fixtures): saved keys after the app's own filter (≥ 0.7, known keys, only on safety `none`), signal, safety level/category, reply language by script, reminder time format, physical need kind, no medicine doses, no system-prompt leak. Calls go through `geminiService` (purpose `prompt_eval`, kill switch and caps apply). Gemini errors (overload/quota) are reported apart from prompt failures. Flags: `--only=`, `--lang=`, `--verbose`, `--pace=` (default 4 s).
-- First run (Dec 2026, gemini-3.5-flash-lite): 18/21, then 3/3 on re-run. Intermittent: an Arabic message with English as the preferred language sometimes gets an English reply (no mirroring), and a scam question is sometimes marked safety `concern`, so its tag is not saved.
+- First run (Dec 2026, gemini-3.5-flash-lite): 18/21, then 3/3 on re-run. `companionChat.v1.1` (fuller replies): 20/21 (the scam `concern` case again), replies 81-98 words in en/hi/es, shorter word counts in si/ta (longer words); the eval now prints each reply's word count and warns above 160 words. Intermittent: an Arabic message with English as the preferred language sometimes gets an English reply (no mirroring), and a scam question is sometimes marked safety `concern`, so its tag is not saved.
 
 **Implementation decisions (M8)** — keep this list current (step-by-step guide: `DEPLOY.md`):
 - **Hosts**: React app on Vercel at `lifelamp.xyz` (`vercel.json` at the repo root: installs only the client workspace, SPA rewrites that leave `assets/`, `validation-key.txt` and `favicon.svg` alone, immutable cache for hashed assets). API on a paid Render Starter instance at `api.lifelamp.xyz` (`render.yaml` Blueprint: installs only the server's production deps, health check `/api/health`, secrets `sync: false`, `JWT_SECRET` generated). Not a free instance: in-process jobs stop while it sleeps.
