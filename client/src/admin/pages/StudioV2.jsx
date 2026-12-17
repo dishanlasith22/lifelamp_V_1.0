@@ -232,7 +232,7 @@ function StartPanel({ type, count, options, extra, onStart, starting, error }) {
           <select className={`${inputCls} mt-1`} value={model} onChange={(ev) => setModel(ev.target.value)}>
             {options.models.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.id}
+                {m.label ?? m.id}
                 {m.priced ? '' : ` (${t('studio2.noPrice')})`}
               </option>
             ))}

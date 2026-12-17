@@ -45,6 +45,21 @@ const schema = z
           .filter(Boolean),
       ),
 
+    // Claude (Anthropic) for writing articles. Without a key, articles use GEMINI_MODEL_ARTICLE.
+    ANTHROPIC_API_KEY: z.string().optional().default(''),
+    CLAUDE_MODEL_ARTICLE: modelId.default('claude-haiku-5-5'),
+    // Extra Claude models the content studio may pick (comma-separated), e.g. Sonnet for harder topics.
+    CLAUDE_STUDIO_MODELS: z
+      .string()
+      .optional()
+      .default('claude-haiku-5-5,claude-sonnet-5-5')
+      .transform((s) =>
+        s
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean),
+      ),
+
     // Free stock photo APIs for feed card photos (optional; without keys cards have no photos).
     PEXELS_API_KEY: z.string().optional().default(''),
     UNSPLASH_ACCESS_KEY: z.string().optional().default(''),
@@ -100,6 +115,12 @@ export function loadConfig(env = process.env) {
     ...c,
     isProd: c.NODE_ENV === 'production',
     piNetwork: c.PI_NETWORK ?? 'testnet',
+    // The model that writes new articles: Claude when a key is set, else the Gemini article model.
+    articleModel:
+      c.ANTHROPIC_API_KEY && c.CLAUDE_MODEL_ARTICLE ? c.CLAUDE_MODEL_ARTICLE : c.GEMINI_MODEL_ARTICLE,
+    claudeStudioModels: c.ANTHROPIC_API_KEY
+      ? [...new Set([c.CLAUDE_MODEL_ARTICLE, ...c.CLAUDE_STUDIO_MODELS].filter(Boolean))]
+      : [],
     // The mock Pi login exists only in development + sandbox (CLAUDE.md M1).
     devLoginEnabled: c.NODE_ENV === 'development' && c.PI_SANDBOX === true,
     corsOrigins: c.APP_BASE_URL.split(',').map((s) => s.trim()),

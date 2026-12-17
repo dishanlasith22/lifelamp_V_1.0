@@ -13,8 +13,11 @@ import { Assistant, PasteImport } from './StudioAssistant.jsx';
 import { BatchImport } from './StudioBatch.jsx';
 import { GenerateTab, SummaryTab, TranslateTab } from './StudioV2.jsx';
 
-// Google AI Studio is where a Gemini API key's billing (card) is managed. LifeLamp never handles card data.
+// Billing (card) for each AI provider is managed on its own site. LifeLamp never handles card data.
 const BILLING_URL = 'https://aistudio.google.com/usage';
+const CLAUDE_BILLING_URL = 'https://platform.claude.com/settings/billing';
+const linkCls =
+  'inline-flex h-9 items-center gap-1 rounded-xl border border-line px-3 text-sm font-semibold hover:bg-subtle';
 
 function Bill() {
   const { t } = useAdminT();
@@ -37,14 +40,14 @@ function Bill() {
     <Panel
       title={t('studio.bill')}
       actions={
-        <a
-          href={BILLING_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-9 items-center gap-1 rounded-xl border border-line px-3 text-sm font-semibold hover:bg-subtle"
-        >
-          {t('studio.openBilling')} <ExternalLink className="size-4" aria-hidden />
-        </a>
+        <div className="flex flex-wrap gap-2">
+          <a href={CLAUDE_BILLING_URL} target="_blank" rel="noreferrer" className={linkCls}>
+            {t('studio.openClaudeBilling')} <ExternalLink className="size-4" aria-hidden />
+          </a>
+          <a href={BILLING_URL} target="_blank" rel="noreferrer" className={linkCls}>
+            {t('studio.openBilling')} <ExternalLink className="size-4" aria-hidden />
+          </a>
+        </div>
       }
     >
       <div className="grid gap-2 sm:grid-cols-3">

@@ -69,7 +69,7 @@ export async function aiModels() {
   return {
     models: {
       chat: c.GEMINI_MODEL_CHAT ?? null,
-      article: c.GEMINI_MODEL_ARTICLE ?? null,
+      article: c.articleModel || null,
       moderation: c.GEMINI_MODEL_MODERATION ?? null,
       embedding: c.GEMINI_EMBEDDING_MODEL ?? null,
     },

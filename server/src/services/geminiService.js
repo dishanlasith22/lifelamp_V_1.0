@@ -4,8 +4,10 @@ import { logger } from '../logger.js';
 import { db } from '../db.js';
 import { getSettings } from './settingsService.js';
 import { countCallsToday, logAiCall } from './aiUsageService.js';
+import { claudeGenerate, isClaudeModel } from './claudeClient.js';
 
 // The ONLY place that talks to Gemini (Section 16). Everything else calls generateJson()/transcribeAudio().
+// generateJson() also serves Claude models (id starts with "claude-"), through claudeClient.js.
 
 export class AiUnavailableError extends Error {
   /** @param {'kill_switch'|'global_cap'|'user_cap'|'user_blocked'|'not_configured'} reason */
@@ -73,6 +75,21 @@ async function callOnce({
   const { onUsage, ...meta } = metaIn;
   const timeoutMs = customTimeout ?? getConfig().GEMINI_TIMEOUT_MS;
   try {
+    if (isClaudeModel(model)) {
+      const out = await claudeGenerate({ model, systemPrompt, contents, responseSchema, timeoutMs });
+      const cost = await logAiCall({
+        ...meta,
+        model,
+        input_tokens: out.usage.input,
+        output_tokens: out.usage.output,
+        total_tokens: (out.usage.input ?? 0) + (out.usage.output ?? 0),
+        latency_ms: Date.now() - started,
+        success: !out.blocked,
+        error_code: out.blocked ? 'safety_block' : null,
+      });
+      onUsage?.({ input: out.usage.input ?? 0, output: out.usage.output ?? 0, cost: cost ?? 0 });
+      return { text: out.text, blocked: out.blocked };
+    }
     const res = await getClient().models.generateContent({
       model,
       contents,

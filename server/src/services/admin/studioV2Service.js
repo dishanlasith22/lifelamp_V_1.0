@@ -31,20 +31,32 @@ const JOB_COLS =
   'paused_reason, error, started_at, run_started_at, run_base_done, finished_at, created_at, updated_at, ' +
   'creator:users!generation_jobs_created_by_fkey(pi_username)';
 
-/** Models the admin may pick (GEMINI_STUDIO_MODELS, else the article + chat models). */
+/**
+ * Models the admin may pick: the Claude models (only when ANTHROPIC_API_KEY is set; Haiku first),
+ * then GEMINI_STUDIO_MODELS, else the Gemini article + chat models.
+ */
 export function studioModels() {
   const c = getConfig();
-  const list = c.GEMINI_STUDIO_MODELS?.length
+  const gemini = c.GEMINI_STUDIO_MODELS?.length
     ? c.GEMINI_STUDIO_MODELS
     : [c.GEMINI_MODEL_ARTICLE, c.GEMINI_MODEL_CHAT];
-  return [...new Set(list.filter(Boolean))];
+  return [...new Set([...(c.claudeStudioModels ?? []), ...gemini].filter(Boolean))];
 }
-const defaultModel = (type) =>
-  type === 'translate' && studioModels().includes(getConfig().GEMINI_MODEL_CHAT)
-    ? getConfig().GEMINI_MODEL_CHAT
-    : studioModels().includes(getConfig().GEMINI_MODEL_ARTICLE)
-      ? getConfig().GEMINI_MODEL_ARTICLE
-      : studioModels()[0];
+const MODEL_NAMES = {
+  'claude-haiku-5-5': 'Claude Haiku 5.5',
+  'claude-sonnet-5-5': 'Claude Sonnet 5.5',
+};
+/** "Claude Haiku 5.5 · claude-haiku-5-5" for the picker; other ids are shown as they are. */
+const modelLabel = (m) => (MODEL_NAMES[m] ? `${MODEL_NAMES[m]} · ${m}` : m);
+// DECISION: both writing and translating default to the article model (Claude Haiku 5.5 when set up);
+// without Claude, translations keep the fast Gemini chat model as before.
+const defaultModel = (type) => {
+  const c = getConfig();
+  const list = studioModels();
+  if (type === 'translate' && !c.claudeStudioModels?.length && list.includes(c.GEMINI_MODEL_CHAT))
+    return c.GEMINI_MODEL_CHAT;
+  return list.includes(c.articleModel) ? c.articleModel : list[0];
+};
 
 const rpc = async (name, args) => {
   const { data, error } = await db().rpc(name, args);
@@ -71,7 +83,7 @@ export async function options() {
   ]);
   const priced = new Set(pricing.map((p) => p.model));
   return {
-    models: studioModels().map((m) => ({ id: m, priced: priced.has(m) })),
+    models: studioModels().map((m) => ({ id: m, label: modelLabel(m), priced: priced.has(m) })),
     defaultModels: { generate: defaultModel('generate'), translate: defaultModel('translate') },
     languages: languages
       .filter((l) => l.code !== 'en')

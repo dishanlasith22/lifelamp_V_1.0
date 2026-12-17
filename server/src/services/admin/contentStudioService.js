@@ -175,7 +175,7 @@ async function estimateJob(steps, p) {
   const cfg = getConfig();
   // ~1.8 tokens per word (more for non-Latin scripts) + JSON, quiz and sources overhead.
   const out = Math.round(p.wordsMax * 1.8 + 450);
-  const gen = await estimateCost(cfg.GEMINI_MODEL_ARTICLE, 750, out);
+  const gen = await estimateCost(cfg.articleModel, 750, out);
   const tr = await estimateCost(cfg.GEMINI_MODEL_CHAT, out + 400, Math.round(out * 1.3));
   if (gen == null || tr == null) return null;
   const n = steps.filter((s) => s.type === 'generate').length;

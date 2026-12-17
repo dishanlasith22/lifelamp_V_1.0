@@ -125,7 +125,7 @@ export async function generateCatalogArticle(
         : null,
     ]);
     const discipline = topic?.discipline ?? 'general';
-    const useModel = model || getConfig().GEMINI_MODEL_ARTICLE;
+    const useModel = model || getConfig().articleModel;
     const result = await generateJson({
       purpose: 'article',
       model: useModel,

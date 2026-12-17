@@ -458,6 +458,10 @@ GEMINI_EMBEDDING_MODEL=                     # embedding model id
 GEMINI_TIMEOUT_MS=20000
 GEMINI_DAILY_GLOBAL_CALL_CAP=5000           # circuit breaker for the whole app
 
+ANTHROPIC_API_KEY=                          # Claude: writes articles (server only)
+CLAUDE_MODEL_ARTICLE=claude-haiku-5-5
+CLAUDE_STUDIO_MODELS=claude-haiku-5-5,claude-sonnet-5-5
+
 PEXELS_API_KEY=                             # optional: feed card photos (server only)
 UNSPLASH_ACCESS_KEY=                        # optional: feed card photos (server only)
 UNSPLASH_APP_NAME=lifelamp                  # Unsplash credit links (utm_source)
@@ -1723,6 +1727,13 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - **Article reports as % of views** (admin, migration `0020_report_percent.sql`, Settings → Safety): `article_report_percent` (default 5, 0–100, decimals allowed). A non-sensitive article goes back to review when its distinct open reporters are at least `report_suspend_threshold` **and** at least that % of its views (users it was delivered to; never fewer than the reporters). 0 = the reporter count alone decides. The count stays as a floor so one report on a 2-view article can't hide it. Sensitive articles still go back on the first report. `report_article` also returns `views` and `report_percent`.
 - **Language switch** (profile menu): the cached profile gets the new language first (so the profile→UI sync never flips back), the UI switches, `PATCH /me/language` saves it, then every other query is refetched. Cards already delivered today (and repeats) are shown in the current language: the approved translation of the same master replaces the text while the card keeps its id (progress, feedback, W / M still apply); a missing translation is started in the background (at most 2 per request, same daily budget) and the response says `translating`, so Home checks again.
 - **Admin**: Catalog → Categories shows **Category pictures** (upload: re-encoded to a 512 × 512 JPEG with no metadata, stored in the public bucket; remove). Catalog → Articles → **Photos**: see, remove one, or "Find new photos" (replaces them). Audited (`category.image_set/remove`, `article.photos_refresh`, `article.photo_remove`). A removed photo is not put back by autofill.
+
+**Implementation decisions (Claude for articles, Dec 2026)** — keep this list current:
+- **Admin decision**: new articles are written with **Claude Haiku 5.5** (`claude-haiku-5-5`); **Claude Sonnet 5.5** (`claude-sonnet-5-5`) and the Gemini models stay selectable in the Content studio. Chat, moderation, transcription, embeddings, plan personalisation and feed-time translations stay on Gemini.
+- `generateJson` routes any model id starting with `claude-` to `services/claudeClient.js` (`@anthropic-ai/sdk`, SDK retries off; the wrapper keeps the kill switch, caps, `ai_call_log`, zod validation and the "fix your JSON" retry). Structured outputs (`output_config.format` json_schema; length/count limits are dropped from the schema and checked by zod instead), effort `low`, `max_tokens` 16000. A `refusal` stop is handled like a Gemini safety block; 529 (overloaded) pauses studio jobs like 429/503.
+- Env: `ANTHROPIC_API_KEY` (server only), `CLAUDE_MODEL_ARTICLE` (default `claude-haiku-5-5`), `CLAUDE_STUDIO_MODELS` (default Haiku + Sonnet). Without a key nothing changes: articles use `GEMINI_MODEL_ARTICLE` and the studio lists only Gemini models. `config.articleModel` is the model for feed-time lessons, "Add article" with AI and the studio default (generate and translate).
+- Migration `0021_claude_models.sql` adds prices to `ai_model_pricing` (Haiku 5.5 $0.10 / $0.50, Sonnet 5.5 $2 / $10 per million tokens). The feed-time fallback model is still `GEMINI_MODEL_CHAT`, so an overloaded Claude falls back to Gemini (studio jobs never switch model).
+- **All articles were deleted on 2026-12-17** (titles kept, all set back to `pending`) so the catalog can be rewritten with Haiku.
 
 **M2 — Companion Chat (Objective 2) ★ core loop**
 - Gemini wrapper with `ai_call_log` token/cost logging, chat prompt v1 with the six role modules + role chips, safety pre-filter + CrisisSupportCard, growth key saving, weekly free allowance counting, reminder suggestions + Reminders page + notification bell, voice input (Web Speech API), "What LifeLamp knows about me" screen.

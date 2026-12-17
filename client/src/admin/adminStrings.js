@@ -266,7 +266,7 @@ export const ADMIN_EN = {
     noPrice: 'no price set',
     concurrency: 'Parallel calls',
     concurrencyHint:
-      'Free Gemini key: use 1–2 parallel calls. If Gemini is busy (503) or rate limited (429), the job pauses and nothing is lost: press Resume later.',
+      'Claude (Haiku / Sonnet) handles 3–5 parallel calls well; a free Gemini key only 1–2. If the model is busy (503 / 529) or rate limited (429), the job pauses and nothing is lost: press Resume later.',
     words: 'Words',
     wordsMin: 'Minimum words',
     wordsMax: 'Maximum words',
@@ -387,20 +387,20 @@ export const ADMIN_EN = {
       check: 'Check batch',
       badJson: 'This is not valid JSON: {{msg}}',
       requests: 'Requests',
-      steps: 'Gemini calls',
+      steps: 'AI calls',
       ok: 'Ready',
       request: 'Request {{n}}',
       gen: 'new {{n}}',
       tr: 'translations {{n}}',
       existing: 'exist {{n}}',
       hasErrors: 'Fix the errors above, then check again.',
-      tooBig: 'At most {{max}} Gemini calls per batch. Split the file.',
+      tooBig: 'At most {{max}} AI calls per batch. Split the file.',
       start: 'Create {{n}} jobs',
       confirm:
-        'Create {{jobs}} jobs with {{n}} Gemini calls (≈ {{usd}} USD)? Every job has its own spending cap. Articles are saved as drafts.',
+        'Create {{jobs}} jobs with {{n}} AI calls (≈ {{usd}} USD)? Every job has its own spending cap. Articles are saved as drafts.',
       format: 'Format',
     },
-    bill: 'Gemini bill (estimate)',
+    bill: 'AI bill (estimate, Claude + Gemini)',
     billToday: 'Today',
     billMonth: 'This month',
     bill30: 'Last 30 days',
@@ -408,8 +408,9 @@ export const ADMIN_EN = {
     unpriced:
       'No price set for: {{models}}. Add it in AI roles & models → Model pricing, or costs show as 0.',
     payNote:
-      'Gemini is paid to Google, not inside LifeLamp: add or change your card in Google AI Studio / Google Cloud Billing. LifeLamp never asks for card numbers or PINs.',
+      'AI is paid outside LifeLamp: Claude in the Claude Console (platform.claude.com → Billing), Gemini in Google AI Studio / Google Cloud Billing. LifeLamp never asks for card numbers or PINs.',
     openBilling: 'Open Google AI Studio billing',
+    openClaudeBilling: 'Open Claude Console billing',
     // generate form
     step1: '1. Categories',
     step2: '2. Age bands',
@@ -447,7 +448,7 @@ export const ADMIN_EN = {
     nothing: 'Everything in this plan already exists.',
     start: 'Start generating',
     confirmStart:
-      'Start {{n}} Gemini calls (≈ {{usd}} USD, cap {{cap}} USD)? Articles are saved as drafts for review.',
+      'Start {{n}} AI calls (≈ {{usd}} USD, cap {{cap}} USD)? Articles are saved as drafts for review.',
     started: 'Started. Follow the progress in Jobs & progress.',
     draftsNote:
       'All generated articles are saved as drafts. Approve them in Article review (approving a master approves its translations).',
@@ -574,7 +575,8 @@ export const ADMIN_EN = {
       },
       formatAny: 'Any',
       quiz: 'Quiz question (optional)',
-      bodyHint: 'Simple English, about 400–600 words. Strong opening, no questions to the reader. Markdown: ### heading, **bold**, - 🔑 emoji list.',
+      bodyHint:
+        'Simple English, about 400–600 words. Strong opening, no questions to the reader. Markdown: ### heading, **bold**, - 🔑 emoji list.',
       theoryHint:
         'e.g. “Planetary differentiation (geology)” or “Cognitive Behavioural Therapy – ABC model”.',
       sourcesHint:
@@ -582,7 +584,7 @@ export const ADMIN_EN = {
       actionHint: 'Every article needs a quiz question or a small action.',
       tagsHint: 'Comma separated, up to 6.',
       aiNote:
-        'Gemini writes the article for this title now (about 5–60 seconds), like the Content studio: only about this title, with a named theory and sources, at the length set in Settings → Content studio & articles (no quiz or action). The title is added to the sub category first, so it is not lost if the AI is busy.',
+        'The AI (Claude Haiku 5.5 when set up, else Gemini) writes the article for this title now (about 5–60 seconds), like the Content studio: only about this title, with a named theory and sources, at the length set in Settings → Content studio & articles (no quiz or action). The title is added to the sub category first, so it is not lost if the AI is busy.',
       reviewNote:
         'Health, mental health, law, safety and finance articles (or a sensitive sub category) go to Article review first; all others are shown to users at once. The title also appears in the Content studio.',
       submit: 'Save article',
@@ -615,10 +617,10 @@ export const ADMIN_EN = {
     globalCap: 'Global daily call cap: {{n}}',
     killSwitch: 'AI kill switch',
     killSwitchNote:
-      'Pauses every Gemini call at once. Chat answers "LifeLamp is resting"; the feed serves saved content.',
+      'Pauses every AI call (Gemini and Claude) at once. Chat answers "LifeLamp is resting"; the feed serves saved content.',
     turnOn: 'Pause all AI',
     turnOff: 'Resume AI',
-    confirmKill: 'Pause all Gemini calls for every user now?',
+    confirmKill: 'Pause all AI calls for every user now?',
   },
   plans: {
     templates: 'Templates',
@@ -720,7 +722,7 @@ export const ADMIN_EN = {
       point_costs:
         'Charged only after the weekly free allowance is used up. Crisis messages are never charged.',
       pi_usd_estimate: 'Leave empty if unknown. Used only in the admin AI usage and pricing preview.',
-      ai_kill_switch: 'Pauses every Gemini call at once.',
+      ai_kill_switch: 'Pauses every AI call (Gemini and Claude) at once.',
       photo_autofill:
         'Searches Pexels / Unsplash for a few articles every 2 minutes (needs PEXELS_API_KEY or UNSPLASH_ACCESS_KEY).',
       daily_feed_limit:
@@ -738,7 +740,7 @@ export const ADMIN_EN = {
       article_report_percent:
         'A reported article goes back to Article review when its reporters are at least this % of the users who saw it (and at least the reporters number above). Example: 5% of 200 views = 10 reports. 0 = use the reporters number only. Health, mental health, law, safety and finance articles still go back on the first report.',
       generation_pace_seconds:
-        'Only for Content studio → Legacy jobs. Generate / Translate jobs use their own parallel lanes and back off on their own when Gemini is busy.',
+        'Only for Content studio → Legacy jobs. Generate / Translate jobs use their own parallel lanes and back off on their own when the model is busy.',
     },
     lastChanged: 'Changed {{date}}',
   },

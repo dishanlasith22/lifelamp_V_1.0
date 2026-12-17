@@ -137,7 +137,7 @@ export async function generateArticle(k, { userId = null, jobId = null, words = 
             .limit(11),
         ).map((p) => p.title);
 
-    const model = getConfig().GEMINI_MODEL_ARTICLE;
+    const model = getConfig().articleModel;
     const result = await generateJson({
       purpose: 'article',
       model,

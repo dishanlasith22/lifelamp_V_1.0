@@ -336,7 +336,7 @@ export async function pregenerate(actorId, input) {
 
   const genCount = plan.filter((x) => !x.translateFrom).length;
   const cfg = getConfig();
-  const genCost = (await estimateCost(cfg.GEMINI_MODEL_ARTICLE, EST_IN, EST_OUT)) ?? null;
+  const genCost = (await estimateCost(cfg.articleModel, EST_IN, EST_OUT)) ?? null;
   const trCost = (await estimateCost(cfg.GEMINI_MODEL_CHAT, EST_OUT, EST_OUT)) ?? null;
   const estimatedUsd =
     genCost == null || trCost == null

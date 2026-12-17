@@ -139,10 +139,13 @@ const backoffMs = (attempt, rateLimited) =>
   Math.min(rateLimited ? 90_000 : 30_000, (rateLimited ? 15_000 : 2_000) * 2 ** (attempt - 1)) +
   Math.floor(Math.random() * 1000);
 
-const describe = (r) => {
-  if (r.reason === 'error') return r.errorStatus ? `Gemini error ${r.errorStatus}` : 'Gemini error';
+const providerName = (model) => (/^claude-/.test(String(model ?? '')) ? 'Claude' : 'Gemini');
+
+const describe = (r, model) => {
+  const p = providerName(model);
+  if (r.reason === 'error') return r.errorStatus ? `${p} error ${r.errorStatus}` : `${p} error`;
   if (r.reason === 'invalid_json') return 'The model did not return valid JSON';
-  if (r.reason === 'safety_block') return 'Blocked by Gemini safety filters';
+  if (r.reason === 'safety_block') return `Blocked by ${p} safety filters`;
   if (r.reason === 'insufficient_theory') return 'No established theory or source (the model declined)';
   if (r.reason === 'quiz_mismatch') return 'Translated quiz did not match the original';
   if (r.status === 'locked') return 'Being written by another request';
@@ -204,8 +207,8 @@ async function processItem(job, item, ctl) {
     if (r.status === 'exists')
       return finish(item, 'skipped', 'Already exists', r.articleId ?? r.translationId, usage);
 
-    // 429 (quota) and 503 (model overloaded, "high demand") both need a long wait, not a quick retry.
-    const overloaded = r.errorStatus === 429 || r.errorStatus === 503;
+    // 429 (quota), 503 (Gemini "high demand") and 529 (Claude overloaded) need a long wait, not a quick retry.
+    const overloaded = [429, 503, 529].includes(r.errorStatus);
     // A refusal is sometimes random (temperature): one more try, then it fails.
     const refusal = r.reason === 'insufficient_theory';
     const retryable =
@@ -217,15 +220,16 @@ async function processItem(job, item, ctl) {
       if (overloaded) {
         // DECISION: a busy or rate-limited model is not the title's fault: the item goes back to the queue
         // (never marked failed) and the job pauses; "Resume" continues later.
-        await db().rpc('studio_release_item', { p_item: item.id, p_error: describe(r) });
+        await db().rpc('studio_release_item', { p_item: item.id, p_error: describe(r, job.model) });
         ctl.stop = 'pause';
+        const p = providerName(job.model);
         ctl.reason =
-          r.errorStatus === 503
-            ? 'Gemini is busy (503 high demand): paused, nothing was lost. Press Resume later, or pick another model.'
-            : 'Gemini rate limit (429): paused, nothing was lost. Press Resume later or use fewer parallel calls.';
+          r.errorStatus === 429
+            ? `${p} rate limit (429): paused, nothing was lost. Press Resume later or use fewer parallel calls.`
+            : `${p} is busy (${r.errorStatus} overloaded): paused, nothing was lost. Press Resume later, or pick another model.`;
         return;
       }
-      await finish(item, 'failed', describe(r), null, usage);
+      await finish(item, 'failed', describe(r, job.model), null, usage);
       return;
     }
     const rateLimited = overloaded;
@@ -236,7 +240,7 @@ async function processItem(job, item, ctl) {
       await sleeper(step);
       left -= step;
       if (await shouldStop(job.id, ctl)) {
-        await db().rpc('studio_release_item', { p_item: item.id, p_error: describe(r) });
+        await db().rpc('studio_release_item', { p_item: item.id, p_error: describe(r, job.model) });
         return;
       }
     }
