@@ -1,27 +1,46 @@
 import { Link } from 'react-router-dom';
 
-export function LogoMark({ className = 'size-8' }) {
+/**
+ * The logo icon: the brand image (public/logo/logo.jpg; small copies logo-64/128/256.png made from it),
+ * a white rounded square with a navy and a gold "l", clipped to radius 12 at 40px.
+ */
+export function LogoMark({ size = 40, className = '' }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <rect width="64" height="64" rx="16" fill="#0f766e" />
-      <path
-        d="M32 12c-8.3 0-15 6.5-15 14.6 0 5.3 2.9 9.4 6.4 12.3 1.6 1.3 2.6 3.2 2.6 5.3V46h12v-1.8c0-2.1 1-4 2.6-5.3 3.5-2.9 6.4-7 6.4-12.3C47 18.5 40.3 12 32 12z"
-        fill="#fde68a"
-      />
-      <rect x="25" y="49" width="14" height="4" rx="2" fill="#fde68a" />
-    </svg>
+    <img
+      src={size > 64 ? '/logo/logo-256.png' : '/logo/logo-128.png'}
+      srcSet={size > 64 ? undefined : '/logo/logo-64.png 1x, /logo/logo-128.png 2x, /logo/logo-256.png 4x'}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden
+      decoding="async"
+      className={`shrink-0 bg-white object-cover ${className}`}
+      style={{ width: size, height: size, borderRadius: (12 * size) / 40 }}
+    />
   );
 }
 
-export function Logo({ to = '/', compact = false }) {
+/**
+ * "lifelamp" wordmark: lowercase, one word, Poppins 700. On the navy header (onDark) "life" is soft
+ * navy-white and "lamp" gold; on light backgrounds "life" is navy and "lamp" amber (gold in dark mode).
+ */
+export function Wordmark({ onDark = false, className = '' }) {
+  const life = onDark ? 'text-navy-soft' : 'text-navy dark:text-navy-soft';
+  const lamp = onDark ? 'text-gold' : 'text-accent dark:text-gold';
   return (
-    <Link
-      to={to}
-      className="flex items-center gap-2 rounded-lg font-bold tracking-tight text-ink"
-      aria-label="LifeLamp"
-    >
+    <span className={`wordmark text-[22px] sm:text-[26px] ${className}`} dir="ltr">
+      <span className={life}>life</span>
+      <span className={lamp}>lamp</span>
+    </span>
+  );
+}
+
+export function Logo({ to = '/', compact = false, onDark = false }) {
+  return (
+    <Link to={to} className="flex shrink-0 items-center gap-2 rounded-lg" aria-label="LifeLamp">
       <LogoMark />
-      {!compact && <span className="text-xl">LifeLamp</span>}
+      {/* On very narrow phones only the icon is shown, so the coins and avatar still fit. */}
+      {!compact && <Wordmark onDark={onDark} className="max-[359px]:hidden" />}
     </Link>
   );
 }

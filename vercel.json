@@ -6,7 +6,7 @@
   "outputDirectory": "client/dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|validation-key\\.txt$|favicon\\.svg$).*)",
+      "source": "/((?!assets/|logo/|validation-key\\.txt$|favicon\\.png$|apple-touch-icon\\.png$).*)",
       "destination": "/index.html"
     }
   ],

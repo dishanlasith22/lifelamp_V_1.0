@@ -8,7 +8,7 @@ import { formatDateTime } from '../lib/dates.js';
 import { ICON_BUTTON, MENU_PANEL } from './ui/iconButton.js';
 
 /** In-app notification bell (no push dependency; Section 2B). Polls every minute. */
-export function ReminderBell() {
+export function ReminderBell({ buttonClassName = ICON_BUTTON } = {}) {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -43,7 +43,7 @@ export function ReminderBell() {
           setOpen((v) => !v);
           if (!open && unread > 0) markRead.mutate();
         }}
-        className={ICON_BUTTON}
+        className={buttonClassName}
         aria-label={`${t('bell.title')}${unread ? ` (${unread})` : ''}`}
         aria-expanded={open}
       >

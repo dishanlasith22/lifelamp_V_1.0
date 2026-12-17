@@ -6,7 +6,7 @@ import { ICON_BUTTON } from './ui/iconButton.js';
 const ORDER = ['light', 'dark', 'system'];
 const ICON = { light: Sun, dark: Moon, system: Monitor };
 
-export function ThemeToggle() {
+export function ThemeToggle({ buttonClassName = ICON_BUTTON, withLabel = false }) {
   const { t } = useTranslation();
   const { mode, setMode } = useTheme();
   const Icon = ICON[mode];
@@ -14,11 +14,12 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setMode(next)}
-      className={ICON_BUTTON}
+      className={buttonClassName}
       aria-label={`${t('theme.label')}: ${t(`theme.${mode}`)}`}
       title={`${t('theme.label')}: ${t(`theme.${mode}`)}`}
     >
-      <Icon className="size-5" />
+      <Icon className="size-5" aria-hidden />
+      {withLabel && t(`theme.${mode}`)}
     </button>
   );
 }

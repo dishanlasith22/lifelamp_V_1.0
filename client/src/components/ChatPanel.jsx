@@ -212,7 +212,7 @@ export function ChatPanel() {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-10.5rem)] flex-col lg:h-[calc(100dvh-6rem)]">
+    <div className="flex h-[calc(100dvh-11rem)] flex-col lg:h-[calc(100dvh-6.5rem)]">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h1 className="text-xl font-bold">{t('chat.title')}</h1>
         {messages.length > 0 && (

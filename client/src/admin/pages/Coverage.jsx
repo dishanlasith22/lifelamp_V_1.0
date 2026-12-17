@@ -6,9 +6,9 @@ import { LANGUAGES } from '../../lib/languages.js';
 import { adminApi } from '../api.js';
 import { Panel, inputCls, useAdminT } from '../ui.jsx';
 
-// Sequential single hue (brand teal), light → dark with coverage share. The share is also printed in
+// Sequential single hue (brand navy), light → dark with coverage share. The share is also printed in
 // every cell, so the colour is never the only cue.
-const STEPS = ['var(--color-subtle)', '#ccfbf1', '#99f6e4', '#2dd4bf', '#0d9488', '#115e59'];
+const STEPS = ['var(--color-subtle)', '#e0e7ff', '#c7d2fe', '#818cf8', '#3b5cc4', '#1e3a8a'];
 const stepFor = (share) => (share <= 0 ? 0 : Math.min(5, 1 + Math.floor(share * 4.999)));
 
 export default function Coverage() {

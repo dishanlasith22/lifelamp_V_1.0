@@ -16,7 +16,7 @@ export function RightRail() {
 
   const heading = 'mb-2 flex items-center gap-2 px-2 text-lg font-semibold text-muted';
   return (
-    <aside className="sticky top-14 hidden max-h-[calc(100vh-3.5rem)] w-[300px] shrink-0 self-start overflow-y-auto py-4 xl:block">
+    <aside className="sticky top-16 hidden max-h-[calc(100vh-4rem)] w-[300px] shrink-0 self-start overflow-y-auto py-4 xl:block">
       <section className="pb-3">
         <h2 className={heading}>
           <BellRing className="size-5" aria-hidden /> {t('rail.today')}

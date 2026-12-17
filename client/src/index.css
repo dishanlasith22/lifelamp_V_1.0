@@ -3,18 +3,29 @@
 /* Class-based dark mode (toggle in the top bar). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens. DECISION: the familiar social-feed look (system font, 15px text, light grey page,
-   white 8px cards with a soft shadow, round grey icon buttons), but our OWN brand colour (teal "lamp"),
-   logo and icons: never another network's colours or marks (Section 2D, risk 3e). */
+/* Design tokens. DECISION (Dec 2026 redesign): navy + lamp-gold brand, warm cream page, white 16px cards
+   with a soft navy shadow; still our OWN colours, logo and icons, never another network's (Section 2D, risk 3e).
+   "brand-*" is the navy scale (brand-700 = navy primary), so existing classes follow the new brand. */
 @theme {
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-200: #99f6e4;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-glow: #fbbf24;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-500: #3b5cc4;
+  --color-brand-600: #1e40af;
+  --color-brand-700: #1e3a8a;
+  --color-brand-800: #172e6e;
+  --color-glow: #fcd34d;
+
+  /* Named brand colours (header, logo, coins, avatar). */
+  --color-navy: #1e3a8a;
+  --color-navy-soft: #e0e7ff; /* soft text / icons on navy */
+  --color-navy-tab: #c7d2fe; /* tab icons and placeholders on navy */
+  --color-gold: #fcd34d; /* the lamp */
+  --color-accent: #f59e0b; /* amber accent (coins, "lamp" on light backgrounds) */
+  --color-cream: #fffbf5; /* light page background */
+  --color-sand: #f1e7d8; /* light border */
+  --color-slate-ink: #0f172a;
+  --color-slate-muted: #64748b;
 
   --color-surface: var(--surface);
   --color-card: var(--card);
@@ -43,12 +54,12 @@
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 1.1667;
 
-  /* Corners: 8px cards and panels, 6px buttons and inputs. */
-  --radius-2xl: 0.5rem;
+  /* Corners: 16px cards and panels, 6px inputs (buttons use 10px, see Button.jsx). */
+  --radius-2xl: 1rem;
   --radius-xl: 0.375rem;
   --radius-lg: 0.375rem;
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.2);
+  --shadow-card: 0 2px 10px rgb(30 58 138 / 0.08);
   --shadow-menu: 0 12px 28px 0 rgb(0 0 0 / 0.2), 0 2px 4px 0 rgb(0 0 0 / 0.1);
 }
 
@@ -61,14 +72,14 @@
     'Noto Sans Tamil';
   --system-font: var(--system-font-list), sans-serif;
   --app-font-family: var(--system-font);
-  --surface: #f0f2f5;
+  --surface: #fffbf5;
   --card: #ffffff;
-  --ink: #050505;
-  --muted: #65676b; /* 5.7:1 on white, 5.1:1 on the page grey (AA) */
-  --line: #dadde1;
-  --subtle: #f0f2f5;
-  --hover: #f2f2f2;
-  --chip: #e4e6eb; /* round icon buttons, chips */
+  --ink: #0f172a;
+  --muted: #64748b; /* 4.6:1 on white and on the cream page (AA) */
+  --line: #f1e7d8;
+  --subtle: #f8f2e9;
+  --hover: #faf4eb;
+  --chip: #f3ebdf; /* round icon buttons, chips */
   color-scheme: light;
 }
 .dark {
@@ -80,6 +91,8 @@
   --subtle: #3a3b3c;
   --hover: #3a3b3c;
   --chip: #3a3b3c;
+  /* Navy is too dark on dark surfaces for bars and focus rings: a lighter navy there. */
+  --color-brand-600: #7b93e6;
   color-scheme: dark;
 }
 
@@ -135,4 +148,17 @@ body {
 .article-title:lang(ta) {
   font-size: 1.0625rem;
   line-height: 1.45;
+}
+
+/* The "lifelamp" wordmark: Poppins 700 (index.html loads only these 8 letters), system font fallback. */
+.wordmark {
+  font-family: 'Poppins', 'Inter', var(--system-font);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+/* On the navy header the navy focus ring would vanish: gold there. */
+.on-navy :focus-visible {
+  outline-color: var(--color-gold);
 }

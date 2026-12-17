@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../lib/auth.jsx';
 import { SIDEBAR_ITEMS } from './navItems.js';
 
-const ROW = 'flex min-h-[52px] items-center gap-3 rounded-2xl px-2 text-sm font-medium transition-colors';
+const ROW = 'flex min-h-[52px] items-center gap-3 rounded-xl px-2 text-sm font-medium transition-colors';
 
 /** Desktop left column: your profile row, then the app sections (icon + name), no panel behind it. */
 export function LeftSidebar() {
@@ -13,14 +13,14 @@ export function LeftSidebar() {
   return (
     <nav
       aria-label={t('nav.mainNav')}
-      className="sticky top-14 hidden max-h-[calc(100vh-3.5rem)] w-[300px] shrink-0 self-start overflow-y-auto py-4 lg:block"
+      className="sticky top-16 hidden max-h-[calc(100vh-4rem)] w-[300px] shrink-0 self-start overflow-y-auto py-4 lg:block"
     >
       <ul>
         {username && (
           <li>
-            <NavLink to="/privacy" className={`${ROW} hover:bg-chip`}>
+            <NavLink to="/privacy" className={`${ROW} text-slate-600 hover:bg-chip dark:text-ink`}>
               <span
-                className="inline-flex size-9 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-800 dark:bg-brand-800/40 dark:text-brand-100"
+                className="inline-flex size-9 items-center justify-center rounded-full bg-gold font-bold text-navy"
                 aria-hidden
               >
                 {username.slice(0, 1).toUpperCase()}
@@ -33,15 +33,17 @@ export function LeftSidebar() {
           <li key={to}>
             <NavLink
               to={to}
-              className={({ isActive }) => `${ROW} ${isActive ? 'bg-chip font-semibold' : 'hover:bg-chip'}`}
+              className={({ isActive }) =>
+                `${ROW} ${isActive ? 'bg-navy font-semibold text-white' : 'text-slate-600 hover:bg-chip dark:text-ink'}`
+              }
             >
               {({ isActive }) => (
                 <>
                   <span
                     className={`inline-flex size-9 items-center justify-center rounded-full ${
                       isActive
-                        ? 'bg-brand-700 text-white'
-                        : 'bg-brand-50 text-brand-700 dark:bg-brand-800/30 dark:text-brand-100'
+                        ? 'bg-white/15 text-gold'
+                        : 'bg-brand-50 text-navy dark:bg-brand-800/30 dark:text-brand-100'
                     }`}
                   >
                     <Icon className="size-5" aria-hidden />
