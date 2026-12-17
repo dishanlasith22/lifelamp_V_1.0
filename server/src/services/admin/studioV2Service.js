@@ -2,6 +2,7 @@
 // Jobs are stored in Postgres (generation_jobs + generation_job_items) and run by studioWorker.js.
 import { z } from 'zod';
 import { db } from '../../db.js';
+import { logger } from '../../logger.js';
 import { getConfig } from '../../config.js';
 import { AppError, unwrap } from '../../utils/errors.js';
 import { selectAll } from '../../utils/selectAll.js';
@@ -17,6 +18,7 @@ import {
 } from '../catalogArticleService.js';
 import { DIMENSIONS, quizItem } from '../schemas/article.js';
 import * as gen from '../prompts/articleGenerate.v2.js';
+import { BATCH_PRICE_FACTOR, cancelClaudeBatch, isClaudeModel } from '../claudeClient.js';
 import * as tr from '../prompts/articleTranslate.v2.js';
 
 const uuid = z.string().uuid();
@@ -28,7 +30,7 @@ const MAX_SUBS = 300;
 const JOB_COLS =
   'id, type, status, lang_code, model, concurrency, words_min, words_max, total, done, created_count, ' +
   'skipped_count, failed_count, current_item, est_cost_usd, cost_usd, input_tokens, output_tokens, ' +
-  'paused_reason, error, started_at, run_started_at, run_base_done, finished_at, created_at, updated_at, ' +
+  'paused_reason, error, batch, batch_status, batch_submitted_at, started_at, run_started_at, run_base_done, finished_at, created_at, updated_at, ' +
   'creator:users!generation_jobs_created_by_fkey(pi_username)';
 
 /**
@@ -83,7 +85,13 @@ export async function options() {
   ]);
   const priced = new Set(pricing.map((p) => p.model));
   return {
-    models: studioModels().map((m) => ({ id: m, label: modelLabel(m), priced: priced.has(m) })),
+    // batch: the model can run as a half-price Claude Message Batch (results within 24 h).
+    models: studioModels().map((m) => ({
+      id: m,
+      label: modelLabel(m),
+      priced: priced.has(m),
+      batch: isClaudeModel(m),
+    })),
     defaultModels: { generate: defaultModel('generate'), translate: defaultModel('translate') },
     languages: languages
       .filter((l) => l.code !== 'en')
@@ -204,7 +212,7 @@ export async function translatable(query) {
 const DEFAULT_TOKENS = { generate: { input: 1900, output: 1800 }, translate: { input: 2000, output: 2600 } };
 const SECONDS_PER_ITEM = { generate: 12, translate: 10 };
 
-export async function estimate({ type, model, count }) {
+export async function estimate({ type, model, count, batch = false }) {
   const purpose = type === 'generate' ? 'article' : 'translation';
   const version = type === 'generate' ? gen.PROMPT_VERSION : tr.PROMPT_VERSION;
   const rows = unwrap(
@@ -224,7 +232,8 @@ export async function estimate({ type, model, count }) {
         output: Math.round(rows.reduce((s, r) => s + (r.output_tokens ?? 0), 0) / rows.length),
       }
     : DEFAULT_TOKENS[type];
-  const per = await estimateCost(model, avg.input, avg.output);
+  const full = await estimateCost(model, avg.input, avg.output);
+  const per = full == null ? null : batch ? full * BATCH_PRICE_FACTOR : full;
   return {
     perItemUsd: per,
     totalUsd: per == null ? null : Number((per * count).toFixed(4)),
@@ -240,16 +249,20 @@ export async function estimateFor(body) {
       model: z.string().min(1).optional(),
       count: z.number().int().min(0).max(MAX_JOB_ITEMS),
       concurrency: z.number().int().min(1).max(10).default(2),
+      batch: z.boolean().default(false),
     })
     .parse(body);
   const model = p.model ?? defaultModel(p.type);
   if (!studioModels().includes(model)) throw new AppError(400, 'BAD_MODEL', 'This model is not allowed');
-  const e = await estimate({ type: p.type, model, count: p.count });
+  const batch = p.batch && isClaudeModel(model);
+  const e = await estimate({ type: p.type, model, count: p.count, batch });
   return {
     ...e,
     model,
     count: p.count,
-    minutes: Math.ceil((p.count * SECONDS_PER_ITEM[p.type]) / p.concurrency / 60),
+    batch,
+    // A batch usually ends within 1 hour (at most 24 h), whatever its size.
+    minutes: batch ? 60 : Math.ceil((p.count * SECONDS_PER_ITEM[p.type]) / p.concurrency / 60),
   };
 }
 
@@ -265,6 +278,7 @@ const jobBody = z.discriminatedUnion('type', [
       concurrency: z.number().int().min(1).max(10).default(2),
       wordsMin: z.number().int().min(80).max(800).default(400),
       wordsMax: z.number().int().min(80).max(800).default(600),
+      batch: z.boolean().default(false),
     })
     .strict()
     .refine((p) => p.wordsMax >= p.wordsMin + 20, {
@@ -278,6 +292,7 @@ const jobBody = z.discriminatedUnion('type', [
       articleIds: z.array(uuid).min(1).max(MAX_JOB_ITEMS),
       model: z.string().min(1).optional(),
       concurrency: z.number().int().min(1).max(10).default(2),
+      batch: z.boolean().default(false),
     })
     .strict(),
 ]);
@@ -286,8 +301,10 @@ export async function createJob(actor, body) {
   const p = jobBody.parse(body);
   const model = p.model ?? defaultModel(p.type);
   if (!studioModels().includes(model)) throw new AppError(400, 'BAD_MODEL', 'This model is not allowed');
+  if (p.batch && !isClaudeModel(model))
+    throw new AppError(400, 'BATCH_NOT_SUPPORTED', 'Batch (half price) works only with Claude models');
   const ids = p.type === 'generate' ? p.titleIds : p.articleIds;
-  const est = await estimate({ type: p.type, model, count: ids.length });
+  const est = await estimate({ type: p.type, model, count: ids.length, batch: p.batch });
   const r =
     p.type === 'generate'
       ? await rpc('studio_create_generate_job', {
@@ -298,6 +315,7 @@ export async function createJob(actor, body) {
           p_words_min: p.wordsMin,
           p_words_max: p.wordsMax,
           p_est: est.totalUsd,
+          p_batch: p.batch,
         })
       : await rpc('studio_create_translate_job', {
           p_actor: actor.id,
@@ -306,6 +324,7 @@ export async function createJob(actor, body) {
           p_model: model,
           p_concurrency: p.concurrency,
           p_est: est.totalUsd,
+          p_batch: p.batch,
         });
   if (!r.job_id) {
     throw new AppError(409, 'NOTHING_TO_DO', 'All selected items are already done or queued in another job.');
@@ -322,6 +341,7 @@ export async function createJob(actor, body) {
     skipped: r.skipped,
     model,
     concurrency: p.concurrency,
+    batch: p.batch,
     ...(p.type === 'translate' ? { lang: p.lang } : { words: [p.wordsMin, p.wordsMax] }),
   });
   kickStudioWorker();
@@ -427,6 +447,14 @@ export async function resumeJob(actor, id) {
 export async function cancelJob(actor, id) {
   const j = await loadJob(id);
   const r = await rpc('studio_cancel_job', { p_job: j.id });
+  if (r.batch_id) {
+    // Stop the batch at Anthropic too; results already written are billed but not saved.
+    try {
+      await cancelClaudeBatch(r.batch_id);
+    } catch (err) {
+      logger.warn({ status: err?.status, batch: r.batch_id }, 'could not cancel the Claude batch');
+    }
+  }
   await logAudit(actor.id, 'studio.job_cancel', 'generation_job', j.id, r);
   return loadJob(id);
 }

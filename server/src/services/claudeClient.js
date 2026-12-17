@@ -67,25 +67,44 @@ function toMessages(contents) {
  * One Claude call. Returns the same shape as the Gemini path: text + usage + blocked flag.
  * Throws the SDK error (with a numeric .status) on HTTP failures so the wrapper's retry rules apply.
  */
+/** Request body for one call; batch requests use exactly the same body. */
+export function buildClaudeParams({ model, systemPrompt, contents, responseSchema }) {
+  return {
+    model,
+    // Long articles (up to ~800 words, si/ta translations) plus thinking need room; non-streaming
+    // stays well under the SDK's HTTP timeout at this size.
+    max_tokens: 16000,
+    system: systemPrompt,
+    messages: toMessages(contents),
+    output_config: {
+      // DECISION: low effort: writing a lesson needs little reasoning, and thinking is billed as output.
+      effort: 'low',
+      ...(responseSchema ? { format: { type: 'json_schema', schema: toClaudeSchema(responseSchema) } } : {}),
+    },
+  };
+}
+
+/** Text, refusal flag and tokens of one Claude message (a direct call or a batch result). */
+export function readClaudeMessage(res) {
+  return {
+    text: res.content
+      .filter((b) => b.type === 'text')
+      .map((b) => b.text)
+      .join(''),
+    // A refusal is Claude's safety decline: handled like Gemini's safety block.
+    blocked: res.stop_reason === 'refusal',
+    usage: {
+      input: res.usage?.input_tokens ?? null,
+      output: res.usage?.output_tokens ?? null,
+    },
+  };
+}
+
 export async function claudeGenerate({ model, systemPrompt, contents, responseSchema, timeoutMs }) {
   let res;
   try {
     res = await getClient().messages.create(
-      {
-        model,
-        // Long articles (up to ~800 words, si/ta translations) plus thinking need room; non-streaming
-        // stays well under the SDK's HTTP timeout at this size.
-        max_tokens: 16000,
-        system: systemPrompt,
-        messages: toMessages(contents),
-        output_config: {
-          // DECISION: low effort: writing a lesson needs little reasoning, and thinking is billed as output.
-          effort: 'low',
-          ...(responseSchema
-            ? { format: { type: 'json_schema', schema: toClaudeSchema(responseSchema) } }
-            : {}),
-        },
-      },
+      buildClaudeParams({ model, systemPrompt, contents, responseSchema }),
       { timeout: timeoutMs },
     );
   } catch (err) {
@@ -96,17 +115,26 @@ export async function claudeGenerate({ model, systemPrompt, contents, responseSc
     }
     throw err; // Anthropic.APIError subclasses carry .status (429, 500, 529 overloaded, ...)
   }
-  const text = res.content
-    .filter((b) => b.type === 'text')
-    .map((b) => b.text)
-    .join('');
-  return {
-    text,
-    // A refusal is Claude's safety decline: handled like Gemini's safety block.
-    blocked: res.stop_reason === 'refusal',
-    usage: {
-      input: res.usage?.input_tokens ?? null,
-      output: res.usage?.output_tokens ?? null,
-    },
-  };
+  return readClaudeMessage(res);
+}
+
+// ---------------------------------------------------------------------------
+// Message Batches (content studio): half price, results within 24 hours (usually under 1 hour).
+// ---------------------------------------------------------------------------
+/** Price factor of batch calls compared with ai_model_pricing (Anthropic bills batches at 50%). */
+export const BATCH_PRICE_FACTOR = 0.5;
+
+/** @param {{ custom_id: string, params: object }[]} requests */
+export async function createClaudeBatch(requests) {
+  return getClient().messages.batches.create({ requests });
+}
+export async function getClaudeBatch(batchId) {
+  return getClient().messages.batches.retrieve(batchId);
+}
+/** Async iterable of { custom_id, result: { type: succeeded|errored|canceled|expired, ... } }. */
+export async function claudeBatchResults(batchId) {
+  return getClient().messages.batches.results(batchId);
+}
+export async function cancelClaudeBatch(batchId) {
+  return getClient().messages.batches.cancel(batchId);
 }

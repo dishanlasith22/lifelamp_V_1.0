@@ -91,57 +91,15 @@ export async function generateCatalogArticle(
   if (existing) return { status: 'exists', articleId: existing.id, usage };
 
   const out = await withLock(negKey, async () => {
-    if (unwrap(await db().from('articles').select('id').eq('title_id', titleId).maybeSingle())) {
-      return { status: 'exists' };
-    }
-    const t = unwrap(
-      await db()
-        .from('article_titles')
-        .select(
-          'id, title, sort_order, key, format, angle, subcategory_id, ' +
-            'subcategories!inner(id, code, name_en, description, sensitive, topic_key, category_id, categories!inner(id, name_en))',
-        )
-        .eq('id', titleId)
-        .maybeSingle(),
-    );
-    if (!t) return { status: 'invalid', reason: 'title_not_found' };
-    const sub = t.subcategories;
-    const [siblings, topic] = await Promise.all([
-      db()
-        .from('article_titles')
-        .select('title')
-        .eq('subcategory_id', t.subcategory_id)
-        .neq('id', t.id)
-        .order('sort_order')
-        .limit(MAX_SIBLINGS)
-        .then(unwrap),
-      sub.topic_key
-        ? db()
-            .from('taxonomy_topics')
-            .select('topic_key, discipline, sensitive')
-            .eq('topic_key', sub.topic_key)
-            .maybeSingle()
-            .then(unwrap)
-        : null,
-    ]);
-    const discipline = topic?.discipline ?? 'general';
+    const req = await buildGenerateRequest(titleId, { words });
+    if (req.status !== 'ready') return req;
     const useModel = model || getConfig().articleModel;
     const result = await generateJson({
       purpose: 'article',
       model: useModel,
-      systemPrompt: gen.SYSTEM_PROMPT,
-      userContent: gen.buildUserContent({
-        title: t.title,
-        category: sub.categories.name_en,
-        subcategory: sub.name_en,
-        description: sub.description,
-        format: t.format,
-        angle: t.angle,
-        discipline,
-        siblings: siblings.map((s) => s.title),
-        words: words ?? (await defaultWordRange()),
-      }),
-      responseSchema: catalogArticleResponseSchema,
+      systemPrompt: req.systemPrompt,
+      userContent: req.userContent,
+      responseSchema: req.responseSchema,
       zodSchema: catalogArticleZod,
       timeoutMs: 60_000, // long output; a timeout + retry would pay twice
       // Studio jobs retry with backoff themselves, so they don't switch model behind the admin's back.
@@ -152,28 +110,88 @@ export async function generateCatalogArticle(
       onUsage: addUsage(usage),
     });
     if (!result.ok) return { status: 'failed', reason: result.reason, errorStatus: result.status ?? null };
-    const a = result.data;
-    if (a.insufficient_theory) return { status: 'insufficient_theory', reason: 'insufficient_theory' };
-
-    return saveCatalogArticle({
-      title: t,
-      sub,
-      topic,
-      discipline,
-      article: a,
-      meta: {
-        model: result.model ?? useModel,
-        prompt_version: gen.PROMPT_VERSION,
-        input_tokens: usage.input,
-        output_tokens: usage.output,
-        cost_usd: usage.cost,
-        ...(jobId ? { generation_job_id: jobId } : {}),
-      },
+    return saveGeneratedArticle(req.ctx, result.data, {
+      model: result.model ?? useModel,
+      input_tokens: usage.input,
+      output_tokens: usage.output,
+      cost_usd: usage.cost,
+      ...(jobId ? { generation_job_id: jobId } : {}),
     });
   });
   if (!jobId && ['failed', 'insufficient_theory'].includes(out.status))
     negative.set(negKey, Date.now() + NEGATIVE_TTL_MS);
   return { ...out, usage };
+}
+
+/**
+ * The prompt for one catalog title (shared by the direct call and Claude batch jobs).
+ * @returns {Promise<{status:'exists', articleId?:string}|{status:'invalid', reason:string}|
+ *   {status:'ready', systemPrompt:string, userContent:string, responseSchema:object, ctx:object}>}
+ */
+export async function buildGenerateRequest(titleId, { words = null } = {}) {
+  const done = unwrap(await db().from('articles').select('id').eq('title_id', titleId).maybeSingle());
+  if (done) return { status: 'exists', articleId: done.id };
+  const t = unwrap(
+    await db()
+      .from('article_titles')
+      .select(
+        'id, title, sort_order, key, format, angle, subcategory_id, ' +
+          'subcategories!inner(id, code, name_en, description, sensitive, topic_key, category_id, categories!inner(id, name_en))',
+      )
+      .eq('id', titleId)
+      .maybeSingle(),
+  );
+  if (!t) return { status: 'invalid', reason: 'title_not_found' };
+  const sub = t.subcategories;
+  const [siblings, topic] = await Promise.all([
+    db()
+      .from('article_titles')
+      .select('title')
+      .eq('subcategory_id', t.subcategory_id)
+      .neq('id', t.id)
+      .order('sort_order')
+      .limit(MAX_SIBLINGS)
+      .then(unwrap),
+    sub.topic_key
+      ? db()
+          .from('taxonomy_topics')
+          .select('topic_key, discipline, sensitive')
+          .eq('topic_key', sub.topic_key)
+          .maybeSingle()
+          .then(unwrap)
+      : null,
+  ]);
+  const discipline = topic?.discipline ?? 'general';
+  return {
+    status: 'ready',
+    ctx: { t, sub, topic, discipline },
+    systemPrompt: gen.SYSTEM_PROMPT,
+    responseSchema: catalogArticleResponseSchema,
+    userContent: gen.buildUserContent({
+      title: t.title,
+      category: sub.categories.name_en,
+      subcategory: sub.name_en,
+      description: sub.description,
+      format: t.format,
+      angle: t.angle,
+      discipline,
+      siblings: siblings.map((s) => s.title),
+      words: words ?? (await defaultWordRange()),
+    }),
+  };
+}
+
+/** Save a model's (already zod-checked) article for the title in ctx; a refusal saves nothing. */
+export async function saveGeneratedArticle(ctx, a, meta) {
+  if (a.insufficient_theory) return { status: 'insufficient_theory', reason: 'insufficient_theory' };
+  return saveCatalogArticle({
+    title: ctx.t,
+    sub: ctx.sub,
+    topic: ctx.topic,
+    discipline: ctx.discipline,
+    article: a,
+    meta: { prompt_version: gen.PROMPT_VERSION, ...meta },
+  });
 }
 
 /**
@@ -240,36 +258,16 @@ export async function translateCatalogArticle(
   const negKey = `tr|${articleId}|${lang}`;
   if (!jobId && isNegative(negKey)) return { status: 'skipped', usage };
   const out = await withLock(negKey, async () => {
-    const [article, existing, languages] = await Promise.all([
-      db()
-        .from('articles')
-        .select('id, title, summary, body_md, quiz, action_step, status')
-        .eq('id', articleId)
-        .maybeSingle()
-        .then(unwrap),
-      db()
-        .from('article_translations')
-        .select('id')
-        .eq('article_id', articleId)
-        .eq('lang_code', lang)
-        .maybeSingle()
-        .then(unwrap),
-      getLanguages(),
-    ]);
-    if (existing) return { status: 'exists', translationId: existing.id };
-    if (!article || !['published', 'draft'].includes(article.status))
-      return { status: 'invalid', reason: 'article_not_found' };
-    const languageName = languages.find((l) => l.code === lang && l.code !== 'en')?.english_name;
-    if (!languageName) return { status: 'invalid', reason: 'bad_language' };
-
+    const req = await buildTranslateRequest(articleId, lang);
+    if (req.status !== 'ready') return req;
     // DECISION: translation uses the fast chat model unless the admin picked another one for the job.
     const useModel = model || getConfig().GEMINI_MODEL_CHAT;
     const result = await generateJson({
       purpose: 'translation',
       model: useModel,
-      systemPrompt: tr.SYSTEM_PROMPT,
-      userContent: tr.buildUserContent({ article, languageName }),
-      responseSchema: translationResponseSchema,
+      systemPrompt: req.systemPrompt,
+      userContent: req.userContent,
+      responseSchema: req.responseSchema,
       zodSchema: translationZod,
       timeoutMs: 45_000,
       userId,
@@ -278,41 +276,79 @@ export async function translateCatalogArticle(
       onUsage: addUsage(usage),
     });
     if (!result.ok) return { status: 'failed', reason: result.reason, errorStatus: result.status ?? null };
-    const t = result.data;
-    const masterQuiz = article.quiz ?? [];
-    const quizOk =
-      t.quiz.length === masterQuiz.length &&
-      t.quiz.every((q, i) => q.options.length === masterQuiz[i].options.length);
-    if (!quizOk) {
-      logger.warn({ articleId, lang }, 'catalog translation discarded: quiz shape differs');
-      return { status: 'failed', reason: 'quiz_mismatch' };
-    }
-    const { data, error } = await db()
-      .from('article_translations')
-      .insert({
-        article_id: article.id,
-        lang_code: lang,
-        title: t.title,
-        summary: t.summary,
-        body_md: t.body_md,
-        quiz: t.quiz.map((q, i) => ({ ...q, answer_index: masterQuiz[i].answer_index })),
-        action_step: t.action_step || article.action_step,
-        // A translation of a published master is published (Section 2C); of a draft, it waits with it.
-        status: article.status,
-        machine_translated: true,
-        model: result.model ?? useModel,
-        prompt_version: tr.PROMPT_VERSION,
-        input_tokens: usage.input,
-        output_tokens: usage.output,
-        cost_usd: usage.cost,
-        ...(jobId ? { generation_job_id: jobId } : {}),
-      })
-      .select('id')
-      .single();
-    if (error?.code === '23505') return { status: 'exists' };
-    if (error) throw error;
-    return { status: 'created', translationId: data.id };
+    return saveTranslation(req.ctx, result.data, {
+      model: result.model ?? useModel,
+      input_tokens: usage.input,
+      output_tokens: usage.output,
+      cost_usd: usage.cost,
+      ...(jobId ? { generation_job_id: jobId } : {}),
+    });
   });
   if (!jobId && out.status === 'failed') negative.set(negKey, Date.now() + NEGATIVE_TTL_MS);
   return { ...out, usage };
+}
+
+/** The translation prompt for one article + language (shared by the direct call and Claude batch jobs). */
+export async function buildTranslateRequest(articleId, lang) {
+  const [article, existing, languages] = await Promise.all([
+    db()
+      .from('articles')
+      .select('id, title, summary, body_md, quiz, action_step, status')
+      .eq('id', articleId)
+      .maybeSingle()
+      .then(unwrap),
+    db()
+      .from('article_translations')
+      .select('id')
+      .eq('article_id', articleId)
+      .eq('lang_code', lang)
+      .maybeSingle()
+      .then(unwrap),
+    getLanguages(),
+  ]);
+  if (existing) return { status: 'exists', translationId: existing.id };
+  if (!article || !['published', 'draft'].includes(article.status))
+    return { status: 'invalid', reason: 'article_not_found' };
+  const languageName = languages.find((l) => l.code === lang && l.code !== 'en')?.english_name;
+  if (!languageName) return { status: 'invalid', reason: 'bad_language' };
+  return {
+    status: 'ready',
+    ctx: { article, lang },
+    systemPrompt: tr.SYSTEM_PROMPT,
+    userContent: tr.buildUserContent({ article, languageName }),
+    responseSchema: translationResponseSchema,
+  };
+}
+
+/** Save a model's (already zod-checked) translation; the quiz must keep the master's shape. */
+export async function saveTranslation({ article, lang }, t, meta) {
+  const masterQuiz = article.quiz ?? [];
+  const quizOk =
+    t.quiz.length === masterQuiz.length &&
+    t.quiz.every((q, i) => q.options.length === masterQuiz[i].options.length);
+  if (!quizOk) {
+    logger.warn({ articleId: article.id, lang }, 'catalog translation discarded: quiz shape differs');
+    return { status: 'failed', reason: 'quiz_mismatch' };
+  }
+  const { data, error } = await db()
+    .from('article_translations')
+    .insert({
+      article_id: article.id,
+      lang_code: lang,
+      title: t.title,
+      summary: t.summary,
+      body_md: t.body_md,
+      quiz: t.quiz.map((q, i) => ({ ...q, answer_index: masterQuiz[i].answer_index })),
+      action_step: t.action_step || article.action_step,
+      // A translation of a published master is published (Section 2C); of a draft, it waits with it.
+      status: article.status,
+      machine_translated: true,
+      prompt_version: tr.PROMPT_VERSION,
+      ...meta,
+    })
+    .select('id')
+    .single();
+  if (error?.code === '23505') return { status: 'exists' };
+  if (error) throw error;
+  return { status: 'created', translationId: data.id };
 }

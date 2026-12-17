@@ -31,10 +31,12 @@ export async function estimateCost(model, inputTokens = 0, outputTokens = 0) {
  * Logging must never break the user's request, so errors are only logged.
  * @returns {Promise<number|null>} the estimated cost of the call (null when the model has no price)
  */
-export async function logAiCall(row) {
+export async function logAiCall({ cost_factor: factor = 1, ...row }) {
   let est = null;
   try {
     est = await estimateCost(row.model, row.input_tokens ?? 0, row.output_tokens ?? 0);
+    // cost_factor: Claude batch calls are billed at 50% of the listed price.
+    if (est != null && factor !== 1) est = Number((est * factor).toFixed(8));
     const { error } = await db()
       .from('ai_call_log')
       .insert({ ...row, est_cost_usd: est });

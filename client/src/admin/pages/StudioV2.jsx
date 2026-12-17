@@ -216,9 +216,14 @@ function StartPanel({ type, count, options, extra, onStart, starting, error }) {
   const [model, setModel] = useState(options.defaultModels[type]);
   // DECISION: 2 by default (a free Gemini key gets 429 / 503 quickly with more); paid keys can use up to 10.
   const [concurrency, setConcurrency] = useState(2);
+  // DECISION (Dec 2026, admin): Claude jobs run as a half-price Message Batch by default.
+  const [batchOn, setBatchOn] = useState(true);
+  const canBatch = Boolean(options.models.find((m) => m.id === model)?.batch);
+  const batch = canBatch && batchOn;
   const est = useQuery({
-    queryKey: ['s2Estimate', type, model, count, concurrency],
-    queryFn: () => adminApi.s2Estimate({ type, model, count, concurrency: clampInt(concurrency, 1, 10, 2) }),
+    queryKey: ['s2Estimate', type, model, count, concurrency, batch],
+    queryFn: () =>
+      adminApi.s2Estimate({ type, model, count, concurrency: clampInt(concurrency, 1, 10, 2), batch }),
     enabled: count > 0,
     staleTime: 30_000,
   });
@@ -238,27 +243,43 @@ function StartPanel({ type, count, options, extra, onStart, starting, error }) {
             ))}
           </select>
         </label>
-        <label className="text-sm font-medium">
-          {t('studio2.concurrency')}
-          <input
-            type="number"
-            min={1}
-            max={10}
-            className={`${inputCls} mt-1`}
-            value={concurrency}
-            onChange={(ev) => setConcurrency(ev.target.value)}
-          />
-        </label>
+        {!batch && (
+          <label className="text-sm font-medium">
+            {t('studio2.concurrency')}
+            <input
+              type="number"
+              min={1}
+              max={10}
+              className={`${inputCls} mt-1`}
+              value={concurrency}
+              onChange={(ev) => setConcurrency(ev.target.value)}
+            />
+          </label>
+        )}
         {extra}
       </div>
-      <p className="mt-1 text-xs text-muted">{t('studio2.concurrencyHint')}</p>
+      {canBatch && (
+        <div className="mt-2">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              className="size-4"
+              checked={batchOn}
+              onChange={(ev) => setBatchOn(ev.target.checked)}
+            />
+            {t('studio2.batch')}
+          </label>
+          <p className="ms-6 text-xs text-muted">{t('studio2.batchHint')}</p>
+        </div>
+      )}
+      {!batch && <p className="mt-1 text-xs text-muted">{t('studio2.concurrencyHint')}</p>}
       <p className="mt-2 text-sm tabular-nums" aria-live="polite">
         {count === 0
           ? t('studio2.selectSomething')
           : est.isPending
             ? t('studio2.estimating')
             : e
-              ? t('studio2.estimate', {
+              ? t(batch ? 'studio2.estimateBatch' : 'studio2.estimate', {
                   n: fmtNum(count),
                   usd: e.totalUsd == null ? '?' : fmtUsd(e.totalUsd),
                   per: e.perItemUsd == null ? '?' : fmtUsd(e.perItemUsd),
@@ -289,7 +310,7 @@ function StartPanel({ type, count, options, extra, onStart, starting, error }) {
               model,
               usd: e?.totalUsd == null ? '?' : fmtUsd(e.totalUsd),
             }),
-          ) && onStart({ model, concurrency: clampInt(concurrency, 1, 10, 2) })
+          ) && onStart({ model, concurrency: clampInt(concurrency, 1, 10, 2), batch })
         }
       >
         {type === 'generate'
@@ -507,6 +528,7 @@ function GenerateTab() {
         titleIds: selected,
         model: s.model,
         concurrency: s.concurrency,
+        batch: s.batch,
         wordsMin: words.min,
         wordsMax: words.max,
       }),
@@ -636,7 +658,9 @@ function GenerateTab() {
                     aria-label={t('studio2.wordsMin')}
                     className={inputCls}
                     value={words.min}
-                    onChange={(e) => setWords({ ...words, min: clampInt(e.target.value, 80, 800, words.min) })}
+                    onChange={(e) =>
+                      setWords({ ...words, min: clampInt(e.target.value, 80, 800, words.min) })
+                    }
                   />
                   –
                   <input
@@ -646,7 +670,9 @@ function GenerateTab() {
                     aria-label={t('studio2.wordsMax')}
                     className={inputCls}
                     value={words.max}
-                    onChange={(e) => setWords({ ...words, max: clampInt(e.target.value, 80, 800, words.max) })}
+                    onChange={(e) =>
+                      setWords({ ...words, max: clampInt(e.target.value, 80, 800, words.max) })
+                    }
                   />
                 </span>
               </label>
@@ -706,6 +732,7 @@ function TranslateTab() {
         articleIds: selected,
         model: s.model,
         concurrency: s.concurrency,
+        batch: s.batch,
       }),
     onSuccess: (r) => {
       setSelected([]);
@@ -974,7 +1001,7 @@ function JobCard({ j, open, onToggle }) {
             : t('studio2.jobTranslate', { lang: j.lang_code })}
         </span>
         <span className="text-xs text-muted">
-          {fmtDate(j.created_at)} · {j.model} · ×{j.concurrency}
+          {fmtDate(j.created_at)} · {j.model} · {j.batch ? t('studio2.batchTag') : `×${j.concurrency}`}
           {j.creator?.pi_username ? ` · @${j.creator.pi_username}` : ''}
         </span>
         <span className="ms-auto flex flex-wrap gap-1.5">

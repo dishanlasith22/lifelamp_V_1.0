@@ -273,6 +273,12 @@ export const ADMIN_EN = {
     selectSomething: 'Select titles to see the cost estimate.',
     estimating: 'Estimating…',
     estimate: '{{n}} items · est. {{usd}} ({{per}} each) · about {{min}} min',
+    estimateBatch:
+      '{{n}} items · est. {{usd}} ({{per}} each, half price) · ready within 24 h, usually under 1 h',
+    batch: 'Batch: half price',
+    batchHint:
+      'All items go to Claude as one batch at 50% of the normal price. Articles arrive together, usually within 1 hour (at most 24 h). You can close the page: the server collects them. Turn off only when you need the articles right now.',
+    batchTag: 'batch (½ price)',
     estimateFrom: 'Based on {{n}} earlier calls (avg {{input}} in / {{output}} out tokens).',
     estimateDefault: 'No history yet: assuming {{input}} in / {{output}} out tokens per item.',
     priceMissing: 'This model has no price in AI roles → model pricing, so the cost cannot be estimated.',

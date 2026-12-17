@@ -7,8 +7,27 @@
 import { db } from '../../db.js';
 import { logger } from '../../logger.js';
 import { unwrap } from '../../utils/errors.js';
-import { AiUnavailableError } from '../geminiService.js';
-import { generateCatalogArticle, translateCatalogArticle } from '../catalogArticleService.js';
+import { AiUnavailableError, assertAiAllowed } from '../geminiService.js';
+import {
+  buildGenerateRequest,
+  buildTranslateRequest,
+  generateCatalogArticle,
+  saveGeneratedArticle,
+  saveTranslation,
+  translateCatalogArticle,
+} from '../catalogArticleService.js';
+import {
+  BATCH_PRICE_FACTOR,
+  buildClaudeParams,
+  claudeBatchResults,
+  createClaudeBatch,
+  getClaudeBatch,
+  readClaudeMessage,
+} from '../claudeClient.js';
+import { logAiCall } from '../aiUsageService.js';
+import { catalogArticleZod, translationZod } from '../schemas/article.js';
+import * as gen from '../prompts/articleGenerate.v2.js';
+import * as tr from '../prompts/articleTranslate.v2.js';
 
 export const MAX_ATTEMPTS = 4; // first try + 3 retries with backoff
 const STATUS_CHECK_MS = 1500;
@@ -17,6 +36,12 @@ let sleeper = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Tests replace the backoff wait. */
 export const setWorkerSleep = (fn) => {
   sleeper = fn;
+};
+// How often an open Claude batch is checked (Anthropic: most batches end within 1 hour).
+let batchPollMs = 60_000;
+/** Tests shorten the batch polling interval. */
+export const setBatchPollMs = (ms) => {
+  batchPollMs = ms;
 };
 
 let running = false;
@@ -78,8 +103,12 @@ export async function runJob(job) {
     error: null,
   });
   const ctl = { stop: null, reason: null, checkedAt: 0 };
-  const lanes = Math.max(1, Math.min(10, job.concurrency ?? 1));
-  await Promise.all(Array.from({ length: lanes }, (_, i) => lane(job, ctl, i)));
+  if (job.batch) {
+    await runBatchJob(job, ctl);
+  } else {
+    const lanes = Math.max(1, Math.min(10, job.concurrency ?? 1));
+    await Promise.all(Array.from({ length: lanes }, (_, i) => lane(job, ctl, i)));
+  }
 
   if (ctl.stop === 'pause') {
     // Stopped by the worker itself (rate limit, AI switched off / daily cap): the admin resumes later.
@@ -245,4 +274,206 @@ async function processItem(job, item, ctl) {
       }
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// Claude batch jobs (migration 0022): all pending items go to Anthropic as ONE Message Batch (50% price).
+// DECISION: batch items are not retried automatically (each retry would be another batch and another wait);
+// failed items stay failed and "Retry failed" sends them in a new batch.
+// ---------------------------------------------------------------------------
+const CLAIM_CHUNK = 500;
+
+async function runBatchJob(job, ctl) {
+  let batchId = job.batch_id;
+  if (!batchId) {
+    batchId = await submitBatch(job, ctl);
+    if (!batchId) return; // nothing to send, or paused (ctl says why)
+  }
+  // Wait for Anthropic to finish, checking every batchPollMs; a pause or cancel stops waiting at once.
+  for (;;) {
+    let b;
+    try {
+      b = await getClaudeBatch(batchId);
+    } catch (err) {
+      ctl.stop = 'pause';
+      ctl.reason = `Could not reach Claude to check the batch (${err?.status ?? err?.name ?? 'error'}). Nothing was lost: press Resume later.`;
+      return;
+    }
+    const c = b.request_counts ?? {};
+    const finished = (c.succeeded ?? 0) + (c.errored ?? 0) + (c.canceled ?? 0) + (c.expired ?? 0);
+    const total = finished + (c.processing ?? 0);
+    await update(job.id, {
+      batch_status: b.processing_status,
+      current_item: `Batch at Claude: ${finished} of ${total} written (results within 24 h, usually under 1 h)`,
+    });
+    if (b.processing_status === 'ended') break;
+    let left = batchPollMs;
+    while (left > 0) {
+      const step = Math.min(2000, left);
+      await sleeper(step);
+      left -= step;
+      if (await shouldStop(job.id, ctl)) return; // the batch keeps running at Anthropic; Resume collects it
+    }
+  }
+  await collectBatch(job, batchId);
+}
+
+/** Claim every pending item, build the prompts and send them as one batch. Returns the batch id. */
+async function submitBatch(job, ctl) {
+  try {
+    await assertAiAllowed(null);
+  } catch (err) {
+    if (!(err instanceof AiUnavailableError)) throw err;
+    ctl.stop = 'pause';
+    ctl.reason = `AI unavailable: ${err.reason}`;
+    return null;
+  }
+  const words = job.words_min && job.words_max ? { min: job.words_min, max: job.words_max } : null;
+  const requests = [];
+  const claimed = [];
+  for (;;) {
+    const items = unwrap(await db().rpc('studio_claim_items', { p_job: job.id, p_n: CLAIM_CHUNK })) ?? [];
+    if (!items.length) break;
+    for (const item of items) {
+      const req =
+        job.type === 'generate'
+          ? await buildGenerateRequest(item.title_id, { words })
+          : await buildTranslateRequest(item.article_id, job.lang_code);
+      if (req.status === 'exists') {
+        await finish(item, 'skipped', 'Already exists', req.articleId ?? req.translationId, zero());
+        continue;
+      }
+      if (req.status !== 'ready') {
+        await finish(item, 'failed', req.reason ?? 'invalid', null, zero());
+        continue;
+      }
+      claimed.push(item);
+      requests.push({
+        custom_id: String(item.id),
+        params: buildClaudeParams({
+          model: job.model,
+          systemPrompt: req.systemPrompt,
+          contents: [{ role: 'user', parts: [{ text: req.userContent }] }],
+          responseSchema: req.responseSchema,
+        }),
+      });
+    }
+  }
+  if (!requests.length) return null;
+  let batch;
+  try {
+    batch = await createClaudeBatch(requests);
+  } catch (err) {
+    // Not sent: every item goes back to the queue and the job pauses.
+    for (const item of claimed) await db().rpc('studio_release_item', { p_item: item.id, p_error: null });
+    ctl.stop = 'pause';
+    ctl.reason = `Claude did not accept the batch (${err?.status ?? err?.name ?? 'error'}): paused, nothing was lost. Press Resume later.`;
+    logger.warn(
+      { status: err?.status, detail: String(err?.message ?? '').slice(0, 300) },
+      'batch create failed',
+    );
+    return null;
+  }
+  await update(job.id, {
+    batch_id: batch.id,
+    batch_status: batch.processing_status,
+    batch_submitted_at: new Date().toISOString(),
+    current_item: `Batch sent to Claude: ${requests.length} items`,
+  });
+  logger.info({ job: job.id, batch: batch.id, items: requests.length }, 'studio batch submitted');
+  return batch.id;
+}
+
+const zero = () => ({ input: 0, output: 0, cost: 0 });
+
+const parseJson = (text) =>
+  JSON.parse(
+    String(text)
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/```$/, ''),
+  );
+
+/** Save every result of an ended batch, then clear batch_id so leftover pending items get a new batch. */
+async function collectBatch(job, batchId) {
+  const running = unwrap(
+    await db().from('generation_job_items').select('*').eq('job_id', job.id).eq('status', 'running'),
+  );
+  const byId = new Map(running.map((i) => [String(i.id), i]));
+  const words = job.words_min && job.words_max ? { min: job.words_min, max: job.words_max } : null;
+  const purpose = job.type === 'generate' ? 'article' : 'translation';
+  const promptVersion = job.type === 'generate' ? gen.PROMPT_VERSION : tr.PROMPT_VERSION;
+
+  for await (const r of await claudeBatchResults(batchId)) {
+    const item = byId.get(r.custom_id);
+    if (!item) continue;
+    byId.delete(r.custom_id);
+    try {
+      await saveBatchResult(job, item, r.result, { words, purpose, promptVersion });
+    } catch (err) {
+      logger.error({ err, item: item.id }, 'studio batch: saving a result failed');
+      await finish(item, 'failed', 'worker error while saving', null, zero());
+    }
+  }
+  // An item with no result at all (should not happen) fails, so the job can finish.
+  for (const item of byId.values()) await finish(item, 'failed', 'No result in the batch', null, zero());
+  await update(job.id, { batch_id: null, batch_status: 'ended', current_item: null });
+}
+
+async function saveBatchResult(job, item, result, { words, purpose, promptVersion }) {
+  if (result.type !== 'succeeded') {
+    const why =
+      result.type === 'errored'
+        ? `Claude error: ${result.error?.error?.type ?? 'error'}`
+        : `Batch request ${result.type}`; // canceled | expired
+    return finish(item, 'failed', why, null, zero());
+  }
+  const msg = readClaudeMessage(result.message);
+  const cost =
+    (await logAiCall({
+      user_id: null,
+      purpose,
+      ai_role: null,
+      prompt_version: promptVersion,
+      job_id: job.id,
+      model: job.model,
+      input_tokens: msg.usage.input,
+      output_tokens: msg.usage.output,
+      total_tokens: (msg.usage.input ?? 0) + (msg.usage.output ?? 0),
+      latency_ms: null,
+      success: !msg.blocked,
+      error_code: msg.blocked ? 'safety_block' : null,
+      cost_factor: BATCH_PRICE_FACTOR,
+    })) ?? 0;
+  const usage = { input: msg.usage.input ?? 0, output: msg.usage.output ?? 0, cost };
+  if (msg.blocked)
+    return finish(item, 'failed', describe({ reason: 'safety_block' }, job.model), null, usage);
+
+  let data;
+  try {
+    data = (job.type === 'generate' ? catalogArticleZod : translationZod).parse(parseJson(msg.text));
+  } catch {
+    return finish(item, 'failed', describe({ reason: 'invalid_json' }, job.model), null, usage);
+  }
+  const meta = {
+    model: job.model,
+    input_tokens: usage.input,
+    output_tokens: usage.output,
+    cost_usd: usage.cost,
+    generation_job_id: job.id,
+  };
+  const req =
+    job.type === 'generate'
+      ? await buildGenerateRequest(item.title_id, { words })
+      : await buildTranslateRequest(item.article_id, job.lang_code);
+  if (req.status === 'exists')
+    return finish(item, 'skipped', 'Already exists', req.articleId ?? req.translationId, usage);
+  if (req.status !== 'ready') return finish(item, 'failed', req.reason ?? 'invalid', null, usage);
+  const out =
+    job.type === 'generate'
+      ? await saveGeneratedArticle(req.ctx, data, meta)
+      : await saveTranslation(req.ctx, data, meta);
+  if (out.status === 'created') return finish(item, 'done', null, out.articleId ?? out.translationId, usage);
+  if (out.status === 'exists') return finish(item, 'skipped', 'Already exists', null, usage);
+  return finish(item, 'failed', describe(out, job.model), null, usage);
 }
