@@ -29,31 +29,33 @@ export function LeftSidebar() {
             </NavLink>
           </li>
         )}
-        {SIDEBAR_ITEMS.map(({ to, icon: Icon, label }) => (
-          <li key={to}>
-            <NavLink
-              to={to}
-              className={({ isActive }) =>
-                `${ROW} ${isActive ? 'bg-navy font-semibold text-white' : 'text-slate-600 hover:bg-chip dark:text-ink'}`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span
-                    className={`inline-flex size-9 items-center justify-center rounded-full ${
-                      isActive
-                        ? 'bg-white/15 text-gold'
-                        : 'bg-brand-50 text-navy dark:bg-brand-800/30 dark:text-brand-100'
-                    }`}
-                  >
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  {t(label)}
-                </>
-              )}
-            </NavLink>
-          </li>
-        ))}
+        {SIDEBAR_ITEMS.filter((i) => !i.feature || session?.features?.[i.feature]).map(
+          ({ to, icon: Icon, label }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                className={({ isActive }) =>
+                  `${ROW} ${isActive ? 'bg-navy font-semibold text-white' : 'text-slate-600 hover:bg-chip dark:text-ink'}`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span
+                      className={`inline-flex size-9 items-center justify-center rounded-full ${
+                        isActive
+                          ? 'bg-white/15 text-gold'
+                          : 'bg-brand-50 text-navy dark:bg-brand-800/30 dark:text-brand-100'
+                      }`}
+                    >
+                      <Icon className="size-5" aria-hidden />
+                    </span>
+                    {t(label)}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ),
+        )}
       </ul>
     </nav>
   );

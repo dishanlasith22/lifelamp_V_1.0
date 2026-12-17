@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Coins, LayoutDashboard, LogOut, Search, ShieldCheck, UserRound } from 'lucide-react';
+import { Coins, LayoutDashboard, LogOut, Search, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { ReminderBell } from '../ReminderBell.jsx';
 import { Logo } from '../Logo.jsx';
 import { ThemeToggle } from '../ThemeToggle.jsx';
@@ -169,6 +169,16 @@ export function TopBar() {
                 >
                   <ShieldCheck className="size-4" aria-hidden /> {t('nav.privacy')}
                 </Link>
+                {session?.features?.stars && (
+                  <Link
+                    role="menuitem"
+                    to="/stars"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover lg:hidden"
+                  >
+                    <Sparkles className="size-4" aria-hidden /> {t('nav.stars')}
+                  </Link>
+                )}
                 {['reviewer', 'moderator', 'admin', 'super_admin'].includes(session?.user?.role) && (
                   <Link
                     role="menuitem"

@@ -23,6 +23,7 @@ import { requireActiveAccount } from './middleware/activeAccount.js';
 import adminConsoleRoutes from './routes/adminConsole.routes.js';
 import intentsRoutes from './routes/intents.routes.js';
 import matchRoutes from './routes/matchRooms.routes.js';
+import horoscopeRoutes from './routes/horoscope.routes.js';
 
 export async function createApp() {
   const config = getConfig();
@@ -58,7 +59,15 @@ export async function createApp() {
     return parser(req, res, next);
   });
   if (config.NODE_ENV !== 'test')
-    app.use(pinoHttp({ logger, autoLogging: { ignore: (r) => r.url === '/api/health' } }));
+    app.use(
+      pinoHttp({
+        logger,
+        autoLogging: {
+          // Not logged: health checks, and My Stars place search (its URL holds a birth place name).
+          ignore: (r) => r.url === '/api/health' || r.url.startsWith('/api/horoscope/places'),
+        },
+      }),
+    );
 
   const api = express.Router();
 
@@ -86,6 +95,7 @@ export async function createApp() {
   api.use(planRoutes);
   api.use(intentsRoutes);
   api.use(matchRoutes);
+  api.use(horoscopeRoutes);
   api.use(adminRoutes);
   api.use(adminConsoleRoutes);
   if (config.devLoginEnabled) {

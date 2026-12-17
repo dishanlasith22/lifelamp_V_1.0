@@ -1,10 +1,22 @@
-import { Bell, Compass, Home, LayoutGrid, MessageCircle, Route, ShieldCheck, Wallet } from 'lucide-react';
+import {
+  Bell,
+  Compass,
+  Home,
+  LayoutGrid,
+  MessageCircle,
+  Route,
+  ShieldCheck,
+  Sparkles,
+  Wallet,
+} from 'lucide-react';
 
 // Left sidebar (desktop) — Section 2D.
 export const SIDEBAR_ITEMS = [
   { to: '/home', icon: Home, label: 'nav.home' },
   { to: '/chat', icon: MessageCircle, label: 'nav.chat' },
   { to: '/plan', icon: Route, label: 'nav.plan' },
+  // Shown only when session.features.stars is on (admin switch; staff always).
+  { to: '/stars', icon: Sparkles, label: 'nav.stars', feature: 'stars' },
   { to: '/find', icon: Compass, label: 'nav.find' },
   { to: '/reminders', icon: Bell, label: 'nav.reminders' },
   { to: '/wallet', icon: Wallet, label: 'nav.wallet' },

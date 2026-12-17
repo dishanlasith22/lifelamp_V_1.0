@@ -35,6 +35,9 @@ vi.mock('../src/services/lookupService.js', () => ({
 vi.mock('../src/services/walletService.js', () => ({
   getWalletSummary: vi.fn(async () => ({ balance: 0 })),
 }));
+vi.mock('../src/services/horoscopeService.js', () => ({
+  horoscopeAccess: vi.fn(async () => ({ enabled: false, allowed: false })),
+}));
 vi.mock('../src/services/publicFeedService.js', () => ({
   getPublicFeed: vi.fn(async (lang) => [{ id: 'a1', title: 'Two-minute rule', language: lang }]),
 }));

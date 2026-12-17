@@ -56,6 +56,9 @@ export const SETTINGS = {
       .refine((v) => v.max >= v.min + 20, 'The longest must be at least 20 words above the shortest'),
   },
   generation_pace_seconds: { group: 'studio', role: 'admin', type: 'int', schema: int(0, 60) },
+  // My Stars (birth chart page)
+  horoscope_enabled: { group: 'stars', role: 'admin', type: 'bool', schema: z.boolean() },
+  horoscope_max_edits: { group: 'stars', role: 'admin', type: 'int', schema: int(0, 20) },
   // AI
   default_ai_daily_cap_per_user: { group: 'ai', role: 'admin', type: 'int', schema: int(0, 100000) },
   ai_kill_switch: { group: 'ai', role: 'super_admin', type: 'bool', schema: z.boolean() },

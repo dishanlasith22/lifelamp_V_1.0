@@ -65,6 +65,14 @@ export const endpoints = {
   planPersonalize: (id) => api(`/plan/nodes/${id}/personalize`, { method: 'POST' }),
   reflectionCurrent: () => api('/reflection/current'),
   submitReflection: (answers) => api('/reflection', { method: 'POST', body: { answers } }),
+  // My Stars: birth chart. Birth details go to the server once and are never stored.
+  stars: () => api('/horoscope/me'),
+  saveStars: (body) => api('/horoscope/me', { method: 'PUT', body }),
+  deleteStars: () => api('/horoscope/me', { method: 'DELETE' }),
+  starsPlaces: (q, country) =>
+    api(
+      `/horoscope/places?q=${encodeURIComponent(q)}${country ? `&country=${encodeURIComponent(country)}` : ''}`,
+    ),
   // payments & wallet (M4). Only ids go to the server; amounts and points come from the server price list.
   packages: () => api('/payments/packages'),
   payments: () => api('/payments'),
