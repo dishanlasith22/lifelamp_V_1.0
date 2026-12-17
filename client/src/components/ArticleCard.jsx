@@ -154,7 +154,7 @@ export function ArticleCard({
                   if (!expanded) onExpand?.();
                   setExpanded((v) => !v);
                 }}
-                className="mt-1 text-sm font-semibold text-muted hover:underline"
+                className="mt-1 text-sm font-semibold text-blue-600 hover:underline dark:text-blue-300"
                 aria-expanded={expanded}
               >
                 {expanded ? t('common.showLess') : t('common.readMore')}
