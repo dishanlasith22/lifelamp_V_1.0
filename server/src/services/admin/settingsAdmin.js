@@ -28,6 +28,12 @@ export const SETTINGS = {
   companion_chat_retention_days: { group: 'retention', role: 'admin', type: 'int', schema: int(1, 3650) },
   match_chat_retention_days: { group: 'retention', role: 'admin', type: 'int', schema: int(7, 3650) },
   report_suspend_threshold: { group: 'safety', role: 'admin', type: 'int', schema: int(1, 100) },
+  article_report_percent: {
+    group: 'safety',
+    role: 'admin',
+    type: 'number',
+    schema: z.number().min(0).max(100),
+  },
   // Matching
   intents_per_day: { group: 'matching', role: 'admin', type: 'int', schema: int(1, 50) },
   reputation_min_to_post: { group: 'matching', role: 'admin', type: 'int', schema: int(-1000, 0) },

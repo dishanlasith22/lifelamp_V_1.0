@@ -434,6 +434,21 @@ describe('content studio settings', () => {
   });
 });
 
+describe('safety settings', () => {
+  it('article report percent: 0-100, decimals allowed', async () => {
+    tables.app_settings = () => ({ data: { value: 5 }, error: null });
+    const put = (value) =>
+      request(app)
+        .put('/api/admin/settings/article_report_percent')
+        .set('Authorization', as('admin'))
+        .send({ value });
+    expect((await put(2.5)).status).toBe(200);
+    expect((await put(0)).status).toBe(200);
+    expect((await put(101)).status).toBe(400);
+    expect((await put(-1)).status).toBe(400);
+  });
+});
+
 describe('user actions', () => {
   it('cannot act on yourself or on staff at your level; suspend needs days', async () => {
     tables.users = () => ({ data: { id: OTHER, role: 'admin', status: 'active' }, error: null });

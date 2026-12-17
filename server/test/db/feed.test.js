@@ -183,8 +183,39 @@ describe('report_article', () => {
     expect((await one(`select status from articles_library where id = $1`, [a])).status).toBe('approved');
     const u3 = await makeUser();
     const r = await one(`select report_article($1, $2, 'other', null) as r`, [u3, a]);
-    expect(r.r).toEqual({ reports: 3, back_to_review: true });
+    expect(r.r).toMatchObject({ reports: 3, back_to_review: true });
     expect((await one(`select status from articles_library where id = $1`, [a])).status).toBe('draft');
+  });
+
+  it('counts reports as a share of views (0020): 3 of 100 views stays, 5 of 100 goes back at 5%', async () => {
+    const a = await article({ topic: 'photography' });
+    for (let i = 0; i < 100; i++) {
+      const v = await makeUser();
+      await db.query(`insert into user_delivered_articles (user_id, article_id) values ($1, $2)`, [v, a]);
+    }
+    let r;
+    for (let i = 0; i < 4; i++) {
+      r = (await one(`select report_article($1, $2, 'wrong_information', null) as r`, [await makeUser(), a]))
+        .r;
+    }
+    expect(r).toMatchObject({ reports: 4, views: 100, back_to_review: false });
+    r = (await one(`select report_article($1, $2, 'other', null) as r`, [await makeUser(), a])).r;
+    expect(r).toMatchObject({ reports: 5, report_percent: 5, back_to_review: true });
+
+    // 0 = the reporter count alone decides
+    await db.query(`update app_settings set value = '0' where key = 'article_report_percent'`);
+    const b = await article({ topic: 'astronomy' });
+    for (let i = 0; i < 50; i++) {
+      await db.query(`insert into user_delivered_articles (user_id, article_id) values ($1, $2)`, [
+        await makeUser(),
+        b,
+      ]);
+    }
+    for (let i = 0; i < 3; i++) {
+      r = (await one(`select report_article($1, $2, 'other', null) as r`, [await makeUser(), b])).r;
+    }
+    expect(r.back_to_review).toBe(true);
+    await db.query(`update app_settings set value = '5' where key = 'article_report_percent'`);
   });
 
   it('sends a sensitive article back to review on the first report', async () => {

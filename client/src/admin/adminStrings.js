@@ -684,6 +684,7 @@ export const ADMIN_EN = {
       companion_chat_retention_days: 'Keep companion chat (days)',
       match_chat_retention_days: 'Keep match chat after closing (days)',
       report_suspend_threshold: 'Reporters before auto-suspend',
+      article_report_percent: 'Article auto-suspend: reports as % of views',
       intents_per_day: 'Posts per user per day',
       reputation_min_to_post: 'Lowest reputation that can post',
       allow_sealed_food: 'Allow sealed, unexpired dry food',
@@ -722,7 +723,8 @@ export const ADMIN_EN = {
       ai_kill_switch: 'Pauses every Gemini call at once.',
       photo_autofill:
         'Searches Pexels / Unsplash for a few articles every 2 minutes (needs PEXELS_API_KEY or UNSPLASH_ACCESS_KEY).',
-      daily_feed_limit: 'W / M repeats are shown on top of this limit.',
+      daily_feed_limit:
+        'The most a user can get, not a promise. Cards come from ready (approved) articles first, one per sub category per day. A missing article is written by AI only while “AI lessons and translations per user per day” is not used up, so to really reach this number, write the articles ahead in Content studio → Generate. W / M repeats are shown on top of this limit.',
       max_lessons_per_topic:
         'Catalog topics stop after their last planned title (Content studio); this limit is for other topics only.',
       free_daily_article_generations:
@@ -731,6 +733,10 @@ export const ADMIN_EN = {
         'Catalog articles follow their own rule: health, mental health, law, safety, finance or a sensitive sub category go to Article review, all others are published at once.',
       article_word_range:
         'Default length of new catalog articles: the Content studio form starts with it, and it is used for “Add article” with AI and for lessons written from the feed. At least 20 words apart, 80–800.',
+      report_suspend_threshold:
+        'Distinct reporters needed before a user’s matching is paused (30 days). For articles it is the minimum number of reporters; the % rule below must also be met.',
+      article_report_percent:
+        'A reported article goes back to Article review when its reporters are at least this % of the users who saw it (and at least the reporters number above). Example: 5% of 200 views = 10 reports. 0 = use the reporters number only. Health, mental health, law, safety and finance articles still go back on the first report.',
       generation_pace_seconds:
         'Only for Content studio → Legacy jobs. Generate / Translate jobs use their own parallel lanes and back off on their own when Gemini is busy.',
     },
