@@ -38,6 +38,33 @@ function Avatar({ category }) {
  * FeedCard passes `chips` (extra meta after the sub category) and `onExpand` (called on each "See more"). No quiz or action step is shown (admin
  * decision, Dec 2026).
  */
+/**
+ * Height (px) that ends just below the last text line lying fully inside the 6-line limit, or 0 when
+ * lines can't be measured (then the CSS limit applies). Lines are read from the text's own boxes.
+ */
+function wholeLinesCut(el) {
+  const lh = parseFloat(getComputedStyle(el).lineHeight);
+  if (!lh || typeof document.createRange !== 'function') return 0;
+  const limit = lh * 6;
+  const top = el.getBoundingClientRect().top;
+  const range = document.createRange();
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let best = 0;
+  let next = Infinity; // top of the first line below the limit
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) {
+      if (!r.height) continue;
+      const bottom = r.bottom - top;
+      if (bottom <= limit + 1) best = Math.max(best, bottom);
+      else next = Math.min(next, r.top - top);
+    }
+  }
+  if (!best || next === Infinity) return 0;
+  return Math.floor(Math.min(best + 2, Math.max(best, next))); // room for descenders, never into the next line
+}
+
 export function ArticleCard({
   article,
   locked = false,
@@ -58,10 +85,21 @@ export function ArticleCard({
     : String(article.discipline ?? '').replace(/_/g, ' ');
 
   // "See more" only when the text is longer than 6 lines (always shown where layout can't be measured).
+  // The cut is moved up to the bottom of the last whole line that fits, so no line is shown cut in half
+  // (gaps between paragraphs, headings and lists are not whole lines).
   useLayoutEffect(() => {
     const el = textRef.current;
-    if (!el || expanded) return;
-    const measure = () => setOverflows(el.clientHeight === 0 || el.scrollHeight > el.clientHeight + 1);
+    if (!el) return;
+    if (expanded) {
+      el.style.maxHeight = '';
+      return;
+    }
+    const measure = () => {
+      const cut = wholeLinesCut(el);
+      const px = cut ? `${cut}px` : '';
+      if (el.style.maxHeight !== px) el.style.maxHeight = px;
+      setOverflows(el.clientHeight === 0 || el.scrollHeight > el.clientHeight + 1);
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(measure);
