@@ -73,6 +73,7 @@ export const endpoints = {
     api('/horoscope/terms', { method: 'POST', body: { acceptTerms: true, termsVersion } }),
   starsGuide: () => api('/horoscope/guide'),
   createStarsGuide: () => api('/horoscope/guide', { method: 'POST' }),
+  starsCareer: () => api('/horoscope/career'),
   starsPlaces: (q, country) =>
     api(
       `/horoscope/places?q=${encodeURIComponent(q)}${country ? `&country=${encodeURIComponent(country)}` : ''}`,

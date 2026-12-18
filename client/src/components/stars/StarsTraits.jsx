@@ -8,7 +8,7 @@ import { pickLabel } from '../../lib/languages.js';
 import { Card } from '../ui/Card.jsx';
 import { SIGN_KEYS } from './RashiChart.jsx';
 
-const NAKSHATRAS = [
+export const NAKSHATRAS = [
   'ashwini',
   'bharani',
   'krittika',

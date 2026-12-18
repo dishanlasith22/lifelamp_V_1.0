@@ -1226,6 +1226,167 @@
         "kumbha": "Independent and original, cares about society. Can seem distant or stubborn.",
         "meena": "Kind, imaginative and spiritual. Watch out for trusting too easily and daydreaming."
       }
+    },
+    "career": {
+      "title": "Career guess",
+      "intro": "Ten classical Jyotisha methods read from your saved chart (no AI, free). Each card shows the graha the method points to and the kinds of work that graha signifies.",
+      "basisMoon": "Your birth time is not known, so methods that need the lagna have no data.",
+      "lagnaUncertain": "Your lagna could change within your birth-time window, so the lagna-based methods may differ.",
+      "agreementHelp": "The bar is the agreement between the methods, not a real probability: it rises when the graha is strong and when other methods point the same way.",
+      "agreement": "Agreement between methods",
+      "resultLabel": "Result",
+      "principleLabel": "Principle",
+      "noData": "No data",
+      "none": "none",
+      "missing": {
+        "no_birth_time": "This method needs the lagna, and your birth time is not known.",
+        "kp_cusps": "KP needs the exact house cusps, which need the birth time and place. LifeLamp does not store those, so this method cannot be worked out.",
+        "no_dasha": "No dasha period was found in the coming years.",
+        "no_methods": "No other method had data."
+      },
+      "method": {
+        "lagna_10th": {
+          "name": "10th house from the lagna and its lord",
+          "principle": "The 10th house is the house of work (karma bhava). Its lord and the grahas in it show the kind of work a person is drawn to."
+        },
+        "moon_sun_10th": {
+          "name": "10th from the Moon and the Sun",
+          "principle": "Classical texts also read the 10th house from the Moon (the mind) and from the Sun (the soul). The stronger of the two lords is taken."
+        },
+        "navamsa_lord": {
+          "name": "Navamsa lord of the 10th lord",
+          "principle": "Varahamihira (Brihat Jataka) says income comes through the work of the lord of the navamsa sign that the 10th lord stands in."
+        },
+        "dasamsa": {
+          "name": "Dasamsa chart (D10)",
+          "principle": "The D10 chart is the divisional chart for career. Its lagna, its 10th lord and its strongest graha show the details of working life."
+        },
+        "amatyakaraka": {
+          "name": "Amatyakaraka and karakamsa (Jaimini)",
+          "principle": "In Jaimini's system the amatyakaraka (the graha with the second highest degree) is the minister of the soul and shows work. The 10th from the karakamsa adds to it."
+        },
+        "artha_trikona": {
+          "name": "Artha trikona (2, 6, 10) and the 11th",
+          "principle": "Houses 2, 6 and 10 (artha trikona) and the 11th rule money and work. A strong 6th points to service (a job); a strong 7th and 11th point to trade and business."
+        },
+        "dasha_transit": {
+          "name": "Dasha and transit",
+          "principle": "Work tends to start or change in the dasha and bhukti of career grahas. Jupiter and Saturn moving through good houses from the Moon (gochara) support it."
+        },
+        "star_lord": {
+          "name": "Star lord of the 10th lord",
+          "principle": "A graha gives the results of the lord of the nakshatra it stands in. The star lord of the 10th lord therefore shapes the work."
+        },
+        "kp_sub_lord": {
+          "name": "KP: sub lord of the 10th cusp",
+          "principle": "Krishnamurti Paddhati judges work from the sub lord of the 10th house cusp (Placidus houses)."
+        },
+        "karakatva": {
+          "name": "Graha karakatva (all methods)",
+          "principle": "The graha that the methods name most often, and the work it signifies, is taken as the strongest indication."
+        }
+      },
+      "result": {
+        "lagna_10th": "10th house {{sign}}, lord {{lord}} in {{lordSign}} (house {{lordHouse}}). Grahas in the 10th: {{occupants}}.",
+        "moon_sun_10th": "10th from the Moon: {{moonSign}} (lord {{moonLord}}); 10th from the Sun: {{sunSign}} (lord {{sunLord}}). Stronger lord: {{lead}}.",
+        "navamsa_lord": "The 10th lord {{tenthLord}} is in {{sign}} in the navamsa; its lord is {{lord}}.",
+        "dasamsa": "D10 lagna {{lagna}} (lord {{lagnaLord}}); 10th in D10 {{tenth}} (lord {{tenthLord}}); strongest graha {{strongest}} in {{strongestSign}} ({{dignity}}).",
+        "amatyakaraka": "Amatyakaraka {{amk}} ({{amkSign}}); atmakaraka {{ak}}; karakamsa {{karakamsa}}; 10th from it {{tenth}} (lord {{lord}}); grahas there: {{occupants}}.",
+        "artha_trikona": "Lords: 2nd {{l2}}, 6th {{l6}}, 10th {{l10}}, 11th {{l11}}; strongest {{lead}}. Job score {{job}}, business score {{business}}: {{mode}}.",
+        "dashaLords": "Career grahas: {{lords}}.",
+        "dashaNow": "Running now: {{maha}} › {{bhukti}}.",
+        "dashaNext": "Next good period: {{maha}} › {{bhukti}} ({{from}} – {{to}}).",
+        "dashaNextNow": "A good period is running now: {{maha}} › {{bhukti}} ({{from}} – {{to}}).",
+        "dashaNone": "No career period in the coming years.",
+        "dashaMoonBasis": "(Counted from the Moon sign.)",
+        "transit": "Today Jupiter is in {{jSign}}, house {{jHouse}} from the Moon ({{jState}}); Saturn in {{sSign}}, house {{sHouse}} ({{sState}}).",
+        "star_lord": "The 10th lord {{tenthLord}} is in the nakshatra {{nakshatra}}; its lord is {{lord}}.",
+        "karakatva": "The graha named most by the methods: {{graha}}; then {{others}}."
+      },
+      "transitGood": "favourable",
+      "transitPlain": "neutral",
+      "transitHard": "testing",
+      "mode": {
+        "job": "A job (service)",
+        "business": "Business",
+        "both": "Both a job and business"
+      },
+      "summaryTitle": "Summary of all methods",
+      "topFields": "Best matching kinds of work",
+      "fieldShare": "Share of the score ({{methods}} methods)",
+      "modeLabel": "Job or business",
+      "nextLabel": "Good dasha period for work",
+      "nextValue": "{{maha}} › {{bhukti}}, {{from}} – {{to}}",
+      "note": "This is only a guess based on the Jyotisha tradition. It is not scientifically proven. When you choose work, think about what you like, your abilities and your education.",
+      "debugTitle": "Debug view (staff, your own chart)",
+      "debugHelp": "The saved chart data each method read, the strength of every graha and how each % was added up. Shown only to staff, only for their own chart.",
+      "field": {
+        "government": "Government service",
+        "administration": "Administration",
+        "public_service": "Public service",
+        "nursing": "Nursing",
+        "food": "Food",
+        "military": "Armed forces",
+        "police": "Police",
+        "engineering": "Engineering",
+        "surgery": "Surgery",
+        "trade": "Trade",
+        "accounting": "Accounting",
+        "media": "Media",
+        "it": "IT",
+        "teaching": "Teaching",
+        "law": "Law",
+        "banking": "Banking",
+        "counselling": "Counselling",
+        "arts": "Arts",
+        "fashion": "Fashion",
+        "entertainment": "Entertainment",
+        "factory": "Factories",
+        "construction": "Construction",
+        "labour": "Manual work",
+        "oil": "Oil",
+        "minerals": "Minerals & mining",
+        "foreign": "Work abroad",
+        "technology": "Technology",
+        "research": "Research",
+        "spiritual": "Spiritual work"
+      },
+      "debug": {
+        "howTitle": "How this % was worked out",
+        "total": "Total",
+        "clamped": "The % is kept between 5% and 95%.",
+        "part": {
+          "base": "Starting score",
+          "dignity": "Graha {{dignity}}",
+          "neecha_bhanga": "Debilitation cancelled (neecha bhanga)",
+          "retrograde": "Retrograde (cheshta bala)",
+          "combust": "Combust",
+          "same_graha": "{{count}} other methods name the same graha",
+          "shared_field": "{{count}} other methods share a kind of work",
+          "transit": "Today's transit of Jupiter / Saturn"
+        },
+        "lagna": "Lagna {{sign}} {{deg}} · navamsa lagna {{d9}} · dasamsa lagna {{d10}}",
+        "noLagna": "No lagna (birth time not known).",
+        "col": {
+          "graha": "Graha",
+          "sign": "Sign",
+          "deg": "Degree",
+          "house": "House",
+          "nakshatra": "Nakshatra / pada",
+          "navamsa": "D9",
+          "dasamsa": "D10",
+          "dignity": "Dignity",
+          "retro": "Retro",
+          "combust": "Combust",
+          "strength": "Strength %",
+          "power": "Power"
+        },
+        "yes": "yes",
+        "strengthHelp": "Strength % is added to a card when this graha is its result. Power (dignity, house, combustion, neecha bhanga) is used to choose the stronger of two lords.",
+        "karakaTitle": "Jaimini karakas (highest degree in its sign first)",
+        "karakaHelp": "1 = atmakaraka, 2 = amatyakaraka (career).",
+        "fieldsTitle": "Score of every kind of work (all methods)"
+      }
     }
   }
 }

@@ -9,6 +9,7 @@ import {
   searchPlaces,
 } from '../services/horoscopeService.js';
 import { createMyGuide, getMyGuide } from '../services/horoscopeGuideService.js';
+import { getMyCareer } from '../services/horoscopeCareerService.js';
 
 // My Stars (stage 1): the user's own birth chart. Off unless app_settings.horoscope_enabled (staff can preview).
 const router = Router();
@@ -66,6 +67,15 @@ router.post(
   ah(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.json(await createMyGuide(req.auth.userId));
+  }),
+);
+
+// Career guess from the saved chart (10 classical methods, rules only, free; cached).
+router.get(
+  '/horoscope/career',
+  ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await getMyCareer(req.auth.userId));
   }),
 );
 

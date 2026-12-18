@@ -13,6 +13,7 @@ import { RashiChart, SIGN_KEYS } from '../components/stars/RashiChart.jsx';
 import { GRAHA_DOT, GRAHA_HEAD, GRAHA_ROW } from '../components/stars/grahaColors.js';
 import { StarsGuide } from '../components/stars/StarsGuide.jsx';
 import { StarsTraits } from '../components/stars/StarsTraits.jsx';
+import { StarsCareer } from '../components/stars/StarsCareer.jsx';
 import NotFound from './NotFound.jsx';
 
 const GRAHAS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
@@ -348,6 +349,7 @@ export default function MyStars() {
       setDeletedNote(true);
       qc.invalidateQueries({ queryKey: ['stars'] });
       qc.removeQueries({ queryKey: ['starsGuide'] });
+      qc.removeQueries({ queryKey: ['starsCareer'] });
     },
   });
 
@@ -367,6 +369,7 @@ export default function MyStars() {
   const onSaved = (next) => {
     qc.setQueryData(['stars'], next);
     qc.removeQueries({ queryKey: ['starsGuide'] }); // a new chart has no guide yet
+    qc.removeQueries({ queryKey: ['starsCareer'] });
     qc.invalidateQueries({ queryKey: ['growthKeys'] }); // weak traits change the lessons
     setCorrecting(false);
     setDeletedNote(false);
@@ -420,6 +423,7 @@ export default function MyStars() {
           <Panchanga chart={chart} />
           <Dasha chart={chart} />
           <StarsTraits traits={data.traits} />
+          <StarsCareer />
           <StarsGuide />
           <Card className="flex flex-wrap items-center gap-2 p-4">
             <Button variant="secondary" disabled={data.savesLeft < 1} onClick={() => setCorrecting(true)}>

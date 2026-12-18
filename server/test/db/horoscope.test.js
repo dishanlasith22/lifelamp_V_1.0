@@ -221,3 +221,42 @@ describe('horoscope_traits (0025)', () => {
     expect(v.speech).toEqual(['public_speaking', 'workplace_communication']);
   });
 });
+
+// 0026: career guess cache.
+describe('horoscope_career', () => {
+  const put = (u) =>
+    q(
+      `insert into horoscope_career (user_id, rules_version, result, top_fields, work_mode)
+       values ($1, 1, '{"methods":[]}', '{trade,it}', 'business')`,
+      [u],
+    );
+
+  it('caches one row per chart and finds people by kind of work', async () => {
+    const u = await makeUser();
+    await save(u);
+    await put(u);
+    const r = await q(`select user_id from horoscope_career where top_fields @> '{it}'`);
+    expect(r.map((x) => x.user_id)).toContain(u);
+    expect(await err(q(`update horoscope_career set work_mode = 'maybe' where user_id = $1`, [u]))).toMatch(
+      /check/,
+    );
+  });
+
+  it('a changed chart drops the cached result; the same chart keeps it', async () => {
+    const u = await makeUser();
+    await save(u);
+    await put(u);
+    await q(`update horoscope_charts set terms_version = 'x' where user_id = $1`, [u]);
+    expect((await one(`select count(*)::int as n from horoscope_career where user_id = $1`, [u])).n).toBe(1);
+    await q(`update horoscope_charts set chart = '{"v":2}' where user_id = $1`, [u]);
+    expect((await one(`select count(*)::int as n from horoscope_career where user_id = $1`, [u])).n).toBe(0);
+  });
+
+  it('goes with the chart', async () => {
+    const u = await makeUser();
+    await save(u);
+    await put(u);
+    await q(`delete from horoscope_charts where user_id = $1`, [u]);
+    expect((await one(`select count(*)::int as n from horoscope_career where user_id = $1`, [u])).n).toBe(0);
+  });
+});
