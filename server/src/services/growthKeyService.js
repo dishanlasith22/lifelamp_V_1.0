@@ -24,7 +24,8 @@ export async function getTaxonomy() {
   const taggable = rows.filter((r) => r.chat_taggable !== false);
   const byKey = new Map(taggable.map((r) => [r.topic_key, r]));
   const aliasToKey = new Map();
-  for (const r of taggable) for (const a of r.aliases ?? []) aliasToKey.set(String(a).toLowerCase(), r.topic_key);
+  for (const r of taggable)
+    for (const a of r.aliases ?? []) aliasToKey.set(String(a).toLowerCase(), r.topic_key);
   const byType = {};
   for (const r of taggable) (byType[r.feed_type] ??= []).push(r.topic_key);
   cache = { value: { byKey, aliasToKey, byType }, expires: Date.now() + TTL };
@@ -92,16 +93,26 @@ export async function listKeys(userId) {
   const [rows, taxonomy] = await Promise.all([
     db()
       .from('user_growth_keys')
-      .select('topic_key, signal, strength, muted, first_detected_at, last_detected_at')
+      .select('topic_key, signal, strength, muted, source, first_detected_at, last_detected_at')
       .eq('user_id', userId)
       .is('deleted_at', null)
       .order('last_detected_at', { ascending: false })
       .then(unwrap),
     getTaxonomy(),
   ]);
+  // Keys from My Stars may be catalog topics (not chat-taggable, so not in the cached taxonomy).
+  const missing = rows.map((r) => r.topic_key).filter((k) => !taxonomy.byKey.has(k));
+  const extra = new Map(
+    missing.length
+      ? unwrap(await db().from('taxonomy_topics').select('topic_key, labels').in('topic_key', missing)).map(
+          (r) => [r.topic_key, r.labels],
+        )
+      : [],
+  );
   return rows.map((r) => ({
     topicKey: r.topic_key,
-    labels: taxonomy.byKey.get(r.topic_key)?.labels ?? { en: r.topic_key },
+    labels: taxonomy.byKey.get(r.topic_key)?.labels ?? extra.get(r.topic_key) ?? { en: r.topic_key },
+    source: r.source ?? 'chat',
     signal: r.signal,
     strength: r.strength,
     muted: r.muted,

@@ -8,7 +8,7 @@ import { toDateInput } from '../../lib/dates.js';
 import { Card } from '../ui/Card.jsx';
 import { Button } from '../ui/Button.jsx';
 
-const TERMS = ['cultural', 'notAdvice', 'ownOnly', 'privacy', 'visibility', 'edits'];
+const TERMS = ['cultural', 'notAdvice', 'ownOnly', 'privacy', 'feed', 'visibility', 'edits'];
 const INPUT = 'h-11 w-full rounded-xl border border-line bg-card px-3';
 
 function useDebounced(value, ms) {

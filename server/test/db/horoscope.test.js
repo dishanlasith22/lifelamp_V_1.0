@@ -78,3 +78,146 @@ describe('search_places', () => {
     expect(Object.keys(r).sort()).toEqual(['admin1', 'country', 'id', 'name', 'population']);
   });
 });
+
+// 0024: the AI guide cache and its price.
+describe('horoscope_guides (0024)', () => {
+  const addGuide = (u, lang = 'en') =>
+    db.query(
+      `insert into horoscope_guides (user_id, language, guide, model, prompt_version) values ($1, $2, '{}', 'm', 'v')`,
+      [u, lang],
+    );
+  const count = async (u) =>
+    (await one(`select count(*)::int as n from horoscope_guides where user_id = $1`, [u])).n;
+
+  it('drops the guides when the chart changes, keeps them when it does not', async () => {
+    const u = await makeUser();
+    await save(u, { v: 1 });
+    await addGuide(u, 'en');
+    await addGuide(u, 'si');
+    await db.query(`update horoscope_charts set terms_version = 'v2' where user_id = $1`, [u]);
+    expect(await count(u)).toBe(2);
+    await save(u, { v: 2 });
+    expect(await count(u)).toBe(0);
+  });
+
+  it('goes with the chart and the account', async () => {
+    const u = await makeUser();
+    await save(u);
+    await addGuide(u);
+    await db.query(`update users set deleted_at = now() where id = $1`, [u]);
+    expect(await count(u)).toBe(0);
+  });
+
+  it('costs 20 points, never the free chat allowance, and refunds', async () => {
+    const u = await makeUser();
+    expect(
+      (await one(`select value->'stars_guide' as c from app_settings where key = 'point_costs'`)).c,
+    ).toBe(20);
+    expect(await err(one(`select * from spend($1, 'stars_guide', null, 'k-none')`, [u]))).toMatch(
+      /INSUFFICIENT_POINTS/,
+    );
+    await db.query(
+      `insert into point_wallets (user_id, balance) values ($1, 25)
+      on conflict (user_id) do update set balance = 25`,
+      [u],
+    );
+    const r = await one(`select * from spend($1, 'stars_guide', null, 'k1')`, [u]);
+    expect(r).toMatchObject({ source: 'points', cost: 20 });
+    expect(Number(r.balance)).toBe(5);
+    // the same key never charges twice
+    await one(`select * from spend($1, 'stars_guide', null, 'k1')`, [u]);
+    expect(Number((await one(`select balance from point_wallets where user_id = $1`, [u])).balance)).toBe(5);
+    expect((await one(`select reason from points_ledger where idempotency_key = 'k1'`)).reason).toBe(
+      'stars_guide',
+    );
+    await one(`select refund_spend('k1')`);
+    expect(Number((await one(`select balance from point_wallets where user_id = $1`, [u])).balance)).toBe(25);
+  });
+});
+
+// 0025: traits saved per chart; weak traits feed lessons as 'stars' growth keys.
+describe('horoscope_traits (0025)', () => {
+  const traits = JSON.stringify([
+    { key: 'speech', rating: 1, score: -2.5, reasons: [{ type: 'yoga', yoga: 'kemadruma', effect: -1 }] },
+    { key: 'courage', rating: 5, score: 4.2, reasons: [] },
+  ]);
+  const sync = (u, topics, feed = true) =>
+    one(`select save_horoscope_traits($1, 1, $2::jsonb, $3::text[], $4) as n`, [
+      u,
+      traits,
+      topics,
+      feed,
+    ]).then((x) => x.n);
+  const keys = (u) =>
+    q(`select topic_key, source, signal from user_growth_keys where user_id = $1 order by topic_key`, [u]);
+
+  it('saves the traits and adds weak-trait lessons as stars keys (active topics only)', async () => {
+    const u = await makeUser();
+    await save(u);
+    expect(await sync(u, ['public_speaking', 'no_such_topic'])).toBe(1);
+    expect(
+      await q(`select trait, rating from horoscope_traits where user_id = $1 order by trait`, [u]),
+    ).toEqual([
+      { trait: 'courage', rating: 5 },
+      { trait: 'speech', rating: 1 },
+    ]);
+    expect(await keys(u)).toEqual([{ topic_key: 'public_speaking', source: 'stars', signal: 'weakness' }]);
+  });
+
+  it('replaces stars keys on a new sync, keeps chat and muted keys, and skips when feed is off', async () => {
+    const u = await makeUser();
+    await save(u);
+    await one(`select record_growth_key($1, 'social_skills', 'weakness')`, [u]);
+    await sync(u, ['public_speaking', 'social_skills', 'anger_management']);
+    await q(
+      `update user_growth_keys set muted = true where user_id = $1 and topic_key = 'anger_management'`,
+      [u],
+    );
+    expect((await keys(u)).find((k) => k.topic_key === 'social_skills').source).toBe('chat');
+    await sync(u, ['self_confidence']);
+    expect((await keys(u)).map((k) => k.topic_key)).toEqual([
+      'anger_management',
+      'self_confidence',
+      'social_skills',
+    ]);
+    expect(await sync(u, ['public_speaking'], false)).toBe(0);
+    expect((await keys(u)).map((k) => k.topic_key)).toEqual([
+      'anger_management',
+      'self_confidence',
+      'social_skills',
+    ]);
+  });
+
+  it('chat turns a stars key into a chat key', async () => {
+    const u = await makeUser();
+    await save(u);
+    await sync(u, ['public_speaking']);
+    await one(`select record_growth_key($1, 'public_speaking', 'weakness')`, [u]);
+    expect((await keys(u))[0].source).toBe('chat');
+  });
+
+  it('adds nothing when auto-tagging is off', async () => {
+    const u = await makeUser();
+    await save(u);
+    await q(`update users set auto_tagging_enabled = false where id = $1`, [u]);
+    expect(await sync(u, ['public_speaking'])).toBe(0);
+    expect(await keys(u)).toEqual([]);
+  });
+
+  it('deleting the chart removes its traits and its (unmuted) lessons', async () => {
+    const u = await makeUser();
+    await save(u);
+    await sync(u, ['public_speaking', 'self_confidence']);
+    await q(`update user_growth_keys set muted = true where user_id = $1 and topic_key = 'self_confidence'`, [
+      u,
+    ]);
+    await q(`delete from horoscope_charts where user_id = $1`, [u]);
+    expect((await one(`select count(*)::int as n from horoscope_traits where user_id = $1`, [u])).n).toBe(0);
+    expect((await keys(u)).map((k) => k.topic_key)).toEqual(['self_confidence']);
+  });
+
+  it('has the default trait → topic map', async () => {
+    const v = (await one(`select value from app_settings where key = 'horoscope_trait_topics'`)).value;
+    expect(v.speech).toEqual(['public_speaking', 'workplace_communication']);
+  });
+});

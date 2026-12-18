@@ -142,6 +142,7 @@ export function SettingEditor({ setting: s, compact = false }) {
       let v = value;
       if (s.type === 'int' || s.type === 'number') v = value === '' || value === null ? null : Number(value);
       if (shape === 'json') v = JSON.parse(value);
+      if (s.type === 'select') v = value || null;
       return adminApi.saveSetting(s.key, v);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['adminSettings'] }),
@@ -159,6 +160,24 @@ export function SettingEditor({ setting: s, compact = false }) {
         disabled={disabled}
         onChange={(e) => setValue(e.target.checked)}
       />
+    );
+  } else if (s.type === 'select') {
+    // Empty = null = the server default.
+    input = (
+      <select
+        id={id}
+        className={`${inputCls} w-auto`}
+        value={value ?? ''}
+        disabled={disabled}
+        onChange={(e) => setValue(e.target.value || null)}
+      >
+        <option value="">{t('settings.defaultOption')}</option>
+        {(s.options ?? []).map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
     );
   } else if (s.type === 'int' || s.type === 'number') {
     input = (

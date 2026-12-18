@@ -64,6 +64,7 @@ export function GrowthKeysManager() {
                 <p className="font-semibold">{pickLabel(k.labels, i18n.language)}</p>
                 <p className="text-sm text-muted">
                   {t(`privacy.signals.${k.signal}`)} · {t('privacy.strength', { count: k.strength })}
+                  {k.source === 'stars' && ` · ${t('privacy.fromStars')}`}
                   {k.muted && ` · ${t('privacy.muted')}`}
                 </p>
               </div>

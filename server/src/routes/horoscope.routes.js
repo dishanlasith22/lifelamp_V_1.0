@@ -1,7 +1,14 @@
 import { Router } from 'express';
 import { ah } from '../utils/asyncHandler.js';
 import { horoscopeSaveLimiter, placeSearchLimiter } from '../middleware/rateLimit.js';
-import { deleteMyChart, getMyChart, saveMyChart, searchPlaces } from '../services/horoscopeService.js';
+import {
+  acceptTerms,
+  deleteMyChart,
+  getMyChart,
+  saveMyChart,
+  searchPlaces,
+} from '../services/horoscopeService.js';
+import { createMyGuide, getMyGuide } from '../services/horoscopeGuideService.js';
 
 // My Stars (stage 1): the user's own birth chart. Off unless app_settings.horoscope_enabled (staff can preview).
 const router = Router();
@@ -23,6 +30,16 @@ router.put(
   }),
 );
 
+// Accept new My Stars terms for the saved chart without saving it again (stage 3: traits feed lessons).
+router.post(
+  '/horoscope/terms',
+  horoscopeSaveLimiter,
+  ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await acceptTerms(req.auth.userId, req.body));
+  }),
+);
+
 router.delete(
   '/horoscope/me',
   ah(async (req, res) => res.json(await deleteMyChart(req.auth.userId))),
@@ -32,6 +49,24 @@ router.get(
   '/horoscope/places',
   placeSearchLimiter,
   ah(async (req, res) => res.json(await searchPlaces(req.auth.userId, req.query))),
+);
+
+// Stage 2: the AI guide to the saved chart (paid once per chart and language, then cached).
+router.get(
+  '/horoscope/guide',
+  ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await getMyGuide(req.auth.userId));
+  }),
+);
+
+router.post(
+  '/horoscope/guide',
+  horoscopeSaveLimiter,
+  ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await createMyGuide(req.auth.userId));
+  }),
 );
 
 export default router;

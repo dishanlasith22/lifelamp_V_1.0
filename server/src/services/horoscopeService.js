@@ -9,9 +9,18 @@ import { recordSafetyEvent } from './safetyService.js';
 import { hasRole } from './admin/resources.js';
 import { computeChart, ENGINE_VERSION } from './astro/chart.js';
 import { currentDasha } from './astro/dasha.js';
+import {
+  chartTraits,
+  DEFAULT_TRAIT_TOPICS,
+  TRAIT_KEYS,
+  TRAITS_VERSION,
+  traitMeta,
+  weakTopics,
+} from './astro/traits.js';
 
 /** Bump when the My Stars terms text changes: users then tick the new terms before their next save. */
-export const TERMS_VERSION = '2026-12-18';
+// 2026-12-18.2: weak traits add lessons to the feed (stage 3).
+export const TERMS_VERSION = '2026-12-18.2';
 
 async function requireUser(userId) {
   const user = await getUserById(userId);
@@ -25,7 +34,7 @@ export async function horoscopeAccess(user) {
   return { enabled, allowed: enabled || hasRole(user?.role, 'admin') };
 }
 
-async function requireAccess(userId) {
+export async function requireAccess(userId) {
   const user = await requireUser(userId);
   const access = await horoscopeAccess(user);
   if (!access.allowed) throw new AppError(404, 'FEATURE_OFF', 'This page is not available.');
@@ -34,7 +43,98 @@ async function requireAccess(userId) {
 
 const maxEdits = async () => Number(await getSetting('horoscope_max_edits', 3)) || 0;
 
-/** GET /horoscope/me: the saved chart (with the dasha running today) or null. */
+/**
+ * Work out the traits of a chart and save them; when the user accepted the current terms, also make the
+ * 'stars' growth keys (lessons in the feed) match the weak traits.
+ * @returns {Promise<object>} the chartTraits result
+ */
+export async function syncTraits(userId, chart, feed) {
+  const result = chartTraits(chart);
+  let topics = [];
+  if (feed) {
+    const saved = await getSetting('horoscope_trait_topics', DEFAULT_TRAIT_TOPICS);
+    // A trait the admin map does not list (e.g. added in a later rules version) uses the default topics.
+    const map = { ...DEFAULT_TRAIT_TOPICS, ...(saved && typeof saved === 'object' ? saved : {}) };
+    const wanted = [...new Set(TRAIT_KEYS.flatMap((k) => (Array.isArray(map[k]) ? map[k] : [])))];
+    const active = wanted.length
+      ? unwrap(
+          await db().from('taxonomy_topics').select('topic_key').in('topic_key', wanted).eq('active', true),
+        )
+      : [];
+    topics = weakTopics(result.traits, map, new Set((active ?? []).map((r) => r.topic_key)));
+  }
+  const { error } = await db().rpc('save_horoscope_traits', {
+    p_user: userId,
+    p_version: TRAITS_VERSION,
+    p_traits: result.traits.map((t) => ({
+      key: t.key,
+      rating: t.rating,
+      score: t.score,
+      reasons: t.reasons,
+    })),
+    p_topics: topics,
+    p_feed: Boolean(feed),
+  });
+  if (error) throw fromDbError(error);
+  return result;
+}
+
+/** The traits for the page, worked out again when the rules changed, plus the lessons they added. */
+async function traitsFor(userId, row) {
+  const saved =
+    unwrap(
+      await db()
+        .from('horoscope_traits')
+        .select('trait, rating, score, reasons, rules_version')
+        .eq('user_id', userId),
+    ) ?? [];
+  let traits;
+  if (saved.length !== TRAIT_KEYS.length || saved.some((r) => r.rules_version !== TRAITS_VERSION)) {
+    traits = (await syncTraits(userId, row.chart, row.terms_version === TERMS_VERSION)).traits;
+  } else {
+    const byKey = new Map(saved.map((r) => [r.trait, r]));
+    traits = TRAIT_KEYS.map((k) => ({
+      key: k,
+      ...traitMeta(k),
+      rating: byKey.get(k).rating,
+      score: Number(byKey.get(k).score),
+      reasons: byKey.get(k).reasons,
+    }));
+  }
+  const keys =
+    unwrap(
+      await db()
+        .from('user_growth_keys')
+        .select('topic_key')
+        .eq('user_id', userId)
+        .eq('source', 'stars')
+        .eq('muted', false)
+        .is('deleted_at', null),
+    ) ?? [];
+  const labels = keys.length
+    ? (unwrap(
+        await db()
+          .from('taxonomy_topics')
+          .select('topic_key, labels')
+          .in(
+            'topic_key',
+            keys.map((k) => k.topic_key),
+          ),
+      ) ?? [])
+    : [];
+  return {
+    basis: row.chart.lagna ? 'lagna' : 'moon',
+    lagnaUncertain: Boolean(row.chart.uncertain?.lagna),
+    nature: {
+      sign: row.chart.lagna ? row.chart.lagna.rashi : row.chart.grahas.moon.rashi,
+      from: row.chart.lagna ? 'lagna' : 'moon',
+    },
+    list: traits,
+    lessons: labels.map((l) => ({ topicKey: l.topic_key, labels: l.labels })),
+  };
+}
+
+/** GET /horoscope/me: the saved chart (with the dasha running today and its traits) or null. */
 export async function getMyChart(userId) {
   const { access } = await requireAccess(userId);
   const [row, counter, max] = await Promise.all([
@@ -57,7 +157,32 @@ export async function getMyChart(userId) {
     chart: row
       ? { ...row.chart, savedAt: row.updated_at, current: currentDasha(row.chart.dasha, Date.now()) }
       : null,
+    traits: row ? await traitsFor(userId, row) : null,
   };
+}
+
+/** POST /horoscope/terms: accept new My Stars terms for the saved chart (no new save needed). */
+export async function acceptTerms(userId, body) {
+  await requireAccess(userId);
+  if (body?.acceptTerms !== true)
+    throw new AppError(400, 'TERMS_REQUIRED', 'Please accept the My Stars terms first.');
+  if (body?.termsVersion !== TERMS_VERSION)
+    throw new AppError(
+      409,
+      'TERMS_CHANGED',
+      'The My Stars terms have changed. Please read and accept them again.',
+    );
+  const row = unwrap(
+    await db()
+      .from('horoscope_charts')
+      .update({ terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() })
+      .eq('user_id', userId)
+      .select('chart')
+      .maybeSingle(),
+  );
+  if (!row) throw new AppError(404, 'NO_CHART', 'Save your chart first.');
+  await syncTraits(userId, row.chart, true);
+  return getMyChart(userId);
 }
 
 const birthSchema = z
@@ -144,6 +269,8 @@ export async function saveMyChart(userId, body) {
     p_terms_version: TERMS_VERSION,
   });
   if (error) throw fromDbError(error);
+  // Saving always means the current terms were accepted, so weak traits feed lessons.
+  await syncTraits(userId, chart, true);
   return getMyChart(userId);
 }
 

@@ -74,7 +74,7 @@ insert into app_settings (key, value) values
   ('topup_packages',                 '[{"id":"pi1","pi_amount":1,"bonus_points":0},{"id":"pi5","pi_amount":5,"bonus_points":25},{"id":"pi10","pi_amount":10,"bonus_points":100}]'),
   ('min_topup_pi',                   '1'),
   ('weekly_free',                    '{"chat_messages":100,"match_chats":1,"goods_searches":10,"voice_transcriptions":20}'),
-  ('point_costs',                    '{"chat_message":1,"voice_transcription":1,"extra_category_per_week":20,"match_chat_open":10,"goods_search":2,"where_to_find":1}'),
+  ('point_costs',                    '{"chat_message":1,"voice_transcription":1,"extra_category_per_week":20,"match_chat_open":10,"goods_search":2,"where_to_find":1,"stars_guide":20}'),
   ('low_balance_threshold_points',   '30'),
   ('ai_kill_switch',                 'false'),
   ('default_ai_daily_cap_per_user',  '200'),

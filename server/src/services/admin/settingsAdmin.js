@@ -4,6 +4,8 @@ import { AppError, unwrap } from '../../utils/errors.js';
 import { logAudit } from '../auditService.js';
 import { clearSettingsCache } from '../settingsService.js';
 import { hasRole } from './resources.js';
+import { guideModelOptions } from '../astro/guideModels.js';
+import { TRAIT_KEYS } from '../astro/traits.js';
 
 const int = (min, max) => z.number().int().min(min).max(max);
 const intMap = (keys, max) => z.object(Object.fromEntries(keys.map((k) => [k, int(0, max)]))).strict();
@@ -59,6 +61,33 @@ export const SETTINGS = {
   // My Stars (birth chart page)
   horoscope_enabled: { group: 'stars', role: 'admin', type: 'bool', schema: z.boolean() },
   horoscope_max_edits: { group: 'stars', role: 'admin', type: 'int', schema: int(0, 20) },
+  // Model for the My Stars guide; null = the server default. Only models from guideModelOptions().
+  horoscope_guide_model: {
+    group: 'stars',
+    role: 'admin',
+    type: 'select',
+    schema: z.string().nullable(),
+    options: () => guideModelOptions(),
+  },
+  // Lessons each weak My Stars trait adds to the feed: { trait: [topic keys] } (max 4 per trait).
+  horoscope_trait_topics: {
+    group: 'stars',
+    role: 'admin',
+    type: 'json',
+    schema: z
+      .object(
+        Object.fromEntries(
+          TRAIT_KEYS.map((k) => [
+            k,
+            z
+              .array(z.string().regex(/^[a-z0-9_]{2,80}$/, 'Use topic keys (snake_case)'))
+              .max(4)
+              .optional(),
+          ]),
+        ),
+      )
+      .strict(),
+  },
   // AI
   default_ai_daily_cap_per_user: { group: 'ai', role: 'admin', type: 'int', schema: int(0, 100000) },
   ai_kill_switch: { group: 'ai', role: 'super_admin', type: 'bool', schema: z.boolean() },
@@ -103,6 +132,7 @@ export const SETTINGS = {
         'match_chat_open',
         'goods_search',
         'where_to_find',
+        'stars_guide',
       ],
       1000000,
     ),
@@ -135,6 +165,7 @@ export async function listSettings(role) {
         type: TYPE(key),
         editable: hasRole(role, d.role),
         role: d.role,
+        ...(d.options ? { options: d.options() } : {}),
         value: byKey.get(key)?.value ?? null,
         updated_at: byKey.get(key)?.updated_at ?? null,
       })),
@@ -147,6 +178,8 @@ export async function updateSetting(actor, key, value) {
   if (!hasRole(actor.role, d.role)) throw new AppError(403, 'FORBIDDEN', 'Not allowed');
   const parsed = d.schema.safeParse(value);
   if (!parsed.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid value', parsed.error.issues);
+  if (d.options && parsed.data !== null && !d.options().includes(parsed.data))
+    throw new AppError(400, 'VALIDATION_ERROR', 'Not one of the allowed values');
   const before = unwrap(await db().from('app_settings').select('value').eq('key', key).maybeSingle());
   unwrap(
     await db()

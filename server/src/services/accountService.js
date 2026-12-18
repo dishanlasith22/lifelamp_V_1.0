@@ -25,7 +25,7 @@ export async function exportData(userId) {
   const data = await rpc('export_user_data', { p_user_id: userId });
   if (!data) return data;
   // Feed choices added in migration 0017: un-ticked sub categories and W / M repeats.
-  const [excl, repeats, stars] = await Promise.all([
+  const [excl, repeats, stars, guides, traits] = await Promise.all([
     db().from('user_topic_exclusions').select('category_id, topic_key, created_at').eq('user_id', userId),
     db().from('user_article_repeats').select('article_id, every, next_on, created_at').eq('user_id', userId),
     // My Stars (0023): the computed chart only; birth date, time and place are never stored.
@@ -34,11 +34,15 @@ export async function exportData(userId) {
       .select('chart, time_accuracy, terms_version, terms_accepted_at, created_at, updated_at')
       .eq('user_id', userId)
       .maybeSingle(),
+    db().from('horoscope_guides').select('language, guide, created_at').eq('user_id', userId),
+    db().from('horoscope_traits').select('trait, rating, score, reasons, created_at').eq('user_id', userId),
   ]);
   return {
     ...data,
     unticked_sub_categories: excl.data ?? [],
     article_repeats: repeats.data ?? [],
     my_stars_chart: stars.data ?? null,
+    my_stars_guides: guides.data ?? [],
+    my_stars_traits: traits.data ?? [],
   };
 }

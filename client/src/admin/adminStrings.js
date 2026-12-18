@@ -676,6 +676,7 @@ export const ADMIN_EN = {
       pricing: 'Points & pricing',
     },
     superOnly: 'super admin only',
+    defaultOption: 'Default',
     labels: {
       daily_feed_limit: 'Lesson cards per user per day',
       weakness_drip_days: 'Days between weakness lessons',
@@ -700,6 +701,8 @@ export const ADMIN_EN = {
       lifetime_instructions: 'Lifetime instructions for the AI',
       horoscope_enabled: 'Show the My Stars page to users (staff can always open it)',
       horoscope_max_edits: 'Chart corrections per account (after the first save)',
+      horoscope_guide_model: 'AI model for the My Stars guide',
+      horoscope_trait_topics: 'Lessons fed by weak My Stars traits',
       default_ai_daily_cap_per_user: 'AI calls per user per day',
       ai_kill_switch: 'AI kill switch',
       points_per_pi: 'Points for 1 Pi',
@@ -719,6 +722,7 @@ export const ADMIN_EN = {
       voice_transcriptions: 'Voice transcriptions',
       voice_transcription: 'Voice transcription',
       where_to_find: '"Where can I find this?"',
+      stars_guide: 'My Stars guide (once per chart and language)',
       extra_category_per_week: 'Extra category, per week',
       id: 'Package id',
       pi_amount: 'Pi',
@@ -728,6 +732,10 @@ export const ADMIN_EN = {
       topup_packages:
         'Points credited = Pi × "Points for 1 Pi" + bonus. Package ids: lowercase letters, digits, - or _.',
       weekly_free: "Resets every Monday in the user's timezone.",
+      horoscope_trait_topics:
+        'For each trait, the topic keys whose lessons a weak rating adds to the feed (very weak: the first 2, weak: the first 1; at most 4 per person). Traits: intelligence, speech, courage, patience, emotional_balance, focus, leadership, discipline, skill, creativity, kindness, social, money. Topics that are not active are skipped.',
+      horoscope_guide_model:
+        'Empty = the default (Claude Sonnet 5.5 when the Claude key is set). Sonnet ≈ $0.045 a guide, Haiku ≈ $0.003 (less accurate). The guide price in points is under Points & pricing.',
       point_costs:
         'Charged only after the weekly free allowance is used up. Crisis messages are never charged.',
       pi_usd_estimate: 'Leave empty if unknown. Used only in the admin AI usage and pricing preview.',

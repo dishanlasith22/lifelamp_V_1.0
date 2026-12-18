@@ -11,6 +11,8 @@ import { ErrorState } from '../components/ui/States.jsx';
 import { BirthForm } from '../components/stars/BirthForm.jsx';
 import { RashiChart, SIGN_KEYS } from '../components/stars/RashiChart.jsx';
 import { GRAHA_DOT, GRAHA_HEAD, GRAHA_ROW } from '../components/stars/grahaColors.js';
+import { StarsGuide } from '../components/stars/StarsGuide.jsx';
+import { StarsTraits } from '../components/stars/StarsTraits.jsx';
 import NotFound from './NotFound.jsx';
 
 const GRAHAS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
@@ -345,6 +347,15 @@ export default function MyStars() {
     onSuccess: () => {
       setDeletedNote(true);
       qc.invalidateQueries({ queryKey: ['stars'] });
+      qc.removeQueries({ queryKey: ['starsGuide'] });
+    },
+  });
+
+  const accept = useMutation({
+    mutationFn: () => endpoints.acceptStarsTerms(q.data.termsVersion),
+    onSuccess: (next) => {
+      qc.setQueryData(['stars'], next);
+      qc.invalidateQueries({ queryKey: ['growthKeys'] });
     },
   });
 
@@ -355,6 +366,8 @@ export default function MyStars() {
   const showForm = data && (!chart || correcting);
   const onSaved = (next) => {
     qc.setQueryData(['stars'], next);
+    qc.removeQueries({ queryKey: ['starsGuide'] }); // a new chart has no guide yet
+    qc.invalidateQueries({ queryKey: ['growthKeys'] }); // weak traits change the lessons
     setCorrecting(false);
     setDeletedNote(false);
   };
@@ -391,11 +404,23 @@ export default function MyStars() {
 
       {chart && !correcting && (
         <>
+          {!data.termsAccepted && (
+            <Card className="space-y-2 p-4">
+              <h2 className="font-semibold">{t('stars.termsUpdated')}</h2>
+              <p className="text-sm">{t('stars.terms.feed')}</p>
+              {accept.error && <ErrorState error={accept.error} />}
+              <Button loading={accept.isPending} onClick={() => accept.mutate()}>
+                {t('stars.termsAccept')}
+              </Button>
+            </Card>
+          )}
           <Notes chart={chart} />
           <Charts chart={chart} />
           <PlanetTable chart={chart} />
           <Panchanga chart={chart} />
           <Dasha chart={chart} />
+          <StarsTraits traits={data.traits} />
+          <StarsGuide />
           <Card className="flex flex-wrap items-center gap-2 p-4">
             <Button variant="secondary" disabled={data.savesLeft < 1} onClick={() => setCorrecting(true)}>
               {data.savesLeft > 0
