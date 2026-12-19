@@ -417,7 +417,7 @@
       "pay": "Pay {{pi}} Pi",
       "later": "Not now",
       "memo": "LifeLamp lifetime unlock",
-      "defaultMessage": "Unlock LifeLamp for life with one payment of {{pi}} Pi: 50+ main categories, 1,500+ sub categories, 40,000+ articles, and new articles every day. You have read today's {{free}} free articles.",
+      "defaultMessage": "Read without limits. One payment of {{pi}} Pi unlocks unlimited articles for life: no daily limit, 40,000+ articles across every category, and new ones every day. You have read today's {{free}} free articles.",
       "note": "One payment only. It never renews. The Pi goes to LifeLamp and cannot be refunded or withdrawn.",
       "lockedCard": "You've read today's {{free}} free articles. Come back tomorrow, or unlock everything for life.",
       "success": "Unlocked for life! Every article and every category is now yours.",

@@ -18,9 +18,9 @@ create index if not exists user_delivered_day_seq on user_delivered_articles (us
 insert into app_settings (key, value) values
   ('feed_lifetime_pi', '0.9'::jsonb),
   ('feed_unlock_message', jsonb_build_object(
-     'en', 'Unlock LifeLamp for life with one payment of {{pi}} Pi: 50+ main categories, 1,500+ sub categories, 40,000+ articles, and new articles every day. You have read today''s {{free}} free articles.',
-     'si', '{{pi}} Pi එක් වරක් ගෙවා LifeLamp ජීවිත කාලයටම විවෘත කරගන්න: ප්‍රධාන කාණ්ඩ 50+, උප කාණ්ඩ 1,500+, ලිපි 40,000+, හා දිනපතා එකතු වන නව ලිපි. අද නොමිලේ ලැබෙන ලිපි {{free}} ඔබ කියවා අවසන්.',
-     'ta', '{{pi}} Pi ஒருமுறை செலுத்தி LifeLamp-ஐ வாழ்நாள் முழுவதும் திறக்கவும்: 50+ முக்கிய பிரிவுகள், 1,500+ துணைப் பிரிவுகள், 40,000+ கட்டுரைகள், தினமும் புதிய கட்டுரைகள். இன்றைய {{free}} இலவச கட்டுரைகளை நீங்கள் படித்துவிட்டீர்கள்.')),
+     'en', 'Read without limits. One payment of {{pi}} Pi unlocks unlimited articles for life: no daily limit, 40,000+ articles across every category, and new ones every day. You have read today''s {{free}} free articles.',
+     'si', 'සීමාවකින් තොරව කියවන්න. {{pi}} Pi එක් වරක් ගෙවා ජීවිත කාලයටම අසීමිත ලිපි විවෘත කරගන්න: දෛනික සීමාවක් නැත, සියලු කාණ්ඩවල ලිපි 40,000+ ක්, හා දිනපතා නව ලිපි. අද නොමිලේ ලැබෙන ලිපි {{free}} ඔබ කියවා අවසන්.',
+     'ta', 'வரம்பின்றி படியுங்கள். {{pi}} Pi ஒருமுறை செலுத்தி வாழ்நாள் முழுவதும் வரம்பற்ற கட்டுரைகளைத் திறக்கவும்: தினசரி வரம்பு இல்லை, எல்லா பிரிவுகளிலும் 40,000+ கட்டுரைகள், தினமும் புதிய கட்டுரைகள். இன்றைய {{free}} இலவச கட்டுரைகளை நீங்கள் படித்துவிட்டீர்கள்.')),
   ('feed_unlocked_daily_max', '300'::jsonb),
   ('feed_skill_categories', '["attitude_discipline_and_personal_development", "careers_and_jobs"]'::jsonb),
   ('feed_skill_every', '5'::jsonb),
