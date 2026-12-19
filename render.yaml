@@ -46,6 +46,8 @@ services:
         value: '5000'
       - key: ANTHROPIC_API_KEY
         sync: false
+      - key: RUNPOD_API_KEY
+        sync: false
       - key: CLAUDE_MODEL_ARTICLE
         value: claude-haiku-5-5
       - key: CLAUDE_STUDIO_MODELS

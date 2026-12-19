@@ -69,6 +69,21 @@ const schema = z
       .optional()
       .default('lifelamp'),
 
+    // RunPod image models for the admin Photo studio (optional; without a key the studio cannot make photos).
+    RUNPOD_API_KEY: z.string().optional().default(''),
+    RUNPOD_API_BASE: z.string().url().default('https://api.runpod.ai/v2'),
+    // Endpoint ids the studio may pick (comma-separated); the first is the default.
+    RUNPOD_IMAGE_ENDPOINTS: z
+      .string()
+      .optional()
+      .default('black-forest-labs-flux-1-schnell,black-forest-labs-flux-1-dev')
+      .transform((s) =>
+        s
+          .split(',')
+          .map((x) => x.trim())
+          .filter((x) => /^[a-z0-9][a-z0-9-]{2,80}$/.test(x)),
+      ),
+
     PI_API_KEY: z.string().optional().default(''),
     PI_API_BASE: z.string().url().default('https://api.minepi.com'),
     PI_SANDBOX: bool.default('true'),

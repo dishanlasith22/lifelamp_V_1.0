@@ -28,8 +28,11 @@ function Img({ p, className = '', onOpen, label }) {
 export function PhotoCredit({ photos }) {
   const { t } = useTranslation();
   if (!photos?.length) return null;
+  // Photo studio (0033): an AI-made picture has no photographer; it is labelled as AI-generated instead.
+  const hasAi = photos.some((p) => p.provider === 'ai');
   const seen = new Set();
   const list = photos.filter((p) => {
+    if (p.provider === 'ai') return false;
     const k = `${p.provider}:${p.photographer}`;
     if (seen.has(k)) return false;
     seen.add(k);
@@ -45,14 +48,20 @@ export function PhotoCredit({ photos }) {
     );
   return (
     <p className="px-4 pt-1.5 text-xs text-muted">
-      {t('feed.photosBy')}{' '}
-      {list.map((p, i) => (
-        <span key={`${p.provider}:${p.photographer}`}>
-          {i > 0 && ', '}
-          {link(p.photographerUrl, p.photographer)} /{' '}
-          {link(p.providerUrl, PROVIDER[p.provider] ?? p.provider)}
-        </span>
-      ))}
+      {hasAi && t('feed.aiPhoto')}
+      {hasAi && list.length > 0 && ' · '}
+      {list.length > 0 && (
+        <>
+          {t('feed.photosBy')}{' '}
+          {list.map((p, i) => (
+            <span key={`${p.provider}:${p.photographer}`}>
+              {i > 0 && ', '}
+              {link(p.photographerUrl, p.photographer)} /{' '}
+              {link(p.providerUrl, PROVIDER[p.provider] ?? p.provider)}
+            </span>
+          ))}
+        </>
+      )}
     </p>
   );
 }

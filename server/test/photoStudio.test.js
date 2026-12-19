@@ -1,0 +1,274 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import sharp from 'sharp';
+import { useTestConfig } from './helpers/testConfig.js';
+import { fakeDb } from './helpers/fakeDb.js';
+
+useTestConfig({ RUNPOD_API_KEY: 'rp-key', GEMINI_API_KEY: 'g', GEMINI_MODEL_CHAT: 'gemini-chat' });
+
+let fake;
+let uploads;
+let removed;
+vi.mock('../src/db.js', () => ({
+  db: () => ({
+    ...fake.client,
+    storage: {
+      from: () => ({
+        upload: async (path, buf, opts) => {
+          uploads.push({ path, size: buf.length, opts });
+          return { error: null };
+        },
+        getPublicUrl: (path) => ({
+          data: { publicUrl: `https://x.supabase.co/storage/v1/object/public/article-images/${path}` },
+        }),
+        remove: async (paths) => {
+          removed.push(...paths);
+          return { error: null };
+        },
+      }),
+    },
+  }),
+}));
+const generateJson = vi.fn();
+const assertAiAllowed = vi.fn(async () => {});
+vi.mock('../src/services/geminiService.js', () => ({
+  generateJson: (...a) => generateJson(...a),
+  assertAiAllowed: (...a) => assertAiAllowed(...a),
+  AiUnavailableError: class AiUnavailableError extends Error {},
+}));
+vi.mock('../src/services/settingsService.js', () => ({ getSetting: vi.fn(async (_k, d) => d) }));
+
+const rp = await import('../src/services/runpodClient.js');
+const { processItem, buildFinalPrompt } = await import('../src/services/admin/photoWorker.js');
+const { catalogArticleZod } = await import('../src/services/schemas/article.js');
+
+const jpeg = await sharp({ create: { width: 64, height: 36, channels: 3, background: '#88aaff' } })
+  .jpeg()
+  .toBuffer();
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+let fetchMock;
+beforeEach(() => {
+  uploads = [];
+  removed = [];
+  generateJson.mockReset();
+  assertAiAllowed.mockReset();
+  fetchMock = vi.fn();
+  vi.stubGlobal('fetch', fetchMock);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('runpodClient', () => {
+  it('reads the image from every common output shape', () => {
+    expect(rp.pickImage({ image_url: 'https://image.runpod.ai/a.png', cost: 0.002 })).toEqual({
+      url: 'https://image.runpod.ai/a.png',
+    });
+    expect(rp.pickImage({ images: [{ data: 'data:image/png;base64,QUJD' }] })).toEqual({ base64: 'QUJD' });
+    expect(rp.pickImage(['https://a.example/x.jpg'])).toEqual({ url: 'https://a.example/x.jpg' });
+    expect(rp.pickImage({ image_url: 'http://insecure/x.png' })).toBeNull();
+    expect(rp.pickCost({ cost: 0.0025 })).toBe(0.0025);
+    expect(rp.priceFor('black-forest-labs-flux-1-schnell', 1024, 576)).toBeCloseTo(0.001416, 6);
+    expect(rp.priceFor('my-own-endpoint', 1024, 576)).toBeNull();
+  });
+
+  it('sends the input with the key and follows a queued job', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ id: 'j1', status: 'IN_QUEUE' }))
+      .mockResolvedValueOnce(
+        json({
+          id: 'j1',
+          status: 'COMPLETED',
+          output: { image_url: 'https://image.runpod.ai/x.jpg', cost: 0.0014 },
+        }),
+      );
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const p = rp.generateImage({
+      endpoint: 'black-forest-labs-flux-1-schnell',
+      prompt: 'a tree',
+      width: 1024,
+      height: 576,
+    });
+    await vi.advanceTimersByTimeAsync(3000);
+    const out = await p;
+    vi.useRealTimers();
+    expect(out).toMatchObject({ id: 'j1', image: { url: 'https://image.runpod.ai/x.jpg' }, cost: 0.0014 });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://api.runpod.ai/v2/black-forest-labs-flux-1-schnell/runsync');
+    expect(init.headers.Authorization).toBe('Bearer rp-key');
+    expect(JSON.parse(init.body).input).toMatchObject({
+      prompt: 'a tree',
+      width: 1024,
+      height: 576,
+      num_inference_steps: 4,
+    });
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      'https://api.runpod.ai/v2/black-forest-labs-flux-1-schnell/status/j1',
+    );
+  });
+
+  it('marks a 429 as a rate limit and a FAILED job as not retryable', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: 'slow down' }, 429));
+    const e1 = await rp
+      .generateImage({ endpoint: 'abc-def', prompt: 'x', width: 512, height: 512 })
+      .catch((e) => e);
+    expect(e1).toMatchObject({ name: 'RunpodError', rateLimited: true, retryable: true });
+    fetchMock.mockResolvedValueOnce(
+      json({ id: 'j', status: 'FAILED', error: 'width must be divisible by 64' }),
+    );
+    const e2 = await rp
+      .generateImage({ endpoint: 'abc-def', prompt: 'x', width: 512, height: 512 })
+      .catch((e) => e);
+    expect(e2).toMatchObject({ retryable: false, message: 'width must be divisible by 64' });
+  });
+});
+
+describe('article schema', () => {
+  it('keeps the image prompt the article model wrote, and drops an unusable one', () => {
+    const base = {
+      insufficient_theory: false,
+      title: 'Why leaves turn red',
+      summary: 'Leaves turn red because ...',
+      body_md: 'x'.repeat(250),
+      theory_name: 'Plant pigments',
+      discipline: 'science',
+      source_refs: [{ title: 'Botany', author_or_org: 'Raven', type: 'textbook' }],
+      confidence: 'high',
+      dimension_tags: ['knowledge'],
+    };
+    expect(
+      catalogArticleZod.parse({
+        ...base,
+        image_prompt: '  A close-up of red maple leaves  in soft morning light. ',
+      }).image_prompt,
+    ).toBe('A close-up of red maple leaves in soft morning light.');
+    expect(catalogArticleZod.parse({ ...base, image_prompt: 'leaf' }).image_prompt).toBeNull();
+    expect(catalogArticleZod.parse(base).image_prompt).toBeNull();
+  });
+});
+
+describe('photo worker', () => {
+  const job = {
+    id: 'job1',
+    endpoint: 'black-forest-labs-flux-1-schnell',
+    common_prompt: 'Warm documentary photo.',
+    negative_prompt: 'text',
+    width: 1024,
+    height: 576,
+    steps: 4,
+    guidance: '3.5',
+    replace_stock: false,
+    overwrite_ai: false,
+  };
+  let inserted;
+  let promptSaved;
+  function makeDb({ prompt = 'Hands planting a small tree in a garden', photos = [] } = {}) {
+    inserted = [];
+    promptSaved = null;
+    fake = fakeDb({
+      tables: {
+        articles: (ops) => {
+          const up = ops.find((o) => o[0] === 'update');
+          if (up) {
+            promptSaved = up[1].image_prompt;
+            return { data: null };
+          }
+          return {
+            data: {
+              id: 'a1',
+              title: 'How trees clean the air',
+              summary: 's',
+              body_md: 'b',
+              image_prompt: prompt,
+              status: 'published',
+              categories: { name_en: 'Nature' },
+              subcategories: { name_en: 'Trees' },
+            },
+          };
+        },
+        article_photos: (ops) => {
+          const ins = ops.find((o) => o[0] === 'insert');
+          if (ins) inserted.push(...ins[1]);
+          const aiOnly = ops.some((o) => o[0] === 'eq' && o[1] === 'provider');
+          return { data: aiOnly ? photos.filter((p) => p.provider === 'ai') : photos };
+        },
+        article_photo_state: () => ({ data: null }),
+        ai_call_log: () => ({ data: null }),
+      },
+    });
+  }
+
+  it('builds the prompt: article description first, then the common style', () => {
+    expect(buildFinalPrompt('A tree in rain.', 'Soft light')).toBe('A tree in rain. Soft light');
+    expect(buildFinalPrompt('A tree', '')).toBe('A tree.');
+  });
+
+  it('makes the photo, stores it in our bucket and puts it first before kept stock photos', async () => {
+    makeDb({
+      photos: [
+        { position: 1, provider: 'pexels', url: 'https://images.pexels.com/p/1.jpg', photographer: 'Ana' },
+      ],
+    });
+    fetchMock
+      .mockResolvedValueOnce(
+        json({
+          id: 'j',
+          status: 'COMPLETED',
+          output: { image_url: 'https://image.runpod.ai/o.jpg', cost: 0.0014 },
+        }),
+      )
+      .mockResolvedValueOnce(new Response(jpeg, { status: 200 }));
+    const r = await processItem(job, { id: 'i1', article_id: 'a1', attempts: 1 });
+    expect(r.status).toBe('done');
+    expect(r.cost).toBeCloseTo(0.0014, 6);
+    expect(r.prompt).toBe('Hands planting a small tree in a garden. Warm documentary photo.');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).input.negative_prompt).toBe('text');
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0].path).toMatch(/^a1\/.+\.jpg$/);
+    expect(inserted.map((p) => [p.position, p.provider])).toEqual([
+      [1, 'ai'],
+      [2, 'pexels'],
+    ]);
+    expect(inserted[0].url).toMatch(/\/storage\/v1\/object\/public\/article-images\/a1\//);
+    expect(generateJson).not.toHaveBeenCalled();
+  });
+
+  it('writes and saves a missing description once, then uses it', async () => {
+    makeDb({ prompt: null });
+    generateJson.mockResolvedValueOnce({
+      ok: true,
+      data: { image_prompt: 'Rows of green trees beside a busy road' },
+    });
+    fetchMock
+      .mockResolvedValueOnce(
+        json({
+          id: 'j',
+          status: 'COMPLETED',
+          output: { image_url: 'https://image.runpod.ai/o.jpg', cost: 0.001 },
+        }),
+      )
+      .mockResolvedValueOnce(new Response(jpeg, { status: 200 }));
+    const r = await processItem(job, { id: 'i1', article_id: 'a1', attempts: 1 });
+    expect(r.status).toBe('done');
+    expect(promptSaved).toBe('Rows of green trees beside a busy road');
+    expect(generateJson.mock.calls[0][0]).toMatchObject({ purpose: 'image_prompt', model: 'gemini-chat' });
+  });
+
+  it('skips an article that already has an AI photo unless the job overwrites', async () => {
+    makeDb({ photos: [{ position: 1, provider: 'ai', url: 'u' }] });
+    expect((await processItem(job, { id: 'i', article_id: 'a1', attempts: 1 })).status).toBe('skipped');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('pauses the job on a RunPod rate limit and retries on a server error', async () => {
+    makeDb();
+    fetchMock.mockResolvedValueOnce(json({ error: 'too many' }, 429));
+    expect(await processItem(job, { id: 'i', article_id: 'a1', attempts: 1 })).toMatchObject({
+      status: 'pause',
+    });
+    fetchMock.mockResolvedValueOnce(json({ error: 'oops' }, 502));
+    expect(await processItem(job, { id: 'i', article_id: 'a1', attempts: 1 })).toMatchObject({
+      status: 'retry',
+    });
+  });
+});

@@ -762,6 +762,8 @@ const manualArticle = z
     action_step: z.string().trim().max(300).default(''),
     dimension_tags: z.array(z.enum(DIMENSIONS)).min(1).max(3),
     tags: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(6).default([]),
+    // Photo studio: optional English photo description; without one the photo worker writes it.
+    image_prompt: z.string().trim().min(20).max(1200).optional(),
   })
   // Quiz and action step are optional: they are no longer shown under articles (admin decision, Dec 2026).
   .strict();

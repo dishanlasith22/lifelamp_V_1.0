@@ -224,6 +224,8 @@ export async function saveCatalogArticle({ title: t, sub, topic, discipline, art
     quiz: a.quiz?.length ? a.quiz : null, // none since prompt v2.4 (no quiz / action under articles)
     action_step: a.action_step || null,
     dimension_tags: [...new Set(a.dimension_tags)],
+    // Photo studio (0033): the photo description written with the article; null = written later by the photo worker.
+    image_prompt: a.image_prompt || null,
     status: review ? 'draft' : 'published',
     ...meta,
   };

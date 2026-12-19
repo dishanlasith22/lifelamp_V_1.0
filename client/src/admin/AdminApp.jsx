@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Coins,
   Grid3x3,
+  ImageIcon,
   Languages,
   LayoutDashboard,
   LifeBuoy,
@@ -39,6 +40,7 @@ const Pricing = page(() => import('./pages/Pricing.jsx'));
 const Payments = page(() => import('./pages/Payments.jsx'));
 const Articles = page(() => import('./pages/Articles.jsx'));
 const Studio = page(() => import('./pages/Studio.jsx'));
+const PhotoStudio = page(() => import('./pages/PhotoStudio.jsx'));
 const Coverage = page(() => import('./pages/Coverage.jsx'));
 const Catalog = page(() => import('./pages/Catalog.jsx'));
 const ProfileLists = page(() => import('./pages/ProfileLists.jsx'));
@@ -60,6 +62,7 @@ const SECTIONS = [
   ['pricing', 'pricing', Coins, 'admin', Pricing],
   ['payments', 'payments', Receipt, 'admin', Payments],
   ['studio', 'studio', Sparkles, 'admin', Studio],
+  ['photos', 'photos', ImageIcon, 'admin', PhotoStudio],
   ['articles', 'articles', BookOpenCheck, 'reviewer', Articles],
   ['coverage', 'coverage', Grid3x3, 'admin', Coverage],
   ['catalog', 'catalog', ListTree, 'admin', Catalog],

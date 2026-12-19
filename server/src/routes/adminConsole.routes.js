@@ -17,6 +17,7 @@ import { listSettings, updateSetting } from '../services/admin/settingsAdmin.js'
 import * as studio from '../services/admin/contentStudioService.js';
 import * as studio2 from '../services/admin/studioV2Service.js';
 import * as media from '../services/admin/feedMediaService.js';
+import * as photos from '../services/admin/photoStudioService.js';
 import { grantReviewer, listReviewers, revokeReviewer } from '../services/admin/reviewerService.js';
 import { draftJobWithAi } from '../services/admin/jobProfilesService.js';
 import { adminAdsSummary, adminListAds, adminReviewAd } from '../services/adsService.js';
@@ -386,6 +387,70 @@ router.delete(
   ah(async (req, res) =>
     res.json(await media.removeArticlePhoto(actor(req), req.params.id, req.params.position)),
   ),
+);
+
+// Photo studio (admin): AI photos for catalog articles with RunPod, one category at a time.
+router.get(
+  '/admin/photos/options',
+  admin,
+  ah(async (_req, res) => res.json(await photos.options())),
+);
+router.get(
+  '/admin/photos/summary',
+  admin,
+  ah(async (_req, res) => res.json(await photos.summary())),
+);
+router.get(
+  '/admin/photos/articles',
+  admin,
+  ah(async (req, res) => res.json(await photos.listArticles(req.query))),
+);
+router.post(
+  '/admin/photos/estimate',
+  admin,
+  ah(async (req, res) => res.json(await photos.estimate(req.body))),
+);
+router.get(
+  '/admin/photos/jobs',
+  admin,
+  ah(async (_req, res) => res.json(await photos.listJobs())),
+);
+router.post(
+  '/admin/photos/jobs',
+  admin,
+  ah(async (req, res) => res.status(201).json(await photos.createJob(actor(req), req.body))),
+);
+router.get(
+  '/admin/photos/jobs/:id',
+  admin,
+  ah(async (req, res) => res.json(await photos.getJob(req.params.id))),
+);
+for (const [action, fn] of [
+  ['pause', photos.pauseJob],
+  ['resume', photos.resumeJob],
+  ['cancel', photos.cancelJob],
+  ['retry-failed', photos.retryFailed],
+]) {
+  router.post(
+    `/admin/photos/jobs/:id/${action}`,
+    admin,
+    ah(async (req, res) => res.json(await fn(actor(req), req.params.id, req.body))),
+  );
+}
+router.put(
+  '/admin/photos/articles/:id/prompt',
+  admin,
+  ah(async (req, res) => res.json(await photos.setArticlePrompt(actor(req), req.params.id, req.body))),
+);
+router.post(
+  '/admin/photos/articles/:id/generate',
+  admin,
+  ah(async (req, res) => res.status(201).json(await photos.regenerateArticle(actor(req), req.params.id))),
+);
+router.delete(
+  '/admin/photos/articles/:id',
+  admin,
+  ah(async (req, res) => res.json(await photos.removeArticleAiPhoto(actor(req), req.params.id))),
 );
 
 // Article reviewers (category-scoped review access by Pi username).

@@ -405,6 +405,7 @@
     "repeatOff": "This lesson won't come back.",
     "againWeek": "Again this week",
     "againMonth": "Again this month",
+    "aiPhoto": "AI-generated image",
     "photosBy": "Photos:",
     "openPhoto": "Photo {{n}} of {{total}}: {{title}}",
     "translatingToday": "Translating today's lessons into your language…",

@@ -54,6 +54,23 @@ export const SETTINGS = {
   auto_approve_non_sensitive: { group: 'feed', role: 'admin', type: 'bool', schema: z.boolean() },
   article_photos_per_article: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 4) },
   photo_autofill: { group: 'feed', role: 'admin', type: 'bool', schema: z.boolean() },
+  // Photo studio (0033): defaults for AI photos made with RunPod (the studio form starts with these).
+  photo_common_prompt: { group: 'photos', role: 'admin', type: 'longtext', schema: z.string().trim().max(1500) },
+  photo_negative_prompt: { group: 'photos', role: 'admin', type: 'longtext', schema: z.string().trim().max(1000) },
+  photo_image_size: {
+    group: 'photos',
+    role: 'admin',
+    type: 'json',
+    schema: z
+      .object({
+        width: int(256, 1536).refine((n) => n % 64 === 0, 'Use a multiple of 64'),
+        height: int(256, 1536).refine((n) => n % 64 === 0, 'Use a multiple of 64'),
+      })
+      .strict(),
+  },
+  photo_steps: { group: 'photos', role: 'admin', type: 'int', schema: int(1, 50) },
+  photo_auto_new: { group: 'photos', role: 'admin', type: 'bool', schema: z.boolean() },
+  photo_auto_max_per_run: { group: 'photos', role: 'admin', type: 'int', schema: int(0, 500) },
   // User ads in the feed (0029): the price is pricing (super_admin); how often ads appear is a feed choice.
   ad_points_per_1000: { group: 'ads', role: 'super_admin', type: 'int', schema: int(1, 1_000_000) },
   ad_every_n_articles: { group: 'ads', role: 'admin', type: 'int', schema: int(0, 100) },

@@ -96,14 +96,27 @@ export const catalogArticleResponseSchema = {
   properties: {
     ...catalogProps,
     tags: { type: 'array', maxItems: 6, items: { type: 'string' } },
+    image_prompt: { type: 'string' },
   },
 };
+
+/** An image prompt from the model: kept when it is a usable length, else null (the photo worker writes one). */
+export const imagePromptZod = z
+  .string()
+  .trim()
+  .transform((s) => s.replace(/\s+/g, ' '))
+  .pipe(z.string().min(20).max(1200))
+  .nullable()
+  .optional()
+  .catch(null)
+  .transform((s) => s ?? null);
 export const catalogArticleZod = z.union([
   z.object({ insufficient_theory: z.literal(true) }).passthrough(),
   articleObject.extend({
     quiz: z.array(quizItem).max(3).catch([]).default([]),
     action_step: z.string().trim().max(300).catch('').default(''),
     tags: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(6).catch([]).default([]),
+    image_prompt: imagePromptZod,
   }),
 ]);
 

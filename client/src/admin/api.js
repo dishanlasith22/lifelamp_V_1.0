@@ -81,6 +81,20 @@ export const adminApi = {
   refreshArticlePhotos: (id) => api(`/admin/articles/${id}/photos/refresh`, { method: 'POST' }),
   removeArticlePhoto: (id, position) => api(`/admin/articles/${id}/photos/${position}`, { method: 'DELETE' }),
   createCatalogArticle: (body) => api('/admin/catalog/articles', { method: 'POST', body }),
+  // Photo studio (AI photos with RunPod)
+  photoOptions: () => api('/admin/photos/options'),
+  photoSummary: () => api('/admin/photos/summary'),
+  photoArticles: (p) => api(`/admin/photos/articles${qs(p)}`),
+  photoEstimate: (body) => api('/admin/photos/estimate', { method: 'POST', body }),
+  photoJobs: () => api('/admin/photos/jobs'),
+  photoJob: (id) => api(`/admin/photos/jobs/${enc(id)}`),
+  photoCreateJob: (body) => api('/admin/photos/jobs', { method: 'POST', body }),
+  photoJobAction: (id, action, body) =>
+    api(`/admin/photos/jobs/${enc(id)}/${action}`, { method: 'POST', body: body ?? {} }),
+  photoSetPrompt: (id, imagePrompt) =>
+    api(`/admin/photos/articles/${enc(id)}/prompt`, { method: 'PUT', body: { imagePrompt } }),
+  photoRegenerate: (id) => api(`/admin/photos/articles/${enc(id)}/generate`, { method: 'POST' }),
+  photoRemove: (id) => api(`/admin/photos/articles/${enc(id)}`, { method: 'DELETE' }),
   // article reviewers
   reviewers: () => api('/admin/reviewers'),
   grantReviewer: (body) => api('/admin/reviewers', { method: 'PUT', body }),
