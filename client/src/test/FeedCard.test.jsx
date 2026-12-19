@@ -150,41 +150,79 @@ describe('FeedCard', () => {
   });
 });
 
+const page = (over = {}) => ({
+  cards: [card],
+  repeats: [],
+  ads: [],
+  offset: 0,
+  nextOffset: 1,
+  hasMore: false,
+  locked: false,
+  caughtUp: false,
+  unlocked: false,
+  freePerDay: 20,
+  deliveredToday: 1,
+  unlock: null,
+  ...over,
+});
+
 describe('Home feed', () => {
-  it('shows today\'s cards and a "preparing" placeholder', async () => {
-    mockFetch({
-      '/me/categories': { categories: [] },
-      '/feed/today': { cards: [card], preparing: 1, limit: 5, limitReached: false },
-    });
+  it("shows today's cards and the free count, with no AI placeholders", async () => {
+    mockFetch({ '/me/categories': { categories: [] }, '/feed/today': page() });
     renderWithProviders(<Home />, { path: '/home' });
     expect(await screen.findByText('The two-minute rule')).toBeInTheDocument();
-    expect(screen.getByText('Preparing a new lesson for you…')).toBeInTheDocument();
-    expect(screen.getByText('1 of 5 today')).toBeInTheDocument();
+    expect(screen.getByText('1 of 20 free today')).toBeInTheDocument();
+    expect(screen.queryByText('Preparing a new lesson for you…')).toBeNull();
   });
 
   it('shows W / M repeats first, marked as coming back', async () => {
     mockFetch({
       '/me/categories': { categories: [] },
-      '/feed/today': {
-        cards: [card],
+      '/feed/today': page({
         repeats: [{ ...card, id: 'r1', title: 'Old lesson', repeat: 'week', repeatShown: 'week' }],
-        preparing: 0,
-        limit: 5,
-        limitReached: false,
-      },
+      }),
     });
     renderWithProviders(<Home />, { path: '/home' });
     expect(await screen.findByText('Old lesson')).toBeInTheDocument();
     expect(screen.getByText(/Again this week/)).toBeInTheDocument();
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(headings.indexOf('Old lesson')).toBeLessThan(headings.indexOf('The two-minute rule'));
-    expect(screen.getByText('1 of 5 today')).toBeInTheDocument(); // repeats are extra to the limit
+    expect(screen.getByText('1 of 20 free today')).toBeInTheDocument(); // repeats are extra
+  });
+
+  it('loads the next page, marks skill articles, then offers the lifetime unlock with the admin text', async () => {
+    const fetch = mockFetch({
+      '/me/categories': { categories: [] },
+      '/feed/today': (url) =>
+        String(url).includes('offset=1')
+          ? page({
+              cards: [{ ...card, id: 'a2', title: 'Skill lesson', skill: true }],
+              offset: 1,
+              nextOffset: 2,
+              deliveredToday: 20,
+              locked: true,
+              unlock: {
+                pi: 0.9,
+                freePerDay: 20,
+                message: { en: 'Pay {{pi}} Pi once. {{free}} free a day.' },
+              },
+            })
+          : page({ hasMore: true }),
+    });
+    renderWithProviders(<Home />, { path: '/home' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Show more' }));
+    expect(await screen.findByText('Skill lesson')).toBeInTheDocument();
+    expect(screen.getByText(/Skill boost/)).toBeInTheDocument();
+    expect(fetch.mock.calls.some(([u]) => String(u).includes('/feed/today?offset=1'))).toBe(true);
+    expect(screen.getByText(/You've read today's 20 free articles/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Pay 0.9 Pi' }));
+    expect(await screen.findByText('Pay 0.9 Pi once. 20 free a day.')).toBeInTheDocument();
   });
 
   it('shows an empty state with starter lessons when nothing is available', async () => {
     mockFetch({
       '/me/categories': { categories: [] },
-      '/feed/today': { cards: [], preparing: 0, limit: 5, limitReached: false },
+      '/feed/today': page({ cards: [], deliveredToday: 0, caughtUp: true }),
       '/public/feed': { articles: [{ ...card, id: 's1', title: 'Starter lesson' }] },
     });
     renderWithProviders(<Home />, { path: '/home' });

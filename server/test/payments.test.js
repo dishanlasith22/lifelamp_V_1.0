@@ -10,7 +10,10 @@ const users = { u1: U, u2: OTHER };
 vi.mock('../src/services/userService.js', () => ({
   getUserById: vi.fn(async (id) => users[id] && { ...users[id] }),
 }));
+const extraSettings = { feed_lifetime_pi: 0.9 };
+let unlockedAt = null;
 vi.mock('../src/services/settingsService.js', () => ({
+  getSetting: vi.fn(async (k, d) => extraSettings[k] ?? d),
   getSettings: vi.fn(async () => ({
     points_per_pi: 100,
     min_topup_pi: 1,
@@ -60,6 +63,7 @@ function makeDb() {
         return { data: r ? { ...r } : null };
       },
       point_wallets: () => ({ data: { balance: credits.reduce((a, b) => a + b, 0) } }),
+      users: () => ({ data: { feed_unlocked_at: unlockedAt } }),
     },
     rpc: {
       complete_pi_payment: ({ p_payment_id, p_txid }) => {
@@ -125,6 +129,8 @@ beforeEach(() => {
   makeDb();
   setupPi();
   U.status = 'active';
+  unlockedAt = null;
+  extraSettings.feed_lifetime_pi = 0.9;
 });
 
 describe('packages', () => {
@@ -268,5 +274,29 @@ describe('incomplete payments & reconciliation', () => {
     await svc.resolveIncomplete('u1', 'pay1');
     await svc.complete('u1', 'pay1', 'tx123456789');
     expect(credits).toEqual([525]);
+  });
+});
+
+describe('lifetime feed unlock (0030)', () => {
+  const unlock = (over = {}) =>
+    dto({ amount: 0.9, metadata: { packageId: 'feed_lifetime', appUserId: 'u1' }, ...over });
+
+  it('approves the admin price with no points, and keeps that price after a price change', async () => {
+    const p = unlock();
+    piPayments.set('pay1', p);
+    expect(await svc.approve('u1', 'pay1')).toEqual({ status: 'approved', points: 0 });
+    expect(txs.get('pay1')).toMatchObject({ package_id: 'feed_lifetime', amount: 0.9, points_to_credit: 0 });
+    extraSettings.feed_lifetime_pi = 2; // the admin changes the price while the user signs
+    signed(p);
+    expect(await svc.complete('u1', 'pay1', 'tx123456789')).toMatchObject({ status: 'completed' });
+  });
+
+  it('refuses another amount, and a second unlock for an unlocked account', async () => {
+    piPayments.set('pay1', unlock({ amount: 0.5 }));
+    await expect(svc.approve('u1', 'pay1')).rejects.toMatchObject({ code: 'PAYMENT_AMOUNT_MISMATCH' });
+    unlockedAt = '2026-12-01T00:00:00Z';
+    piPayments.set('pay2', unlock({ identifier: 'pay2' }));
+    await expect(svc.approve('u1', 'pay2')).rejects.toMatchObject({ code: 'ALREADY_UNLOCKED' });
+    expect(piCalls.filter((c) => c[1] === 'approve')).toHaveLength(0);
   });
 });

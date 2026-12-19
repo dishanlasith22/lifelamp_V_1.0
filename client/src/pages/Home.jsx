@@ -1,12 +1,14 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { BookOpenCheck, Loader2, Sparkles } from 'lucide-react';
+import { BookOpenCheck, Infinity as InfinityIcon, Loader2, Lock, Sparkles } from 'lucide-react';
 import { Card } from '../components/ui/Card.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
 import { CardSkeleton } from '../components/ui/Skeleton.jsx';
 import { ErrorState } from '../components/ui/States.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { FeedUnlockModal } from '../components/FeedUnlockModal.jsx';
 import { ArticleCard } from '../components/ArticleCard.jsx';
 import { FeedCard } from '../components/FeedCard.jsx';
 import { AdCard } from '../components/AdCard.jsx';
@@ -15,33 +17,58 @@ import { endpoints } from '../api/endpoints.js';
 import { useAuth } from '../lib/auth.jsx';
 import { pickLabel } from '../lib/languages.js';
 
-/** Home: today's personal lessons (DB-first feed, Objective 1) + reminders strip + categories. */
+/**
+ * Home: the scrolling article feed (0030, Facebook-style: reaching the bottom loads the next page), reminders
+ * strip and categories. Order: W / M repeats, then the user's articles, with a skill development article now
+ * and then. Free accounts read `daily_feed_limit` a day; then a popup offers the lifetime unlock (Pi).
+ */
 export default function Home() {
   const { t, i18n } = useTranslation();
   const { session } = useAuth();
   const mine = useQuery({ queryKey: ['myCategories'], queryFn: endpoints.myCategories });
-  const feed = useQuery({
+  const feed = useInfiniteQuery({
     queryKey: ['feedToday'],
-    queryFn: endpoints.feedToday,
-    // While lessons are being written (or photos found) in the background, check again every 8 s.
-    refetchInterval: (q) =>
-      (q.state.data?.preparing > 0 || q.state.data?.photosPending > 0 || q.state.data?.translating > 0) &&
-      q.state.dataUpdateCount < 15
-        ? 8000
-        : false,
+    queryFn: ({ pageParam }) => endpoints.feedToday(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (last) => (last.hasMore ? last.nextOffset : undefined),
   });
-  const cards = feed.data?.cards ?? [];
-  const repeats = feed.data?.repeats ?? [];
-  // User ads (one after every N articles, admin setting): { afterIndex, ad }.
-  const adsAfter = new Map((feed.data?.ads ?? []).map((a) => [a.afterIndex, a.ad]));
-  const preparing = feed.data?.preparing ?? 0;
-  const empty = feed.isSuccess && cards.length === 0 && repeats.length === 0 && preparing === 0;
+  const pages = feed.data?.pages ?? [];
+  const first = pages[0];
+  const last = pages.at(-1);
+  const repeats = first?.repeats ?? [];
+  const cardCount = pages.reduce((n, p) => n + p.cards.length, 0);
+  const empty = feed.isSuccess && cardCount === 0 && repeats.length === 0;
+  const locked = Boolean(last?.locked);
+  const offer = pages.find((p) => p.unlock)?.unlock ?? null;
+  const [popup, setPopup] = useState(false);
+  const popupShown = useRef(false);
+  const sentinel = useRef(null);
   const starter = useQuery({
     queryKey: ['publicFeed', i18n.language],
     queryFn: () => endpoints.publicFeed(i18n.language),
     staleTime: 5 * 60_000,
-    enabled: empty,
+    enabled: empty && !locked,
   });
+
+  // Reaching the bottom loads the next page; past the free articles it opens the unlock popup once.
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = feed;
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+        else if (locked && offer && !popupShown.current) {
+          popupShown.current = true;
+          setPopup(true);
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, locked, offer]);
 
   return (
     <div className="space-y-4">
@@ -77,44 +104,64 @@ export default function Home() {
 
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-bold">{t('home.todayLessons')}</h2>
-        {feed.isSuccess && (
-          <span className="text-sm text-muted">
-            {t('home.lessonCount', { count: cards.length, limit: feed.data.limit })}
+        {last && (
+          <span className="inline-flex items-center gap-1 text-sm text-muted">
+            {last.unlocked ? (
+              <>
+                <InfinityIcon className="size-4" aria-hidden /> {t('home.unlimited')}
+              </>
+            ) : (
+              t('home.lessonCount', {
+                count: Math.min(last.deliveredToday, last.freePerDay),
+                limit: last.freePerDay,
+              })
+            )}
           </span>
         )}
       </div>
 
       {feed.isPending && [0, 1].map((i) => <CardSkeleton key={i} />)}
-      {feed.data?.translating > 0 && (
-        <p role="status" className="flex items-center gap-2 text-sm text-muted">
-          <Loader2 className="size-4 animate-spin" aria-hidden /> {t('feed.translatingToday')}
-        </p>
-      )}
       {feed.isError && <ErrorState error={feed.error} onRetry={() => feed.refetch()} />}
-      {/* W / M repeats come first; they are extra to the daily limit. */}
+      {/* W / M repeats come first; they are extra to the free articles of the day. */}
       {repeats.map((c) => (
         <FeedCard key={`r-${c.id}`} card={c} />
       ))}
-      {cards.map((c, i) => (
-        <Fragment key={c.id}>
-          <FeedCard card={c} />
-          {adsAfter.has(i) && <AdCard ad={adsAfter.get(i)} />}
-        </Fragment>
-      ))}
-      {Array.from({ length: preparing }, (_, i) => (
-        <Card key={`prep-${i}`} className="flex gap-3 p-4" role="status">
-          <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin text-brand-700" aria-hidden />
-          <div>
-            <p className="font-semibold">{t('feed.preparing')}</p>
-            <p className="text-sm text-muted">{t('feed.preparingBody')}</p>
-          </div>
-        </Card>
-      ))}
-      {feed.data?.limitReached && (
-        <p className="flex items-center justify-center gap-2 py-2 text-sm text-muted">
-          <BookOpenCheck className="size-4" aria-hidden /> {t('feed.limitReached')}
+      {pages.map((p) => {
+        // User ads (one after every N articles, admin setting): { afterIndex, ad } within the page.
+        const adsAfter = new Map((p.ads ?? []).map((a) => [a.afterIndex, a.ad]));
+        return p.cards.map((c, i) => (
+          <Fragment key={c.id}>
+            <FeedCard card={c} />
+            {adsAfter.has(i) && <AdCard ad={adsAfter.get(i)} />}
+          </Fragment>
+        ));
+      })}
+      <div ref={sentinel} aria-hidden />
+      {isFetchingNextPage && (
+        <p role="status" className="flex items-center justify-center gap-2 py-2 text-sm text-muted">
+          <Loader2 className="size-4 animate-spin" aria-hidden /> {t('feed.loadingMore')}
         </p>
       )}
+      {hasNextPage && !isFetchingNextPage && (
+        <div className="flex justify-center">
+          <Button variant="secondary" size="sm" onClick={() => fetchNextPage()}>
+            {t('feed.showMore')}
+          </Button>
+        </div>
+      )}
+      {locked && offer && (
+        <Card className="flex flex-col items-center gap-3 border-amber-200 p-5 text-center dark:border-amber-900">
+          <Lock className="size-6 text-amber-500" aria-hidden />
+          <p className="font-semibold">{t('feed.unlock.lockedCard', { free: offer.freePerDay })}</p>
+          <Button onClick={() => setPopup(true)}>{t('feed.unlock.pay', { pi: offer.pi })}</Button>
+        </Card>
+      )}
+      {last?.caughtUp && cardCount > 0 && (
+        <p className="flex items-center justify-center gap-2 py-2 text-sm text-muted">
+          <BookOpenCheck className="size-4" aria-hidden /> {t('feed.caughtUp')}
+        </p>
+      )}
+      <FeedUnlockModal open={popup} onClose={() => setPopup(false)} offer={offer} />
 
       {empty && (
         <>

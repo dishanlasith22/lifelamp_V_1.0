@@ -17,6 +17,37 @@ const intMap = (keys, max) => z.object(Object.fromEntries(keys.map((k) => [k, in
 export const SETTINGS = {
   // Feed & content
   daily_feed_limit: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 50) },
+  // Scrolling feed (0030): unlocked accounts' daily cap (against scraping), skill development articles.
+  feed_unlocked_daily_max: { group: 'feed', role: 'admin', type: 'int', schema: int(20, 2000) },
+  feed_skill_every: { group: 'feed', role: 'admin', type: 'int', schema: int(0, 50) },
+  feed_skill_categories: {
+    group: 'feed',
+    role: 'admin',
+    type: 'json',
+    schema: z.array(z.string().regex(/^[a-z0-9_]{2,80}$/, 'Use category keys (snake_case)')).max(30),
+  },
+  // Lifetime unlock (0030): the price is pricing (super_admin); the popup text is content (admin).
+  feed_lifetime_pi: {
+    group: 'unlock',
+    role: 'super_admin',
+    type: 'number',
+    schema: z.number().positive().max(100000),
+  },
+  feed_unlock_message: {
+    group: 'unlock',
+    role: 'admin',
+    type: 'json',
+    schema: z
+      .record(
+        z.string().regex(/^[a-z]{2,3}$/, 'Use language codes (en, si, ta, ...)'),
+        z.string().trim().min(5).max(600),
+      )
+      .refine((v) => typeof v.en === 'string', 'An English (en) text is required'),
+  },
+  // Articles written ahead of readers by a background job (0030).
+  feed_ahead_enabled: { group: 'studio', role: 'admin', type: 'bool', schema: z.boolean() },
+  feed_ahead_articles: { group: 'studio', role: 'admin', type: 'int', schema: int(0, 200) },
+  feed_ahead_max_per_run: { group: 'studio', role: 'admin', type: 'int', schema: int(0, 2000) },
   weakness_drip_days: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 14) },
   max_lessons_per_topic: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 100) },
   free_daily_article_generations: { group: 'feed', role: 'admin', type: 'int', schema: int(0, 100) },
@@ -27,8 +58,6 @@ export const SETTINGS = {
   ad_points_per_1000: { group: 'ads', role: 'super_admin', type: 'int', schema: int(1, 1_000_000) },
   ad_every_n_articles: { group: 'ads', role: 'admin', type: 'int', schema: int(0, 100) },
   // Categories
-  free_category_limit: { group: 'categories', role: 'admin', type: 'int', schema: int(0, 50) },
-  category_change_limit_per_30d: { group: 'categories', role: 'admin', type: 'int', schema: int(0, 100) },
   // Retention & safety
   companion_chat_retention_days: { group: 'retention', role: 'admin', type: 'int', schema: int(1, 3650) },
   match_chat_retention_days: { group: 'retention', role: 'admin', type: 'int', schema: int(7, 3650) },

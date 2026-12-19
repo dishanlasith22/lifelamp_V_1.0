@@ -14,6 +14,7 @@ async function makeUser(overrides = {}) {
   );
   return u.id;
 }
+const q = async (sql, p) => (await db.query(sql, p)).rows;
 const catId = async (key) => (await one(`select id from life_categories where key = $1`, [key])).id;
 const addCat = (userId, key) =>
   catId(key).then((id) => db.query(`select * from add_user_category($1, $2)`, [userId, id]));
@@ -98,27 +99,47 @@ describe('age bands', () => {
 });
 
 describe('add_user_category / remove_user_category', () => {
-  it('enforces the free limit and does not count personal_growth', async () => {
+  it('has no limit (0032): any number of categories, all free, personal_growth always on', async () => {
     const u = await makeUser();
     await addCat(u, 'personal_growth');
-    await addCat(u, 'health');
-    await addCat(u, 'vehicles');
-    await addCat(u, 'cooking_nutrition');
-    await expect(addCat(u, 'travel_culture')).rejects.toThrow(/CATEGORY_LIMIT_REACHED/);
-    const usage = await one(`select * from user_category_usage($1)`, [u]);
-    expect(usage).toMatchObject({ used: 3, free_limit: 3, paid_slots: 0 });
+    const keys = ['health', 'vehicles', 'cooking_nutrition', 'travel_culture', 'environment', 'engineering'];
+    for (const k of keys) await addCat(u, k);
+    const rows = await q(
+      `select slot_source, count(*)::int n from user_categories where user_id = $1 and removed_at is null
+        group by slot_source order by slot_source`,
+      [u],
+    );
+    expect(rows).toEqual([
+      { slot_source: 'always_free', n: 1 },
+      { slot_source: 'free', n: 6 },
+    ]);
   });
 
-  it('never exceeds the limit with many add requests fired together', async () => {
+  it('can swap categories any number of times (no monthly change limit, 0031)', async () => {
     const u = await makeUser();
-    const keys = ['health', 'vehicles', 'cooking_nutrition', 'travel_culture', 'environment', 'engineering'];
-    const results = await Promise.allSettled(keys.map((k) => addCat(u, k)));
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(3);
+    await addCat(u, 'health');
+    for (let i = 0; i < 6; i += 1) {
+      await db.query(`select remove_user_category($1, $2)`, [u, await catId('health')]);
+      await addCat(u, 'health');
+    }
     const n = await one(
       `select count(*)::int n from user_categories where user_id = $1 and removed_at is null`,
       [u],
     );
-    expect(n.n).toBe(3);
+    expect(n.n).toBe(1);
+  });
+
+  it('the same category added by many requests at once is saved once', async () => {
+    const u = await makeUser();
+    const id = await catId('vehicles');
+    await Promise.allSettled(
+      Array.from({ length: 10 }, () => db.query(`select add_user_category($1, $2)`, [u, id])),
+    );
+    const n = await one(
+      `select count(*)::int n from user_categories where user_id = $1 and removed_at is null`,
+      [u],
+    );
+    expect(n.n).toBe(1);
   });
 
   it('rejects duplicates, hidden categories and removing personal_growth', async () => {
@@ -130,29 +151,6 @@ describe('add_user_category / remove_user_category', () => {
     await expect(
       db.query(`select remove_user_category($1, $2)`, [u, await catId('personal_growth')]),
     ).rejects.toThrow(/CATEGORY_ALWAYS_ON/);
-  });
-
-  it('enforces the 30-day change limit (onboarding adds in the first 24h are free)', async () => {
-    const u = await makeUser({ createdAt: new Date() });
-    for (const k of ['health', 'vehicles', 'cooking_nutrition']) await addCat(u, k);
-    expect((await one(`select * from user_category_usage($1)`, [u])).changes_left).toBe(4);
-
-    // Simulate the account being older than 24h; further changes now count.
-    await db.query(`update users set created_at = now() - interval '2 days' where id = $1`, [u]);
-    await db.query(
-      `update user_categories set added_at = now() - interval '2 days' + interval '1 hour' where user_id = $1`,
-      [u],
-    );
-    const swap = async (from, to) => {
-      await db.query(`select remove_user_category($1, $2)`, [u, await catId(from)]);
-      await addCat(u, to);
-    };
-    await swap('health', 'travel_culture');
-    await swap('vehicles', 'environment');
-    expect((await one(`select * from user_category_usage($1)`, [u])).changes_left).toBe(0);
-    await expect(
-      db.query(`select remove_user_category($1, $2)`, [u, await catId('environment')]),
-    ).rejects.toThrow(/CATEGORY_CHANGE_LIMIT/);
   });
 
   it('recommends categories by audience rules', async () => {

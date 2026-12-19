@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { db } from '../db.js';
 import { ah } from '../utils/asyncHandler.js';
 import { AppError, unwrap } from '../utils/errors.js';
-import { getPackages } from '../services/paymentService.js';
+import { getPackages, LIFETIME_PACKAGE } from '../services/paymentService.js';
+import { unlockOffer } from '../services/feedService.js';
 
 // DEV ONLY: simulate a completed top-up so the wallet can be tested outside the Pi Browser.
 // Loaded only when NODE_ENV=development AND PI_SANDBOX=true (same switch as the dev login);
@@ -16,7 +17,10 @@ router.post(
   '/dev/topup',
   ah(async (req, res) => {
     const { packageId } = z.object({ packageId: z.string().min(1).max(40) }).parse(req.body);
-    const pkg = (await getPackages()).packages.find((p) => p.id === packageId);
+    const pkg =
+      packageId === LIFETIME_PACKAGE
+        ? { id: LIFETIME_PACKAGE, piAmount: (await unlockOffer()).pi, points: 0 }
+        : (await getPackages()).packages.find((p) => p.id === packageId);
     if (!pkg) throw new AppError(400, 'PACKAGE_NOT_FOUND', 'Unknown package');
     const pid = `dev-${randomUUID()}`;
     unwrap(
@@ -37,7 +41,8 @@ router.post(
       status: 'completed',
       credited: r.credited,
       points: r.points,
-      balance: Number(r.balance),
+      balance: Number(r.balance ?? 0),
+      unlocked: Boolean(r.unlocked),
       dev: true,
     });
   }),

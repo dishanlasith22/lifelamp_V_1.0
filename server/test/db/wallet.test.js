@@ -39,79 +39,17 @@ async function payment(u, id, points, status = 'approved') {
 
 beforeAll(async () => {
   db = await createTestDb();
-  await db.query(`update app_settings set value = '4' where key = 'category_change_limit_per_30d'`);
-  await db.query(`update app_settings set value = '20' where key = 'category_change_limit_per_30d'`);
 }, 120_000);
 
-describe('paid extra categories', () => {
-  it('free slots first; then 402-style error unless paid is allowed; paid charges this week once', async () => {
-    const u = await makeUser(50);
-    for (const k of ['health', 'financial_literacy', 'vehicles']) await addCat(u, k);
-    await expect(addCat(u, 'cooking_nutrition')).rejects.toThrow(/CATEGORY_LIMIT_REACHED/);
-    await addCat(u, 'cooking_nutrition', true);
-    expect(await statusOf(u, 'cooking_nutrition')).toEqual({ status: 'active', slot_source: 'paid' });
-    expect(await balance(u)).toBe(30);
-    const led = await one(`select delta, reason from points_ledger where user_id = $1`, [u]);
-    expect(led).toEqual({ delta: -20, reason: 'extra_category_week' });
-  });
-
-  it('insufficient points → INSUFFICIENT_POINTS and nothing saved', async () => {
-    const u = await makeUser(5);
-    for (const k of ['health', 'financial_literacy', 'vehicles']) await addCat(u, k);
-    await expect(addCat(u, 'cooking_nutrition', true)).rejects.toThrow(/INSUFFICIENT_POINTS/);
-    expect(await statusOf(u, 'cooking_nutrition')).toBeUndefined();
-    expect(await balance(u)).toBe(5);
-  });
-
-  it('remove + re-add in the same week does not charge twice; freeing a free slot promotes the oldest paid', async () => {
+describe('categories are free (0032)', () => {
+  it('a category asked as paid is added free, charges nothing, and weekly billing has nothing to charge', async () => {
     const u = await makeUser(100);
-    for (const k of ['health', 'financial_literacy', 'vehicles']) await addCat(u, k);
-    await addCat(u, 'cooking_nutrition', true);
-    await db.query(`select remove_user_category($1, $2)`, [u, await cat('cooking_nutrition')]);
-    await addCat(u, 'cooking_nutrition', true);
-    expect(await balance(u)).toBe(80);
-    await db.query(`select remove_user_category($1, $2)`, [u, await cat('health')]);
-    expect(await statusOf(u, 'cooking_nutrition')).toEqual({ status: 'active', slot_source: 'free' });
-  });
-});
-
-describe('weekly billing', () => {
-  it('bills once per week; pauses the newest paid categories when points run out; top-up resumes them', async () => {
-    const u = await makeUser(100);
-    for (const k of ['health', 'financial_literacy', 'vehicles']) await addCat(u, k);
-    await addCat(u, 'cooking_nutrition', true); // 80 left
-    await addCat(u, 'fitness_sports', true); // 60 left
-    await db.query(`update point_wallets set balance = 25 where user_id = $1`, [u]);
-    const nextWeek = (await one(`select (user_week_start('Asia/Colombo') + 7)::text as d`)).d;
-    const r1 = await one(`select bill_week($1, $2::date) as r`, [u, nextWeek]);
-    expect(r1.r).toEqual({ charged: 20, paused: 1 });
-    expect(await statusOf(u, 'cooking_nutrition')).toMatchObject({ status: 'active' });
-    expect(await statusOf(u, 'fitness_sports')).toMatchObject({ status: 'paused' });
-    expect(await balance(u)).toBe(5);
-    const again = await one(`select bill_week($1, $2::date) as r`, [u, nextWeek]);
-    expect(again.r).toEqual({ already_billed: true });
-    expect(
-      await one(`select count(*)::int n from notifications where user_id = $1 and type = 'category_paused'`, [
-        u,
-      ]),
-    ).toEqual({ n: 1 });
-
-    await payment(u, 'pay-resume', 100);
-    const c = await one(`select complete_pi_payment('pay-resume', 'tx-resume', null) as r`);
-    expect(c.r).toMatchObject({ credited: true, points: 100, resumed_categories: 1 });
-    expect(await statusOf(u, 'fitness_sports')).toMatchObject({ status: 'active' });
-  });
-
-  it('bill_due_weeks only bills users with paid categories whose week is not billed yet', async () => {
-    const u = await makeUser(100);
-    for (const k of ['health', 'financial_literacy', 'vehicles']) await addCat(u, k);
-    await addCat(u, 'travel_culture', true);
-    const n1 = (await one(`select bill_due_weeks() as n`)).n;
-    expect(n1).toBeGreaterThanOrEqual(1);
-    // the current week was already charged at add time → no second charge
-    expect(await balance(u)).toBe(80);
-    const n2 = (await one(`select bill_due_weeks() as n`)).n;
-    expect(n2).toBe(0);
+    for (const k of ['health', 'financial_literacy', 'vehicles', 'cooking_nutrition', 'travel_culture'])
+      await addCat(u, k, true);
+    expect(await balance(u)).toBe(100);
+    expect(await statusOf(u, 'travel_culture')).toEqual({ status: 'active', slot_source: 'free' });
+    await db.query(`select bill_week($1, current_date)`, [u]);
+    expect(await balance(u)).toBe(100);
   });
 });
 
@@ -157,20 +95,18 @@ describe('complete_pi_payment', () => {
 });
 
 describe('wallet_overview & reminders', () => {
-  it('reports usage, upcoming charge and weeks left', async () => {
+  it('reports usage and no weekly category charge', async () => {
     const u = await makeUser(200);
-    for (const k of ['health', 'financial_literacy', 'vehicles']) await addCat(u, k);
-    await addCat(u, 'travel_culture', true); // 180 left, 20/week known cost
+    for (const k of ['health', 'financial_literacy', 'vehicles', 'travel_culture']) await addCat(u, k);
     await db.query(`select spend($1, 'chat_message', 'r', 'ov-1')`, [u]);
     const o = (await one(`select wallet_overview($1) as o`, [u])).o;
     expect(o).toMatchObject({
-      balance: 180,
-      next_weekly_charge: 20,
-      paid_categories: { active: 1, paused: 0 },
+      balance: 200,
+      next_weekly_charge: 0, // categories are free (0032)
+      paid_categories: { active: 0, paused: 0 },
     });
     expect(o.usage.chat_messages).toBe(1);
     expect(o.free.chat_messages).toBe(100);
-    expect(o.weeks_left).toBeGreaterThan(0);
   });
 
   it('sends a low-balance reminder once a week, only to users who spend', async () => {

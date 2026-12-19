@@ -63,10 +63,15 @@ describe('record_life_trait', () => {
     const u = await makeUser();
     expect(await life(u, 'hands_on', 1)).toBe(true);
     expect(await life(u, 'hands_on', 2)).toBe(true);
-    let r = await one(`select value, strength from user_life_traits where user_id = $1 and trait = 'hands_on'`, [u]);
+    let r = await one(
+      `select value, strength from user_life_traits where user_id = $1 and trait = 'hands_on'`,
+      [u],
+    );
     expect(r).toEqual({ value: 2, strength: 2 });
     await life(u, 'hands_on', -1);
-    r = await one(`select value, strength from user_life_traits where user_id = $1 and trait = 'hands_on'`, [u]);
+    r = await one(`select value, strength from user_life_traits where user_id = $1 and trait = 'hands_on'`, [
+      u,
+    ]);
     expect(r).toEqual({ value: -1, strength: 1 });
     await q(`update user_life_traits set muted = true where user_id = $1`, [u]);
     expect(await life(u, 'hands_on', 2)).toBe(false);
@@ -88,12 +93,23 @@ describe('record_life_trait', () => {
 describe('save_job_growth_keys', () => {
   it('adds job keys, never over chat / stars / muted keys, and replaces old job keys', async () => {
     const u = await makeUser();
-    await q(`insert into user_growth_keys (user_id, topic_key, signal, source) values
+    await q(
+      `insert into user_growth_keys (user_id, topic_key, signal, source) values
       ($1, 'stress_management', 'weakness', 'chat'),
-      ($1, 'public_speaking', 'weakness', 'stars')`, [u]);
-    await q(`insert into user_growth_keys (user_id, topic_key, signal, muted) values ($1, 'time_management', 'weakness', true)`, [u]);
-    expect(await jobKeys(u, ['stress_management', 'public_speaking', 'time_management', 'goal_setting'])).toBe(1);
-    const rows = await q(`select topic_key, source from user_growth_keys where user_id = $1 order by topic_key`, [u]);
+      ($1, 'public_speaking', 'weakness', 'stars')`,
+      [u],
+    );
+    await q(
+      `insert into user_growth_keys (user_id, topic_key, signal, muted) values ($1, 'time_management', 'weakness', true)`,
+      [u],
+    );
+    expect(
+      await jobKeys(u, ['stress_management', 'public_speaking', 'time_management', 'goal_setting']),
+    ).toBe(1);
+    const rows = await q(
+      `select topic_key, source from user_growth_keys where user_id = $1 order by topic_key`,
+      [u],
+    );
     expect(rows).toEqual([
       { topic_key: 'goal_setting', source: 'job' },
       { topic_key: 'public_speaking', source: 'stars' },
@@ -115,7 +131,9 @@ describe('save_job_growth_keys', () => {
     const u = await makeUser();
     await saveChart(u);
     await jobKeys(u, ['goal_setting', 'habit_building']);
-    await q(`update user_growth_keys set muted = true where user_id = $1 and topic_key = 'habit_building'`, [u]);
+    await q(`update user_growth_keys set muted = true where user_id = $1 and topic_key = 'habit_building'`, [
+      u,
+    ]);
     await q(`insert into user_job_targets (user_id, job_key) values ($1, 'nurse')`, [u]);
     await q(`delete from horoscope_charts where user_id = $1`, [u]);
     const rows = await q(`select topic_key from user_growth_keys where user_id = $1`, [u]);
@@ -126,7 +144,10 @@ describe('save_job_growth_keys', () => {
   it('rejects an unknown growth key source', async () => {
     const u = await makeUser();
     await expect(
-      q(`insert into user_growth_keys (user_id, topic_key, signal, source) values ($1, 'goal_setting', 'goal', 'x')`, [u]),
+      q(
+        `insert into user_growth_keys (user_id, topic_key, signal, source) values ($1, 'goal_setting', 'goal', 'x')`,
+        [u],
+      ),
     ).rejects.toThrow(/check/);
   });
 });

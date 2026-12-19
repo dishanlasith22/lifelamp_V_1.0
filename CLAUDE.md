@@ -101,7 +101,7 @@ Bite-sized article cards grounded in established disciplines: psychology, econom
 - **Every card ends with an action**: either a 1–3 question micro-quiz or a "Today's small action" step. Completing it writes to `user_article_progress` and feeds Objective 4.
 - **Multilingual**: articles are stored per `language`. The cache key is `(topic_key, age_group_id, life_situation, country, language, lesson_index)`. `life_situation` is `'any'` unless the topic is flagged `situation_sensitive` (e.g. "saving money" differs for a student and a retiree).
 - **Category-driven**: the feed only draws from topics that belong to the user's **active life categories** (Section 2A), plus the always-on free `personal_growth` category that holds weakness keys detected in chat.
-- **Admin daily drip cap**: `app_settings.daily_feed_limit` (default 5) caps cards per user per day.
+- **Free articles a day**: `app_settings.daily_feed_limit` (20, Dec 2026) new cards per free account per day; a one-time Pi payment unlocks unlimited reading (see "Scrolling feed, lifetime unlock").
 - **DB-first selection**: SQL selects approved articles whose `topic_key` is in the user's active categories (or due growth keys), matching `age_group_id`, `life_situation` (or `'any'`), `country` (or `country = 'GLOBAL'` for universal content), and `language`, excluding rows in `user_delivered_articles`.
 - **Country fallback**: if no country-specific article exists and the topic is not country-dependent (`taxonomy_topics.country_sensitive = false`), serve the `GLOBAL` version instead of generating a new one.
 - **Feedback**: each card has "Helpful / Not helpful / Report an error". Reported articles go back to the review queue.
@@ -190,10 +190,10 @@ Onboarding: confirm 18+ → pick age band → pick life situation → pick field
                • Counter: "2 of 3 free categories used"
           → feed starts
 ```
-- **Free limit**: `app_settings.free_category_limit` (admin-set, default 3). `personal_growth` is always on and never counts.
-- **Paid extra categories**: each category above the free limit costs **points per week** (`point_costs.extra_category_per_week`, admin-set). The weekly billing job deducts these points at the start of each user's week (Section 10).
+- **Free limit**: removed (admin decision, Dec 2026, migration `0032_all_categories_free.sql`): **every category is free for everyone, with no limit**. `personal_growth` is always on.
+- **Paid extra categories**: removed in 0032 (existing paid / paused categories became free and active; weekly billing has nothing to charge; `point_costs.extra_category_per_week` is unused).
 - The limit check is done **atomically in Postgres** (`add_user_category` function), never only in the UI.
-- **Change limit**: max `category_change_limit_per_30d` adds/removes per 30 days, so users can't keep swapping categories to get everything for free.
+- **Change limit**: removed (admin decision, Dec 2026, migration `0031_no_category_change_limit.sql`): users may add and remove categories as often as they like; the free slot limit and the weekly charge for extra categories stay.
 - If the wallet doesn't have enough points at weekly billing, the most recently added extra categories become `paused` (kept, not deleted) and resume automatically after a top-up.
 - **Chat → category suggestions**: if Objective 2 detects an interest whose topic is not in any of the user's categories, show a gentle card: "Want to add *Vehicles*? (1 free slot left)" or "Add it for N points/week". This is a natural upgrade moment, never pushy, and never shown in crisis conversations.
 
@@ -602,7 +602,7 @@ create table app_settings (            -- single-row key/value config editable i
 -- seed keys: daily_feed_limit, weakness_drip_days, free_daily_chat_messages, free_daily_article_generations,
 -- auto_approve_non_sensitive, companion_chat_retention_days, match_chat_retention_days,
 -- lifetime_instructions, report_suspend_threshold,
--- free_category_limit (default 3), category_change_limit_per_30d (default 4),
+-- free_category_limit (default 3), [category_change_limit_per_30d: removed in 0031],
 -- points_per_pi (default 100), topup_packages (jsonb list: {id, pi_amount, bonus_points}), min_topup_pi,
 -- weekly_free (jsonb: {chat_messages, match_chats, goods_searches, voice_transcriptions}),
 -- point_costs (jsonb: {chat_message, voice_transcription, extra_category_per_week, match_chat_open, goods_search, where_to_find}),
@@ -739,7 +739,7 @@ create unique index user_categories_one_active on user_categories (user_id, cate
 
 -- Postgres function add_user_category(user_id, category_id):
 --   in ONE transaction: lock the user's rows (select ... for update), count active non-always-free categories,
---   compare with free_category_limit + valid paid slots, check category_change_limit_per_30d,
+--   compare with free_category_limit + valid paid slots (no change limit since 0031),
 --   insert or raise 'CATEGORY_LIMIT_REACHED' / 'CATEGORY_CHANGE_LIMIT'. Never do this check in Node only.
 ```
 
@@ -1303,7 +1303,7 @@ Pi.createPayment({amount, memo,
 All Pi API calls use header `Authorization: Key <PI_API_KEY>`.
 
 **Rules**
-- **All payments are wallet top-ups.** There is one payment type: Pi → points. Everything else (extra chat, extra categories, match chats, goods searches) is paid with points.
+- **Payments are wallet top-ups (Pi → points)**, plus one exception (admin decision, Dec 2026): the one-time **lifetime feed unlock** (package `feed_lifetime`, price `feed_lifetime_pi`), which unlocks the account instead of crediting points. Everything else (extra chat, extra categories, match chats, goods searches) is paid with points.
 - **Price list lives on the server** (`app_settings.topup_packages`, `points_per_pi`). The client sends only `packageId`; the server computes `points_to_credit` at approve time, stores it on the transaction, and rejects mismatched amounts. A later change of `points_per_pi` never changes an already-approved payment.
 - **Idempotency**: `pi_payment_id` is unique. Calling approve/complete twice must be safe; crediting happens only once (`credited=false → true`).
 - **Incomplete payments**: `onIncompletePaymentFound(payment)` (called during `authenticate`) sends the payment to `POST /api/payments/incomplete`. The server fetches it from Pi; if it has a `transaction.txid` and is verified, call `/complete` and credit (idempotently); if it was never approved or is cancelled, mark it cancelled. A user with an unresolved incomplete payment cannot start a new one until it's resolved, so this handler is mandatory.
@@ -1482,7 +1482,7 @@ Sections:
 13. **Plan templates**: per age band (and optional life situation) nodes for 6 dimensions; rubric levels editor; lifetime instructions.
 14. **Moderation**: intent review queue (with photo), reports queue, frozen rooms, prohibited rules editor (keywords per language and category).
 15. **Helplines**: CRUD per country + verified date; countries with no helpline highlighted.
-16. **Settings**: `daily_feed_limit`, `weakness_drip_days`, `free_category_limit`, `category_change_limit_per_30d`, retention days, `auto_approve_non_sensitive`, `allow_sealed_food`.
+16. **Settings**: `daily_feed_limit`, `weakness_drip_days`, `free_category_limit`, retention days, `auto_approve_non_sensitive`, `allow_sealed_food`.
 17. **Audit log viewer** (read-only, filter by actor/action).
 
 ---
@@ -1509,7 +1509,8 @@ All endpoints are under `/api`, JSON, auth via app JWT unless noted. Validate ev
 | PATCH | `/growth-keys/:topicKey` | mute/unmute |
 | DELETE | `/growth-keys/:topicKey` | delete key |
 | PATCH | `/me/auto-tagging` | enable/disable |
-| GET | `/feed/today` | today's cards (DB-first; may include "preparing" placeholders) |
+| GET | `/feed/today?offset=` | one page (10) of the scrolling feed, database only: `{ cards, repeats (first page), ads, nextOffset, hasMore, locked, caughtUp, unlock?, unlocked, freePerDay, deliveredToday }` |
+| GET | `/feed/unlock` | lifetime unlock price, popup text and whether this account has it |
 | POST | `/feed/:articleId/progress` | quiz score / action done |
 | POST | `/feed/:articleId/feedback` | helpful / not_helpful |
 | POST | `/intents` | create need/offer (multipart photo) → moderation |
@@ -1589,7 +1590,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - **Migrations**: `0005_service_role_grants.sql` grants the service role explicit table/sequence/function access (newer Supabase projects don't auto-grant; anon/authenticated get no table grants). `0001_init.sql` (all Section 6 tables, RLS on every table), `0002_category_functions.sql` (`add_user_category`, `remove_user_category`, `user_category_modes`, `user_category_usage`, `user_category_changes_30d`, `setting_int`, age-band range guard trigger), `0003_rls_policies.sql` (policies, skipped when the `auth` schema is absent). Seeds live in `supabase/seed/` in the order of `supabase/seed_order.txt`; `npm run db:bundle` builds `supabase/dist/setup.sql`.
 - **SQL tests** run the real migrations + seeds in-memory with PGlite (`server/test/db`). Route tests mock services (no real Supabase/Pi/Gemini).
 - `users` gained `ai_daily_cap` and `ai_blocked` (Section 13 per-user AI controls).
-- **Change limit**: adds within 24h of account creation (onboarding picks) do not count toward `category_change_limit_per_30d`.
+- **Change limit**: (removed in 0031) adds within 24h of account creation (onboarding picks) did not count toward `category_change_limit_per_30d`.
 - **Audience rules**: highest `priority` wins, ties go to the most specific rule; no matching rule = `available`. `hidden` categories cannot be added.
 - **Age bands**: editing `min_age`/`max_age` of a band used by users or articles raises `AGE_GROUP_IN_USE` (trigger).
 - **Auth token**: bearer JWT (Authorization header, stored in localStorage), not a cookie: cross-site cookies are unreliable in the Pi Browser webview. Roles are re-read from the DB on admin routes.
@@ -1816,6 +1817,16 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - **Reports**: readers report an ad (reasons: prohibited item, scam, sexual content, violence, spam, other). `report_suspend_threshold` distinct reporters, or one sexual-content report, send it back to review (`pending`, `reported`). Ad reports live in `ad_reports`, not the shared `reports` table.
 - **Admin → User ads** (moderator+): summary (in review, live, advertisers, views and points spent in all / 7 / 30 days, top ads by points), tabs in review / live / ended / stopped / rejected / removed / all, picture or video preview, owner, country, category, price, budget, spent, views, reports; approve / reject (pending) and remove (live), with an optional note to the owner; the owner gets a bell notification; audited (`ad.approve` / `ad.reject` / `ad.remove`).
 
+**Implementation decisions (Categories free, Dec 2026)** — admin decisions: migration `0031_no_category_change_limit.sql` removes the monthly change limit (setting `category_change_limit_per_30d` deleted); migration `0032_all_categories_free.sql` removes the free slot limit and paid extra categories (setting `free_category_limit` deleted, paid / paused rows made free and active, `add_user_category` always adds free and ignores `p_allow_paid`). Category usage is now `{ used, unlimited: true, unlocked }`; the chat category suggestion is always "free" (`free: true`). Hidden categories (audience rules) still cannot be added.
+
+**Implementation decisions (Scrolling feed, lifetime unlock, articles made ahead, Dec 2026)** — keep this list current:
+- **Admin decision**: the feed **never calls AI while it loads** (writing at read time was too slow). It shows only approved articles that already exist **in the user's language**, from their categories (no English fallback, no translate-on-read). Cards delivered before a language change still swap to an existing translation. The old feed-time generation (`preparing` placeholders, `free_daily_article_generations`) is no longer used by the feed; `feed_candidates` stays in the DB but is unused.
+- **Migration `0030_feed_scroll_unlock.sql`**: `users.feed_unlocked_at`, `user_delivered_articles.seq` (order inside a day) + `skill`; functions `feed_pick`, `deliver_feed_page`, `feed_ahead_plan`; `complete_pi_payment`, `add_user_category`, `remove_user_category` replaced; settings `feed_lifetime_pi` (0.9), `feed_unlock_message` ({en, si, ta}), `feed_unlocked_daily_max` (300), `feed_skill_categories`, `feed_skill_every` (5), `feed_ahead_enabled`, `feed_ahead_articles` (20), `feed_ahead_max_per_run` (100); `daily_feed_limit` set to **20** (now "free articles a day").
+- **Scrolling feed** (Facebook-style): `GET /feed/today?offset=N` returns a page of 10; reaching the bottom (IntersectionObserver, plus a "Show more" button) loads the next page. Articles delivered today keep their order all day; new ones are picked when a page needs them. **Order**: 1. W / M repeats (first page only, extra to the limit), 2. the user's articles (`feed_pick`: due growth keys first, then a round-robin over the user's categories and ticked sub categories, topics with the fewest read articles first, lowest lesson first; lesson 1 of every topic before lesson 2), 3. a **skill development** article at every `feed_skill_every`-th place of the day, from the admin's `feed_skill_categories` (followed or not; marked "Skill boost"). A missing skill article falls back to a normal one and vice versa. Ads (0029) count per page offset. A page says `caughtUp` when no more articles exist in the language.
+- **Free limit and lifetime unlock** (admin decision): free accounts get `daily_feed_limit` (20) new articles a day; then the page is `locked`, a card at the end offers the unlock, and the popup opens once when the user scrolls to the bottom. The popup text is the admin's `feed_unlock_message` in the user's language (English fallback; `{{pi}}`, `{{free}}`). **One Pi payment** of `feed_lifetime_pi` unlocks the account for life: unlimited articles (safety cap `feed_unlocked_daily_max` a day, against scraping) and (until 0032) every category free. Since 0032 every category is free for everyone, so the unlock adds unlimited articles only. No points are involved.
+- **Payment**: the same U2A flow as top-ups (Section 9.3) with package id `feed_lifetime`: the amount must equal `feed_lifetime_pi`; an account that is already unlocked is refused at approve (409 `ALREADY_UNLOCKED`); `complete_pi_payment` sets `feed_unlocked_at` once (idempotent like crediting), audits it and sends a `feed_unlocked` notification. A payment we already recorded keeps the price frozen at approve time (for top-ups too). The dev top-up route accepts `feed_lifetime`. `session.feedUnlocked`, `GET /feed/unlock` and category usage `unlocked` tell the client. The unlock state is read on its own (`isFeedUnlocked`), so sign-in works before the migration is applied.
+- **Articles made ahead** (`jobs/feedAheadJob.js`, hourly, admin switch `feed_ahead_enabled`): `feed_ahead_plan` keeps every followed topic (active categories with ticked sub categories, growth keys, skill categories) **`feed_ahead_articles` (20) ahead of its furthest reader** (the reader who has read most of that topic), in every language active users read. It plans English masters (next pending catalog titles) and translations of published masters, never items already in an open job. One generate job + one translate job per language are queued as ordinary Content studio jobs (`created_by` null, `params.auto = 'feed_ahead'`, default studio model; Claude = half-price batch), at most `feed_ahead_max_per_run` items, and nothing new while an earlier automatic job is still queued or running. Kill switch and AI caps apply as for any studio job. Sensitive articles are still drafts and wait in Article review, so they are not "ready" until approved.
+
 **M2 — Companion Chat (Objective 2) ★ core loop**
 - Gemini wrapper with `ai_call_log` token/cost logging, chat prompt v1 with the six role modules + role chips, safety pre-filter + CrisisSupportCard, growth key saving, weekly free allowance counting, reminder suggestions + Reminders page + notification bell, voice input (Web Speech API), "What LifeLamp knows about me" screen.
 
@@ -1901,7 +1912,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 | 8 | Under-18 users join anyway | 18+ gate, bands start at 18 (DB check), `possible_minor` detection → `age_review` status, report reason, admin review |
 | 8b | Admin changes age bands and breaks cache/users | Never edit used ranges; deactivate + create new; force re-pick; copy-articles tool |
 | 8c | Too many categories × bands × languages = content explosion & cost | `situation_sensitive` only where needed, GLOBAL fallback, coverage heatmap, pre-generate popular combos, per-user generation cap |
-| 8d | Users swap categories to get everything free | `category_change_limit_per_30d`, atomic limit check in Postgres |
+| 8d | Users swap categories to get everything free | Atomic free-slot limit check in Postgres (the monthly change limit was removed in 0031, admin decision) |
 | 8e | Category paywall feels unfair | Generous free limit, `personal_growth` always free, crisis/safety content never paywalled |
 | 9 | Prohibited/illegal items listed | Multilingual keyword rules + Gemini vision + review queue + reports + auto-suspend |
 | 10 | Scams in match chat ("send Pi first") | Scam pattern detection, in-chat warnings, no money in this feature, reputation |

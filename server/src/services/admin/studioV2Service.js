@@ -52,7 +52,7 @@ const MODEL_NAMES = {
 const modelLabel = (m) => (MODEL_NAMES[m] ? `${MODEL_NAMES[m]} · ${m}` : m);
 // DECISION: both writing and translating default to the article model (Claude Haiku 5.5 when set up);
 // without Claude, translations keep the fast Gemini chat model as before.
-const defaultModel = (type) => {
+export const defaultModel = (type) => {
   const c = getConfig();
   const list = studioModels();
   if (type === 'translate' && !c.claudeStudioModels?.length && list.includes(c.GEMINI_MODEL_CHAT))

@@ -32,10 +32,9 @@ vi.mock('../src/services/geminiService.js', () => ({
   AiUnavailableError: class extends Error {},
 }));
 
-const { getTodayFeed, drainBackgroundJobs } = await import('../src/services/feedService.js');
-const { generateArticle, clearNegativeCache } = await import('../src/services/articleGeneratorService.js');
+const { generateArticle, translateArticle, clearNegativeCache } =
+  await import('../src/services/articleGeneratorService.js');
 const { generateJson } = await import('../src/services/geminiService.js');
-const { countCallsToday } = await import('../src/services/aiUsageService.js');
 
 const goodArticle = {
   insufficient_theory: false,
@@ -118,61 +117,13 @@ function makeDb({ candidates = [], delivered = [], master = null, plan = null } 
   return { inserted };
 }
 
-const cand = (over = {}) => ({
-  topic_key: 'procrastination',
-  lesson_index: 1,
-  source: 'growth',
-  discipline: 'psychology',
-  sensitive: false,
-  gen_country: 'GLOBAL',
-  gen_situation: 'any',
-  article_id: null,
-  master_id: null,
-  existing_status: null,
-  ...over,
-});
-
 beforeEach(() => {
   vi.clearAllMocks();
   clearNegativeCache();
   settings.auto_approve_non_sensitive = true;
 });
 
-describe('feed: DB-first', () => {
-  it('cache hit makes zero Gemini calls', async () => {
-    makeDb({ candidates: [cand({ article_id: 'a1' }), cand({ topic_key: 'focus', article_id: 'a2' })] });
-    const feed = await getTodayFeed('u1');
-    await drainBackgroundJobs();
-    expect(feed.cards.map((c) => c.id)).toEqual(['a1', 'a2']);
-    expect(generateJson).not.toHaveBeenCalled();
-  });
-
-  it('respects daily_feed_limit (already delivered today counts)', async () => {
-    const delivered = [{ article_id: 'd1', feedback: null, articles_library: { id: 'd1', topic_key: 'x' } }];
-    makeDb({
-      delivered,
-      candidates: ['a1', 'a2', 'a3', 'a4'].map((id, i) => cand({ topic_key: `t${i}`, article_id: id })),
-    });
-    const feed = await getTodayFeed('u1');
-    expect(feed.cards).toHaveLength(3);
-    expect(feed.limitReached).toBe(true);
-  });
-
-  it('a cache miss starts exactly one generation and shows a placeholder', async () => {
-    generateJson.mockResolvedValue({ ok: true, data: goodArticle });
-    const { inserted } = makeDb({ candidates: [cand()] });
-    const feed = await getTodayFeed('u1');
-    expect(feed.preparing).toBe(1);
-    await drainBackgroundJobs();
-    expect(generateJson).toHaveBeenCalledTimes(1);
-    expect(inserted[0]).toMatchObject({
-      topic_key: 'procrastination',
-      status: 'approved',
-      country: 'GLOBAL',
-      discipline: 'psychology',
-    });
-  });
-
+describe('article generator (Content studio and legacy topics; the feed never calls it, 0030)', () => {
   it('concurrent misses for the same key still make exactly one Gemini call (lock)', async () => {
     generateJson.mockImplementation(async () => {
       await new Promise((r) => setTimeout(r, 20));
@@ -198,8 +149,16 @@ describe('feed: DB-first', () => {
 
   it('writes lesson N about planned title N (English keeps the title exactly)', async () => {
     generateJson.mockResolvedValue({ ok: true, data: goodArticle });
-    const { inserted } = makeDb({ plan: ['What Was the Big Bang?', 'The Universe Is 13.8 Billion Years Old'] });
-    const k = { topicKey: 'procrastination', ageGroupId: 'b1', lifeSituation: 'any', country: 'GLOBAL', language: 'en' };
+    const { inserted } = makeDb({
+      plan: ['What Was the Big Bang?', 'The Universe Is 13.8 Billion Years Old'],
+    });
+    const k = {
+      topicKey: 'procrastination',
+      ageGroupId: 'b1',
+      lifeSituation: 'any',
+      country: 'GLOBAL',
+      language: 'en',
+    };
     await generateArticle({ ...k, lessonIndex: 2 });
     const content = generateJson.mock.calls[0][0].userContent;
     expect(content).toContain('LESSON TITLE: The Universe Is 13.8 Billion Years Old');
@@ -209,45 +168,6 @@ describe('feed: DB-first', () => {
     // past the last planned title: nothing is generated
     expect((await generateArticle({ ...k, language: 'si', lessonIndex: 3 })).status).toBe('invalid');
     expect(generateJson).toHaveBeenCalledTimes(1);
-  });
-
-  it('never re-generates a key that already has a row (draft waiting for review)', async () => {
-    makeDb({ candidates: [cand({ existing_status: 'draft' })] });
-    const feed = await getTodayFeed('u1');
-    await drainBackgroundJobs();
-    expect(generateJson).not.toHaveBeenCalled();
-    expect(feed.preparing).toBe(0);
-  });
-
-  it('sensitive topics are saved as drafts and get no placeholder', async () => {
-    generateJson.mockResolvedValue({ ok: true, data: goodArticle });
-    const { inserted } = makeDb({ candidates: [cand({ sensitive: true })] });
-    topicRow.sensitive = true;
-    const feed = await getTodayFeed('u1');
-    await drainBackgroundJobs();
-    topicRow.sensitive = false;
-    expect(feed.preparing).toBe(0);
-    expect(inserted[0].status).toBe('draft');
-  });
-
-  it('insufficient_theory output is discarded and not retried right away', async () => {
-    generateJson.mockResolvedValue({ ok: true, data: { insufficient_theory: true } });
-    const { inserted } = makeDb({ candidates: [cand()] });
-    await getTodayFeed('u1');
-    await drainBackgroundJobs();
-    await getTodayFeed('u1');
-    await drainBackgroundJobs();
-    expect(inserted).toHaveLength(0);
-    expect(generateJson).toHaveBeenCalledTimes(1);
-  });
-
-  it('stops starting generations when the per-user daily budget is used', async () => {
-    countCallsToday.mockResolvedValueOnce(3);
-    makeDb({ candidates: [cand()] });
-    const feed = await getTodayFeed('u1');
-    await drainBackgroundJobs();
-    expect(generateJson).not.toHaveBeenCalled();
-    expect(feed.preparing).toBe(0);
   });
 
   it('translates an approved master (inherits approval, copies theory, sources and quiz answers)', async () => {
@@ -284,17 +204,8 @@ describe('feed: DB-first', () => {
         action_step: 'කරන්න',
       },
     });
-    const { inserted } = makeDb({ candidates: [cand({ master_id: 'm1' })], master });
-    const { getUserById } = await import('../src/services/userService.js');
-    getUserById.mockResolvedValueOnce({
-      id: 'u1',
-      age_group_id: 'b1',
-      preferred_language: 'si',
-      timezone: 'UTC',
-    });
-    const feed = await getTodayFeed('u1');
-    await drainBackgroundJobs();
-    expect(feed.preparing).toBe(1);
+    const { inserted } = makeDb({ master });
+    await translateArticle('m1', 'si', { userId: 'u1' });
     expect(generateJson).toHaveBeenCalledTimes(1);
     expect(generateJson.mock.calls[0][0]).toMatchObject({ purpose: 'translation', model: 'chat-model' });
     expect(inserted[0]).toMatchObject({

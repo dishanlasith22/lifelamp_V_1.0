@@ -3,7 +3,9 @@ import { reportTarget } from '../services/matchService.js';
 import { z } from 'zod';
 import { ah } from '../utils/asyncHandler.js';
 import {
-  getTodayFeed,
+  getFeedPage,
+  isFeedUnlocked,
+  unlockOffer,
   recordProgress,
   reportArticle,
   setFeedback,
@@ -13,9 +15,23 @@ import {
 const router = Router();
 const articleId = z.string().uuid();
 
+// One page of the scrolling feed (0030): ?offset = articles the client already has today.
 router.get(
   '/feed/today',
-  ah(async (req, res) => res.json(await getTodayFeed(req.auth.userId))),
+  ah(async (req, res) => {
+    const { offset } = z
+      .object({ offset: z.coerce.number().int().min(0).max(2000).default(0) })
+      .parse(req.query);
+    res.json(await getFeedPage(req.auth.userId, { offset }));
+  }),
+);
+
+// Price and text of the lifetime unlock (admin settings), and whether this account has it.
+router.get(
+  '/feed/unlock',
+  ah(async (req, res) =>
+    res.json({ ...(await unlockOffer()), unlocked: await isFeedUnlocked(req.auth.userId) }),
+  ),
 );
 
 router.post(

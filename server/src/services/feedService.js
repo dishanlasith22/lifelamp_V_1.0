@@ -2,39 +2,14 @@ import { db } from '../db.js';
 import { logger } from '../logger.js';
 import { AppError, unwrap } from '../utils/errors.js';
 import { localDateString } from '../utils/time.js';
-import { countCallsToday } from './aiUsageService.js';
-import { AiUnavailableError } from './geminiService.js';
-import {
-  generateArticle,
-  isNegativeCached,
-  cacheKeyOf,
-  needsReview,
-  translateArticle,
-} from './articleGeneratorService.js';
-import { generateCatalogArticle, isSensitive, translateCatalogArticle } from './catalogArticleService.js';
 import { getSetting } from './settingsService.js';
 import { getUserById } from './userService.js';
 import { photosFor, queuePhotoFill, unsearched } from './photoService.js';
 import { feedAds } from './adsService.js';
 
-// At most this many cache misses are started per feed request (cost + latency control).
-const MAX_MISSES_PER_REQUEST = 2;
-
 const ARTICLE_COLS =
   'id, topic_key, feed_type, lesson_index, language, title, summary, body_md, theory_name, discipline, ' +
   'source_refs, confidence, quiz, action_step, dimension_tags, machine_translated';
-
-// Background generations started by feed requests. Exposed so tests can wait for them.
-const background = new Set();
-export const drainBackgroundJobs = () => Promise.allSettled([...background]);
-function runInBackground(fn) {
-  const p = fn()
-    .catch((err) => {
-      if (!(err instanceof AiUnavailableError)) logger.error({ err }, 'background article job failed');
-    })
-    .finally(() => background.delete(p));
-  background.add(p);
-}
 
 /**
  * Card extras (feed cards look like social posts): the main category as the "profile picture", the sub
@@ -90,70 +65,38 @@ async function enrich(userId, rows) {
   });
 }
 
-async function todaysCards(userId, day) {
-  const rows = unwrap(
-    await db()
-      .from('user_delivered_articles')
-      .select(`article_id, feedback, articles_library (${ARTICLE_COLS}, translated_from_id)`)
-      .eq('user_id', userId)
-      .eq('delivered_on', day),
-  );
-  return enrich(userId, rows);
-}
-
 // Fields that differ between an article and its translation (the rest, e.g. sources and tags, are shared).
 const LANG_FIELDS = ['title', 'summary', 'body_md', 'quiz', 'action_step', 'language', 'machine_translated'];
 
 /**
- * After a language change, cards already delivered today (and repeats) are shown in the user's current
- * language: the approved translation of the same master replaces the text, the card keeps its id (so
- * progress, feedback and W / M still apply). Missing translations are started in the background (at most
- * 2 per request, same daily budget as the feed); the client checks again while `translating` > 0.
+ * Cards delivered before a language change (and W / M repeats) are shown in the user's current language when
+ * an approved translation of the same master exists; the card keeps its id (progress, feedback and W / M still
+ * apply). No AI call is made here (0030): missing translations are written ahead by the feed-ahead job.
  */
 async function inUserLanguage(user, cards) {
   const lang = user.preferred_language;
   const other = cards.filter((c) => c.language && c.language !== lang);
-  if (!other.length) return { cards, translating: 0 };
-  const masters = [...new Set(other.map((c) => c.master_id))];
-  const list = masters.join(',');
-  const [rows, masterRows] = await Promise.all([
-    db()
+  if (!other.length) return cards;
+  const list = [...new Set(other.map((c) => c.master_id))].join(',');
+  const rows = unwrap(
+    await db()
       .from('articles_library')
       .select(`${ARTICLE_COLS}, translated_from_id`)
       .eq('language', lang)
       .eq('status', 'approved')
       .is('deleted_at', null)
-      .or(`id.in.(${list}),translated_from_id.in.(${list})`)
-      .then(unwrap),
-    db().from('articles_library').select('id, status, catalog_mirror').in('id', masters).then(unwrap),
-  ]);
+      .or(`id.in.(${list}),translated_from_id.in.(${list})`),
+  );
   const byMaster = new Map((rows ?? []).map((r) => [r.translated_from_id ?? r.id, r]));
-  const out = cards.map((c) => {
+  return cards.map((c) => {
     const tr = c.language !== lang ? byMaster.get(c.master_id) : null;
-    if (!tr) return c;
-    return { ...c, ...Object.fromEntries(LANG_FIELDS.map((f) => [f, tr[f]])) };
+    return tr ? { ...c, ...Object.fromEntries(LANG_FIELDS.map((f) => [f, tr[f]])) } : c;
   });
-
-  const missing = (masterRows ?? []).filter((m) => m.status === 'approved' && !byMaster.has(m.id));
-  if (!missing.length) return { cards: out, translating: 0 };
-  const budget = Number(await getSetting('free_daily_article_generations', 3));
-  const used = await countCallsToday(user.id, ['article', 'translation'], { successOnly: true });
-  const take = missing.slice(0, Math.max(0, Math.min(MAX_MISSES_PER_REQUEST, budget - used)));
-  for (const m of take) {
-    runInBackground(() =>
-      m.catalog_mirror
-        ? translateCatalogArticle(m.id, lang, { userId: user.id })
-        : translateArticle(m.id, lang, { userId: user.id }),
-    );
-  }
-  return { cards: out, translating: take.length };
 }
 
-/** Today's W / M repeats (shown in addition to daily_feed_limit; admin decision). */
-async function repeatCards(userId, day, todayIds) {
-  const due = (
-    unwrap(await db().rpc('take_repeat_articles', { p_user_id: userId, p_day: day })) ?? []
-  ).filter((r) => !todayIds.has(r.article_id));
+/** Today's W / M repeats (shown first, in addition to the daily free articles; admin decision). */
+async function repeatCards(userId, day) {
+  const due = unwrap(await db().rpc('take_repeat_articles', { p_user_id: userId, p_day: day })) ?? [];
   if (!due.length) return [];
   const rows = unwrap(
     await db()
@@ -174,60 +117,162 @@ async function repeatCards(userId, day, todayIds) {
   );
 }
 
+// Articles per page of the scrolling feed.
+export const FEED_PAGE_SIZE = 10;
+
+/** Lifetime unlock (0030): paid once with Pi. Read on its own so a missing column never breaks sign-in. */
+export async function isFeedUnlocked(userId) {
+  const { data, error } = await db().from('users').select('feed_unlocked_at').eq('id', userId).maybeSingle();
+  if (error) return false;
+  return Boolean(data?.feed_unlocked_at);
+}
+
+/** Price and popup text of the lifetime unlock (admin settings). */
+export async function unlockOffer() {
+  const [pi, message, free] = await Promise.all([
+    getSetting('feed_lifetime_pi', 0.9),
+    getSetting('feed_unlock_message', null),
+    getSetting('daily_feed_limit', 20),
+  ]);
+  return {
+    pi: Number(pi) || 0.9,
+    message: message && typeof message === 'object' ? message : {},
+    freePerDay: Number(free) || 20,
+  };
+}
+
 /**
- * Today's feed (Objective 1, DB-first). Cards already delivered today are returned as-is (stable
- * through the day); free slots up to daily_feed_limit are filled from approved, matching articles.
- * Cache misses never block the request: up to 2 are generated/translated in the background and
- * shown as "being prepared" placeholders when they will be publishable without review.
+ * New articles for the positions after `have` (1-based ordinals in the day): every `skillEvery`-th position
+ * is a skill development article when one is available; the rest come from the user's own feed (W / M repeats
+ * are separate). Database only, never AI (0030).
  */
-export async function getTodayFeed(userId) {
+async function pickNew(userId, n, have, skillEvery) {
+  const skillSlots = [];
+  for (let i = 0; i < n; i += 1) {
+    const ordinal = have + i + 1;
+    if (skillEvery > 0 && ordinal % skillEvery === 0) skillSlots.push(i);
+  }
+  const regular = (
+    unwrap(await db().rpc('feed_pick', { p_user: userId, p_limit: n, p_skill: false, p_exclude: [] })) ?? []
+  ).map((r) => r.article_id);
+  const skill = skillSlots.length
+    ? (
+        unwrap(
+          await db().rpc('feed_pick', {
+            p_user: userId,
+            p_limit: skillSlots.length,
+            p_skill: true,
+            p_exclude: regular,
+          }),
+        ) ?? []
+      ).map((r) => r.article_id)
+    : [];
+  const ids = [];
+  const skillIds = [];
+  const slots = new Set(skillSlots);
+  for (let i = 0; i < n; i += 1) {
+    const useSkill = skill.length > 0 && (slots.has(i) || regular.length === 0);
+    const id = useSkill ? skill.shift() : regular.shift();
+    if (!id) break;
+    ids.push(id);
+    if (useSkill) skillIds.push(id);
+  }
+  return { ids, skillIds };
+}
+
+async function deliveredToday(userId, day) {
+  return (
+    unwrap(
+      await db()
+        .from('user_delivered_articles')
+        .select('article_id, seq')
+        .eq('user_id', userId)
+        .eq('delivered_on', day)
+        .order('seq', { ascending: true }),
+    ) ?? []
+  );
+}
+
+/**
+ * One page of the scrolling feed (0030, Facebook-style: scrolling down loads the next page).
+ * Articles delivered today keep their order (stable all day); when the page needs more, new ones are picked
+ * from the database (no AI). Free accounts get `daily_feed_limit` (20) a day; after that the page says
+ * `locked` and carries the lifetime unlock offer. Unlocked accounts get up to `feed_unlocked_daily_max`.
+ * W / M repeats come first, on the first page only.
+ */
+export async function getFeedPage(userId, { offset = 0 } = {}) {
   const user = await getUserById(userId);
   if (!user?.age_group_id) throw new AppError(409, 'ONBOARDING_REQUIRED', 'Finish onboarding first');
   const day = localDateString(user.timezone);
-  const limit = Number(await getSetting('daily_feed_limit', 5)) || 5;
+  const [unlocked, freeLimit, unlockedMax, skillEvery] = await Promise.all([
+    isFeedUnlocked(userId),
+    getSetting('daily_feed_limit', 20),
+    getSetting('feed_unlocked_daily_max', 300),
+    getSetting('feed_skill_every', 5),
+  ]);
+  const free = Number(freeLimit) || 20;
+  const dayMax = unlocked ? Math.max(free, Number(unlockedMax) || 300) : free;
 
-  let cards = await todaysCards(userId, day);
-  let preparing = 0;
-  const remaining = limit - cards.length;
-
-  if (remaining > 0) {
-    const candidates = unwrap(await db().rpc('feed_candidates', { p_user_id: userId, p_day: day })) ?? [];
-    const hits = [];
-    const misses = [];
-    for (const c of candidates) {
-      if (hits.length + misses.length >= remaining) break;
-      if (c.article_id) hits.push(c.article_id);
-      else if (!c.existing_status && misses.length < MAX_MISSES_PER_REQUEST) misses.push(c);
+  let today = await deliveredToday(userId, day);
+  let exhausted = false;
+  const want = Math.min(offset + FEED_PAGE_SIZE, dayMax);
+  if (today.length < want) {
+    const n = want - today.length;
+    const { ids, skillIds } = await pickNew(userId, n, today.length, Number(skillEvery) || 0);
+    if (ids.length) {
+      unwrap(
+        await db().rpc('deliver_feed_page', { p_user: userId, p_ids: ids, p_skill: skillIds, p_day: day }),
+      );
+      today = await deliveredToday(userId, day);
     }
-    if (hits.length) {
-      unwrap(await db().rpc('deliver_feed_articles', { p_user_id: userId, p_article_ids: hits, p_day: day }));
-      cards = await todaysCards(userId, day);
-    }
-    preparing = await startMisses(user, misses);
+    if (ids.length < n) exhausted = true;
   }
 
-  const rawRepeats = await repeatCards(userId, day, new Set(cards.map((c) => c.id)));
-  // Cards delivered before a language change are shown in the current language (translated if needed).
-  const shown = await inUserLanguage(user, [...cards, ...rawRepeats]);
-  cards = shown.cards.slice(0, cards.length);
-  const repeats = shown.cards.slice(cards.length);
-  // Cards without photos: search in the background (at most 2 per request); the client checks again.
-  const noPhotos = await unsearched(
-    [...cards, ...repeats].filter((c) => !c.photos.length).map((c) => c.master_id),
-  );
-  const photosPending = queuePhotoFill(noPhotos);
-  const ads = await adsFor(user, cards, day);
+  const pageIds = today.slice(offset, offset + FEED_PAGE_SIZE).map((r) => r.article_id);
+  let cards = [];
+  if (pageIds.length) {
+    const rows = unwrap(
+      await db()
+        .from('user_delivered_articles')
+        .select(`article_id, feedback, skill, articles_library (${ARTICLE_COLS}, translated_from_id)`)
+        .eq('user_id', userId)
+        .in('article_id', pageIds),
+    );
+    const order = new Map(pageIds.map((id, i) => [id, i]));
+    rows.sort((a, b) => order.get(a.article_id) - order.get(b.article_id));
+    const skill = new Set(rows.filter((r) => r.skill).map((r) => r.article_id));
+    cards = (await enrich(userId, rows)).map((c) => ({ ...c, skill: skill.has(c.id) }));
+  }
+  const repeats = offset === 0 ? await repeatCards(userId, day) : [];
+  const shown = await inUserLanguage(user, [...cards, ...repeats]);
+  cards = shown.slice(0, cards.length);
+  const shownRepeats = shown.slice(cards.length);
 
+  const noPhotos = await unsearched(
+    [...cards, ...shownRepeats].filter((c) => !c.photos.length).map((c) => c.master_id),
+  );
+  queuePhotoFill(noPhotos);
+  const ads = await adsFor(user, cards, day, offset);
+
+  const end = offset + cards.length;
+  const atLimit = today.length >= dayMax;
+  const atEnd = end >= today.length;
+  const locked = !unlocked && atLimit && atEnd;
   return {
     date: day,
-    limit,
+    unlocked,
+    freePerDay: free,
+    deliveredToday: today.length,
     cards,
-    repeats,
+    repeats: shownRepeats,
     ads,
-    preparing,
-    photosPending,
-    translating: shown.translating,
-    limitReached: cards.length >= limit,
+    offset,
+    nextOffset: end,
+    hasMore: !(atEnd && (atLimit || exhausted)),
+    locked,
+    // Nothing more to read right now (every article in the user's language is read); new ones come daily.
+    caughtUp: atEnd && exhausted && !atLimit,
+    unlock: locked ? await unlockOffer() : null,
   };
 }
 
@@ -235,7 +280,7 @@ export async function getTodayFeed(userId) {
  * User ads (0029): one after every N delivered articles, counted over all days (today's cards continue the
  * count of earlier days). An ad failure never breaks the feed.
  */
-async function adsFor(user, cards, day) {
+async function adsFor(user, cards, day, offset) {
   try {
     const { count, error } = await db()
       .from('user_delivered_articles')
@@ -243,89 +288,11 @@ async function adsFor(user, cards, day) {
       .eq('user_id', user.id)
       .lt('delivered_on', day);
     if (error) throw error;
-    return await feedAds(user, cards, count ?? 0);
+    return await feedAds(user, cards, (count ?? 0) + offset);
   } catch (err) {
     logger.warn({ err: err.message }, 'feed ads failed');
     return [];
   }
-}
-
-/**
- * For the (at most 2) misses of a request: which masters are catalog articles (migration 0016: translate them into
- * article_translations) and which lessons have a planned catalog title (generate the article for that title).
- */
-async function catalogFacts(misses) {
-  const masterIds = misses.map((c) => c.master_id).filter(Boolean);
-  const topics = [...new Set(misses.filter((c) => !c.master_id).map((c) => c.topic_key))];
-  const [masters, plans] = await Promise.all([
-    masterIds.length
-      ? db().from('articles_library').select('id, catalog_mirror').in('id', masterIds).then(unwrap)
-      : [],
-    topics.length
-      ? db()
-          .from('topic_lesson_titles')
-          .select('topic_key, lesson_index, article_title_id')
-          .in('topic_key', topics)
-          .in(
-            'lesson_index',
-            misses.map((c) => c.lesson_index),
-          )
-          .then(unwrap)
-      : [],
-  ]);
-  return {
-    catalogMasters: new Set(masters.filter((m) => m.catalog_mirror).map((m) => m.id)),
-    planTitles: new Map(
-      plans
-        .filter((p) => p.article_title_id)
-        .map((p) => [`${p.topic_key}|${p.lesson_index}`, p.article_title_id]),
-    ),
-  };
-}
-
-/** Start background generation/translation for cache misses, within the user's daily budget. */
-async function startMisses(user, misses) {
-  if (!misses.length) return 0;
-  const budget = Number(await getSetting('free_daily_article_generations', 3));
-  // Only successful calls use the budget: an overloaded model must not cost the user their lessons.
-  const used = await countCallsToday(user.id, ['article', 'translation'], { successOnly: true });
-  let left = Math.max(0, budget - used);
-  let visible = 0;
-  const { catalogMasters, planTitles } = await catalogFacts(misses);
-  for (const c of misses) {
-    c.master_catalog = catalogMasters.has(c.master_id);
-    c.plan_title_id = planTitles.get(`${c.topic_key}|${c.lesson_index}`) ?? null;
-    if (left <= 0) break;
-    const k = {
-      topicKey: c.topic_key,
-      ageGroupId: user.age_group_id,
-      lifeSituation: c.gen_situation,
-      country: c.gen_country,
-      language: user.preferred_language,
-      lessonIndex: c.lesson_index,
-    };
-    if (isNegativeCached(cacheKeyOf(k))) continue;
-    left -= 1;
-    if (c.master_id) {
-      visible += 1; // translations of approved masters are approved immediately
-      // Catalog articles (one per title, every band) are translated into article_translations (0016).
-      runInBackground(() =>
-        c.master_catalog
-          ? translateCatalogArticle(c.master_id, user.preferred_language, { userId: user.id })
-          : translateArticle(c.master_id, user.preferred_language, { userId: user.id }),
-      );
-    } else if (c.plan_title_id) {
-      // A planned catalog lesson: write the English article for its title once (served to every band).
-      // Other languages are translated from it on a later refresh.
-      const publishable = !isSensitive({ topic: { sensitive: c.sensitive }, discipline: c.discipline });
-      if (publishable && user.preferred_language === 'en') visible += 1;
-      runInBackground(() => generateCatalogArticle(c.plan_title_id, { userId: user.id }));
-    } else {
-      if (!(await needsReview({ sensitive: c.sensitive, discipline: c.discipline }))) visible += 1;
-      runInBackground(() => generateArticle(k, { userId: user.id }));
-    }
-  }
-  return visible;
 }
 
 export async function recordProgress(

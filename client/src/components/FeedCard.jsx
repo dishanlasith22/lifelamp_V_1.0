@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Flag, Languages, Repeat2, ThumbsUp } from 'lucide-react';
+import { Flag, Languages, Repeat2, ThumbsUp, Zap } from 'lucide-react';
 import { endpoints } from '../api/endpoints.js';
 import { ArticleCard } from './ArticleCard.jsx';
 import { Button } from './ui/Button.jsx';
@@ -137,6 +137,11 @@ export function FeedCard({ card }) {
         <span className="inline-flex items-center gap-1 font-medium text-brand-700 dark:text-brand-200">
           · <Repeat2 className="size-3.5" aria-hidden />
           {t(card.repeatShown === 'month' ? 'feed.againMonth' : 'feed.againWeek')}
+        </span>
+      )}
+      {card.skill && (
+        <span className="inline-flex items-center gap-1 font-medium text-amber-700 dark:text-amber-300">
+          · <Zap className="size-3.5" aria-hidden /> {t('feed.skill')}
         </span>
       )}
       {card.lesson_index > 1 && <span>· {t('feed.lesson', { n: card.lesson_index })}</span>}

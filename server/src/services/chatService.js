@@ -19,8 +19,6 @@ import {
 import { getWalletSummary, refund, spend } from './walletService.js';
 import { getTaxonomy, saveDetectedKeys } from './growthKeyService.js';
 import { saveLifeTraits } from './lifeTraitService.js';
-import { getUsage } from './categoryService.js';
-import { getSetting } from './settingsService.js';
 import { getUserById, updateUser } from './userService.js';
 import * as repo from './chatRepo.js';
 
@@ -222,13 +220,8 @@ async function categorySuggestion(userId, topicKeys) {
   try {
     const s = await repo.findCategorySuggestion(userId, topicKeys);
     if (!s) return null;
-    const usage = await getUsage(userId);
-    const costs = await getSetting('point_costs', {});
-    return {
-      ...s,
-      freeSlotsLeft: Math.max(0, usage.freeLimit - usage.used),
-      weeklyCost: Number(costs?.extra_category_per_week ?? 20),
-    };
+    // Every category is free (0032).
+    return { ...s, free: true };
   } catch (err) {
     logger.error({ err }, 'category suggestion failed');
     return null;

@@ -734,13 +734,22 @@ export const ADMIN_EN = {
       plan: 'Life plan',
       stars: 'My Stars (birth chart)',
       ads: 'User ads in the feed',
+      unlock: 'Lifetime unlock (Pi)',
       ai: 'AI',
       pricing: 'Points & pricing',
     },
     superOnly: 'super admin only',
     defaultOption: 'Default',
     labels: {
-      daily_feed_limit: 'Lesson cards per user per day',
+      daily_feed_limit: 'Free articles per user per day',
+      feed_unlocked_daily_max: 'Most articles a day for unlocked accounts',
+      feed_skill_every: 'One skill development article at every Nth place (0 = none)',
+      feed_skill_categories: 'Skill development categories (category keys)',
+      feed_lifetime_pi: 'Lifetime unlock price (Pi)',
+      feed_unlock_message: 'Unlock popup text, per language',
+      feed_ahead_enabled: 'Write articles ahead of readers automatically',
+      feed_ahead_articles: 'Articles to keep ready ahead of the furthest reader (per topic and language)',
+      feed_ahead_max_per_run: 'Most articles queued per hourly run',
       weakness_drip_days: 'Days between weakness lessons',
       max_lessons_per_topic: 'Max lessons per topic (topics without planned titles)',
       free_daily_article_generations: 'AI lessons and translations per user per day',
@@ -751,8 +760,6 @@ export const ADMIN_EN = {
       max: 'Longest',
       article_photos_per_article: 'Photos per article (1–4)',
       photo_autofill: 'Find photos for articles automatically',
-      free_category_limit: 'Free life categories',
-      category_change_limit_per_30d: 'Category changes per 30 days',
       companion_chat_retention_days: 'Keep companion chat (days)',
       match_chat_retention_days: 'Keep match chat after closing (days)',
       report_suspend_threshold: 'Reporters before auto-suspend',
@@ -815,7 +822,20 @@ export const ADMIN_EN = {
       photo_autofill:
         'Searches Pexels / Unsplash for a few articles every 2 minutes (needs PEXELS_API_KEY or UNSPLASH_ACCESS_KEY).',
       daily_feed_limit:
-        'The most a user can get, not a promise. Cards come from ready (approved) articles first, one per sub category per day. A missing article is written by AI only while “AI lessons and translations per user per day” is not used up, so to really reach this number, write the articles ahead in Content studio → Generate. W / M repeats are shown on top of this limit.',
+        'New articles a free account gets each day (pages of 10 load as the user scrolls). After that a popup offers the lifetime unlock. Only ready (approved) articles in the user’s language are shown; the feed never calls AI. W / M repeats come on top.',
+      feed_unlocked_daily_max: 'A safety cap for unlocked accounts, against copying the whole library.',
+      feed_skill_every:
+        'Example: 5 = places 5, 10, 15 … of each day are skill development articles (when one is ready in the user’s language).',
+      feed_skill_categories:
+        'JSON list of category keys, e.g. ["attitude_discipline_and_personal_development", "careers_and_jobs"]. Used whether or not the user follows them.',
+      feed_lifetime_pi:
+        'One Pi payment unlocks the account for life: unlimited articles and every category free. A new price applies to payments started after the change.',
+      feed_unlock_message:
+        'JSON: {"en": "...", "si": "...", "ta": "..."}. English is required; other languages fall back to it. {{pi}} = the price, {{free}} = free articles a day.',
+      feed_ahead_enabled:
+        'Every hour, a Content studio job is queued so each followed topic stays ahead of its furthest reader, in every language users read (English masters first, then translations). Claude jobs run as half-price batches. Sensitive articles still wait in Article review.',
+      feed_ahead_articles: 'Example: 20 = when a reader has read 7 articles of a topic, keep 27 ready.',
+      feed_ahead_max_per_run: 'Limits the cost of one run. 0 = queue nothing.',
       max_lessons_per_topic:
         'Catalog topics stop after their last planned title (Content studio); this limit is for other topics only.',
       free_daily_article_generations:

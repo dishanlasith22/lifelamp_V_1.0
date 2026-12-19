@@ -21,8 +21,8 @@ export const endpoints = {
   categoryTopics: (categoryId) => api(`/categories/${categoryId}/topics`),
   setCategoryTopics: (categoryId, excluded) =>
     api(`/me/categories/${categoryId}/topics`, { method: 'PUT', body: { excluded } }),
-  addCategory: (categoryId, { paid = false } = {}) =>
-    api('/me/categories', { method: 'POST', body: { categoryId, paid } }),
+  // Every category is free (0032): no paid flag.
+  addCategory: (categoryId) => api('/me/categories', { method: 'POST', body: { categoryId } }),
   removeCategory: (categoryId) => api(`/me/categories/${categoryId}`, { method: 'DELETE' }),
   // public
   publicFeed: (lang) => api(`/public/feed?lang=${encodeURIComponent(lang)}`),
@@ -50,7 +50,9 @@ export const endpoints = {
   notifications: () => api('/notifications'),
   markNotificationsRead: (ids) => api('/notifications/read', { method: 'POST', body: ids ? { ids } : {} }),
   // feed (M3)
-  feedToday: () => api('/feed/today'),
+  // One page of the scrolling feed (0030): offset = articles already loaded today.
+  feedToday: (offset) => api(`/feed/today?offset=${Number.isInteger(offset) ? offset : 0}`),
+  feedUnlock: () => api('/feed/unlock'),
   feedProgress: (id, body) => api(`/feed/${id}/progress`, { method: 'POST', body }),
   feedFeedback: (id, feedback) => api(`/feed/${id}/feedback`, { method: 'POST', body: { feedback } }),
   feedRepeat: (id, every) => api(`/feed/${id}/repeat`, { method: 'PUT', body: { every } }),

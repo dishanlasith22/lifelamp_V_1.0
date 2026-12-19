@@ -1,6 +1,6 @@
 import { db } from '../db.js';
 import { AppError, fromDbError, unwrap } from '../utils/errors.js';
-import { getSetting } from './settingsService.js';
+import { isFeedUnlocked } from './feedService.js';
 
 /** Add always-on categories (personal_growth) for a user; safe to call repeatedly. */
 export async function ensureAlwaysFreeCategories(userId) {
@@ -18,15 +18,13 @@ export async function ensureAlwaysFreeCategories(userId) {
   }
 }
 
+/** Every category is free for everyone (0032): only the number added is reported. */
 export async function getUsage(userId) {
-  const rows = unwrap(await db().rpc('user_category_usage', { p_user_id: userId }));
-  const u = rows?.[0] ?? { used: 0, free_limit: 3, paid_slots: 0, changes_left: 0 };
-  return { used: u.used, freeLimit: u.free_limit, paidSlots: u.paid_slots, changesLeft: u.changes_left };
-}
-
-async function weeklyExtraCost() {
-  const costs = await getSetting('point_costs', {});
-  return Number(costs?.extra_category_per_week ?? 20);
+  const [rows, unlocked] = await Promise.all([
+    db().rpc('user_category_usage', { p_user_id: userId }).then(unwrap),
+    isFeedUnlocked(userId),
+  ]);
+  return { used: rows?.[0]?.used ?? 0, unlimited: true, unlocked };
 }
 
 /** Catalog for the user: hidden categories removed, recommended flagged, own picks marked. */
@@ -70,7 +68,7 @@ export async function getCatalog(userId) {
       status: mineById.get(c.id) ?? null,
       slotSource: slotById.get(c.id) ?? null,
     }));
-  return { categories, usage, extraCategoryWeeklyCost: await weeklyExtraCost() };
+  return { categories, usage };
 }
 
 export async function getMyCategories(userId) {
@@ -100,35 +98,10 @@ export async function getMyCategories(userId) {
   };
 }
 
-/**
- * Add a category. Free slots first; with `paid`, a category beyond the free limit becomes a paid
- * slot and this week is charged now (402 INSUFFICIENT_POINTS opens the top-up modal).
- */
-export async function addCategory(userId, categoryId, { paid = false } = {}) {
-  const { error } = await db().rpc('add_user_category', {
-    p_user_id: userId,
-    p_category_id: categoryId,
-    p_allow_paid: paid,
-  });
-  if (error) {
-    if (error.message?.includes('INSUFFICIENT_POINTS')) {
-      const [{ getWalletSummary }, { getPackages }] = await Promise.all([
-        import('./walletService.js'),
-        import('./paymentService.js'),
-      ]);
-      const cost = await weeklyExtraCost();
-      throw new AppError(402, 'INSUFFICIENT_POINTS', 'Not enough points', {
-        needed: cost,
-        balance: (await getWalletSummary(userId)).balance,
-        packages: (await getPackages()).packages,
-      });
-    }
-    const e = fromDbError(error);
-    if (e.code === 'CATEGORY_LIMIT_REACHED') {
-      throw new AppError(402, e.code, e.message, { weeklyCost: await weeklyExtraCost() });
-    }
-    throw e;
-  }
+/** Add a category. Every category is free with no limit (0032). */
+export async function addCategory(userId, categoryId) {
+  const { error } = await db().rpc('add_user_category', { p_user_id: userId, p_category_id: categoryId });
+  if (error) throw fromDbError(error);
   return getMyCategories(userId);
 }
 

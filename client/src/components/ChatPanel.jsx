@@ -52,10 +52,7 @@ function ReplyExtras({ extras, onDismiss }) {
     },
   });
   const addCategory = useMutation({
-    mutationFn: () =>
-      endpoints.addCategory(extras.categorySuggestion.categoryId, {
-        paid: !(extras.categorySuggestion.freeSlotsLeft > 0),
-      }),
+    mutationFn: () => endpoints.addCategory(extras.categorySuggestion.categoryId),
     onSuccess: () => {
       setCategoryAdded(true);
       qc.invalidateQueries({ queryKey: ['catalog'] });
@@ -131,21 +128,11 @@ function ReplyExtras({ extras, onDismiss }) {
           <Sparkles className="size-4 text-brand-700" aria-hidden />
           <span className="min-w-0 flex-1">
             <strong>{t('chat.addCategory', { category: pickLabel(cat.labels, i18n.language) })}</strong>{' '}
-            <span className="text-muted">
-              {cat.freeSlotsLeft > 0
-                ? t('chat.addCategoryFree', { count: cat.freeSlotsLeft })
-                : t('chat.addCategoryPaid', { cost: cat.weeklyCost })}
-            </span>
+            <span className="text-muted">{t('chat.addCategoryAllFree')}</span>
           </span>
-          {cat.freeSlotsLeft > 0 ? (
-            <Button size="sm" onClick={() => addCategory.mutate()} loading={addCategory.isPending}>
-              <Plus className="size-4" aria-hidden /> {t('chat.add')}
-            </Button>
-          ) : (
-            <Link to="/categories" className="font-semibold text-brand-700 underline dark:text-brand-200">
-              {t('chat.add')}
-            </Link>
-          )}
+          <Button size="sm" onClick={() => addCategory.mutate()} loading={addCategory.isPending}>
+            <Plus className="size-4" aria-hidden /> {t('chat.add')}
+          </Button>
           <button
             onClick={onDismiss}
             className="rounded-lg p-1 text-muted hover:bg-subtle"

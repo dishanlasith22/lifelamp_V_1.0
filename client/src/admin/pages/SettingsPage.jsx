@@ -300,6 +300,7 @@ export default function SettingsPage() {
           'safety',
           'matching',
           'ads',
+          'unlock',
           'plan',
           'stars',
           'ai',

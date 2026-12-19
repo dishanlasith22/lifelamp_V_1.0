@@ -25,10 +25,9 @@ router.get(
 router.post(
   '/me/categories',
   ah(async (req, res) => {
-    const { categoryId, paid } = z
-      .object({ categoryId: uuid, paid: z.boolean().default(false) })
-      .parse(req.body);
-    res.status(201).json(await addCategory(req.auth.userId, categoryId, { paid }));
+    // `paid` is still accepted from older clients and ignored: every category is free (0032).
+    const { categoryId } = z.object({ categoryId: uuid, paid: z.boolean().optional() }).parse(req.body);
+    res.status(201).json(await addCategory(req.auth.userId, categoryId));
   }),
 );
 
@@ -43,7 +42,9 @@ router.delete(
 // Sub categories of a category with the user's ticks (all ticked by default).
 router.get(
   '/categories/:categoryId/topics',
-  ah(async (req, res) => res.json(await getCategoryTopics(req.auth.userId, uuid.parse(req.params.categoryId)))),
+  ah(async (req, res) =>
+    res.json(await getCategoryTopics(req.auth.userId, uuid.parse(req.params.categoryId))),
+  ),
 );
 
 router.put(

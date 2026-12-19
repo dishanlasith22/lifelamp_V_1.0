@@ -2,9 +2,10 @@ import { db } from '../db.js';
 import { getConfig } from '../config.js';
 import { logger } from '../logger.js';
 import { AppError, unwrap } from '../utils/errors.js';
-import { getSettings } from './settingsService.js';
+import { getSetting, getSettings } from './settingsService.js';
 import { getUserById } from './userService.js';
 import * as pi from './piU2aService.js';
+import { isFeedUnlocked } from './feedService.js';
 
 // ---------------------------------------------------------------------------
 // Price list — lives on the server only (Section 9.3). The client sends just a packageId.
@@ -27,6 +28,9 @@ export async function getPackages() {
     });
   return { pointsPerPi: perPi, packages };
 }
+
+// The lifetime feed unlock (0030) is the one payment that is not a points top-up.
+export const LIFETIME_PACKAGE = 'feed_lifetime';
 
 const near = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-7;
 const isTestnet = (p) => /testnet/i.test(String(p?.network ?? ''));
@@ -58,6 +62,19 @@ async function validatePayment(payment, user) {
     );
   if (payment.metadata?.appUserId !== user.id)
     fail('PAYMENT_USER_MISMATCH', 'This payment belongs to another user');
+  // A payment we already recorded keeps the price frozen at approve time (a later price change never
+  // affects it).
+  const known = await findTx(payment.identifier);
+  if (known && known.package_id === payment.metadata?.packageId) {
+    if (!near(payment.amount, known.amount)) fail('PAYMENT_AMOUNT_MISMATCH', 'The amount does not match');
+    return { id: known.package_id, piAmount: Number(known.amount), points: known.points_to_credit };
+  }
+  // Lifetime feed unlock (0030): one payment of feed_lifetime_pi, no points.
+  if (payment.metadata?.packageId === LIFETIME_PACKAGE) {
+    const price = Number(await getSetting('feed_lifetime_pi', 0.9));
+    if (!near(payment.amount, price)) fail('PAYMENT_AMOUNT_MISMATCH', 'The amount does not match the price');
+    return { id: LIFETIME_PACKAGE, piAmount: price, points: 0 };
+  }
   const { packages } = await getPackages();
   const pkg = packages.find((p) => p.id === payment.metadata?.packageId);
   if (!pkg) fail('PACKAGE_NOT_FOUND', 'Unknown top-up package');
@@ -119,6 +136,8 @@ export async function approve(userId, paymentId) {
     throw new AppError(409, 'PAYMENT_CANCELLED', 'This payment was cancelled');
   }
   const pkg = await validatePayment(payment, user);
+  if (pkg.id === LIFETIME_PACKAGE && !(await findTx(paymentId)) && (await isFeedUnlocked(user.id)))
+    throw new AppError(409, 'ALREADY_UNLOCKED', 'This account is already unlocked for life');
   const tx = await ensureTx(payment, user, pkg);
   if (tx.status === 'completed' || tx.status === 'cancelled' || tx.status === 'failed') {
     return { status: tx.status, points: tx.points_to_credit };
@@ -168,7 +187,13 @@ async function settle(payment, user, { expectedTxid = null } = {}) {
     const r = unwrap(
       await db().rpc('complete_pi_payment', { p_payment_id: pid, p_txid: tx.txid, p_raw: payment }),
     );
-    return { status: 'completed', credited: r.credited, points: r.points, balance: Number(r.balance ?? 0) };
+    return {
+      status: 'completed',
+      credited: r.credited,
+      points: r.points,
+      balance: Number(r.balance ?? 0),
+      unlocked: Boolean(r.unlocked),
+    };
   }
   if (!payment.status?.developer_approved) {
     // Never approved by us (e.g. approval failed): cancel so the user can start a new payment.
@@ -196,6 +221,7 @@ export async function complete(userId, paymentId, txid) {
       credited: false,
       points: row.points_to_credit,
       balance: Number(w?.balance ?? 0),
+      unlocked: row.package_id === LIFETIME_PACKAGE,
     };
   }
   const payment = await pi.getPayment(paymentId);

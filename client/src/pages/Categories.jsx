@@ -2,16 +2,14 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown, Plus, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Gift, Plus, Search, X } from 'lucide-react';
 import { Card } from '../components/ui/Card.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
-import { Modal } from '../components/ui/Modal.jsx';
 import { CardSkeleton } from '../components/ui/Skeleton.jsx';
 import { EmptyState, ErrorState } from '../components/ui/States.jsx';
 import { endpoints } from '../api/endpoints.js';
 import { pickLabel } from '../lib/languages.js';
-import { useTopUp } from '../lib/topup.jsx';
 
 /**
  * Sub categories of one category with ticks (all ticked by default). Only ticked sub categories are
@@ -39,7 +37,9 @@ function SubCategoryList({ c, lang }) {
     },
     onError: (err, _v, ctx) => {
       qc.setQueryData(key, ctx?.before);
-      setError(err.code === 'SUBCATEGORY_MIN_ONE' ? t('categories.subMinOne') : err.message || t('common.error'));
+      setError(
+        err.code === 'SUBCATEGORY_MIN_ONE' ? t('categories.subMinOne') : err.message || t('common.error'),
+      );
     },
   });
 
@@ -55,7 +55,9 @@ function SubCategoryList({ c, lang }) {
     <div className="border-t border-line px-3 pt-2 pb-3">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted">
-          {added ? t('categories.subTicked', { count: ticked, total: topics.length }) : t('categories.subAddFirst')}
+          {added
+            ? t('categories.subTicked', { count: ticked, total: topics.length })
+            : t('categories.subAddFirst')}
         </p>
         {added && excluded.length > 0 && (
           <button
@@ -70,7 +72,9 @@ function SubCategoryList({ c, lang }) {
       <ul className="grid gap-x-4 sm:grid-cols-2">
         {topics.map((x) => (
           <li key={x.topicKey}>
-            <label className={`flex min-h-10 items-center gap-2.5 text-sm ${added ? 'cursor-pointer' : 'opacity-70'}`}>
+            <label
+              className={`flex min-h-10 items-center gap-2.5 text-sm ${added ? 'cursor-pointer' : 'opacity-70'}`}
+            >
               <input
                 type="checkbox"
                 className="size-4 shrink-0 accent-brand-700"
@@ -108,7 +112,12 @@ function CategoryRow({ c, lang, onAdd, onRemove, busy }) {
             className="flex min-w-0 flex-1 items-center gap-3 text-start"
           >
             {c.imageUrl ? (
-              <img src={c.imageUrl} alt="" loading="lazy" className="size-11 shrink-0 rounded-full object-cover" />
+              <img
+                src={c.imageUrl}
+                alt=""
+                loading="lazy"
+                className="size-11 shrink-0 rounded-full object-cover"
+              />
             ) : (
               <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-800/30 dark:text-brand-100">
                 <Icon name={c.icon} className="size-5" />
@@ -121,7 +130,6 @@ function CategoryRow({ c, lang, onAdd, onRemove, busy }) {
               </span>
               <span className="block text-xs text-muted">
                 {t('categories.lessons', { count: c.topicCount })}
-                {c.slotSource === 'paid' && ` · ${t('categories.paidSlot')}`}
                 {c.status === 'paused' && ` · ${t('categories.paused')}`}
               </span>
             </span>
@@ -171,10 +179,8 @@ export default function Categories() {
   const welcome = params.get('welcome') === '1';
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [tab, setTab] = useState(params.get('q') ? 'all' : 'recommended');
-  const [limitInfo, setLimitInfo] = useState(null);
   const [notice, setNotice] = useState(null);
   const [busyId, setBusyId] = useState(null);
-  const { openTopUp } = useTopUp();
 
   const catalog = useQuery({ queryKey: ['catalog'], queryFn: endpoints.catalog });
 
@@ -182,18 +188,13 @@ export default function Categories() {
     qc.invalidateQueries({ queryKey: ['catalog'] });
     qc.invalidateQueries({ queryKey: ['categoryTopics'] });
   };
-  const onError = (err, c) => {
-    if (err.code === 'CATEGORY_LIMIT_REACHED')
-      setLimitInfo({ cost: err.details?.weeklyCost ?? 20, category: c });
-    else if (err.code === 'INSUFFICIENT_POINTS')
-      (setLimitInfo(null), openTopUp({ needed: err.details?.needed }));
-    else if (err.code === 'CATEGORY_CHANGE_LIMIT') setNotice(t('categories.changeLimit'));
-    else setNotice(err.message || t('common.error'));
+  const onError = (err) => {
+    setNotice(err.message || t('common.error'));
   };
   const add = useMutation({
-    mutationFn: (c) => endpoints.addCategory(c.id, { paid: Boolean(c.paid) }),
+    mutationFn: (c) => endpoints.addCategory(c.id),
     onMutate: (c) => (setBusyId(c.id), setNotice(null)),
-    onSuccess: () => (setLimitInfo(null), onDone()),
+    onSuccess: onDone,
     onError,
     onSettled: () => setBusyId(null),
   });
@@ -235,19 +236,9 @@ export default function Categories() {
       </div>
 
       {usage && (
-        <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div className="min-w-48 flex-1">
-            <p className="font-semibold">
-              {t('categories.counter', { used: usage.used, limit: usage.freeLimit })}
-            </p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" aria-hidden>
-              <div
-                className="h-full bg-brand-600"
-                style={{ width: `${Math.min(100, (usage.used / Math.max(1, usage.freeLimit)) * 100)}%` }}
-              />
-            </div>
-          </div>
-          <p className="text-sm text-muted">{t('categories.changesLeft', { count: usage.changesLeft })}</p>
+        <Card className="flex items-center gap-3 p-4">
+          <Gift className="size-5 shrink-0 text-amber-500" aria-hidden />
+          <p className="font-semibold">{t('categories.allFree', { count: usage.used })}</p>
         </Card>
       )}
 
@@ -323,20 +314,6 @@ export default function Categories() {
           </Card>
         </div>
       )}
-
-      <Modal open={Boolean(limitInfo)} onClose={() => setLimitInfo(null)} title={t('categories.limitTitle')}>
-        <p className="text-muted">{t('categories.limitBody', { cost: limitInfo?.cost })}</p>
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <Button variant="secondary" onClick={() => setLimitInfo(null)}>
-            {t('common.close')}
-          </Button>
-          {limitInfo?.category && (
-            <Button loading={add.isPending} onClick={() => add.mutate({ ...limitInfo.category, paid: true })}>
-              {t('categories.addPaid', { cost: limitInfo.cost })}
-            </Button>
-          )}
-        </div>
-      </Modal>
     </div>
   );
 }
