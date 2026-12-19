@@ -18,6 +18,7 @@ import * as studio from '../services/admin/contentStudioService.js';
 import * as studio2 from '../services/admin/studioV2Service.js';
 import * as media from '../services/admin/feedMediaService.js';
 import { grantReviewer, listReviewers, revokeReviewer } from '../services/admin/reviewerService.js';
+import { draftJobWithAi } from '../services/admin/jobProfilesService.js';
 
 // Super admin console (Section 13). Roles are checked here on the server for every route
 // (moderator: review queues & reports; admin: content, users, settings; super_admin: pricing, roles,
@@ -52,6 +53,13 @@ router.get(
   '/admin/ai/models',
   admin,
   ah(async (_req, res) => res.json(await a.aiModels())),
+);
+
+// My Stars job matching: describe a new job with AI (saved as a draft for review).
+router.post(
+  '/admin/jobs/ai',
+  admin,
+  ah(async (req, res) => res.status(201).json(await draftJobWithAi(actor(req), req.body))),
 );
 
 // Users

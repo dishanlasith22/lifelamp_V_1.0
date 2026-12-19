@@ -270,7 +270,8 @@
     "addCategoryFree": "{{count}} free slot left",
     "addCategoryPaid": "Add it for {{cost}} points/week",
     "add": "Add",
-    "dismiss": "Not now"
+    "dismiss": "Not now",
+    "noted": "Noted:"
   },
   "crisis": {
     "title": "You are not alone",
@@ -351,7 +352,10 @@
       "typeUsername": "Type your Pi username ({{username}}) to confirm",
       "deleteConfirm": "Delete forever"
     },
-    "fromStars": "From My Stars"
+    "fromStars": "From My Stars",
+    "fromJobs": "From job matching",
+    "lifeTraitsTitle": "Noticed in chat: your work likes and qualities",
+    "lifeTraitsHelp": "LifeLamp noticed these in what you said in chat. My Stars job matching uses them (the “real life” bar). Mute or delete any of them."
   },
   "feed": {
     "preparing": "Preparing a new lesson for you…",
@@ -801,7 +805,8 @@
       "privacy": "We use your birth date, time and place once to work out the chart, then forget them. We save only the chart. A chart can still show roughly when you were born.",
       "feed": "From your chart we work out traits such as speech, courage and patience (by traditional rules, no AI). Weaker traits add free lessons to your feed. You can remove those lessons at any time in “What LifeLamp knows”.",
       "visibility": "Only you can see your chart. You can delete it at any time, and it is deleted with your account.",
-      "edits": "You can correct your details {{count}} times after the first save."
+      "edits": "You can correct your details {{count}} times after the first save.",
+      "jobs": "Job matching compares jobs with your chart traits, the career guess and, when auto-tagging is on, what you say in chat about the work you like and your real-life qualities. Gaps for the job you prepare for and for your best jobs add free lessons to your feed (removable in “What LifeLamp knows”)."
     },
     "agree": "I have read and agree to these terms.",
     "termsUpdated": "The My Stars terms have a new part",
@@ -1386,6 +1391,71 @@
         "karakaTitle": "Jaimini karakas (highest degree in its sign first)",
         "karakaHelp": "1 = atmakaraka, 2 = amatyakaraka (career).",
         "fieldsTitle": "Score of every kind of work (all methods)"
+      }
+    },
+    "jobs": {
+      "title": "Jobs that suit you",
+      "intro": "Pick any job to see how it fits you in three separate parts. Rules only, no AI, free.",
+      "pick": "Choose a job",
+      "part": {
+        "traits": "Chart traits",
+        "methods": "Career guess (10 methods)",
+        "life": "Real life (from chat)",
+        "total": "Overall match"
+      },
+      "noData": "No data",
+      "methodsCount": "{{n}} of the {{of}} methods with data point to this kind of work.",
+      "lifeNone": "Nothing noticed in chat yet for this job.",
+      "weights": "Overall = chart traits {{traits}}% + career guess {{methods}}% + real life {{life}}% (a part with no data is left out).",
+      "traitsTitle": "Traits this job needs",
+      "need": "Need",
+      "yours": "Your chart",
+      "gap": "gap",
+      "weight": {
+        "1": "Helpful",
+        "2": "Important",
+        "3": "Essential"
+      },
+      "methodsTitle": "The 10 methods for this job",
+      "secondary": "second graha",
+      "lifeTitle": "From what you said in chat",
+      "prepare": "Prepare me for this job",
+      "prepareHelp": "Lessons for this job’s gaps are added to your feed.",
+      "preparing": "Preparing for this job",
+      "preparingHelp": "You are preparing for {{name}}: its gap lessons are in your feed. Tap to stop.",
+      "topTitle": "Your best 10 jobs",
+      "lessonsTitle": "Lessons from job matching",
+      "lessonsNone": "No lessons right now: your best jobs have no gaps with lessons.",
+      "lessonsTerms": "Accept the updated My Stars terms above to get these lessons.",
+      "lessonsHelp": "Up to {{target}} lessons for the job you prepare for and {{auto}} for the gaps of your best 3 jobs.",
+      "lifeHint": "Tell LifeLamp in chat what work you enjoy (for example “I like fixing things with my hands”): it fills the “real life” bar.",
+      "lifeHintLink": "Open chat",
+      "note": "This is a guess based on the astrological tradition and simple rules. It is not scientifically proven. When you choose a job, think about what you like, your abilities and your education.",
+      "style": {
+        "hands_on": "Work with your hands",
+        "people": "Working with people",
+        "numbers": "Numbers and accounts",
+        "computers": "Computers",
+        "creative": "Creative work",
+        "caring": "Caring for others",
+        "outdoors": "Work outdoors",
+        "travel": "Travel",
+        "research": "Research and study",
+        "leading": "Leading others"
+      },
+      "life": {
+        "style": {
+          "plus": "Likes",
+          "plusStrong": "Loves",
+          "minus": "Dislikes",
+          "minusStrong": "Strongly dislikes"
+        },
+        "trait": {
+          "plus": "Shows",
+          "plusStrong": "Strongly shows",
+          "minus": "Lacks",
+          "minusStrong": "Strongly lacks"
+        }
       }
     }
   }

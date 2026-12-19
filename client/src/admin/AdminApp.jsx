@@ -4,6 +4,7 @@ import {
   Activity,
   ArrowLeft,
   BookOpenCheck,
+  Briefcase,
   Bot,
   ClipboardList,
   Coins,
@@ -45,6 +46,7 @@ const AiAdmin = page(() => import('./pages/AiAdmin.jsx'));
 const Plans = page(() => import('./pages/Plans.jsx'));
 const Moderation = page(() => import('./pages/Moderation.jsx'));
 const Helplines = page(() => import('./pages/Helplines.jsx'));
+const Jobs = page(() => import('./pages/Jobs.jsx'));
 const SettingsPage = page(() => import('./pages/SettingsPage.jsx'));
 const Audit = page(() => import('./pages/Audit.jsx'));
 
@@ -63,6 +65,7 @@ const SECTIONS = [
   ['languages', 'languages', Languages, 'admin', LanguagesPage],
   ['ai', 'ai', Bot, 'admin', AiAdmin],
   ['plans', 'plans', Map, 'admin', Plans],
+  ['jobs', 'jobs', Briefcase, 'admin', Jobs],
   ['moderation', 'moderation', ShieldAlert, 'moderator', Moderation],
   ['helplines', 'helplines', LifeBuoy, 'admin', Helplines],
   ['settings', 'settings', Settings, 'admin', SettingsPage],

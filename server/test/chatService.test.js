@@ -55,6 +55,11 @@ vi.mock('../src/services/categoryService.js', () => ({
   getUsage: vi.fn(async () => ({ used: 1, freeLimit: 3 })),
 }));
 vi.mock('../src/services/settingsService.js', () => ({ getSetting: vi.fn(async () => ({})) }));
+vi.mock('../src/services/lifeTraitService.js', () => ({
+  saveLifeTraits: vi.fn(async (_u, items) =>
+    (items ?? []).map((t) => ({ trait: t.trait, value: t.value, kind: 'style' })),
+  ),
+}));
 
 const { handleMessage } = await import('../src/services/chatService.js');
 const { generateJson, AiUnavailableError } = await import('../src/services/geminiService.js');
@@ -63,6 +68,7 @@ const { saveDetectedKeys } = await import('../src/services/growthKeyService.js')
 const { recordSafetyEvent } = await import('../src/services/safetyService.js');
 const { insertMessages } = await import('../src/services/chatRepo.js');
 const { getUserById, updateUser } = await import('../src/services/userService.js');
+const { saveLifeTraits } = await import('../src/services/lifeTraitService.js');
 
 const aiOk = (data) =>
   generateJson.mockResolvedValueOnce({
@@ -108,6 +114,28 @@ describe('chat: crisis handling', () => {
     expect(r.helplines).toBeTruthy();
     expect(refund).toHaveBeenCalledTimes(1);
     expect(saveDetectedKeys).not.toHaveBeenCalled();
+  });
+});
+
+describe('chat: real-life traits (job matching)', () => {
+  it('saves them on a safe turn and returns them', async () => {
+    aiOk({ reply: 'Nice!', life_traits: [{ trait: 'hands_on', value: 1, confidence: 0.9 }] });
+    const r = await send('I love fixing bikes with my hands');
+    expect(saveLifeTraits).toHaveBeenCalledWith('u1', [{ trait: 'hands_on', value: 1, confidence: 0.9 }]);
+    expect(r.lifeTraitsSaved).toEqual([{ trait: 'hands_on', value: 1, kind: 'style' }]);
+  });
+
+  it('never on a concern / crisis turn or with auto-tagging off', async () => {
+    aiOk({
+      reply: 'I hear you.',
+      safety: { level: 'concern', category: 'none' },
+      life_traits: [{ trait: 'patience', value: -1, confidence: 0.9 }],
+    });
+    expect((await send('hmm')).lifeTraitsSaved).toEqual([]);
+    getUserById.mockResolvedValueOnce({ ...user, auto_tagging_enabled: false });
+    aiOk({ reply: 'ok', life_traits: [{ trait: 'people', value: 1, confidence: 0.9 }] });
+    await send();
+    expect(saveLifeTraits).not.toHaveBeenCalled();
   });
 });
 

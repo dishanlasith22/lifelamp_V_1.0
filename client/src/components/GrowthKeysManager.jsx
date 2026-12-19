@@ -8,6 +8,7 @@ import { Card } from './ui/Card.jsx';
 import { Button } from './ui/Button.jsx';
 import { CardSkeleton } from './ui/Skeleton.jsx';
 import { EmptyState, ErrorState } from './ui/States.jsx';
+import { LifeTraitText } from './stars/LifeTraitText.jsx';
 
 /** Transparency & control: see, mute and delete what LifeLamp noted; switch auto-tagging off. */
 export function GrowthKeysManager() {
@@ -65,6 +66,7 @@ export function GrowthKeysManager() {
                 <p className="text-sm text-muted">
                   {t(`privacy.signals.${k.signal}`)} · {t('privacy.strength', { count: k.strength })}
                   {k.source === 'stars' && ` · ${t('privacy.fromStars')}`}
+                  {k.source === 'job' && ` · ${t('privacy.fromJobs')}`}
                   {k.muted && ` · ${t('privacy.muted')}`}
                 </p>
               </div>
@@ -88,6 +90,52 @@ export function GrowthKeysManager() {
           </li>
         ))}
       </ul>
+      <LifeTraits />
     </div>
+  );
+}
+
+/** Real-life traits and work likes the chat noticed (used by My Stars job matching): mute or delete each. */
+function LifeTraits() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['lifeTraits'], queryFn: endpoints.lifeTraits });
+  const set = (data) => {
+    qc.setQueryData(['lifeTraits'], data);
+    qc.invalidateQueries({ queryKey: ['starsJobs'] });
+    qc.invalidateQueries({ queryKey: ['starsJob'] });
+  };
+  const mute = useMutation({ mutationFn: ({ trait, muted }) => endpoints.muteLifeTrait(trait, muted), onSuccess: set });
+  const del = useMutation({ mutationFn: (trait) => endpoints.deleteLifeTrait(trait), onSuccess: set });
+  if (!q.data?.traits?.length) return null;
+  return (
+    <section className="space-y-2">
+      <h2 className="font-semibold">{t('privacy.lifeTraitsTitle')}</h2>
+      <p className="text-sm text-muted">{t('privacy.lifeTraitsHelp')}</p>
+      <ul className="space-y-2">
+        {q.data.traits.map((r) => (
+          <li key={r.trait}>
+            <Card className={`flex flex-wrap items-center gap-3 p-3 ${r.muted ? 'opacity-70' : ''}`}>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">
+                  <LifeTraitText trait={r.trait} kind={r.kind} value={r.value} />
+                </p>
+                <p className="text-sm text-muted">
+                  {t('privacy.strength', { count: r.strength })}
+                  {r.muted && ` · ${t('privacy.muted')}`}
+                </p>
+              </div>
+              <Button size="sm" variant="ghost" onClick={() => mute.mutate({ trait: r.trait, muted: !r.muted })}>
+                {r.muted ? <Eye className="size-4" aria-hidden /> : <EyeOff className="size-4" aria-hidden />}
+                {r.muted ? t('privacy.unmute') : t('privacy.mute')}
+              </Button>
+              <Button size="sm" variant="danger" onClick={() => del.mutate(r.trait)}>
+                <Trash2 className="size-4" aria-hidden /> {t('privacy.delete')}
+              </Button>
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

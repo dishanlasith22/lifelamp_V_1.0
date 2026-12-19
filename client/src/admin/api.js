@@ -38,6 +38,7 @@ export const adminApi = {
   updateRow: (name, id, body) => api(`/admin/r/${enc(name)}/${enc(id)}`, { method: 'PATCH', body }),
   removeRow: (name, id) => api(`/admin/r/${enc(name)}/${enc(id)}`, { method: 'DELETE' }),
   history: (name, id) => api(`/admin/r/${enc(name)}/${enc(id)}/history`),
+  draftJobAi: (name) => api('/admin/jobs/ai', { method: 'POST', body: { name } }),
   // content studio
   studioCosts: () => api('/admin/studio/costs'),
   studioPlan: (body) => api('/admin/studio/plan', { method: 'POST', body }),

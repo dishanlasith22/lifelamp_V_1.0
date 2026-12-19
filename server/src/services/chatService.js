@@ -18,6 +18,7 @@ import {
 } from './safetyService.js';
 import { getWalletSummary, refund, spend } from './walletService.js';
 import { getTaxonomy, saveDetectedKeys } from './growthKeyService.js';
+import { saveLifeTraits } from './lifeTraitService.js';
 import { getUsage } from './categoryService.js';
 import { getSetting } from './settingsService.js';
 import { getUserById, updateUser } from './userService.js';
@@ -138,11 +139,17 @@ export async function handleMessage(userId, { text, inputMode, roleMode }) {
     await repo.updateSession(session.id, { summary: maskPii(ai.updated_summary).slice(0, 600) });
 
   let saved = [];
+  let lifeSaved = [];
   if (user.auto_tagging_enabled && ai.safety.level === 'none') {
     try {
       saved = await saveDetectedKeys(userId, ai.detected_topic_keys);
     } catch (err) {
       logger.error({ err }, 'saving growth keys failed');
+    }
+    try {
+      lifeSaved = await saveLifeTraits(userId, ai.life_traits);
+    } catch (err) {
+      logger.error({ err }, 'saving life traits failed');
     }
   }
   const taxonomy = await getTaxonomy();
@@ -157,6 +164,7 @@ export async function handleMessage(userId, { text, inputMode, roleMode }) {
       signal: k.signal,
       labels: taxonomy.byKey.get(k.topic_key)?.labels,
     })),
+    lifeTraitsSaved: lifeSaved,
     reminderSuggestion: toReminderSuggestion(ai.reminder_suggestion, user.timezone),
     physicalNeed: ai.physical_need ?? null,
     categorySuggestion:
@@ -176,6 +184,7 @@ function baseResult(r) {
     safety: r.safety ?? { level: 'none', category: 'none' },
     helplines: r.helplines ?? null,
     detectedKeysSaved: r.detectedKeysSaved ?? [],
+    lifeTraitsSaved: r.lifeTraitsSaved ?? [],
     reminderSuggestion: r.reminderSuggestion ?? null,
     physicalNeed: r.physicalNeed ?? null,
     categorySuggestion: r.categorySuggestion ?? null,

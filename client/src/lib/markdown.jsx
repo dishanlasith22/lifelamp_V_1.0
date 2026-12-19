@@ -49,8 +49,8 @@ function List({ kind, lines }) {
   const emoji = items.every((t) => EMOJI_START.test(t));
   const Tag = kind === 'ul' ? 'ul' : 'ol';
   const cls = emoji
-    ? 'list-none space-y-1.5'
-    : `${kind === 'ul' ? 'list-disc' : 'list-decimal'} space-y-1 ps-5`;
+    ? 'list-none space-y-1'
+    : `${kind === 'ul' ? 'list-disc' : 'list-decimal'} space-y-0.5 ps-5`;
   return (
     <Tag className={cls}>
       {items.map((t, i) => (
@@ -71,7 +71,7 @@ export function Markdown({ text }) {
       return m ? [m[1], m[2]] : [b];
     });
   return (
-    <div className="space-y-3 leading-relaxed">
+    <div className="space-y-2">
       {blocks.map((block, bi) => {
         const h = /^#{1,6}\s+(.*)$/.exec(block);
         if (h) {

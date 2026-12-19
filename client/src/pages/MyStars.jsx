@@ -14,6 +14,7 @@ import { GRAHA_DOT, GRAHA_HEAD, GRAHA_ROW } from '../components/stars/grahaColor
 import { StarsGuide } from '../components/stars/StarsGuide.jsx';
 import { StarsTraits } from '../components/stars/StarsTraits.jsx';
 import { StarsCareer } from '../components/stars/StarsCareer.jsx';
+import { StarsJobs } from '../components/stars/StarsJobs.jsx';
 import NotFound from './NotFound.jsx';
 
 const GRAHAS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
@@ -350,6 +351,8 @@ export default function MyStars() {
       qc.invalidateQueries({ queryKey: ['stars'] });
       qc.removeQueries({ queryKey: ['starsGuide'] });
       qc.removeQueries({ queryKey: ['starsCareer'] });
+      qc.removeQueries({ queryKey: ['starsJobs'] });
+      qc.removeQueries({ queryKey: ['starsJob'] });
     },
   });
 
@@ -358,6 +361,7 @@ export default function MyStars() {
     onSuccess: (next) => {
       qc.setQueryData(['stars'], next);
       qc.invalidateQueries({ queryKey: ['growthKeys'] });
+      qc.invalidateQueries({ queryKey: ['starsJobs'] });
     },
   });
 
@@ -370,6 +374,8 @@ export default function MyStars() {
     qc.setQueryData(['stars'], next);
     qc.removeQueries({ queryKey: ['starsGuide'] }); // a new chart has no guide yet
     qc.removeQueries({ queryKey: ['starsCareer'] });
+    qc.removeQueries({ queryKey: ['starsJobs'] });
+    qc.removeQueries({ queryKey: ['starsJob'] });
     qc.invalidateQueries({ queryKey: ['growthKeys'] }); // weak traits change the lessons
     setCorrecting(false);
     setDeletedNote(false);
@@ -411,6 +417,7 @@ export default function MyStars() {
             <Card className="space-y-2 p-4">
               <h2 className="font-semibold">{t('stars.termsUpdated')}</h2>
               <p className="text-sm">{t('stars.terms.feed')}</p>
+              <p className="text-sm">{t('stars.terms.jobs')}</p>
               {accept.error && <ErrorState error={accept.error} />}
               <Button loading={accept.isPending} onClick={() => accept.mutate()}>
                 {t('stars.termsAccept')}
@@ -424,6 +431,7 @@ export default function MyStars() {
           <Dasha chart={chart} />
           <StarsTraits traits={data.traits} />
           <StarsCareer />
+          <StarsJobs />
           <StarsGuide />
           <Card className="flex flex-wrap items-center gap-2 p-4">
             <Button variant="secondary" disabled={data.savesLeft < 1} onClick={() => setCorrecting(true)}>

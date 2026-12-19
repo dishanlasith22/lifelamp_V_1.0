@@ -20,7 +20,8 @@ import {
 
 /** Bump when the My Stars terms text changes: users then tick the new terms before their next save. */
 // 2026-12-18.2: weak traits add lessons to the feed (stage 3).
-export const TERMS_VERSION = '2026-12-18.2';
+// 2026-12-19.1: job matching (chat-noticed traits are used; gaps of chosen / best jobs add lessons).
+export const TERMS_VERSION = '2026-12-19.1';
 
 async function requireUser(userId) {
   const user = await getUserById(userId);

@@ -25,7 +25,7 @@ export async function exportData(userId) {
   const data = await rpc('export_user_data', { p_user_id: userId });
   if (!data) return data;
   // Feed choices added in migration 0017: un-ticked sub categories and W / M repeats.
-  const [excl, repeats, stars, guides, traits, career] = await Promise.all([
+  const [excl, repeats, stars, guides, traits, career, life, target] = await Promise.all([
     db().from('user_topic_exclusions').select('category_id, topic_key, created_at').eq('user_id', userId),
     db().from('user_article_repeats').select('article_id, every, next_on, created_at').eq('user_id', userId),
     // My Stars (0023): the computed chart only; birth date, time and place are never stored.
@@ -41,6 +41,12 @@ export async function exportData(userId) {
       .select('result, top_fields, work_mode, computed_at')
       .eq('user_id', userId)
       .maybeSingle(),
+    // Job matching (0027): traits the chat noticed and the chosen job.
+    db()
+      .from('user_life_traits')
+      .select('trait, value, strength, muted, first_detected_at, last_detected_at')
+      .eq('user_id', userId),
+    db().from('user_job_targets').select('job_key, created_at').eq('user_id', userId).maybeSingle(),
   ]);
   return {
     ...data,
@@ -50,5 +56,7 @@ export async function exportData(userId) {
     my_stars_guides: guides.data ?? [],
     my_stars_traits: traits.data ?? [],
     my_stars_career: career.data ?? null,
+    life_traits: life.data ?? [],
+    job_target: target.data ?? null,
   };
 }

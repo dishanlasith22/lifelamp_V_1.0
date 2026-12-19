@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import { PROHIBITED_CATEGORIES } from '../schemas/matching.js';
+import { TRAIT_KEYS } from '../astro/traits.js';
+import { FIELD_KEYS } from '../astro/careerConfig.js';
+import { WORK_STYLES } from '../astro/jobMatchConfig.js';
 
 /**
  * Admin-editable lookup tables (Section 13: taxonomy, categories, profile lists, languages & countries,
@@ -426,6 +429,43 @@ export const RESOURCES = {
       { name: 'active', type: 'bool', default: true, list: true, filter: true },
     ],
   },
+  // My Stars job matching (0027). AI-made jobs start as drafts: users see only 'active' ones.
+  job_profiles: {
+    table: 'job_profiles',
+    pk: ['key'],
+    view: 'admin',
+    edit: 'admin',
+    remove: 'hard',
+    search: ['key', 'labels->>en'],
+    sort: 'sort_order',
+    fields: [
+      { name: 'key', type: 'key', required: true, immutable: true, list: true },
+      { name: 'labels', type: 'labels', required: true, list: true },
+      {
+        name: 'traits',
+        type: 'json',
+        required: true,
+        list: true,
+        help: 'job_traits',
+        // { trait: weight 1..3 }, 1-8 traits from the My Stars trait list.
+        schema: z
+          .partialRecord(z.enum(TRAIT_KEYS), z.number().int().min(1).max(3))
+          .refine((v) => Object.keys(v).length >= 1 && Object.keys(v).length <= 8, '1 to 8 traits'),
+      },
+      { name: 'fields', type: 'tags', options: FIELD_KEYS, list: true, help: 'job_fields' },
+      { name: 'work_styles', type: 'tags', options: WORK_STYLES, help: 'job_styles' },
+      {
+        name: 'status',
+        type: 'enum',
+        options: ['active', 'draft', 'inactive'],
+        required: true,
+        list: true,
+        filter: true,
+      },
+      { name: 'source', type: 'enum', options: ['seed', 'admin', 'ai'], immutable: true, list: true, filter: true },
+      { name: 'sort_order', type: 'int', min: 0, max: 100000 },
+    ],
+  },
   helplines: {
     table: 'helplines',
     pk: ['id'],
@@ -519,7 +559,9 @@ function fieldSchema(f) {
       break;
     }
     case 'json':
-      s = z
+      s = f.schema
+        ? f.schema
+        : z
         .unknown()
         .refine(
           (v) => v !== null && typeof v === 'object' && JSON.stringify(v).length <= 20000,
@@ -527,7 +569,9 @@ function fieldSchema(f) {
         );
       break;
     case 'tags':
-      s = z.array(z.string().trim().min(1).max(80)).max(60);
+      s = f.options
+        ? z.array(z.enum(f.options)).max(f.options.length)
+        : z.array(z.string().trim().min(1).max(80)).max(60);
       break;
     case 'ref':
       s = ['categories', 'age_groups', 'fields', 'plan_templates'].includes(f.ref)

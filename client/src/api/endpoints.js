@@ -38,6 +38,9 @@ export const endpoints = {
   growthKeys: () => api('/growth-keys'),
   muteKey: (key, muted) => api(`/growth-keys/${key}`, { method: 'PATCH', body: { muted } }),
   deleteKey: (key) => api(`/growth-keys/${key}`, { method: 'DELETE' }),
+  lifeTraits: () => api('/life-traits'),
+  muteLifeTrait: (trait, muted) => api(`/life-traits/${trait}`, { method: 'PATCH', body: { muted } }),
+  deleteLifeTrait: (trait) => api(`/life-traits/${trait}`, { method: 'DELETE' }),
   setAutoTagging: (enabled) => api('/me/auto-tagging', { method: 'PATCH', body: { enabled } }),
   // reminders & notifications
   reminders: () => api('/reminders'),
@@ -74,6 +77,9 @@ export const endpoints = {
   starsGuide: () => api('/horoscope/guide'),
   createStarsGuide: () => api('/horoscope/guide', { method: 'POST' }),
   starsCareer: () => api('/horoscope/career'),
+  starsJobs: () => api('/horoscope/jobs'),
+  starsJob: (key) => api(`/horoscope/jobs/${encodeURIComponent(key)}`),
+  setStarsJobTarget: (jobKey) => api('/horoscope/jobs/target', { method: 'PUT', body: { jobKey } }),
   starsPlaces: (q, country) =>
     api(
       `/horoscope/places?q=${encodeURIComponent(q)}${country ? `&country=${encodeURIComponent(country)}` : ''}`,

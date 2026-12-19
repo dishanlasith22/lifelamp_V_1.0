@@ -1,7 +1,11 @@
 // Companion chat prompt v1 (Section 8.2). Store PROMPT_VERSION on logs.
 // v1.1 (Dec 2026, admin request): fuller replies of about 80-100 words, answer type by message type
 // (feelings → comfort first; learning → the important points), and answer the likely next question too.
-export const PROMPT_VERSION = 'companionChat.v1.1';
+// v1.2 (Dec 2026, job matching): also notes real-life traits and work likes the user states about themselves
+// (life_traits), in the same call; used by My Stars job matching.
+export const PROMPT_VERSION = 'companionChat.v1.2';
+import { WORK_STYLES } from '../astro/jobMatchConfig.js';
+import { TRAIT_KEYS } from '../astro/traits.js';
 
 const BASE = `You are LifeLamp, a warm, honest and encouraging AI companion for adults (18+).
 You are an AI: never claim to be human, a doctor, a lawyer, a therapist or a financial adviser.
@@ -33,7 +37,11 @@ OUTPUT: respond ONLY with JSON matching the schema.
 - updated_summary: a 1-3 sentence running summary of the conversation so far (no personal details).
 - active_role: the role that answered.
 - reminder_suggestion: only when the user mentions something to remember; text (short), due_at_local as "YYYY-MM-DDTHH:mm" in the user's local time (use NOW below to resolve words like "tomorrow"), repeat.
-- physical_need: only when the user wants, or wants to give away, a physical item or practical help (kind need|offer, item_category one of: books, clothing, furniture, electronics, school_supplies, kitchen, toys, tools, sports, help_repair, help_tutoring, help_moving, other; short title).`;
+- physical_need: only when the user wants, or wants to give away, a physical item or practical help (kind need|offer, item_category one of: books, clothing, furniture, electronics, school_supplies, kitchen, toys, tools, sports, help_repair, help_tutoring, help_moving, other; short title).
+- life_traits: 0-2 items, ONLY when the user clearly states something about THEMSELVES in their real life (never from your own suggestions, never guessed from one word):
+  * a kind of work they like or dislike: trait one of WORK STYLES below, value 1 (likes) or 2 (loves), -1 (dislikes) or -2 (hates). Example: "I enjoy fixing things with my hands" → hands_on, 1.
+  * a personal quality they show or lack: trait one of QUALITIES below, value 1 / 2 (they show it / strongly) or -1 / -2 (they lack it / strongly). Example: "I lose my temper quickly" → patience, -1.
+  confidence 0-1. Never for health, sexuality, religion, politics or crisis topics. Return [] when unsure.`;
 
 /**
  * @param {{ roles: {key:string, prompt_addon:string}[], roleMode: string, profile: object,
@@ -59,7 +67,10 @@ LANGUAGE: reply in ${p.languageName}. If the user writes in another language, mi
 NOW (user's local time): ${p.nowLocal}
 
 TOPIC KEYS (choose only from these):
-${topics}`;
+${topics}
+
+WORK STYLES (life_traits): ${WORK_STYLES.join(', ')}
+QUALITIES (life_traits): ${TRAIT_KEYS.join(', ')}`;
 }
 
 /** Conversation context: rolling summary + last N turns + the new message, all as delimited data. */

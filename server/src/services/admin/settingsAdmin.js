@@ -61,6 +61,9 @@ export const SETTINGS = {
   // My Stars (birth chart page)
   horoscope_enabled: { group: 'stars', role: 'admin', type: 'bool', schema: z.boolean() },
   horoscope_max_edits: { group: 'stars', role: 'admin', type: 'int', schema: int(0, 20) },
+  // Job matching gap lessons: for the chosen job, and for the best 3 jobs automatically.
+  job_gap_lessons_target: { group: 'stars', role: 'admin', type: 'int', schema: int(0, 6) },
+  job_gap_lessons_auto: { group: 'stars', role: 'admin', type: 'int', schema: int(0, 6) },
   // Model for the My Stars guide; null = the server default. Only models from guideModelOptions().
   horoscope_guide_model: {
     group: 'stars',

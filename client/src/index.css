@@ -129,7 +129,7 @@ body {
 /* Article text (feed cards, landing). Sinhala and Tamil letters carry vowel signs above and below the
    line, so they get a larger size and more line spacing; "See more" cuts the text at 6 lines. */
 .article-body {
-  --article-lh: 1.45;
+  --article-lh: 1.4;
   line-height: var(--article-lh);
 }
 .article-body * {
@@ -137,7 +137,7 @@ body {
 }
 .article-body:lang(si),
 .article-body:lang(ta) {
-  --article-lh: 1.7;
+  --article-lh: 1.55;
   font-size: 1rem;
 }
 .article-clamp {

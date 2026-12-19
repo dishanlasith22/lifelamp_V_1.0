@@ -10,6 +10,7 @@ import {
 } from '../services/horoscopeService.js';
 import { createMyGuide, getMyGuide } from '../services/horoscopeGuideService.js';
 import { getMyCareer } from '../services/horoscopeCareerService.js';
+import { getJobMatch, getMyJobs, setJobTarget } from '../services/horoscopeJobsService.js';
 
 // My Stars (stage 1): the user's own birth chart. Off unless app_settings.horoscope_enabled (staff can preview).
 const router = Router();
@@ -76,6 +77,28 @@ router.get(
   ah(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.json(await getMyCareer(req.auth.userId));
+  }),
+);
+
+// Job matching (rules only, free): best jobs, one job in detail, and the job the user prepares for.
+router.get(
+  '/horoscope/jobs',
+  ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await getMyJobs(req.auth.userId));
+  }),
+);
+
+router.put(
+  '/horoscope/jobs/target',
+  ah(async (req, res) => res.json(await setJobTarget(req.auth.userId, req.body))),
+);
+
+router.get(
+  '/horoscope/jobs/:key',
+  ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await getJobMatch(req.auth.userId, req.params.key));
   }),
 );
 

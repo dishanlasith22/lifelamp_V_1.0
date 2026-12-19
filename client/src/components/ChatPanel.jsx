@@ -8,6 +8,7 @@ import { pickLabel } from '../lib/languages.js';
 import { formatDateTime } from '../lib/dates.js';
 import { useTopUp } from '../lib/topup.jsx';
 import { Button } from './ui/Button.jsx';
+import { LifeTraitText } from './stars/LifeTraitText.jsx';
 import { ErrorState } from './ui/States.jsx';
 import { Skeleton } from './ui/Skeleton.jsx';
 import { CrisisSupportCard } from './CrisisSupportCard.jsx';
@@ -81,6 +82,16 @@ function ReplyExtras({ extras, onDismiss }) {
               className="rounded-full bg-subtle px-2 py-0.5 hover:underline"
             >
               {t('chat.learned', { topic: pickLabel(k.labels, i18n.language) || k.topicKey })}
+            </Link>
+          ))}
+        </p>
+      )}
+      {extras.lifeTraitsSaved?.length > 0 && (
+        <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+          <Tag className="size-3.5" aria-hidden />
+          {extras.lifeTraitsSaved.map((l) => (
+            <Link key={l.trait} to="/privacy" className="rounded-full bg-subtle px-2 py-0.5 hover:underline">
+              {t('chat.noted')} <LifeTraitText trait={l.trait} kind={l.kind} value={l.value} />
             </Link>
           ))}
         </p>

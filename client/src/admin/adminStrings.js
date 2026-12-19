@@ -24,6 +24,7 @@ export const ADMIN_EN = {
     plans: 'Plan templates',
     moderation: 'Moderation',
     helplines: 'Helplines',
+    jobs: 'Jobs (My Stars)',
     settings: 'Settings',
     audit: 'Audit log',
   },
@@ -657,6 +658,16 @@ export const ADMIN_EN = {
       "Taking action lowers the reported user's reputation by 5 and resolves every open report on this target.",
     types: { user: 'User', intent: 'Post', match_message: 'Chat message' },
   },
+  jobs: {
+    aiTitle: 'Add a job with AI',
+    aiNote:
+      'Type a job name. The AI fills in the names (English, Sinhala, Tamil), the traits it needs, its kinds of work and work styles. It is saved as a draft: check it below and set it to active before users see it.',
+    name: 'Job name',
+    namePlaceholder: 'e.g. Bus conductor',
+    aiButton: 'Describe with AI',
+    aiDone: 'Saved as a draft: {{name}} ({{key}}). Check it below and set it to active.',
+    tableNote: 'Users are matched only with active jobs. Traits are compared with the My Stars trait ratings, kinds of work with the 10 career methods, and work styles with what users say in chat.',
+  },
   helplines: {
     missing: 'Active countries with no helpline ({{n}})',
     missingNote: 'Users there see the global directory and "call your local emergency number".',
@@ -701,6 +712,8 @@ export const ADMIN_EN = {
       lifetime_instructions: 'Lifetime instructions for the AI',
       horoscope_enabled: 'Show the My Stars page to users (staff can always open it)',
       horoscope_max_edits: 'Chart corrections per account (after the first save)',
+      job_gap_lessons_target: 'Job matching: lessons for the job a user prepares for',
+      job_gap_lessons_auto: 'Job matching: lessons for the gaps of the best 3 jobs (automatic)',
       horoscope_guide_model: 'AI model for the My Stars guide',
       horoscope_trait_topics: 'Lessons fed by weak My Stars traits',
       default_ai_daily_cap_per_user: 'AI calls per user per day',
@@ -777,6 +790,12 @@ export const ADMIN_EN = {
       'e.g. {"lessons_completed": 5, "reflections": 2}. A lesson is completed when it is read (See more); keep "actions_done" at 0 (no small actions any more).',
     pattern: 'Keyword, or a regular expression starting with "re:"',
     xx_global: 'ISO code; XX = global fallback',
+    job_traits:
+      'Traits the job needs, weight 1-3, e.g. {"patience": 3, "speech": 2}. Keys: patience, kindness, confidence, leadership, humility, honesty, courage, intelligence, speech, learning, creativity, business, skill, focus, emotional_balance, love, family, social, trust, hard_work, discipline, travel, spirituality, money, obedience, independence, service, respect_elders, loyalty, responsibility, teamwork, job_stability, peaceful, outgoing, gentle_speech, open_mind.',
+    job_fields:
+      'Kinds of work (the 10 career methods match these): government, administration, public_service, nursing, food, military, police, engineering, surgery, trade, accounting, media, it, teaching, law, banking, counselling, arts, fashion, entertainment, factory, construction, labour, oil, minerals, foreign, technology, research, spiritual.',
+    job_styles:
+      'Work styles (matched with what users say in chat): hands_on, people, numbers, computers, creative, caring, outdoors, travel, research, leading.',
   },
 };
 

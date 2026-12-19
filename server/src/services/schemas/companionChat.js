@@ -58,6 +58,19 @@ export const companionResponseSchema = {
         title: { type: 'string' },
       },
     },
+    life_traits: {
+      type: 'array',
+      maxItems: 2,
+      items: {
+        type: 'object',
+        properties: {
+          trait: { type: 'string' },
+          value: { type: 'integer' },
+          confidence: { type: 'number' },
+        },
+        required: ['trait', 'value', 'confidence'],
+      },
+    },
   },
   required: ['reply', 'detected_topic_keys', 'safety'],
 };
@@ -100,4 +113,15 @@ export const companionZod = z.object({
       title: z.string().trim().min(1).max(80),
     }),
   ),
+  // Real-life traits (v1.2). Keys are checked against LIFE_TRAIT_KEYS when saving.
+  life_traits: z
+    .array(
+      z.object({
+        trait: z.string().max(40),
+        value: z.coerce.number().int().min(-2).max(2),
+        confidence: z.coerce.number().min(0).max(1),
+      }),
+    )
+    .max(5)
+    .catch([]),
 });
