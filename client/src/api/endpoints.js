@@ -80,6 +80,11 @@ export const endpoints = {
   starsJobs: () => api('/horoscope/jobs'),
   starsJob: (key) => api(`/horoscope/jobs/${encodeURIComponent(key)}`),
   setStarsJobTarget: (jobKey) => api('/horoscope/jobs/target', { method: 'PUT', body: { jobKey } }),
+  // Trait QR: the birth date goes only into the sealed QR (never stored by LifeLamp).
+  traitQrs: () => api('/horoscope/qr'),
+  createTraitQr: (body) => api('/horoscope/qr', { method: 'POST', body }),
+  revokeTraitQr: (id) => api(`/horoscope/qr/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  readTraitQr: (code) => api('/horoscope/qr/read', { method: 'POST', body: { code } }),
   starsPlaces: (q, country) =>
     api(
       `/horoscope/places?q=${encodeURIComponent(q)}${country ? `&country=${encodeURIComponent(country)}` : ''}`,

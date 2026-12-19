@@ -23,7 +23,8 @@
     "searchPlaceholder": "Search lessons",
     "mainNav": "Main navigation",
     "points": "{{count}} points",
-    "stars": "My Stars"
+    "stars": "My Stars",
+    "readQr": "Read a trait QR"
   },
   "common": {
     "loading": "Loading…",
@@ -1456,6 +1457,70 @@
           "minus": "Lacks",
           "minusStrong": "Strongly lacks"
         }
+      }
+    },
+    "qr": {
+      "title": "My trait QR",
+      "intro": "Show your natural traits to someone, for example at a job interview, like a certificate. The QR is sealed: other scanners show only random text, and only the LifeLamp user you name can open it, signed in to their own account.",
+      "recipient": "Pi username of the person who will read it",
+      "recipientHelp": "They need a LifeLamp account. Nobody else can read this QR, even with a photo of it.",
+      "birthDate": "Your birth date",
+      "birthHelp": "Shown to the reader. It must match your saved chart. LifeLamp does not save it: it is kept only inside this QR.",
+      "consent": "I agree to show @{{name}} my Pi username, this birth date and my trait ratings.",
+      "make": "Make the QR",
+      "madeFor": "QR for @{{name}}",
+      "imageAlt": "Trait QR code",
+      "validUntil": "Can be read until {{date}}.",
+      "shownOnce": "This QR is shown only now, because LifeLamp does not keep your birth date. Save the image or show it now. You can make a new one at any time.",
+      "save": "Save image",
+      "historyTitle": "QRs you made",
+      "historyNone": "You have not made a QR yet.",
+      "status": {
+        "active": "Active",
+        "expired": "Expired",
+        "outdated": "Old chart",
+        "revoked": "Cancelled"
+      },
+      "madeOn": "made {{date}}",
+      "until": "until {{date}}",
+      "reads_one": "read {{count}} time",
+      "reads_other": "read {{count}} times",
+      "cancel": "Cancel QR",
+      "readLink": "Read a QR someone made for you",
+      "errors": {
+        "CONSENT_REQUIRED": "Please tick the box to agree first.",
+        "INVALID_QR_DETAILS": "Please check the username and the birth date.",
+        "BIRTH_DATE_MISMATCH": "This birth date does not match your saved chart. Enter the date you saved the chart with.",
+        "RECIPIENT_NOT_FOUND": "No LifeLamp user has this Pi username.",
+        "RECIPIENT_SELF": "Enter the Pi username of the person who will read it, not your own.",
+        "QR_DAILY_LIMIT": "You have made the most QRs for today. Try again tomorrow.",
+        "NO_CHART": "Save your chart first.",
+        "ADULTS_ONLY": "LifeLamp is for adults aged 18 and over.",
+        "ACCOUNT_RESTRICTED": "Trait QRs are not available for this account.",
+        "QR_INVALID": "This is not a LifeLamp trait QR, or it was changed.",
+        "QR_NOT_FOR_YOU": "This QR was made for another LifeLamp user. Only they can read it.",
+        "QR_REVOKED": "The owner has cancelled this QR.",
+        "QR_EXPIRED": "This QR has expired. Ask the owner for a new one.",
+        "QR_OUTDATED": "The owner has changed their chart since this QR was made. Ask for a new one.",
+        "QR_OWNER_GONE": "This QR can no longer be read.",
+        "NOT_FOUND": "This QR was not found.",
+        "RATE_LIMITED": "Too many tries. Wait a minute and try again."
+      },
+      "read": {
+        "title": "Read a trait QR",
+        "intro": "Scan a QR that someone made for you (@{{name}}). Only QRs made for your Pi username open here.",
+        "scan": "Scan with camera",
+        "photo": "Read from a photo",
+        "pasteLabel": "Or paste the QR text",
+        "open": "Open",
+        "noQr": "No QR code was found in this photo. Try a clearer photo.",
+        "cameraFailed": "The camera could not be opened. Allow camera access, or read the QR from a photo.",
+        "verified": "Checked by LifeLamp: @{{name}}",
+        "madeOn": "Made {{date}}",
+        "piUsername": "Pi username",
+        "birthDate": "Birth date",
+        "birthGiven": "checked against the owner's chart",
+        "note": "These traits come from a traditional Sri Lankan (Vedic) birth chart, worked out by rules. Astrology is a cultural tradition, not science: do not use it alone to decide about a person."
       }
     }
   }

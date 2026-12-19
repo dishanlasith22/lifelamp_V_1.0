@@ -64,6 +64,9 @@ export const SETTINGS = {
   // Job matching gap lessons: for the chosen job, and for the best 3 jobs automatically.
   job_gap_lessons_target: { group: 'stars', role: 'admin', type: 'int', schema: int(0, 6) },
   job_gap_lessons_auto: { group: 'stars', role: 'admin', type: 'int', schema: int(0, 6) },
+  // Trait QR: days a QR works, and QRs one user may make per 24 hours.
+  trait_qr_days: { group: 'stars', role: 'admin', type: 'int', schema: int(1, 365) },
+  trait_qr_per_day: { group: 'stars', role: 'admin', type: 'int', schema: int(1, 100) },
   // Model for the My Stars guide; null = the server default. Only models from guideModelOptions().
   horoscope_guide_model: {
     group: 'stars',

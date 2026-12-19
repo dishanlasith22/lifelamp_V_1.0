@@ -203,7 +203,7 @@ const birthSchema = z
   })
   .strict();
 
-function ageOn(date, now = new Date()) {
+export function ageOn(date, now = new Date()) {
   let age = now.getUTCFullYear() - date.year;
   const m = now.getUTCMonth() + 1;
   if (m < date.month || (m === date.month && now.getUTCDate() < date.day)) age -= 1;

@@ -15,6 +15,7 @@ import { StarsGuide } from '../components/stars/StarsGuide.jsx';
 import { StarsTraits } from '../components/stars/StarsTraits.jsx';
 import { StarsCareer } from '../components/stars/StarsCareer.jsx';
 import { StarsJobs } from '../components/stars/StarsJobs.jsx';
+import { StarsQr } from '../components/stars/StarsQr.jsx';
 import NotFound from './NotFound.jsx';
 
 const GRAHAS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
@@ -353,6 +354,7 @@ export default function MyStars() {
       qc.removeQueries({ queryKey: ['starsCareer'] });
       qc.removeQueries({ queryKey: ['starsJobs'] });
       qc.removeQueries({ queryKey: ['starsJob'] });
+      qc.invalidateQueries({ queryKey: ['traitQrs'] }); // deleting the chart cancels its QRs
     },
   });
 
@@ -377,6 +379,7 @@ export default function MyStars() {
     qc.removeQueries({ queryKey: ['starsJobs'] });
     qc.removeQueries({ queryKey: ['starsJob'] });
     qc.invalidateQueries({ queryKey: ['growthKeys'] }); // weak traits change the lessons
+    qc.invalidateQueries({ queryKey: ['traitQrs'] }); // QRs of the old chart stop working
     setCorrecting(false);
     setDeletedNote(false);
   };
@@ -432,6 +435,7 @@ export default function MyStars() {
           <StarsTraits traits={data.traits} />
           <StarsCareer />
           <StarsJobs />
+          <StarsQr />
           <StarsGuide />
           <Card className="flex flex-wrap items-center gap-2 p-4">
             <Button variant="secondary" disabled={data.savesLeft < 1} onClick={() => setCorrecting(true)}>

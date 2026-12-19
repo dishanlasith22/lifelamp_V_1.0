@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { ah } from '../utils/asyncHandler.js';
-import { horoscopeSaveLimiter, placeSearchLimiter } from '../middleware/rateLimit.js';
+import { horoscopeSaveLimiter, placeSearchLimiter, traitQrReadLimiter } from '../middleware/rateLimit.js';
 import {
   acceptTerms,
   deleteMyChart,
@@ -11,6 +11,7 @@ import {
 import { createMyGuide, getMyGuide } from '../services/horoscopeGuideService.js';
 import { getMyCareer } from '../services/horoscopeCareerService.js';
 import { getJobMatch, getMyJobs, setJobTarget } from '../services/horoscopeJobsService.js';
+import { createTraitQr, listTraitQrs, readTraitQr, revokeTraitQr } from '../services/traitQrService.js';
 
 // My Stars (stage 1): the user's own birth chart. Off unless app_settings.horoscope_enabled (staff can preview).
 const router = Router();
@@ -100,6 +101,38 @@ router.get(
     res.setHeader('Cache-Control', 'no-store');
     res.json(await getJobMatch(req.auth.userId, req.params.key));
   }),
+);
+
+// Trait QR: make a sealed QR of the traits for one named LifeLamp user, list / cancel own QRs, read a QR made for me.
+router.get(
+  '/horoscope/qr',
+  ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await listTraitQrs(req.auth.userId));
+  }),
+);
+
+router.post(
+  '/horoscope/qr',
+  horoscopeSaveLimiter,
+  ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await createTraitQr(req.auth.userId, req.body));
+  }),
+);
+
+router.post(
+  '/horoscope/qr/read',
+  traitQrReadLimiter,
+  ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await readTraitQr(req.auth.userId, req.body));
+  }),
+);
+
+router.delete(
+  '/horoscope/qr/:id',
+  ah(async (req, res) => res.json(await revokeTraitQr(req.auth.userId, req.params.id))),
 );
 
 export default router;

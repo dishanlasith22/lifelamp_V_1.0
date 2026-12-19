@@ -714,6 +714,8 @@ export const ADMIN_EN = {
       horoscope_max_edits: 'Chart corrections per account (after the first save)',
       job_gap_lessons_target: 'Job matching: lessons for the job a user prepares for',
       job_gap_lessons_auto: 'Job matching: lessons for the gaps of the best 3 jobs (automatic)',
+      trait_qr_days: 'Trait QR: days a QR can be read',
+      trait_qr_per_day: 'Trait QR: QRs one user may make per 24 hours',
       horoscope_guide_model: 'AI model for the My Stars guide',
       horoscope_trait_topics: 'Lessons fed by weak My Stars traits',
       default_ai_daily_cap_per_user: 'AI calls per user per day',

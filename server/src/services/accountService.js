@@ -25,7 +25,7 @@ export async function exportData(userId) {
   const data = await rpc('export_user_data', { p_user_id: userId });
   if (!data) return data;
   // Feed choices added in migration 0017: un-ticked sub categories and W / M repeats.
-  const [excl, repeats, stars, guides, traits, career, life, target] = await Promise.all([
+  const [excl, repeats, stars, guides, traits, career, life, target, qrs] = await Promise.all([
     db().from('user_topic_exclusions').select('category_id, topic_key, created_at').eq('user_id', userId),
     db().from('user_article_repeats').select('article_id, every, next_on, created_at').eq('user_id', userId),
     // My Stars (0023): the computed chart only; birth date, time and place are never stored.
@@ -47,6 +47,13 @@ export async function exportData(userId) {
       .select('trait, value, strength, muted, first_detected_at, last_detected_at')
       .eq('user_id', userId),
     db().from('user_job_targets').select('job_key, created_at').eq('user_id', userId).maybeSingle(),
+    // Trait QRs (0028) the user made: history only (the birth date and ratings live only inside the QRs).
+    db()
+      .from('trait_qr_shares')
+      .select(
+        'id, trait_count, expires_at, revoked_at, read_count, last_read_at, created_at, recipient:users!trait_qr_shares_recipient_id_fkey(pi_username)',
+      )
+      .eq('owner_id', userId),
   ]);
   return {
     ...data,
@@ -58,5 +65,6 @@ export async function exportData(userId) {
     my_stars_career: career.data ?? null,
     life_traits: life.data ?? [],
     job_target: target.data ?? null,
+    trait_qrs_made: qrs.data ?? [],
   };
 }

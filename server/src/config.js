@@ -77,6 +77,13 @@ const schema = z
     // Production must name it explicitly, so going to Mainnet is always a deliberate switch.
     PI_NETWORK: z.enum(['testnet', 'mainnet']).optional(),
 
+    // My Stars trait QR: AES-256 key, base64 of 32 random bytes (server only). Empty = derived from JWT_SECRET.
+    TRAIT_QR_KEY: z
+      .string()
+      .optional()
+      .default('')
+      .refine((s) => !s || Buffer.from(s, 'base64').length === 32, 'must be base64 of 32 bytes'),
+
     ADMIN_PI_UIDS: z
       .string()
       .optional()

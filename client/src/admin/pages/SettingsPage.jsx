@@ -292,7 +292,7 @@ export default function SettingsPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('nav.settings')}</h1>
       <SettingsGroups
-        groups={['feed', 'studio', 'categories', 'retention', 'safety', 'matching', 'plan', 'ai']}
+        groups={['feed', 'studio', 'categories', 'retention', 'safety', 'matching', 'plan', 'stars', 'ai']}
       />
     </div>
   );
