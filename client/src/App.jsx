@@ -21,6 +21,7 @@ const Find = lazy(() => import('./pages/Find.jsx'));
 const MatchRoom = lazy(() => import('./pages/MatchRoom.jsx'));
 const MyStars = lazy(() => import('./pages/MyStars.jsx'));
 const ReadTraitQr = lazy(() => import('./pages/ReadTraitQr.jsx'));
+const MyAds = lazy(() => import('./pages/MyAds.jsx'));
 
 /** Signed in + session loaded. `onboarded` additionally requires a complete profile. */
 function Guard({ children, onboarded = true }) {
@@ -139,6 +140,14 @@ export default function App() {
             element={
               <Suspense fallback={<FullPageSpinner />}>
                 <Reminders />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/ads"
+            element={
+              <Suspense fallback={<FullPageSpinner />}>
+                <MyAds />
               </Suspense>
             }
           />

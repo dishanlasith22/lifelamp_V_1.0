@@ -26,3 +26,4 @@ export const adminWriteLimiter = make(120);
 export const horoscopeSaveLimiter = make(10); // My Stars: saves are limited per account anyway
 export const placeSearchLimiter = make(60); // birth place search, typed letter by letter
 export const traitQrReadLimiter = make(20); // trait QR reads (camera scans can repeat; a person reads a few)
+export const adUploadLimiter = make(10); // new ads and video uploads

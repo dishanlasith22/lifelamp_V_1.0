@@ -130,3 +130,18 @@ describe('match chat messages', () => {
     });
   });
 });
+
+describe('Sinhala / Tamil keywords match at the start of a word only', () => {
+  const rules = compileRules([
+    { category: 'financial', pattern: 'ණය', language: 'si', action: 'reject' },
+    { category: 'financial', pattern: 'கடன்', language: 'ta', action: 'reject' },
+  ]);
+  it('everyday words that contain the keyword are not hits', () => {
+    for (const text of ['ඔබේ තීරණය අද ගන්න', 'හොඳම ප්‍රමාණයේ ඇඳුම්', 'වැඩ කාරණයක් ඇත්නම්'])
+      expect(keywordCheck(text, rules).action, text).toBeNull();
+  });
+  it('the keyword itself, with any ending, is still a hit', () => {
+    for (const text of ['ඉක්මන් ණයක් ගන්න', 'අඩු පොලියට ණය', 'ණයට සල්ලි', 'கடன் வேண்டுமா', 'கடன்கள் உண்டு'])
+      expect(keywordCheck(text, rules).action, text).toBe('reject');
+  });
+});

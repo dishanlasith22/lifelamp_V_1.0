@@ -23,6 +23,9 @@ export const SETTINGS = {
   auto_approve_non_sensitive: { group: 'feed', role: 'admin', type: 'bool', schema: z.boolean() },
   article_photos_per_article: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 4) },
   photo_autofill: { group: 'feed', role: 'admin', type: 'bool', schema: z.boolean() },
+  // User ads in the feed (0029): the price is pricing (super_admin); how often ads appear is a feed choice.
+  ad_points_per_1000: { group: 'ads', role: 'super_admin', type: 'int', schema: int(1, 1_000_000) },
+  ad_every_n_articles: { group: 'ads', role: 'admin', type: 'int', schema: int(0, 100) },
   // Categories
   free_category_limit: { group: 'categories', role: 'admin', type: 'int', schema: int(0, 50) },
   category_change_limit_per_30d: { group: 'categories', role: 'admin', type: 'int', schema: int(0, 100) },

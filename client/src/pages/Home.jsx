@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +9,7 @@ import { CardSkeleton } from '../components/ui/Skeleton.jsx';
 import { ErrorState } from '../components/ui/States.jsx';
 import { ArticleCard } from '../components/ArticleCard.jsx';
 import { FeedCard } from '../components/FeedCard.jsx';
+import { AdCard } from '../components/AdCard.jsx';
 import { TodayReminders } from '../components/TodayReminders.jsx';
 import { endpoints } from '../api/endpoints.js';
 import { useAuth } from '../lib/auth.jsx';
@@ -30,6 +32,8 @@ export default function Home() {
   });
   const cards = feed.data?.cards ?? [];
   const repeats = feed.data?.repeats ?? [];
+  // User ads (one after every N articles, admin setting): { afterIndex, ad }.
+  const adsAfter = new Map((feed.data?.ads ?? []).map((a) => [a.afterIndex, a.ad]));
   const preparing = feed.data?.preparing ?? 0;
   const empty = feed.isSuccess && cards.length === 0 && repeats.length === 0 && preparing === 0;
   const starter = useQuery({
@@ -91,8 +95,11 @@ export default function Home() {
       {repeats.map((c) => (
         <FeedCard key={`r-${c.id}`} card={c} />
       ))}
-      {cards.map((c) => (
-        <FeedCard key={c.id} card={c} />
+      {cards.map((c, i) => (
+        <Fragment key={c.id}>
+          <FeedCard card={c} />
+          {adsAfter.has(i) && <AdCard ad={adsAfter.get(i)} />}
+        </Fragment>
       ))}
       {Array.from({ length: preparing }, (_, i) => (
         <Card key={`prep-${i}`} className="flex gap-3 p-4" role="status">

@@ -24,6 +24,7 @@ import adminConsoleRoutes from './routes/adminConsole.routes.js';
 import intentsRoutes from './routes/intents.routes.js';
 import matchRoutes from './routes/matchRooms.routes.js';
 import horoscopeRoutes from './routes/horoscope.routes.js';
+import adsRoutes from './routes/ads.routes.js';
 
 export async function createApp() {
   const config = getConfig();
@@ -50,7 +51,7 @@ export async function createApp() {
     const parser =
       req.path === '/api/chat/transcribe'
         ? audioJson
-        : (req.path === '/api/intents' && req.method === 'POST') ||
+        : (['/api/intents', '/api/ads'].includes(req.path) && req.method === 'POST') ||
             (/^\/api\/admin\/categories\/[^/]+\/image$/.test(req.path) && req.method === 'POST')
           ? photoJson
           : req.path === '/api/admin/studio/v2/import-plan' || req.path === '/api/admin/studio/v2/jobs'
@@ -96,6 +97,7 @@ export async function createApp() {
   api.use(intentsRoutes);
   api.use(matchRoutes);
   api.use(horoscopeRoutes);
+  api.use(adsRoutes);
   api.use(adminRoutes);
   api.use(adminConsoleRoutes);
   if (config.devLoginEnabled) {

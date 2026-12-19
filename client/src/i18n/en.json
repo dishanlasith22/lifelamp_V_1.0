@@ -24,7 +24,8 @@
     "mainNav": "Main navigation",
     "points": "{{count}} points",
     "stars": "My Stars",
-    "readQr": "Read a trait QR"
+    "readQr": "Read a trait QR",
+    "ads": "My ads"
   },
   "common": {
     "loading": "Loading…",
@@ -321,7 +322,12 @@
       "match_needs_points": "Your request was accepted, but you need points to open the chat. Top up and ask again.",
       "matching_suspended": "Goods matching is paused for your account for {{days}} days.",
       "intent_approved": "Your post “{{title}}” is now live.",
-      "intent_rejected": "Your post “{{title}}” was not approved."
+      "intent_rejected": "Your post “{{title}}” was not approved.",
+      "ad_approved": "Your ad “{{title}}” is approved and now shows in the feed.",
+      "ad_rejected": "Your ad “{{title}}” was not approved.",
+      "ad_removed": "Your ad “{{title}}” was removed by LifeLamp.",
+      "ad_ended": "Your ad “{{title}}” has ended.",
+      "ad_no_points": "Your ad “{{title}}” is out of points. Top up to keep it showing."
     }
   },
   "privacy": {
@@ -520,7 +526,8 @@
       "where_to_find": "\"Where to find\" guidance",
       "admin_adjust": "Adjustment by LifeLamp",
       "reversal": "Refund",
-      "stars_guide": "My Stars guide"
+      "stars_guide": "My Stars guide",
+      "ad_views": "Ad views"
     },
     "status": {
       "created": "Started",
@@ -1522,6 +1529,99 @@
         "birthGiven": "checked against the owner's chart",
         "note": "These traits come from a traditional Sri Lankan (Vedic) birth chart, worked out by rules. Astrology is a cultural tradition, not science: do not use it alone to decide about a person."
       }
+    }
+  },
+  "ads": {
+    "title": "My ads",
+    "new": "New ad",
+    "intro": "Show a picture or a short video in the article feed of people who follow a category, in your country. LifeLamp checks every ad before it shows. Each person sees your ad once.",
+    "form": {
+      "title": "New ad",
+      "price": "Price: {{points}} points for every 1,000 views",
+      "balance": "Your balance: {{points}} points",
+      "howItWorks": "Points are taken from your wallet as people see your ad, never more than your budget. Points are LifeLamp credits only: they cannot be withdrawn or sent to anyone.",
+      "kind": "Ad type",
+      "kinds": {
+        "image": "Picture",
+        "video": "Short video"
+      },
+      "adTitle": "Title",
+      "text": "Text (optional)",
+      "noContacts": "No phone numbers, emails or links. People see your Pi username.",
+      "category": "Show to people who follow",
+      "pickCategory": "Choose a category",
+      "audience": "Only people in your country see it.",
+      "endsOn": "Last day",
+      "budget": "Budget (most points to spend)",
+      "budgetViews": "About {{views}} views",
+      "addImage": "Add a picture",
+      "addVideo": "Add a video (up to {{seconds}} seconds)",
+      "imageError": "This picture could not be read. Try another one.",
+      "preview": "Ad picture",
+      "removeMedia": "Remove",
+      "mediaRules": "No faces of people, documents or screenshots with personal details. Videos: MP4 or WebM, under 20 MB. Location data is removed from your files.",
+      "startNeed": "You need at least {{points}} points in your wallet to send this ad.",
+      "send": "Send for review",
+      "reviewNote": "LifeLamp checks your ad first. You will get a notification when it is approved."
+    },
+    "status": {
+      "uploading": "Video missing",
+      "pending": "In review",
+      "approved": "Showing",
+      "paused": "Paused",
+      "ended": "Ended",
+      "stopped": "Stopped",
+      "rejected": "Not approved",
+      "removed": "Removed"
+    },
+    "mine": {
+      "until": "until {{date}}",
+      "rate": "{{points}} points / 1,000 views",
+      "views": "Views",
+      "spent": "Points spent",
+      "spentOf": "{{spent}} of {{budget}}",
+      "budgetUsed": "Budget used",
+      "reported": "People reported this ad, so LifeLamp is checking it again.",
+      "pause": "Pause",
+      "resume": "Resume",
+      "edit": "Change date or budget",
+      "save": "Save",
+      "stop": "Stop",
+      "stopConfirm": "Stop this ad for good? You cannot start it again.",
+      "emptyTitle": "No ads yet",
+      "emptyBody": "Make your first ad with “New ad”."
+    },
+    "card": {
+      "label": "Sponsored post",
+      "sponsored": "Sponsored",
+      "report": "Report",
+      "reported": "Reported",
+      "reportTitle": "Report this ad",
+      "reasons": {
+        "prohibited_item": "Not allowed item or service",
+        "scam": "Scam or fraud",
+        "sexual_content": "Sexual content",
+        "violence": "Violence",
+        "spam": "Spam",
+        "other": "Something else"
+      }
+    },
+    "errors": {
+      "AD_CONTACT_NOT_ALLOWED": "Ads cannot include phone numbers, emails or links.",
+      "AD_PROHIBITED": "This ad is in a prohibited category.",
+      "AD_END_DATE": "Pick a last day from today to 90 days ahead.",
+      "AD_CATEGORY": "Choose a category.",
+      "AD_DAILY_LIMIT": "You have made the most ads for today. Try again tomorrow.",
+      "AD_BUDGET_LOW": "The budget cannot be less than the points already spent.",
+      "AD_CLOSED": "This ad can no longer be changed.",
+      "INSUFFICIENT_POINTS": "Not enough points. Top up with Pi to continue.",
+      "ACCOUNT_RESTRICTED": "Ads are not available for this account.",
+      "PHOTO_INVALID": "This picture could not be read. Try another one.",
+      "VIDEO_TOO_BIG": "The video must be under 20 MB.",
+      "VIDEO_TOO_LONG": "The video must be {{seconds}} seconds or shorter.",
+      "VIDEO_FORMAT": "This video type does not play here. Please use an MP4 (H.264) or WebM video.",
+      "VIDEO_INVALID": "The video could not be read. Try another one.",
+      "MEDIA_UPLOAD_FAILED": "The file could not be saved. Please try again."
     }
   }
 }

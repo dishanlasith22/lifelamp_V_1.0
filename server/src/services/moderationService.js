@@ -27,7 +27,7 @@ export async function getRules() {
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const isLatin = (s) => /^[\p{Script=Latin}\d\s'-]+$/u.test(s);
 
-/** Latin keywords match on word boundaries (with a simple plural); other scripts match as substrings. */
+/** Latin keywords match on word boundaries (with a simple plural); other scripts match at the start of a word. */
 export function compileRules(rows) {
   return rows.flatMap((r) => {
     try {
@@ -35,7 +35,9 @@ export function compileRules(rows) {
       if (r.pattern.startsWith('re:')) re = new RegExp(r.pattern.slice(3), 'iu');
       else if (isLatin(r.pattern))
         re = new RegExp(`(?<![\\p{L}\\d])${escape(r.pattern)}(?:s|es)?(?![\\p{L}\\d])`, 'iu');
-      else re = new RegExp(escape(r.pattern), 'iu');
+      // Other scripts (Sinhala, Tamil, ...): the keyword must start a word (no letter or vowel sign before it),
+      // any ending may follow (ණයක්, ණයට). A match inside a word (ණය in තීරණය, ප්‍රමාණය) is not a hit.
+      else re = new RegExp(`(?<![\\p{L}\\p{M}\\d])${escape(r.pattern)}`, 'iu');
       return [{ ...r, re }];
     } catch {
       // An invalid admin regex must never break posting: skip it and log for the admin.

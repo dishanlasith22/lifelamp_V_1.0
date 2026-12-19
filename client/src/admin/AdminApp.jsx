@@ -14,6 +14,7 @@ import {
   LifeBuoy,
   ListTree,
   Map,
+  Megaphone,
   Receipt,
   Settings,
   ShieldAlert,
@@ -47,6 +48,7 @@ const Plans = page(() => import('./pages/Plans.jsx'));
 const Moderation = page(() => import('./pages/Moderation.jsx'));
 const Helplines = page(() => import('./pages/Helplines.jsx'));
 const Jobs = page(() => import('./pages/Jobs.jsx'));
+const Ads = page(() => import('./pages/Ads.jsx'));
 const SettingsPage = page(() => import('./pages/SettingsPage.jsx'));
 const Audit = page(() => import('./pages/Audit.jsx'));
 
@@ -67,6 +69,7 @@ const SECTIONS = [
   ['plans', 'plans', Map, 'admin', Plans],
   ['jobs', 'jobs', Briefcase, 'admin', Jobs],
   ['moderation', 'moderation', ShieldAlert, 'moderator', Moderation],
+  ['ads', 'ads', Megaphone, 'moderator', Ads],
   ['helplines', 'helplines', LifeBuoy, 'admin', Helplines],
   ['settings', 'settings', Settings, 'admin', SettingsPage],
   ['audit', 'audit', ClipboardList, 'admin', Audit],

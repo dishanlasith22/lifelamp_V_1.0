@@ -70,7 +70,7 @@ describe('Admin console', () => {
     const links = within(nav)
       .getAllByRole('link')
       .map((a) => a.textContent.trim());
-    expect(links).toEqual(['Article review', 'Moderation']);
+    expect(links).toEqual(['Article review', 'Moderation', 'User ads']);
   });
 
   it('refuses non-staff', async () => {

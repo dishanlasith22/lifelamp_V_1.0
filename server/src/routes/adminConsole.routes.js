@@ -19,6 +19,7 @@ import * as studio2 from '../services/admin/studioV2Service.js';
 import * as media from '../services/admin/feedMediaService.js';
 import { grantReviewer, listReviewers, revokeReviewer } from '../services/admin/reviewerService.js';
 import { draftJobWithAi } from '../services/admin/jobProfilesService.js';
+import { adminAdsSummary, adminListAds, adminReviewAd } from '../services/adsService.js';
 
 // Super admin console (Section 13). Roles are checked here on the server for every route
 // (moderator: review queues & reports; admin: content, users, settings; super_admin: pricing, roles,
@@ -32,6 +33,34 @@ const actor = (req) => ({ id: req.user.id, role: req.user.role });
 
 // Extra cap on admin writes (a leaked staff token cannot mass-edit quickly).
 router.use('/admin', (req, res, next) => (req.method === 'GET' ? next() : adminWriteLimiter(req, res, next)));
+
+// User ads (0029): review queue (moderator+), summary of views and points.
+router.get(
+  '/admin/ads',
+  mod,
+  ah(async (req, res) => {
+    const q = z
+      .object({
+        status: z
+          .enum(['pending', 'live', 'approved', 'paused', 'ended', 'rejected', 'removed', 'stopped', 'all'])
+          .default('pending'),
+        limit: z.coerce.number().int().min(1).max(100).default(50),
+        offset: z.coerce.number().int().min(0).default(0),
+      })
+      .parse(req.query);
+    res.json(await adminListAds(q));
+  }),
+);
+router.get(
+  '/admin/ads/summary',
+  mod,
+  ah(async (_req, res) => res.json(await adminAdsSummary())),
+);
+router.post(
+  '/admin/ads/:id/review',
+  mod,
+  ah(async (req, res) => res.json(await adminReviewAd(req.user.id, uuid.parse(req.params.id), req.body))),
+);
 
 // Dashboard & AI usage
 router.get(

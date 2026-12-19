@@ -5,6 +5,7 @@ import {
   Coins,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   ScanLine,
   Search,
   ShieldCheck,
@@ -177,6 +178,14 @@ export function TopBar() {
                   className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
                 >
                   <ShieldCheck className="size-4" aria-hidden /> {t('nav.privacy')}
+                </Link>
+                <Link
+                  role="menuitem"
+                  to="/ads"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover lg:hidden"
+                >
+                  <Megaphone className="size-4" aria-hidden /> {t('nav.ads')}
                 </Link>
                 {session?.features?.stars && (
                   <Link

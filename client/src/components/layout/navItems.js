@@ -3,6 +3,7 @@ import {
   Compass,
   Home,
   LayoutGrid,
+  Megaphone,
   MessageCircle,
   Route,
   ShieldCheck,
@@ -20,6 +21,7 @@ export const SIDEBAR_ITEMS = [
   { to: '/find', icon: Compass, label: 'nav.find' },
   { to: '/reminders', icon: Bell, label: 'nav.reminders' },
   { to: '/wallet', icon: Wallet, label: 'nav.wallet' },
+  { to: '/ads', icon: Megaphone, label: 'nav.ads' },
   { to: '/categories', icon: LayoutGrid, label: 'nav.categories' },
   { to: '/privacy', icon: ShieldCheck, label: 'nav.privacy' },
 ];

@@ -15,6 +15,7 @@ import { generateCatalogArticle, isSensitive, translateCatalogArticle } from './
 import { getSetting } from './settingsService.js';
 import { getUserById } from './userService.js';
 import { photosFor, queuePhotoFill, unsearched } from './photoService.js';
+import { feedAds } from './adsService.js';
 
 // At most this many cache misses are started per feed request (cost + latency control).
 const MAX_MISSES_PER_REQUEST = 2;
@@ -150,9 +151,9 @@ async function inUserLanguage(user, cards) {
 
 /** Today's W / M repeats (shown in addition to daily_feed_limit; admin decision). */
 async function repeatCards(userId, day, todayIds) {
-  const due = (unwrap(await db().rpc('take_repeat_articles', { p_user_id: userId, p_day: day })) ?? []).filter(
-    (r) => !todayIds.has(r.article_id),
-  );
+  const due = (
+    unwrap(await db().rpc('take_repeat_articles', { p_user_id: userId, p_day: day })) ?? []
+  ).filter((r) => !todayIds.has(r.article_id));
   if (!due.length) return [];
   const rows = unwrap(
     await db()
@@ -211,19 +212,42 @@ export async function getTodayFeed(userId) {
   cards = shown.cards.slice(0, cards.length);
   const repeats = shown.cards.slice(cards.length);
   // Cards without photos: search in the background (at most 2 per request); the client checks again.
-  const noPhotos = await unsearched([...cards, ...repeats].filter((c) => !c.photos.length).map((c) => c.master_id));
+  const noPhotos = await unsearched(
+    [...cards, ...repeats].filter((c) => !c.photos.length).map((c) => c.master_id),
+  );
   const photosPending = queuePhotoFill(noPhotos);
+  const ads = await adsFor(user, cards, day);
 
   return {
     date: day,
     limit,
     cards,
     repeats,
+    ads,
     preparing,
     photosPending,
     translating: shown.translating,
     limitReached: cards.length >= limit,
   };
+}
+
+/**
+ * User ads (0029): one after every N delivered articles, counted over all days (today's cards continue the
+ * count of earlier days). An ad failure never breaks the feed.
+ */
+async function adsFor(user, cards, day) {
+  try {
+    const { count, error } = await db()
+      .from('user_delivered_articles')
+      .select('article_id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .lt('delivered_on', day);
+    if (error) throw error;
+    return await feedAds(user, cards, count ?? 0);
+  } catch (err) {
+    logger.warn({ err: err.message }, 'feed ads failed');
+    return [];
+  }
 }
 
 /**
@@ -304,7 +328,11 @@ async function startMisses(user, misses) {
   return visible;
 }
 
-export async function recordProgress(userId, articleId, { quizScore = null, actionDone = false, read = false }) {
+export async function recordProgress(
+  userId,
+  articleId,
+  { quizScore = null, actionDone = false, read = false },
+) {
   const res = unwrap(
     await db().rpc('record_article_progress', {
       p_user_id: userId,

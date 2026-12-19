@@ -55,6 +55,16 @@ export const endpoints = {
   feedFeedback: (id, feedback) => api(`/feed/${id}/feedback`, { method: 'POST', body: { feedback } }),
   feedRepeat: (id, every) => api(`/feed/${id}/repeat`, { method: 'PUT', body: { every } }),
   report: (body) => api('/reports', { method: 'POST', body }),
+  // user ads in the feed (0029)
+  adOptions: () => api('/ads/options'),
+  myAds: () => api('/ads/mine'),
+  createAd: (body) => api('/ads', { method: 'POST', body }),
+  uploadAdVideo: (id, file) =>
+    api(`/ads/${id}/video`, { method: 'PUT', raw: { blob: file, type: file.type || 'video/mp4' } }),
+  updateAd: (id, body) => api(`/ads/${id}`, { method: 'PATCH', body }),
+  stopAd: (id) => api(`/ads/${id}`, { method: 'DELETE' }),
+  adView: (id) => api(`/ads/${id}/view`, { method: 'POST' }),
+  reportAd: (id, reason) => api(`/ads/${id}/report`, { method: 'POST', body: { reason } }),
   // admin
   adminOptions: () => api('/admin/options'),
   adminArticles: (params) => api(`/admin/articles?${new URLSearchParams(params)}`),

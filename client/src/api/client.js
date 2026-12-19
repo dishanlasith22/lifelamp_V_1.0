@@ -32,7 +32,7 @@ export const tokenStore = {
  * JSON fetch wrapper for the LifeLamp API. Never talks to Gemini, Pi Platform or Supabase directly.
  * @returns {Promise<any>}
  */
-export async function api(path, { method = 'GET', body, signal } = {}) {
+export async function api(path, { method = 'GET', body, raw, signal } = {}) {
   const token = tokenStore.get();
   let res;
   try {
@@ -40,10 +40,15 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
       method,
       signal,
       headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(raw
+          ? { 'Content-Type': raw.type }
+          : body !== undefined
+            ? { 'Content-Type': 'application/json' }
+            : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      // `raw` = a file sent as the request body as-is (ad videos).
+      body: raw ? raw.blob : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch (err) {
     if (err?.name === 'AbortError') throw err;

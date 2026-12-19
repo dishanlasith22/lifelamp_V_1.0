@@ -23,6 +23,9 @@ vi.mock('../src/services/storageService.js', () => ({
   removePhotos: vi.fn(async () => {}),
   signedUrls: vi.fn(async () => new Map()),
   uploadIntentPhoto: vi.fn(),
+  removeAdMedia: vi.fn(async () => {}),
+  adMediaUrls: vi.fn(async () => new Map()),
+  uploadAdMedia: vi.fn(),
 }));
 
 useTestConfig();
