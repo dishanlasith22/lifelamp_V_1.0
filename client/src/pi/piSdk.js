@@ -6,7 +6,9 @@ const SANDBOX = import.meta.env.VITE_PI_SANDBOX === 'true';
 // first sign-in shows a "share your username" consent screen: give the user time to read it.
 const AUTH_TIMEOUT_MS = 20_000;
 const AUTH_TIMEOUT_PI_BROWSER_MS = 120_000;
-const RETRY_DELAY_MS = 1_000;
+// The SDK sometimes rejects the first calls of a page while its channel to the Pi Browser opens: try up to 3
+// times, waiting a little longer each time (users had to tap "Sign in" 3 times before).
+const RETRY_DELAYS_MS = [800, 1_600];
 
 let initialized = false;
 let ready = Promise.resolve();
@@ -77,19 +79,21 @@ function authenticateOnce() {
 }
 
 /**
- * Pi.authenticate with one automatic retry: the SDK sometimes rejects the first call of a page
- * (channel to the Pi Browser not ready yet). A timeout is not retried (the user would wait twice).
+ * Pi.authenticate with automatic retries: the SDK sometimes rejects the first calls of a page (channel to the
+ * Pi Browser not ready yet). A timeout is not retried (the user would wait twice).
  */
 export async function piAuthenticate() {
   if (!canUsePi()) throw new PiUnavailableError();
   await initPi();
   let r;
-  try {
-    r = await authenticateOnce();
-  } catch (err) {
-    if (err instanceof PiUnavailableError) throw err;
-    await sleep(RETRY_DELAY_MS);
-    r = await authenticateOnce();
+  for (let i = 0; ; i += 1) {
+    try {
+      r = await authenticateOnce();
+      break;
+    } catch (err) {
+      if (err instanceof PiUnavailableError || i >= RETRY_DELAYS_MS.length) throw err;
+      await sleep(RETRY_DELAYS_MS[i]);
+    }
   }
   sdkAuthed = true;
   return r;

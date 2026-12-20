@@ -50,15 +50,17 @@ export function AuthProvider({ children }) {
   );
 
   const signInWithPi = useCallback(async () => {
-    const { accessToken } = await piAuthenticate();
-    // One retry when our server or the Pi API had a short hiccup (network error / 5xx); the same
-    // access token is still valid. 4xx (token refused) is not retried.
+    let { accessToken } = await piAuthenticate();
+    // One more try when our server or the Pi API had a hiccup (network error / 5xx), or Pi refused the brand-new
+    // token (401): then ask the SDK for a fresh token first. This is what the 2nd and 3rd tap used to do.
     let result;
     try {
       result = await endpoints.authPi(accessToken);
     } catch (err) {
-      if (err?.status && err.status < 500) throw err;
+      const refused = err?.status === 401 && err?.code === 'PI_TOKEN_INVALID';
+      if (err?.status && err.status < 500 && !refused) throw err;
       await new Promise((r) => setTimeout(r, 1_000));
+      if (refused) ({ accessToken } = await piAuthenticate());
       result = await endpoints.authPi(accessToken);
     }
     const me = startSession(result);

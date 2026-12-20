@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui/Button.jsx';
 import { OpenInPiBrowserPanel } from './OpenInPiBrowserPanel.jsx';
@@ -10,6 +10,7 @@ export function PiSignInButton({ size = 'md', className = '' }) {
   const { t } = useTranslation();
   const { signInWithPi } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [showPanel, setShowPanel] = useState(false);
@@ -23,7 +24,10 @@ export function PiSignInButton({ size = 'md', className = '' }) {
     setBusy(true);
     try {
       const me = await signInWithPi();
-      navigate(me.onboardingRequired ? '/onboarding' : '/home');
+      // Every page but the landing feed needs sign-in: go back to the page the visitor tried to open.
+      const from = location.state?.from;
+      const back = typeof from === 'string' && from.startsWith('/') && from !== '/' ? from : '/home';
+      navigate(me.onboardingRequired ? '/onboarding' : back);
     } catch (err) {
       // Only the SDK's own error means "not in the Pi Browser"; a server error with the same code
       // (Pi API unreachable) has an HTTP status and is a normal "try again" failure.

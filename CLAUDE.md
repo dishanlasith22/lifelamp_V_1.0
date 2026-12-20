@@ -276,9 +276,9 @@ The companion chat (Objective 2) can act in six roles. The user can pick a role 
 
 **Public landing page (`/`, no sign-in needed)**
 - Looks like a smart knowledge feed created by AI: a header with the logo and a prominent **"Sign in with Pi"** button, a short hero line ("Your personal AI guide for life: knowledge, reminders, health, career, values"), the six roles as small cards, and a **read-only public feed** of approved `GLOBAL` articles in the visitor's browser language.
-- Visitors can read the first 3 cards fully; then "Sign in with Pi to get lessons made for you".
+- **The landing page is the article feed** (Dec 2026 decision): a small welcome card with **Sign in with Pi**, then approved `GLOBAL` articles, all readable. Visitors get `daily_feed_limit` (20) articles; scrolling past them opens the lifetime unlock popup (`feed_lifetime_pi`, 0.9 Pi, admin text `feed_unlock_message`) whose button is **Sign in with Pi** (paying needs a Pi account; after sign-in the Home feed offers the payment). `GET /public/feed` returns `{ articles, locked, unlock }`. Every other page needs Pi sign-in; after sign-in the user goes back to the page they tried to open.
 - Footer: About, Privacy, Terms, Points policy, Contact (in-app form, no personal email collection).
-- **Sign in with Pi**: calls `Pi.authenticate`. If the page is not opened inside the **Pi Browser**, show a friendly panel: "Open LifeLamp in Pi Browser to sign in" with the app link/QR code.
+- **Sign in with Pi**: calls `Pi.authenticate` (up to 3 tries 0.8 s / 1.6 s apart when the SDK rejects; the server asks `/v2/me` up to 3 times when Pi refuses a brand-new token; if the server still refuses, the client gets a fresh token once more, so one tap is enough). If the page is not opened inside the **Pi Browser**, show a friendly panel: "Open LifeLamp in Pi Browser to sign in" with the app link/QR code.
 - After sign-in: new users → onboarding; existing users → home feed.
 - Landing page must be fast (static content cached, images lazy-loaded) and SEO-friendly (meta tags, Open Graph) for the public articles.
 

@@ -21,7 +21,7 @@ router.get(
       })
       .parse(req.query);
     res.set('Cache-Control', 'public, max-age=300');
-    res.json({ articles: await getPublicFeed(lang) });
+    res.json(await getPublicFeed(lang));
   }),
 );
 

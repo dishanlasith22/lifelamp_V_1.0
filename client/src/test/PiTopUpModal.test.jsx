@@ -44,6 +44,7 @@ describe('PiTopUpModal', () => {
     const restore = inPiBrowser();
     window.Pi = {
       init: vi.fn(),
+      authenticate: vi.fn(async () => ({ accessToken: 't', user: { uid: 'x', username: 'p' } })),
       createPayment: vi.fn((data, cb) => {
         setTimeout(() => cb.onReadyForServerApproval('pay_1'), 0);
         setTimeout(() => cb.onReadyForServerCompletion('pay_1', 'tx_1'), 5);
@@ -74,7 +75,11 @@ describe('PiTopUpModal', () => {
 
   it('reports a cancelled payment and tells the server', async () => {
     const restore = inPiBrowser();
-    window.Pi = { init: vi.fn(), createPayment: vi.fn((d, cb) => setTimeout(() => cb.onCancel('pay_2'), 0)) };
+    window.Pi = {
+      init: vi.fn(),
+      authenticate: vi.fn(async () => ({ accessToken: 't', user: { uid: 'x', username: 'p' } })),
+      createPayment: vi.fn((d, cb) => setTimeout(() => cb.onCancel('pay_2'), 0)),
+    };
     const fetchMock = mockFetch({
       '/payments/packages': packages,
       '/payments/cancel': { status: 'cancelled' },

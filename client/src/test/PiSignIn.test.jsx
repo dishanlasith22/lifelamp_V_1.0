@@ -46,6 +46,38 @@ describe('Sign in with Pi', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('keeps trying when the first two authenticate calls fail (no more 3 taps)', async () => {
+    window.Pi.authenticate
+      .mockRejectedValueOnce(new Error('channel not ready'))
+      .mockRejectedValueOnce(new Error('channel not ready'))
+      .mockResolvedValueOnce({ accessToken: 'pi-token', user: { uid: 'x', username: 'pioneer' } });
+    const fetchMock = mockFetch({ '/auth/pi': session, '/me': session });
+    renderWithProviders(<PiSignInButton />);
+    await userEvent.click(screen.getByRole('button', { name: /Sign in with Pi/ }));
+    await waitFor(() => expect(authCalls(fetchMock)).toHaveLength(1), { timeout: 5000 });
+    expect(window.Pi.authenticate).toHaveBeenCalledTimes(3);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('gets a fresh Pi token and tries again when the server refuses the first one', async () => {
+    window.Pi.authenticate
+      .mockResolvedValueOnce({ accessToken: 'pi-token-1', user: { uid: 'x', username: 'p' } })
+      .mockResolvedValueOnce({ accessToken: 'pi-token-2', user: { uid: 'x', username: 'p' } });
+    let n = 0;
+    const fetchMock = mockFetch({
+      '/auth/pi': () =>
+        ++n === 1
+          ? { __status: 401, body: { error: { code: 'PI_TOKEN_INVALID', message: 'not verified' } } }
+          : session,
+      '/me': session,
+    });
+    renderWithProviders(<PiSignInButton />);
+    await userEvent.click(screen.getByRole('button', { name: /Sign in with Pi/ }));
+    await waitFor(() => expect(authCalls(fetchMock)).toHaveLength(2), { timeout: 4000 });
+    expect(JSON.parse(authCalls(fetchMock)[1][1].body)).toEqual({ accessToken: 'pi-token-2' });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('retries the server once after a 502 and does not show the "Open in Pi Browser" panel', async () => {
     window.Pi.authenticate.mockResolvedValue({ accessToken: 'pi-token', user: { uid: 'x', username: 'p' } });
     let n = 0;

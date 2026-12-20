@@ -39,7 +39,11 @@ vi.mock('../src/services/horoscopeService.js', () => ({
   horoscopeAccess: vi.fn(async () => ({ enabled: false, allowed: false })),
 }));
 vi.mock('../src/services/publicFeedService.js', () => ({
-  getPublicFeed: vi.fn(async (lang) => [{ id: 'a1', title: 'Two-minute rule', language: lang }]),
+  getPublicFeed: vi.fn(async (lang) => ({
+    articles: [{ id: 'a1', title: 'Two-minute rule', language: lang }],
+    locked: false,
+    unlock: { pi: 0.9, freePerDay: 20, message: {} },
+  })),
 }));
 vi.mock('../src/services/categoryService.js', async () => {
   const { AppError } = await import('../src/utils/errors.js');
@@ -106,6 +110,24 @@ describe('POST /api/auth/pi', () => {
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('PI_TOKEN_INVALID');
     expect(upsertPiUser).not.toHaveBeenCalled();
+  });
+
+  it('checks a just-issued token again when Pi refuses it the first time', async () => {
+    let n = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) =>
+        String(url).includes('/v2/me') && ++n === 1
+          ? new Response(JSON.stringify({ error: 'invalid' }), { status: 401 })
+          : new Response(JSON.stringify({ uid: 'pi-uid-1', username: 'pioneer_1' }), { status: 200 }),
+      ),
+    );
+    const res = await request(await makeApp())
+      .post('/api/auth/pi')
+      .send({ accessToken: 'fresh-token-123' });
+    expect(n).toBe(2);
+    expect(res.status).not.toBe(401);
+    expect(upsertPiUser).toHaveBeenCalledWith({ uid: 'pi-uid-1', username: 'pioneer_1' });
   });
 
   it('uses the identity from Pi /v2/me, never the client body', async () => {

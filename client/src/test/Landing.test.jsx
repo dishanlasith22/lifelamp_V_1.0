@@ -15,15 +15,30 @@ const article = (i) => ({
 });
 
 describe('Landing page', () => {
-  it('shows the public feed without auth: first 3 cards readable, the rest gated', async () => {
+  it('is the article feed without auth: every free card is readable', async () => {
     const fetchMock = mockFetch({ '/public/feed': { articles: [1, 2, 3, 4, 5].map(article) } });
     renderWithProviders(<Landing />);
     expect(await screen.findByText('Lesson 1')).toBeInTheDocument();
     expect(screen.getByText('Lesson 5')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'See more' })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: 'See more' })).toHaveLength(5);
     // No Authorization header on the public request.
     const [, init] = fetchMock.mock.calls[0];
     expect(init.headers.Authorization).toBeUndefined();
+  });
+
+  it('past the free articles offers the 0.9 Pi unlock with Pi sign-in', async () => {
+    mockFetch({
+      '/public/feed': {
+        articles: [1, 2].map(article),
+        locked: true,
+        unlock: { pi: 0.9, freePerDay: 20, message: {} },
+      },
+    });
+    renderWithProviders(<Landing />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Pay 0.9 Pi' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('0.9 Pi');
+    expect(dialog).toHaveTextContent('Sign in with Pi first');
   });
 
   it('shows an empty state when there are no articles yet', async () => {
