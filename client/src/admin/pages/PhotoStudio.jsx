@@ -160,14 +160,23 @@ function SettingsPanel({ opts, form, setForm }) {
             onChange={(e) => set('endpoint')(e.target.value)}
           >
             {opts.endpoints.map((e) => (
-              <option key={e.id} value={e.id}>
+              <option key={e.id} value={e.id} disabled={e.pod && !e.podReady}>
                 {e.label && e.label !== e.id ? `${e.label} (${e.id})` : e.id}
+                {e.pod && !e.podReady ? ` — ${t('photos.podNoPermissionShort')}` : ''}
               </option>
             ))}
           </select>
           {ep?.pricePerImage != null && (
             <span className="mt-0.5 block text-xs font-normal text-muted">
               {t('photos.perImage', { usd: fmtUsd(ep.pricePerImage) })}
+            </span>
+          )}
+          {ep?.pod && (
+            <span className="mt-0.5 block text-xs font-normal text-muted">{t('photos.podHelp')}</span>
+          )}
+          {opts.endpoints.some((e) => e.pod && !e.podReady) && (
+            <span className="mt-1 block text-xs font-normal text-amber-800 dark:text-amber-200">
+              {t('photos.podNoPermission')}
             </span>
           )}
         </label>
@@ -616,6 +625,18 @@ function GenerateTab({ opts, onStarted }) {
               : t('photos.estimate', { usd: fmtUsd(est.data.totalUsd), per: fmtUsd(est.data.perImageUsd) })}
           </p>
         )}
+        {count > 0 && est.data?.pod && (
+          <p className="text-xs tabular-nums text-muted">
+            {t('photos.podEstimate', {
+              hourly: fmtUsd(est.data.pod.hourlyUsd),
+              gpu: est.data.pod.gpu ?? t('photos.podGpuAny'),
+              secs: est.data.pod.secondsPerImage,
+              startup: fmtUsd(est.data.pod.startupUsd),
+              startupMin: est.data.pod.startupMinutes,
+              min: fmtNum(est.data.pod.minutes),
+            })}
+          </p>
+        )}
         <p className="mt-1 flex items-start gap-1.5 text-xs text-muted">
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           {t('photos.promptCostNote', { model: opts.promptModel || 'AI' })}
@@ -684,6 +705,27 @@ function JobItems({ id }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Rented GPU of a job: starting (with its stage) / ready / stopped, the GPU, its price and the pod's total. */
+function PodLine({ pod }) {
+  const { t } = useAdminT();
+  const state =
+    pod.state === 'starting'
+      ? t(`photos.podStage.${pod.stage}`, { defaultValue: t('photos.podStage.provisioning') })
+      : t(`photos.podState.${pod.state}`, { defaultValue: pod.state });
+  return (
+    <p className="mt-1 text-xs tabular-nums text-muted">
+      {t('photos.podLine', {
+        state,
+        gpu: pod.gpu ?? '?',
+        hourly: pod.cost_hr != null ? `$${Number(pod.cost_hr).toFixed(2)}` : '?',
+      })}
+      {pod.state === 'stopped' &&
+        pod.total_usd != null &&
+        ` · ${t('photos.podTotal', { usd: `$${Number(pod.total_usd).toFixed(3)}`, min: pod.minutes ?? '?' })}`}
+    </p>
   );
 }
 
@@ -787,6 +829,7 @@ function JobCard({ j, open, onToggle }) {
           cap: j.budget_usd != null ? t('photos.capPart', { cap: usd(j.budget_usd) }) : '',
         })}
       </p>
+      {j.params?.pod && <PodLine pod={j.params.pod} />}
       {j.status === 'paused' && j.paused_reason && !budgetHit && (
         <p className="mt-1 text-sm text-amber-800 dark:text-amber-200">{j.paused_reason}</p>
       )}

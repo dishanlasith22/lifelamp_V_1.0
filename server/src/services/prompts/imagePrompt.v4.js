@@ -13,7 +13,11 @@
 //     RICH (comparison, history / chain of events, process, many small points: centre + the four corners +
 //     background, joined with shading, no panels).
 //   A saved blend description that does not start with "Must show:" was written by v3 and is written again.
-export const PROMPT_VERSION = 'imagePrompt.v4';
+// v4.1 (admin decision): NO blurred background in any photo (it does not look good). Every style asks for the whole
+//   photo in sharp focus from front to back (no bokeh, soft focus, haze or mist), the rich layout is joined with
+//   natural light and shadow instead of mist and double-exposure fades, and blur words in descriptions saved
+//   earlier are turned into sharp ones before they are sent (forImageModel).
+export const PROMPT_VERSION = 'imagePrompt.v4.1';
 
 export const PHOTO_STYLES = ['blend', 'simple'];
 export const DEFAULT_PHOTO_STYLE = 'blend';
@@ -28,6 +32,9 @@ const PEOPLE_LIGHT = `- PEOPLE: by default show NO people. Only when the article
 - LIGHT AND COLOUR: bright, clear and colourful overall (daylight, sunshine, a well-lit room; never a dark night
   room, dim or moody light, silhouettes); vivid true-to-life colours, not orange, sepia or brown tinted. SPACE
   subjects sit on the natural black, star-filled background of space (never a blue daytime sky).
+- SHARP EVERYWHERE: the whole photo is in sharp focus from front to back; the background is as sharp, clear and
+  detailed as the main subject (deep depth of field, like a landscape photo). Never a blurred or soft background,
+  bokeh, soft focus, haze, fog or mist.
 - REAL SCALE: everything must look physically real and in its true size and place (a planet stays in space or the
   sky, it never sits on the ground like a ball).`;
 
@@ -57,8 +64,8 @@ export const STYLE_RULES = {
        (e.g. for the history of wheels: a solid wooden wheel, a spoked wheel, a rubber tyre, an alloy wheel). Every
        corner shows a real object from the article; never paper, blueprints, documents or diagrams.
      - Background: a wide scene that gives the feel of the SUB CATEGORY.
-     Everything is joined with soft shading: light rays, mist, glow and gentle double-exposure fades, so the corners
-     melt into the background. Never a collage, grid, frames, panels, borders, arrows, split screens or hard edges.
+     Everything is joined with natural light and shadow, so the corners flow into the background while every part
+     stays sharp and detailed. Never a collage, grid, frames, panels, borders, arrows, split screens or hard edges.
      Write: "Must show: ... Layout: one continuous photograph, not a collage. Centre: ... Top left: ... Top right: ...
      Bottom left: ... Bottom right: ... Background: ... Blend: ..."
 - Name every element concretely (real objects, vehicles, machines, places, materials, plants, animals, natural
@@ -81,11 +88,13 @@ ${NEVER}`,
 /** Words for each style's description. */
 export const STYLE_WORDS = { blend: '50-140', simple: '30-70' };
 
-/** Added after the admin's common prompt, so the image model keeps the style's shape. */
+const ALL_SHARP =
+  'Everything in sharp focus from front to back, the background as sharp and detailed as the subject: no blur, no bokeh, no haze.';
+
+/** Added after the admin's common prompt, so the image model keeps the style's shape (and never blurs the background). */
 export const STYLE_SUFFIX = {
-  blend:
-    'One single continuous photograph, not a collage: no grid, panels, frames or borders; every part melts into the next with soft light and shadow. Fine detail everywhere.',
-  simple: '',
+  blend: `One single continuous photograph, not a collage: no grid, panels, frames or borders; every part flows into the next with natural light and shadow. Fine detail everywhere. ${ALL_SHARP}`,
+  simple: ALL_SHARP,
 };
 
 /** True when a saved description was written by the current rules of its style (v3 blend ones have no "Must show:"). */
@@ -95,15 +104,42 @@ export const isCurrent = (style, prompt) =>
     .trimStart()
     .startsWith(MUST_SHOW);
 
+// Layout labels as the image model reads them. "Top left: X" made Flux Schnell draw X as a separate box or strip in
+// that corner (3 of 19 transport photos); a place that fades into the scene keeps it one photograph.
+const PLACE_WORDS = [
+  [/\bLayout:\s*one subject\.\s*/gi, ''],
+  [/\bLayout:\s*[^.]*\.\s*/gi, 'One continuous photograph, not a collage. '],
+  [/\bCentre:\s*/gi, 'In the centre: '],
+  [/\bTop left:\s*/gi, 'In the upper left, further back, part of the same scene: '],
+  [/\bTop right:\s*/gi, 'In the upper right, further back, part of the same scene: '],
+  [/\bBottom left:\s*/gi, 'In the lower left, part of the same scene: '],
+  [/\bBottom right:\s*/gi, 'In the lower right, part of the same scene: '],
+  [/\bBackground:\s*/gi, 'Behind everything: '],
+  [/\bBlend:\s*/gi, 'All of it joined by '],
+  [/\bLight:\s*/gi, 'Light: '],
+];
+
+// Blur words in descriptions saved before v4.1 (the rich layout asked for mist and double-exposure fades).
+const SHARP_WORDS = [
+  [/\b(?:gentle |soft |seamless )?double[- ]exposure(?: fades?| blends?)?/gi, 'natural light and shadow'],
+  [/\b(?:shallow|soft|gentle) depth of field\b/gi, 'deep depth of field'],
+  [/\b(?:softly |gently )?(?:blurred|blurry|out[- ]of[- ]focus|soft[- ]focus)\b/gi, 'sharp'],
+  [/\bbokeh\b/gi, 'sharp detail'],
+  [/\b(?:melts?|fad(?:es?|ing)) softly\b/gi, 'flows'],
+];
+
 /**
  * The description as sent to the image model: the "Must show: X." label becomes "X, clearly visible ..." (an image
- * model given the label word for word may paint it as text).
+ * model given the label word for word may paint it as text), the layout labels become places in one scene (no corner
+ * boxes), and blur words become sharp ones (no blurred backgrounds).
  */
 export function forImageModel(prompt) {
-  const p = String(prompt ?? '').trim();
+  let p = String(prompt ?? '').trim();
   const m = p.match(/^Must show:\s*([^.]+)\.\s*/i);
-  if (!m) return p;
-  return `${m[1].trim()}, each clearly visible, whole, sharp and recognisable. ${p.slice(m[0].length)}`.trim();
+  if (m) p = `${m[1].trim()}, each clearly visible, whole, sharp and recognisable. ${p.slice(m[0].length)}`;
+  for (const [re, to] of PLACE_WORDS) p = p.replace(re, to);
+  for (const [re, to] of SHARP_WORDS) p = p.replace(re, to);
+  return p.trim();
 }
 
 /** A blend description that forgot its "Must show:" start gets the title as the thing to show. */

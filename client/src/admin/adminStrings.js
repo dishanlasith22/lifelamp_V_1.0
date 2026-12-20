@@ -803,6 +803,27 @@ export const ADMIN_EN = {
     startNone: 'Pick a category and articles',
     estimate: 'Estimated cost: {{usd}} ({{per}} per image)',
     estimateUnknown: 'Cost unknown for this model until the first images are made.',
+    podHelp:
+      'Rents one GPU at RunPod for this job, paid by the minute: about 12 minutes to start (a fixed cost of a few cents), then a few seconds per photo. Much cheaper for a whole category (hundreds of photos); for a few photos use a normal model. The GPU is ended when the job ends, is paused or cancelled, and ends itself after 10 idle minutes.',
+    podEstimate:
+      'Rented GPU: {{gpu}} at {{hourly}}/hour · about {{secs}} s a photo · start-up about {{startupMin}} min ({{startup}}) · about {{min}} min in all. Included above.',
+    podGpuAny: 'a 48 GB GPU',
+    podNoPermissionShort: 'key needs pod permissions',
+    podNoPermission:
+      'Rented GPU is off: the RunPod key cannot rent GPUs yet. In the RunPod console open Settings → API Keys, edit the key (or make a new one) and give it the permissions pods:read, pods:write and catalog:read (or full read/write). It is picked up within 2 minutes; a new key goes in server/.env as RUNPOD_POD_API_KEY.',
+    podLine: 'Rented GPU: {{state}} · {{gpu}} · {{hourly}}/hour',
+    podTotal: 'GPU time {{min}} min, {{usd}} in all',
+    podState: { ready: 'running', stopped: 'ended' },
+    podStage: {
+      provisioning: 'starting the machine…',
+      installing: 'installing…',
+      loading: 'loading…',
+      downloading: 'downloading the model (~34 GB)…',
+      to_gpu: 'loading the model onto the GPU…',
+      ready: 'running',
+      stopped: 'ended',
+      error: 'failed to start',
+    },
     promptCostNote: 'Articles without a description first get one from {{model}} (a very small extra cost).',
     started: 'Job started: {{n}} photos.',
     jobs: 'Photo jobs',

@@ -6,6 +6,15 @@ import { AppError, unwrap } from '../../utils/errors.js';
 import { logAudit } from '../auditService.js';
 import { getSetting } from '../settingsService.js';
 import { imageEndpoints, priceFor, runpodConfigured, ENDPOINT_RE, MODELS } from '../runpodClient.js';
+import {
+  POD_ENDPOINT,
+  STARTUP_MINUTES,
+  cheapestHourly,
+  isPodEndpoint,
+  podAccess,
+  podConfigured,
+} from '../runpodPodClient.js';
+import { secondsPerImage } from './photoPodSession.js';
 import { updateSetting } from './settingsAdmin.js';
 import { kickPhotoWorker, promptModel, removeAiPhoto } from './photoWorker.js';
 import { PHOTO_STYLES, styleOf } from '../prompts/imagePrompt.v4.js';
@@ -51,7 +60,26 @@ export async function photoDefaults() {
     steps: Number(await getSetting('photo_steps', 4)) || 4,
     guidance: 3.5,
     style: styleOf(await getSetting('photo_style', null)),
-    endpoint: imageEndpoints()[0] ?? null,
+    endpoint: imageEndpoints()[0] ?? (podConfigured() ? POD_ENDPOINT : null),
+  };
+}
+
+/** Every model the studio may use: the serverless endpoints, then the rented GPU (when its key is set). */
+const allEndpoints = () => [
+  ...(runpodConfigured() ? imageEndpoints() : []),
+  ...(podConfigured() ? [POD_ENDPOINT] : []),
+];
+
+/** Rented GPU price picture: the cheapest 48 GB GPU now, seconds per image, start-up minutes. */
+async function podPricing() {
+  const [h, secs] = await Promise.all([cheapestHourly(), secondsPerImage()]);
+  return {
+    hourlyUsd: h.usd,
+    gpu: h.gpu,
+    secondsPerImage: Math.round(secs * 10) / 10,
+    startupMinutes: STARTUP_MINUTES,
+    perImageUsd: Math.round(((h.usd * secs) / 3600) * 1e6) / 1e6,
+    startupUsd: Math.round(((h.usd * STARTUP_MINUTES) / 60) * 1e4) / 1e4,
   };
 }
 
@@ -62,12 +90,25 @@ export async function options() {
     rpc('photo_studio_summary', {}),
   ]);
   return {
-    configured: runpodConfigured(),
-    endpoints: imageEndpoints().map((id) => ({
-      id,
-      label: MODELS[id]?.label ?? id,
-      pricePerImage: priceFor(id, defaults.width, defaults.height),
-    })),
+    configured: runpodConfigured() || podConfigured(),
+    endpoints: await Promise.all(
+      allEndpoints().map(async (id) =>
+        isPodEndpoint(id)
+          ? {
+              id,
+              label: 'Rented GPU · Flux Schnell (paid by the hour; for big jobs)',
+              pod: true,
+              // false = the key cannot manage pods yet (its permissions in the RunPod console)
+              podReady: (await podAccess()).ok,
+              pricePerImage: (await podPricing()).perImageUsd,
+            }
+          : {
+              id,
+              label: MODELS[id]?.label ?? id,
+              pricePerImage: priceFor(id, defaults.width, defaults.height),
+            },
+      ),
+    ),
     promptModel: promptModel(),
     styles: PHOTO_STYLES,
     defaults,
@@ -78,7 +119,7 @@ export async function options() {
 }
 
 export const summary = async () => ({
-  configured: runpodConfigured(),
+  configured: runpodConfigured() || podConfigured(),
   ...(await rpc('photo_studio_summary', {})),
 });
 
@@ -131,6 +172,21 @@ const estimateBody = z.object({
 /** Expected cost: the endpoint's known price, else the average of recent images. */
 export async function estimate(body) {
   const p = estimateBody.parse(body);
+  if (isPodEndpoint(p.endpoint)) {
+    // Hourly: the images' GPU time + one start-up (pull, install, ~34 GB model download), so big jobs are cheap
+    // per image and small ones are not.
+    const pp = await podPricing();
+    const total = p.count > 0 ? pp.startupUsd + pp.perImageUsd * p.count : 0;
+    return {
+      perImageUsd: pp.perImageUsd,
+      totalUsd: Math.round(total * 1e4) / 1e4,
+      basis: 'pod',
+      pod: {
+        ...pp,
+        minutes: Math.round(pp.startupMinutes + (pp.secondsPerImage * p.count) / 60),
+      },
+    };
+  }
   let perImage = priceFor(p.endpoint, p.width, p.height);
   let basis = 'price';
   if (perImage == null) {
@@ -168,6 +224,11 @@ const jobBody = z
   .strict();
 
 function assertReady(endpoint) {
+  if (isPodEndpoint(endpoint)) {
+    if (!podConfigured())
+      throw new AppError(503, 'RUNPOD_NOT_CONFIGURED', 'Set RUNPOD_API_KEY in server/.env to rent a GPU.');
+    return;
+  }
   if (!runpodConfigured())
     throw new AppError(503, 'RUNPOD_NOT_CONFIGURED', 'Set RUNPOD_API_KEY in server/.env to make photos.');
   if (!imageEndpoints().includes(endpoint))
@@ -175,7 +236,9 @@ function assertReady(endpoint) {
 }
 
 async function insertJob(actorId, categoryId, ids, filter, p) {
+  // Per image (the function multiplies by the number of articles); a rented GPU's start-up is not in it.
   const est = await estimate({ endpoint: p.endpoint, width: p.width, height: p.height, count: 1 });
+  if (isPodEndpoint(p.endpoint)) est.perImageUsd = est.pod.perImageUsd;
   return rpc('photo_create_job', {
     p_actor: actorId,
     p_category: categoryId,
@@ -205,6 +268,12 @@ export async function createJob(actor, body) {
   const endpoint = p.endpoint ?? imageEndpoints()[0];
   const style = p.style ?? (await photoDefaults()).style;
   assertReady(endpoint);
+  if (isPodEndpoint(endpoint) && !(await podAccess()).ok)
+    throw new AppError(
+      400,
+      'POD_NO_PERMISSION',
+      'The RunPod key cannot rent GPUs yet: give it the permissions pods:read, pods:write and catalog:read in the RunPod console (Settings → API Keys).',
+    );
   if (p.saveDefaults) {
     await updateSetting(actor, 'photo_common_prompt', p.commonPrompt);
     await updateSetting(actor, 'photo_negative_prompt', p.negativePrompt);

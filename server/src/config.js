@@ -83,6 +83,24 @@ const schema = z
           .map((x) => x.trim())
           .filter((x) => /^[a-z0-9][a-z0-9-]{2,80}$/.test(x)),
       ),
+    // Rented GPU mode (runpodPodClient.js): a key with the scopes pods:read, pods:write and catalog:read.
+    // Empty = the mode is not offered.
+    RUNPOD_POD_API_KEY: z.string().optional().default(''),
+    RUNPOD_REST_BASE: z.string().url().default('https://api.runpod.io/v2'),
+    // 48 GB+ GPUs the pod may use (Flux Schnell in bf16 needs ~34 GB); tried cheapest first.
+    RUNPOD_POD_GPUS: z
+      .string()
+      .optional()
+      .default('NVIDIA RTX A6000,NVIDIA A40,NVIDIA L40S,NVIDIA A100 80GB PCIe')
+      .transform((s) =>
+        s
+          .split(',')
+          .map((x) => x.trim())
+          .filter((x) => /^[A-Za-z0-9 ._-]{3,60}$/.test(x)),
+      ),
+    RUNPOD_POD_MAX_HOURS: z.coerce.number().min(0.5).max(12).default(4),
+    RUNPOD_POD_IDLE_MINUTES: z.coerce.number().int().min(3).max(60).default(10),
+    HF_TOKEN: z.string().optional().default(''), // only if the model needs a Hugging Face login
 
     PI_API_KEY: z.string().optional().default(''),
     PI_API_BASE: z.string().url().default('https://api.minepi.com'),

@@ -14,6 +14,16 @@ import { imagePromptZod } from '../schemas/article.js';
 import { z } from 'zod';
 import * as ip from '../prompts/imagePrompt.v4.js';
 import { RunpodError, downloadImage, generateImage, runpodConfigured } from '../runpodClient.js';
+import { PodError, isPodEndpoint, podConfigured, podGenerate } from '../runpodPodClient.js';
+import {
+  activePod,
+  chargePodTime,
+  podAlive,
+  podReason,
+  startPodForJob,
+  stopPod,
+  sweepPods,
+} from './photoPodSession.js';
 import { getSetting } from '../settingsService.js';
 
 export const PHOTO_BUCKET = 'article-images';
@@ -87,6 +97,21 @@ export async function ensureImagePrompt(article, { style = ip.DEFAULT_PHOTO_STYL
   unwrap(up);
   return { prompt, cost };
 }
+
+/** One image on the job's rented GPU pod (rented-GPU mode). Same result shape as the endpoint path below. */
+async function podImage(job, finalPrompt) {
+  const s = activePod();
+  if (!s || s.jobId !== job.id) throw new PodError('the rented GPU is not running', { gone: true });
+  const r = await podGenerate(s.podId, s.token, {
+    prompt: finalPrompt,
+    width: job.width,
+    height: job.height,
+    steps: job.steps,
+  });
+  return { raw: r.jpeg, cost: chargePodTime() };
+}
+
+const anyRunpod = () => runpodConfigured() || podConfigured();
 
 async function logImageCall({ endpoint, ok, cost, ms, error }) {
   const { error: e } = await db()
@@ -279,17 +304,25 @@ export async function processItem(job, item) {
 
   const finalPrompt = buildFinalPrompt(prompt, job.common_prompt, ip.styleOf(job.params?.style));
   const started = Date.now();
+  const pod = isPodEndpoint(job.endpoint);
+  let raw = null;
   let out;
   try {
-    out = await generateImage({
-      endpoint: job.endpoint,
-      prompt: finalPrompt,
-      negativePrompt: job.negative_prompt,
-      width: job.width,
-      height: job.height,
-      steps: job.steps,
-      guidance: Number(job.guidance),
-    });
+    if (pod) {
+      const r = await podImage(job, finalPrompt);
+      raw = r.raw;
+      out = { cost: r.cost };
+    } else {
+      out = await generateImage({
+        endpoint: job.endpoint,
+        prompt: finalPrompt,
+        negativePrompt: job.negative_prompt,
+        width: job.width,
+        height: job.height,
+        steps: job.steps,
+        guidance: Number(job.guidance),
+      });
+    }
   } catch (err) {
     await logImageCall({
       endpoint: job.endpoint,
@@ -298,6 +331,18 @@ export async function processItem(job, item) {
       ms: Date.now() - started,
       error: err.message,
     });
+    if (err instanceof PodError) {
+      // A pod that is gone (time limit, idle exit, stopped at RunPod) pauses the job: Resume rents a new one.
+      if (err.gone || !(await podAlive()))
+        return {
+          status: 'pause',
+          cost,
+          prompt: finalPrompt,
+          pauseReason: 'Rented GPU stopped (time limit or a RunPod problem): Resume rents a new one',
+        };
+      if (err.retryable) return { status: 'retry', cost, prompt: finalPrompt, error: err.message };
+      return { status: 'failed', cost, prompt: finalPrompt, error: `Rented GPU: ${err.message}` };
+    }
     if (err instanceof RunpodError && err.rateLimited)
       return {
         status: 'pause',
@@ -317,8 +362,8 @@ export async function processItem(job, item) {
 
   let saved;
   try {
-    const raw =
-      'url' in out.image ? await downloadImage(out.image.url) : Buffer.from(out.image.base64, 'base64');
+    if (!raw)
+      raw = 'url' in out.image ? await downloadImage(out.image.url) : Buffer.from(out.image.base64, 'base64');
     const { jpeg, width, height } = await toFeedJpeg(raw, { width: job.width, height: job.height });
     const path = `${article.id}/${randomUUID()}.jpg`;
     const { error } = await bucket().upload(path, jpeg, {
@@ -427,14 +472,46 @@ async function lane(jobId) {
 }
 
 async function runJob(job) {
+  if (isPodEndpoint(job.endpoint)) return runPodJob(job);
   const n = Math.max(1, Math.min(6, job.concurrency ?? 2));
   await Promise.all(Array.from({ length: n }, () => lane(job.id)));
   unwrap(await db().rpc('photo_job_refresh', { p_job: job.id }));
 }
 
+/**
+ * Rented-GPU job: rent the pod, wait for its model, run two lanes (one image on the GPU while the other is saved),
+ * and ALWAYS terminate the pod afterwards (done, paused, cancelled, budget, error). A resumed job rents a new pod.
+ */
+async function runPodJob(job) {
+  const { count } = await db()
+    .from('photo_job_items')
+    .select('id', { count: 'exact', head: true })
+    .eq('job_id', job.id)
+    .eq('status', 'pending');
+  if (!count) {
+    unwrap(await db().rpc('photo_job_refresh', { p_job: job.id }));
+    return;
+  }
+  try {
+    await startPodForJob(job, count);
+  } catch (err) {
+    logger.warn({ err: err.message, jobId: job.id }, 'photo pod did not start');
+    await stopPod(`did not start: ${err.message}`);
+    await pauseJob(job.id, podReason(err));
+    return;
+  }
+  try {
+    await Promise.all([lane(job.id), lane(job.id)]);
+  } finally {
+    const after = await jobStatus(job.id).catch(() => null);
+    await stopPod(after?.status === 'running' ? 'job finished' : `job ${after?.status ?? 'stopped'}`);
+    unwrap(await db().rpc('photo_job_refresh', { p_job: job.id }));
+  }
+}
+
 /** One tick: continue a running job, else start the oldest queued one. */
 export async function photoTick() {
-  if (busy || !runpodConfigured()) return;
+  if (busy || !anyRunpod()) return;
   busy = true;
   try {
     let job = unwrap(
@@ -507,8 +584,16 @@ export async function queueAutoPhotos() {
   return job?.total ?? 0;
 }
 
+let sweepTimer = null;
+
 export function startPhotoStudioWorker() {
-  if (!runpodConfigured()) {
+  if (podConfigured()) {
+    // Nothing runs yet after a restart: every photo pod left at RunPod is an orphan (it would bill by the hour).
+    sweepPods().then((n) => n && logger.warn({ pods: n }, 'photo pods terminated at start-up'));
+    sweepTimer = setInterval(() => sweepPods().catch(() => {}), 5 * 60_000);
+    sweepTimer.unref();
+  }
+  if (!anyRunpod()) {
     logger.info('photo studio worker off (no RUNPOD_API_KEY)');
     return;
   }

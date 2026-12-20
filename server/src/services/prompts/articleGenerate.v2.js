@@ -17,7 +17,8 @@ import { STYLE_RULES } from './imagePrompt.v4.js';
 // v2.8: image_prompt is written in the default photo style 'blend' (imagePrompt.v3: the article's subject blended
 // with a scene that gives the feel of its sub category); saved with image_prompt_style = 'blend'.
 // v2.9: image_prompt follows imagePrompt.v4 (starts with "Must show:", simple or rich layout).
-export const PROMPT_VERSION = 'articleGenerate.v2.9';
+// v2.10: imagePrompt.v4.1 rules (no blurred background: everything sharp from front to back).
+export const PROMPT_VERSION = 'articleGenerate.v2.10';
 
 export const SYSTEM_PROMPT = `You write engaging, theory-backed knowledge posts for LifeLamp, a learning app for adults (18+) in every country.
 

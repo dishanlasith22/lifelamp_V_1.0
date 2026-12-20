@@ -302,7 +302,9 @@ describe('photo worker', () => {
     );
     expect(k.status).toBe('done');
     expect(generateJson).not.toHaveBeenCalled();
-    expect(k.prompt).toBe('Hands planting a small tree in a garden. Warm documentary photo.');
+    expect(k.prompt).toMatch(
+      /^Hands planting a small tree in a garden\. Warm documentary photo\. Everything in sharp focus/,
+    );
   });
 
   it('crops a square image to the job shape before storing it', async () => {
@@ -343,6 +345,31 @@ describe('photo worker', () => {
       /, each clearly visible, whole, sharp and recognisable\. A bright close-up of fresh green tea leaves\. /,
     );
     expect(r.prompt).not.toMatch(/Must show/);
+  });
+
+  it('turns the layout labels into places in one scene (no corner boxes)', async () => {
+    const { forImageModel } = await import('../src/services/prompts/imagePrompt.v4.js');
+    expect(
+      forImageModel(
+        'Must show: a horse. Layout: one continuous photograph, not a collage. Centre: a horse. Top left: a saddle. Background: hills. Blend: light.',
+      ),
+    ).toBe(
+      'a horse, each clearly visible, whole, sharp and recognisable. One continuous photograph, not a collage. In the centre: a horse. In the upper left, further back, part of the same scene: a saddle. Behind everything: hills. All of it joined by light.',
+    );
+  });
+
+  it('never asks for a blurred background', async () => {
+    const ip = await import('../src/services/prompts/imagePrompt.v4.js');
+    const out = ip.forImageModel(
+      'Must show: a ship. Centre: a ship on a sea with a blurred background and soft bokeh. Blend: gentle double-exposure fades and shallow depth of field, edges melt softly.',
+    );
+    expect(out).not.toMatch(/blur|bokeh|double[- ]exposure|shallow|softly/i);
+    expect(out).toMatch(/deep depth of field/);
+    for (const style of ip.PHOTO_STYLES) {
+      expect(ip.STYLE_SUFFIX[style]).toMatch(/sharp focus from front to back/);
+      expect(ip.systemPrompt(style)).toMatch(/SHARP EVERYWHERE/);
+      expect(ip.systemPrompt(style)).not.toMatch(/mist and|double-exposure fades/);
+    }
   });
 
   it('writes a v3 blend description (no "Must show:") again', async () => {
