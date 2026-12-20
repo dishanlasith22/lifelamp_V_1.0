@@ -10,6 +10,10 @@ const RETRY_DELAY_MS = 1_000;
 
 let initialized = false;
 let ready = Promise.resolve();
+// Pi.createPayment works only after Pi.authenticate (with the 'payments' scope) in the SAME page load. The app
+// keeps its own JWT across reloads, so after a reload the SDK is not signed in: payments then failed without
+// reaching the server. piTopUp signs the SDK in again first (no app sign-in, no new JWT).
+let sdkAuthed = false;
 const pendingIncomplete = [];
 
 export class PiUnavailableError extends Error {
@@ -79,13 +83,24 @@ function authenticateOnce() {
 export async function piAuthenticate() {
   if (!canUsePi()) throw new PiUnavailableError();
   await initPi();
+  let r;
   try {
-    return await authenticateOnce();
+    r = await authenticateOnce();
   } catch (err) {
     if (err instanceof PiUnavailableError) throw err;
     await sleep(RETRY_DELAY_MS);
-    return authenticateOnce();
+    r = await authenticateOnce();
   }
+  sdkAuthed = true;
+  return r;
+}
+
+/** Signs the Pi SDK in for this page load when needed (payments scope), then settles any incomplete payment. */
+async function ensurePaymentAuth() {
+  if (sdkAuthed) return;
+  await piAuthenticate();
+  // An unresolved earlier payment blocks a new one: the server completes or cancels it first.
+  await flushIncompletePayments();
 }
 
 export class PiPaymentError extends Error {
@@ -100,9 +115,10 @@ export class PiPaymentError extends Error {
  * Resolves with the server's completion result ({ status, credited, points, balance }).
  * @param {{ piAmount: number, memo: string, packageId: string, appUserId: string }} p
  */
-export function piTopUp({ piAmount, memo, packageId, appUserId }) {
-  if (!canUsePi()) return Promise.reject(new PiUnavailableError());
-  initPi();
+export async function piTopUp({ piAmount, memo, packageId, appUserId }) {
+  if (!canUsePi()) throw new PiUnavailableError();
+  await initPi();
+  await ensurePaymentAuth();
   return new Promise((resolve, reject) => {
     let done = false;
     const finish = (fn, v) => {
@@ -130,6 +146,7 @@ export function piTopUp({ piAmount, memo, packageId, appUserId }) {
         onError: (error, payment) => {
           // A payment that reached the blockchain is settled by the server (incomplete handler).
           if (payment?.identifier) endpoints.incompletePayment(payment).catch(() => {});
+          console.warn('[pi] payment error', error?.message ?? error);
           finish(reject, new PiPaymentError('PI_ERROR', error?.message));
         },
       },

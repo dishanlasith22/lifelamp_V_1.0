@@ -34,8 +34,8 @@ import {
 const ACTIVE = ['queued', 'running'];
 const OPEN = [...ACTIVE, 'paused'];
 const PAGE = 100;
-// feed = 3:2, the shape a one-photo feed card shows (PhotoGrid aspect-[3/2]): nothing is cropped.
-const SIZES = { feed: [1152, 768], wide: [1024, 576], landscape: [1024, 768], square: [1024, 1024] };
+// feed = 4:3, the shape of the feed photo box (PhotoGrid aspect-[4/3]): nothing is cropped.
+const SIZES = { feed: [1024, 768], wide3x2: [1152, 768], wide: [1024, 576], square: [1024, 1024] };
 const TONE = {
   queued: 'bg-subtle',
   running: 'bg-brand-50 text-brand-800 dark:bg-brand-800/30 dark:text-brand-100',
@@ -103,6 +103,33 @@ function SettingsPanel({ opts, form, setForm }) {
   return (
     <Panel title={t('photos.settings')}>
       <div className="grid gap-3 lg:grid-cols-2">
+        <fieldset className="lg:col-span-2">
+          <legend className="text-sm font-medium">{t('photos.style')}</legend>
+          <div className="mt-1 grid gap-2 sm:grid-cols-2">
+            {(opts.styles ?? ['blend', 'simple']).map((k) => (
+              <label
+                key={k}
+                aria-label={t(`photos.styles.${k}`)}
+                className={`flex cursor-pointer gap-2 rounded-[10px] border p-3 text-sm ${
+                  form.style === k ? 'border-brand-700 bg-brand-50 dark:bg-brand-800/30' : 'border-line'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="photo-style"
+                  value={k}
+                  checked={form.style === k}
+                  onChange={() => set('style')(k)}
+                  className="mt-0.5"
+                />
+                <span>
+                  <span className="block font-medium">{t(`photos.styles.${k}`)}</span>
+                  <span className="block text-xs text-muted">{t(`photos.styles.${k}Help`)}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label className="block text-sm font-medium lg:col-span-2">
           {t('photos.commonPrompt')}
           <textarea
@@ -134,14 +161,13 @@ function SettingsPanel({ opts, form, setForm }) {
           >
             {opts.endpoints.map((e) => (
               <option key={e.id} value={e.id}>
-                {e.id}
+                {e.label && e.label !== e.id ? `${e.label} (${e.id})` : e.id}
               </option>
             ))}
           </select>
           {ep?.pricePerImage != null && (
             <span className="mt-0.5 block text-xs font-normal text-muted">
-              {t('photos.perImage', { usd: fmtUsd(ep.pricePerImage) })} ({opts.defaults.width}×
-              {opts.defaults.height})
+              {t('photos.perImage', { usd: fmtUsd(ep.pricePerImage) })}
             </span>
           )}
         </label>
@@ -156,7 +182,7 @@ function SettingsPanel({ opts, form, setForm }) {
                 if (s) setForm((f) => ({ ...f, width: s[0], height: s[1] }));
               }}
             >
-              {['feed', 'wide', 'landscape', 'square', 'custom'].map((k) => (
+              {['feed', 'wide3x2', 'wide', 'square', 'custom'].map((k) => (
                 <option key={k} value={k}>
                   {t(`photos.sizes.${k}`)}
                 </option>
@@ -228,6 +254,9 @@ function SettingsPanel({ opts, form, setForm }) {
           </Check>
           <Check checked={form.overwriteAi} onChange={set('overwriteAi')}>
             {t('photos.overwriteAi')}
+          </Check>
+          <Check checked={form.rewritePrompts} onChange={set('rewritePrompts')}>
+            {t('photos.rewritePrompts')}
           </Check>
           <Check checked={form.saveDefaults} onChange={set('saveDefaults')}>
             {t('photos.saveDefaults')}
@@ -375,6 +404,7 @@ function GenerateTab({ opts, onStarted }) {
   const qc = useQueryClient();
   const d = opts.defaults;
   const [form, setForm] = useState({
+    style: d.style ?? 'blend',
     commonPrompt: d.commonPrompt,
     negativePrompt: d.negativePrompt,
     endpoint: d.endpoint ?? opts.endpoints[0]?.id ?? '',
@@ -385,6 +415,7 @@ function GenerateTab({ opts, onStarted }) {
     budgetUsd: '',
     replaceStock: true,
     overwriteAi: false,
+    rewritePrompts: false,
     saveDefaults: false,
   });
   const [categoryId, setCategoryId] = useState('');
@@ -438,6 +469,8 @@ function GenerateTab({ opts, onStarted }) {
         concurrency: form.concurrency,
         replaceStock: form.replaceStock,
         overwriteAi: form.overwriteAi || filter === 'ai',
+        style: form.style,
+        rewritePrompts: form.rewritePrompts,
         budgetUsd: form.budgetUsd === '' ? null : Number(form.budgetUsd),
         saveDefaults: form.saveDefaults,
       }),

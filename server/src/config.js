@@ -76,7 +76,7 @@ const schema = z
     RUNPOD_IMAGE_ENDPOINTS: z
       .string()
       .optional()
-      .default('black-forest-labs-flux-1-schnell,black-forest-labs-flux-1-dev')
+      .default('black-forest-labs-flux-1-schnell,p-image-t2i,z-image-turbo,black-forest-labs-flux-1-dev')
       .transform((s) =>
         s
           .split(',')

@@ -226,10 +226,17 @@ export async function saveCatalogArticle({ title: t, sub, topic, discipline, art
     dimension_tags: [...new Set(a.dimension_tags)],
     // Photo studio (0033): the photo description written with the article; null = written later by the photo worker.
     image_prompt: a.image_prompt || null,
+    // 0035: the photo style the description was written for (AI: the default 'blend'; typed by an admin: 'manual').
+    ...(a.image_prompt ? { image_prompt_style: meta?.model === 'manual' ? 'manual' : 'blend' } : {}),
     status: review ? 'draft' : 'published',
     ...meta,
   };
   let { data, error } = await db().from('articles').insert(row).select('id').single();
+  if (error && /image_prompt_style/.test(error.message ?? '')) {
+    // Migration 0035 not applied yet: save the article without the style (the photo worker writes it again later).
+    delete row.image_prompt_style;
+    ({ data, error } = await db().from('articles').insert(row).select('id').single());
+  }
   if (error?.code === '23505' && /slug/.test(error.message ?? '')) {
     ({ data, error } = await db()
       .from('articles')

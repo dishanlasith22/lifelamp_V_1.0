@@ -2,18 +2,85 @@
 // Only this file talks to the RunPod API. The key stays on the server (RUNPOD_API_KEY).
 // Public Flux endpoints (checked Dec 2026, docs.runpod.io/public-endpoints): POST {base}/{endpoint}/runsync with
 // { input: { prompt, negative_prompt, width, height, num_inference_steps, guidance, seed, image_format } } →
-// { id, status: COMPLETED | FAILED | IN_QUEUE | IN_PROGRESS, output: { image_url, cost } }. A /runsync call that is
+// { id, status: COMPLETED | FAILED | IN_QUEUE | IN_PROGRESS, output: { result | image_url, cost } } (seen live Dec 2026:
+// output.result = the https link). A /runsync call that is
 // still queued is followed with GET {base}/{endpoint}/status/{id}. Output links expire after 7 days, so the caller
 // copies the image into our storage at once. Own (custom) endpoints may return base64 images instead: both work.
 import { getConfig } from '../config.js';
 
 export const ENDPOINT_RE = /^[a-z0-9][a-z0-9-]{2,80}$/;
 
-// USD per megapixel of output, for estimates before a job starts (the real cost comes back from RunPod).
-export const KNOWN_PRICE_PER_MP = {
-  'black-forest-labs-flux-1-schnell': 0.0024,
-  'black-forest-labs-flux-1-dev': 0.02,
+// What each known public model takes and costs (checked live Dec 2026, docs.runpod.io/model-apis). Flux Schnell now
+// runs on a backend that ignores width / height and always returns 1024 x 1024 for $0.003; P-Image takes an aspect
+// ratio, Z-Image a "W*H" size from a fixed list. Every image is centre-cropped to the job's size afterwards
+// (photoWorker.toFeedJpeg), so the feed shape is right whatever the model returns. Unknown (own) endpoints get
+// width + height + size; their price comes from RunPod's reported cost.
+const ASPECTS = ['1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3'];
+const Z_SIZES = ['1024*1024', '1280*1280', '1024*768', '768*1024', '1280*720', '720*1280'];
+const ratio = (s, sep) => {
+  const [w, h] = s.split(sep).map(Number);
+  return w / h;
 };
+const nearest = (list, sep, w, h) =>
+  list.reduce((best, s) =>
+    Math.abs(Math.log(ratio(s, sep) / (w / h))) < Math.abs(Math.log(ratio(best, sep) / (w / h))) ? s : best,
+  );
+
+export const MODELS = {
+  'black-forest-labs-flux-1-schnell': {
+    label: 'Flux Schnell',
+    perImage: 0.003,
+    input: (p) => ({
+      width: p.width,
+      height: p.height,
+      num_inference_steps: p.steps ?? 4,
+      guidance: p.guidance ?? 3.5,
+      image_format: 'jpeg',
+    }),
+  },
+  'black-forest-labs-flux-1-dev': {
+    label: 'Flux Dev',
+    perMp: 0.02,
+    input: (p) => ({
+      width: p.width,
+      height: p.height,
+      num_inference_steps: p.steps ?? 28,
+      guidance: p.guidance ?? 3.5,
+      image_format: 'jpeg',
+    }),
+  },
+  'p-image-t2i': {
+    label: 'P-Image',
+    perImage: 0.005,
+    input: (p) => ({ aspect_ratio: nearest(ASPECTS, ':', p.width, p.height) }),
+  },
+  'z-image-turbo': {
+    label: 'Z-Image Turbo',
+    perImage: 0.005,
+    input: (p) => ({ size: nearest(Z_SIZES, '*', p.width, p.height), output_format: 'jpeg' }),
+  },
+};
+
+/** The input object for one image on this endpoint. */
+export function buildInput(endpoint, p) {
+  const m = MODELS[endpoint];
+  const own = m
+    ? m.input(p)
+    : {
+        width: p.width,
+        height: p.height,
+        size: `${p.width}*${p.height}`,
+        num_inference_steps: p.steps ?? 4,
+        guidance: p.guidance ?? 3.5,
+        image_format: 'jpeg',
+      };
+  return {
+    prompt: p.prompt,
+    ...(p.negativePrompt ? { negative_prompt: p.negativePrompt } : {}),
+    ...own,
+    seed: p.seed ?? -1,
+  };
+}
 
 export class RunpodError extends Error {
   /** @param {string} message @param {{ status?: number|null, retryable?: boolean, rateLimited?: boolean }} [o] */
@@ -85,11 +152,14 @@ export function pickImage(output) {
     if (typeof v === 'object') {
       return (
         asImage(v.image_url) ??
+        asImage(v.result) ??
         asImage(v.url) ??
         asImage(v.image) ??
         asImage(v.image_base64) ??
         asImage(v.data) ??
         asImage(v.images?.[0]) ??
+        asImage(v.image_urls?.[0]) ??
+        asImage(v.output) ??
         null
       );
     }
@@ -106,8 +176,10 @@ export const pickCost = (output) => {
 
 /** Expected USD for one image (null when the endpoint's price is unknown). */
 export const priceFor = (endpoint, width, height) => {
-  const mp = KNOWN_PRICE_PER_MP[endpoint];
-  return mp == null ? null : Math.round(((width * height) / 1_000_000) * mp * 1e6) / 1e6;
+  const m = MODELS[endpoint];
+  if (m?.perImage != null) return m.perImage;
+  if (m?.perMp == null) return null;
+  return Math.round(((width * height) / 1_000_000) * m.perMp * 1e6) / 1e6;
 };
 
 /**
@@ -120,16 +192,7 @@ export async function generateImage(p) {
   if (!runpodConfigured()) throw new RunpodError('RUNPOD_API_KEY is not set');
   if (!ENDPOINT_RE.test(p.endpoint ?? '')) throw new RunpodError('bad endpoint id');
   const base = `${getConfig().RUNPOD_API_BASE.replace(/\/+$/, '')}/${p.endpoint}`;
-  const input = {
-    prompt: p.prompt,
-    ...(p.negativePrompt ? { negative_prompt: p.negativePrompt } : {}),
-    width: p.width,
-    height: p.height,
-    num_inference_steps: p.steps ?? 4,
-    guidance: p.guidance ?? 3.5,
-    seed: p.seed ?? -1,
-    image_format: 'jpeg',
-  };
+  const input = buildInput(p.endpoint, p);
   let job = await call(`${base}/runsync`, { method: 'POST', body: { input }, timeoutMs: 120_000 });
   const deadline = Date.now() + 5 * 60_000;
   while (['IN_QUEUE', 'IN_PROGRESS'].includes(job.status) && job.id) {

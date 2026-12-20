@@ -29,6 +29,7 @@ export function FeedUnlockModal({ open, onClose, offer }) {
   const { session } = useAuth();
   const [phase, setPhase] = useState('offer');
   const [error, setError] = useState(null);
+  const [detail, setDetail] = useState(null);
   const piReady = canUsePi();
   const dev = !piReady ? endpoints.devTopup : undefined;
 
@@ -46,6 +47,7 @@ export function FeedUnlockModal({ open, onClose, offer }) {
     }
     setPhase('paying');
     setError(null);
+    setDetail(null);
     try {
       const r = dev
         ? await dev(LIFETIME_PACKAGE)
@@ -60,6 +62,10 @@ export function FeedUnlockModal({ open, onClose, offer }) {
       for (const k of ['me', 'feedToday', 'myCategories', 'catalog', 'payments'])
         qc.invalidateQueries({ queryKey: [k] });
     } catch (err) {
+      // The Pi SDK's / server's own words, shown small under the error so a failed payment can be traced.
+      setDetail(
+        err?.code === 'CANCELLED' ? null : String(err?.message ?? err?.code ?? '').slice(0, 200) || null,
+      );
       setError(
         err?.code === 'CANCELLED'
           ? 'cancelled'
@@ -99,6 +105,7 @@ export function FeedUnlockModal({ open, onClose, offer }) {
           {error && (
             <p role="alert" className="text-sm text-red-700 dark:text-red-300">
               {t(`feed.unlock.errors.${error}`)}
+              {detail && <span className="mt-1 block text-xs opacity-80">{detail}</span>}
             </p>
           )}
           <div className="flex gap-2">

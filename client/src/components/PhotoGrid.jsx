@@ -67,7 +67,7 @@ export function PhotoCredit({ photos }) {
 }
 
 /**
- * Social-post photo layouts: 1 → one wide photo; 2 → side by side; 3 → one big + two stacked;
+ * Social-post photo layouts, always a 4:3 box (the 1024 × 768 shape of AI photos): 1 → one photo; 2 → side by side; 3 → one big + two stacked;
  * 4 → a 2 × 2 grid. Edge to edge, 2px gaps. Tapping a photo opens it larger.
  */
 export function PhotoGrid({ photos, title }) {
@@ -81,16 +81,16 @@ export function PhotoGrid({ photos, title }) {
   );
 
   let grid;
-  if (list.length === 1) grid = cell(list[0], 0, 'aspect-[3/2] w-full');
+  if (list.length === 1) grid = cell(list[0], 0, 'aspect-[4/3] w-full');
   else if (list.length === 2)
     grid = (
-      <div className="grid aspect-[2/1] grid-cols-2 gap-0.5">
+      <div className="grid aspect-[4/3] grid-cols-2 gap-0.5">
         {list.map((p, i) => cell(p, i, 'size-full'))}
       </div>
     );
   else if (list.length === 3)
     grid = (
-      <div className="grid aspect-[3/2] grid-cols-3 grid-rows-2 gap-0.5">
+      <div className="grid aspect-[4/3] grid-cols-3 grid-rows-2 gap-0.5">
         {cell(list[0], 0, 'col-span-2 row-span-2 size-full')}
         {cell(list[1], 1, 'size-full')}
         {cell(list[2], 2, 'size-full')}

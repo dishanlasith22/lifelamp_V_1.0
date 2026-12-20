@@ -5,9 +5,10 @@ import { db } from '../../db.js';
 import { AppError, unwrap } from '../../utils/errors.js';
 import { logAudit } from '../auditService.js';
 import { getSetting } from '../settingsService.js';
-import { imageEndpoints, priceFor, runpodConfigured, ENDPOINT_RE } from '../runpodClient.js';
+import { imageEndpoints, priceFor, runpodConfigured, ENDPOINT_RE, MODELS } from '../runpodClient.js';
 import { updateSetting } from './settingsAdmin.js';
 import { kickPhotoWorker, promptModel, removeAiPhoto } from './photoWorker.js';
+import { PHOTO_STYLES, styleOf } from '../prompts/imagePrompt.v4.js';
 
 export const MAX_PHOTO_JOB_ITEMS = 2000;
 const UUID = z.string().uuid();
@@ -45,10 +46,11 @@ export async function photoDefaults() {
   return {
     commonPrompt: String((await getSetting('photo_common_prompt', '')) ?? ''),
     negativePrompt: String((await getSetting('photo_negative_prompt', '')) ?? ''),
-    width: okDim(w) ? w : 1152, // 3:2, the shape of a one-photo feed card
+    width: okDim(w) ? w : 1024, // 4:3, the shape of a one-photo feed card (admin decision)
     height: okDim(h) ? h : 768,
     steps: Number(await getSetting('photo_steps', 4)) || 4,
     guidance: 3.5,
+    style: styleOf(await getSetting('photo_style', null)),
     endpoint: imageEndpoints()[0] ?? null,
   };
 }
@@ -63,9 +65,11 @@ export async function options() {
     configured: runpodConfigured(),
     endpoints: imageEndpoints().map((id) => ({
       id,
+      label: MODELS[id]?.label ?? id,
       pricePerImage: priceFor(id, defaults.width, defaults.height),
     })),
     promptModel: promptModel(),
+    styles: PHOTO_STYLES,
     defaults,
     categories,
     summary,
@@ -149,13 +153,15 @@ const jobBody = z
     endpoint: z.string().regex(ENDPOINT_RE).optional(),
     commonPrompt: z.string().trim().max(1500).default(''),
     negativePrompt: z.string().trim().max(1000).default(''),
-    width: dim.default(1152),
+    width: dim.default(1024),
     height: dim.default(768),
     steps: z.coerce.number().int().min(1).max(50).default(4),
     guidance: z.coerce.number().min(0).max(20).default(3.5),
     concurrency: z.coerce.number().int().min(1).max(6).default(2),
     replaceStock: z.boolean().default(true),
     overwriteAi: z.boolean().optional(),
+    style: z.enum(PHOTO_STYLES).optional(),
+    rewritePrompts: z.boolean().default(false),
     budgetUsd: z.coerce.number().positive().max(10_000).nullable().optional(),
     saveDefaults: z.boolean().default(false),
   })
@@ -197,18 +203,25 @@ async function insertJob(actorId, categoryId, ids, filter, p) {
 export async function createJob(actor, body) {
   const p = jobBody.parse(body);
   const endpoint = p.endpoint ?? imageEndpoints()[0];
+  const style = p.style ?? (await photoDefaults()).style;
   assertReady(endpoint);
   if (p.saveDefaults) {
     await updateSetting(actor, 'photo_common_prompt', p.commonPrompt);
     await updateSetting(actor, 'photo_negative_prompt', p.negativePrompt);
     await updateSetting(actor, 'photo_image_size', { width: p.width, height: p.height });
     await updateSetting(actor, 'photo_steps', p.steps);
+    await updateSetting(actor, 'photo_style', style);
   }
-  const job = await insertJob(actor.id, p.categoryId, p.articleIds ?? null, p.filter, { ...p, endpoint });
+  const job = await insertJob(actor.id, p.categoryId, p.articleIds ?? null, p.filter, {
+    ...p,
+    endpoint,
+    extra: { style, ...(p.rewritePrompts ? { rewrite_prompts: true } : {}) },
+  });
   await logAudit(actor.id, 'photo.job_create', 'photo_job', job.id, {
     category_id: p.categoryId,
     items: job.total,
     endpoint,
+    style,
     size: `${p.width}x${p.height}`,
     selection: p.articleIds ? 'picked' : p.filter,
   });
@@ -226,7 +239,7 @@ export async function createJobFromIds(actor, { articleIds, auto = false }) {
     concurrency: 2,
     replaceStock: true,
     overwriteAi: !auto,
-    extra: auto ? { auto: 'photo_auto_new' } : { single: ids.length === 1 },
+    extra: { style: d.style, ...(auto ? { auto: 'photo_auto_new' } : { single: ids.length === 1 }) },
   });
   if (actor)
     await logAudit(actor.id, 'photo.job_create', 'photo_job', job.id, { items: job.total, articles: ids });
@@ -361,7 +374,14 @@ export async function setArticlePrompt(actor, id, body) {
     .strict()
     .parse(body);
   const a = await catalogArticle(id);
-  unwrap(await db().from('articles').update({ image_prompt: imagePrompt }).eq('id', a.id));
+  // A typed description is kept for every style ('manual'); cleared = written again by AI for the job's style.
+  let up = await db()
+    .from('articles')
+    .update({ image_prompt: imagePrompt, image_prompt_style: imagePrompt ? 'manual' : null })
+    .eq('id', a.id);
+  if (/image_prompt_style/.test(up.error?.message ?? ''))
+    up = await db().from('articles').update({ image_prompt: imagePrompt }).eq('id', a.id); // before 0035
+  unwrap(up);
   await logAudit(actor.id, 'photo.prompt_update', 'article', a.id, {
     before: a.image_prompt,
     after: imagePrompt,

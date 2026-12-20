@@ -8,6 +8,7 @@ useTestConfig({ RUNPOD_API_KEY: 'rp-key', GEMINI_API_KEY: 'g', GEMINI_MODEL_CHAT
 let fake;
 let uploads;
 let removed;
+let styleSaved;
 vi.mock('../src/db.js', () => ({
   db: () => ({
     ...fake.client,
@@ -38,7 +39,7 @@ vi.mock('../src/services/geminiService.js', () => ({
 vi.mock('../src/services/settingsService.js', () => ({ getSetting: vi.fn(async (_k, d) => d) }));
 
 const rp = await import('../src/services/runpodClient.js');
-const { processItem, buildFinalPrompt } = await import('../src/services/admin/photoWorker.js');
+const { processItem, buildFinalPrompt, toFeedJpeg } = await import('../src/services/admin/photoWorker.js');
 const { catalogArticleZod } = await import('../src/services/schemas/article.js');
 
 const jpeg = await sharp({ create: { width: 64, height: 36, channels: 3, background: '#88aaff' } })
@@ -64,24 +65,48 @@ describe('runpodClient', () => {
     expect(rp.pickImage({ image_url: 'https://image.runpod.ai/a.png', cost: 0.002 })).toEqual({
       url: 'https://image.runpod.ai/a.png',
     });
+    expect(
+      rp.pickImage({ cost: 0.003, result: 'https://image.runpod.ai/wavespeed-flux-schnell/x/result.jpeg' }),
+    ).toEqual({
+      url: 'https://image.runpod.ai/wavespeed-flux-schnell/x/result.jpeg',
+    });
     expect(rp.pickImage({ images: [{ data: 'data:image/png;base64,QUJD' }] })).toEqual({ base64: 'QUJD' });
     expect(rp.pickImage(['https://a.example/x.jpg'])).toEqual({ url: 'https://a.example/x.jpg' });
     expect(rp.pickImage({ image_url: 'http://insecure/x.png' })).toBeNull();
     expect(rp.pickCost({ cost: 0.0025 })).toBe(0.0025);
-    expect(rp.priceFor('black-forest-labs-flux-1-schnell', 1024, 576)).toBeCloseTo(0.001416, 6);
+    expect(rp.priceFor('black-forest-labs-flux-1-schnell', 1152, 768)).toBe(0.003); // flat: it returns 1024 x 1024
+    expect(rp.priceFor('black-forest-labs-flux-1-dev', 1000, 1000)).toBeCloseTo(0.02, 6);
+    expect(rp.priceFor('p-image-t2i', 1152, 768)).toBe(0.005);
     expect(rp.priceFor('my-own-endpoint', 1024, 576)).toBeNull();
   });
 
+  it('sends each model the size in the form it takes', () => {
+    const p = { prompt: 'a tree', width: 1152, height: 768, steps: 4 };
+    expect(rp.buildInput('p-image-t2i', p)).toEqual({ prompt: 'a tree', aspect_ratio: '3:2', seed: -1 });
+    expect(rp.buildInput('z-image-turbo', p)).toMatchObject({ size: '1024*768' });
+    const p43 = { ...p, width: 1024, height: 768 };
+    expect(rp.buildInput('p-image-t2i', p43)).toMatchObject({ aspect_ratio: '4:3' });
+    expect(rp.buildInput('z-image-turbo', p43)).toMatchObject({ size: '1024*768' });
+    expect(rp.buildInput('z-image-turbo', { ...p, width: 1280, height: 704 })).toMatchObject({
+      size: '1280*720',
+    });
+    expect(rp.buildInput('black-forest-labs-flux-1-schnell', p)).toMatchObject({ width: 1152, height: 768 });
+    expect(rp.buildInput('my-own-endpoint', { ...p, negativePrompt: 'text' })).toMatchObject({
+      width: 1152,
+      height: 768,
+      size: '1152*768',
+      negative_prompt: 'text',
+    });
+  });
+
   it('sends the input with the key and follows a queued job', async () => {
-    fetchMock
-      .mockResolvedValueOnce(json({ id: 'j1', status: 'IN_QUEUE' }))
-      .mockResolvedValueOnce(
-        json({
-          id: 'j1',
-          status: 'COMPLETED',
-          output: { image_url: 'https://image.runpod.ai/x.jpg', cost: 0.0014 },
-        }),
-      );
+    fetchMock.mockResolvedValueOnce(json({ id: 'j1', status: 'IN_QUEUE' })).mockResolvedValueOnce(
+      json({
+        id: 'j1',
+        status: 'COMPLETED',
+        output: { image_url: 'https://image.runpod.ai/x.jpg', cost: 0.0014 },
+      }),
+    );
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     const p = rp.generateImage({
       endpoint: 'black-forest-labs-flux-1-schnell',
@@ -162,7 +187,11 @@ describe('photo worker', () => {
   };
   let inserted;
   let promptSaved;
-  function makeDb({ prompt = 'Hands planting a small tree in a garden', photos = [] } = {}) {
+  function makeDb({
+    prompt = 'Must show: a small tree. Hands planting a small tree in a garden',
+    style = 'blend',
+    photos = [],
+  } = {}) {
     inserted = [];
     promptSaved = null;
     fake = fakeDb({
@@ -171,6 +200,7 @@ describe('photo worker', () => {
           const up = ops.find((o) => o[0] === 'update');
           if (up) {
             promptSaved = up[1].image_prompt;
+            styleSaved = up[1].image_prompt_style;
             return { data: null };
           }
           return {
@@ -180,6 +210,7 @@ describe('photo worker', () => {
               summary: 's',
               body_md: 'b',
               image_prompt: prompt,
+              image_prompt_style: style,
               status: 'published',
               categories: { name_en: 'Nature' },
               subcategories: { name_en: 'Trees' },
@@ -221,7 +252,9 @@ describe('photo worker', () => {
     const r = await processItem(job, { id: 'i1', article_id: 'a1', attempts: 1 });
     expect(r.status).toBe('done');
     expect(r.cost).toBeCloseTo(0.0014, 6);
-    expect(r.prompt).toBe('Hands planting a small tree in a garden. Warm documentary photo.');
+    expect(r.prompt).toMatch(
+      /^a small tree, each clearly visible, whole, sharp and recognisable\. Hands planting a small tree in a garden\. Warm documentary photo\. One single continuous photograph/,
+    );
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).input.negative_prompt).toBe('text');
     expect(uploads).toHaveLength(1);
     expect(uploads[0].path).toMatch(/^a1\/.+\.jpg$/);
@@ -231,6 +264,102 @@ describe('photo worker', () => {
     ]);
     expect(inserted[0].url).toMatch(/\/storage\/v1\/object\/public\/article-images\/a1\//);
     expect(generateJson).not.toHaveBeenCalled();
+  });
+
+  it('writes the description again for another style, but keeps a typed one', async () => {
+    makeDb({ style: 'simple' });
+    generateJson.mockResolvedValueOnce({
+      ok: true,
+      data: {
+        image_prompt:
+          'Must show: an oak leaf. Layout: one subject. Centre: a sharp young oak leaf. Background: a misty green forest.',
+      },
+    });
+    fetchMock
+      .mockResolvedValueOnce(
+        json({ id: 'j', status: 'COMPLETED', output: { result: 'https://image.runpod.ai/o.jpg' } }),
+      )
+      .mockResolvedValueOnce(new Response(jpeg, { status: 200 }));
+    const r = await processItem(
+      { ...job, params: { style: 'blend' } },
+      { id: 'i1', article_id: 'a1', attempts: 1 },
+    );
+    expect(r.status).toBe('done');
+    expect(generateJson.mock.calls[0][0].systemPrompt).toMatch(/MUST SHOW/);
+    expect(generateJson.mock.calls[0][0].userContent).toMatch(/SUB CATEGORY: Trees/);
+    expect(styleSaved).toBe('blend');
+
+    generateJson.mockClear();
+    makeDb({ style: 'manual', prompt: 'Hands planting a small tree in a garden' });
+    fetchMock
+      .mockResolvedValueOnce(
+        json({ id: 'j', status: 'COMPLETED', output: { result: 'https://image.runpod.ai/o.jpg' } }),
+      )
+      .mockResolvedValueOnce(new Response(jpeg, { status: 200 }));
+    const k = await processItem(
+      { ...job, params: { style: 'simple' } },
+      { id: 'i2', article_id: 'a1', attempts: 1 },
+    );
+    expect(k.status).toBe('done');
+    expect(generateJson).not.toHaveBeenCalled();
+    expect(k.prompt).toBe('Hands planting a small tree in a garden. Warm documentary photo.');
+  });
+
+  it('crops a square image to the job shape before storing it', async () => {
+    const square = await sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#fff' } })
+      .jpeg()
+      .toBuffer();
+    const out = await toFeedJpeg(square, { width: 1152, height: 768 });
+    expect([out.width, out.height]).toEqual([1024, 683]);
+    const f43 = await toFeedJpeg(square, { width: 1024, height: 768 });
+    expect([f43.width, f43.height]).toEqual([1024, 768]);
+    const same = await toFeedJpeg(square);
+    expect([same.width, same.height]).toEqual([1024, 1024]);
+  });
+
+  it('writes the description again when the job asks for it', async () => {
+    makeDb({});
+    generateJson.mockResolvedValueOnce({
+      ok: true,
+      data: { image_prompt: 'A bright close-up of fresh green tea leaves.' },
+    });
+    fetchMock
+      .mockResolvedValueOnce(
+        json({
+          id: 'j',
+          status: 'COMPLETED',
+          output: { result: 'https://image.runpod.ai/o.jpg', cost: 0.003 },
+        }),
+      )
+      .mockResolvedValueOnce(new Response(jpeg, { status: 200 }));
+    const r = await processItem(
+      { ...job, params: { rewrite_prompts: true } },
+      { id: 'i1', article_id: 'a1', attempts: 1 },
+    );
+    expect(r.status).toBe('done');
+    expect(generateJson).toHaveBeenCalledTimes(1);
+    // A blend description without its "Must show:" start gets the article title as the thing to show.
+    expect(r.prompt).toMatch(
+      /, each clearly visible, whole, sharp and recognisable\. A bright close-up of fresh green tea leaves\. /,
+    );
+    expect(r.prompt).not.toMatch(/Must show/);
+  });
+
+  it('writes a v3 blend description (no "Must show:") again', async () => {
+    makeDb({ prompt: 'A seamless double-exposure photo montage. Front: a tree.' });
+    generateJson.mockResolvedValueOnce({
+      ok: true,
+      data: { image_prompt: 'Must show: a train. Layout: one subject. Centre: a red train.' },
+    });
+    fetchMock
+      .mockResolvedValueOnce(
+        json({ id: 'j', status: 'COMPLETED', output: { result: 'https://image.runpod.ai/o.jpg' } }),
+      )
+      .mockResolvedValueOnce(new Response(jpeg, { status: 200 }));
+    const r = await processItem(job, { id: 'i1', article_id: 'a1', attempts: 1 });
+    expect(r.status).toBe('done');
+    expect(generateJson).toHaveBeenCalledTimes(1);
+    expect(promptSaved).toBe('Must show: a train. Layout: one subject. Centre: a red train.');
   });
 
   it('writes and saves a missing description once, then uses it', async () => {
@@ -250,7 +379,7 @@ describe('photo worker', () => {
       .mockResolvedValueOnce(new Response(jpeg, { status: 200 }));
     const r = await processItem(job, { id: 'i1', article_id: 'a1', attempts: 1 });
     expect(r.status).toBe('done');
-    expect(promptSaved).toBe('Rows of green trees beside a busy road');
+    expect(promptSaved).toMatch(/^Must show: .+\. Rows of green trees beside a busy road$/);
     expect(generateJson.mock.calls[0][0]).toMatchObject({ purpose: 'image_prompt', model: 'gemini-chat' });
   });
 

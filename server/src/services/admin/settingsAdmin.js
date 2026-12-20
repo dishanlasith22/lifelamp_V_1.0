@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PHOTO_STYLES } from '../prompts/imagePrompt.v4.js';
 import { db } from '../../db.js';
 import { AppError, unwrap } from '../../utils/errors.js';
 import { logAudit } from '../auditService.js';
@@ -55,8 +56,18 @@ export const SETTINGS = {
   article_photos_per_article: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 4) },
   photo_autofill: { group: 'feed', role: 'admin', type: 'bool', schema: z.boolean() },
   // Photo studio (0033): defaults for AI photos made with RunPod (the studio form starts with these).
-  photo_common_prompt: { group: 'photos', role: 'admin', type: 'longtext', schema: z.string().trim().max(1500) },
-  photo_negative_prompt: { group: 'photos', role: 'admin', type: 'longtext', schema: z.string().trim().max(1000) },
+  photo_common_prompt: {
+    group: 'photos',
+    role: 'admin',
+    type: 'longtext',
+    schema: z.string().trim().max(1500),
+  },
+  photo_negative_prompt: {
+    group: 'photos',
+    role: 'admin',
+    type: 'longtext',
+    schema: z.string().trim().max(1000),
+  },
   photo_image_size: {
     group: 'photos',
     role: 'admin',
@@ -69,6 +80,14 @@ export const SETTINGS = {
       .strict(),
   },
   photo_steps: { group: 'photos', role: 'admin', type: 'int', schema: int(1, 50) },
+  // Photo studio style (imagePrompt.v3): 'blend' = article subject + sub category scene blended; 'simple' = one subject.
+  photo_style: {
+    group: 'photos',
+    role: 'admin',
+    type: 'select',
+    schema: z.string().nullable(),
+    options: () => PHOTO_STYLES,
+  },
   photo_auto_new: { group: 'photos', role: 'admin', type: 'bool', schema: z.boolean() },
   photo_auto_max_per_run: { group: 'photos', role: 'admin', type: 'int', schema: int(0, 500) },
   // User ads in the feed (0029): the price is pricing (super_admin); how often ads appear is a feed choice.

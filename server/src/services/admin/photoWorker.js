@@ -12,7 +12,7 @@ import { unwrap } from '../../utils/errors.js';
 import { AiUnavailableError, assertAiAllowed, generateJson } from '../geminiService.js';
 import { imagePromptZod } from '../schemas/article.js';
 import { z } from 'zod';
-import * as ip from '../prompts/imagePrompt.v1.js';
+import * as ip from '../prompts/imagePrompt.v4.js';
 import { RunpodError, downloadImage, generateImage, runpodConfigured } from '../runpodClient.js';
 import { getSetting } from '../settingsService.js';
 
@@ -29,23 +29,35 @@ export const promptModel = () => {
   return c.GEMINI_API_KEY && c.GEMINI_MODEL_CHAT ? c.GEMINI_MODEL_CHAT : c.articleModel;
 };
 
-/** Article prompt first (what to show), then the admin's common prompt (how every photo should look). */
-export function buildFinalPrompt(articlePrompt, commonPrompt) {
-  const a = String(articlePrompt ?? '')
-    .trim()
-    .replace(/[.\s]+$/, '');
-  const c = String(commonPrompt ?? '').trim();
-  return (c ? `${a}. ${c}` : `${a}.`).slice(0, 3000);
+/**
+ * Article prompt first (what to show), then the admin's common prompt (how every photo should look), then the
+ * style's own short reminder (e.g. 'blend': one seamless composition).
+ */
+export function buildFinalPrompt(articlePrompt, commonPrompt, style = null) {
+  const a = ip.forImageModel(articlePrompt).replace(/[.\s]+$/, '');
+  const parts = [`${a}.`, String(commonPrompt ?? '').trim(), style ? (ip.STYLE_SUFFIX[style] ?? '') : ''];
+  return parts.filter(Boolean).join(' ').slice(0, 3000);
 }
 
-/** Write (once) and save the image prompt of an article that has none. */
-export async function ensureImagePrompt(article) {
-  if (article.image_prompt) return { prompt: article.image_prompt, cost: 0 };
+/**
+ * The article's photo description for this style: the saved one when it was written for the same style (or typed by
+ * an admin: 'manual'), else written now with a small AI call and saved with its style. `rewrite` (job option "write
+ * the photo descriptions again") always writes a new one.
+ */
+export async function ensureImagePrompt(article, { style = ip.DEFAULT_PHOTO_STYLE, rewrite = false } = {}) {
+  const st = ip.styleOf(style);
+  const saved = article.image_prompt_style;
+  if (
+    article.image_prompt &&
+    !rewrite &&
+    (saved === 'manual' || (saved === st && ip.isCurrent(st, article.image_prompt)))
+  )
+    return { prompt: article.image_prompt, cost: 0 };
   let cost = 0;
   const r = await generateJson({
     purpose: 'image_prompt',
     model: promptModel(),
-    systemPrompt: ip.SYSTEM_PROMPT,
+    systemPrompt: ip.systemPrompt(st),
     userContent: ip.buildUserContent({
       title: article.title,
       category: article.categories?.name_en,
@@ -65,8 +77,14 @@ export async function ensureImagePrompt(article) {
     err.cost = cost;
     throw err;
   }
-  const prompt = r.data.image_prompt;
-  await db().from('articles').update({ image_prompt: prompt }).eq('id', article.id).then(unwrap);
+  const prompt = ip.withMustShow(st, r.data.image_prompt, article.title);
+  let up = await db()
+    .from('articles')
+    .update({ image_prompt: prompt, image_prompt_style: st })
+    .eq('id', article.id);
+  if (noStyleColumn(up.error))
+    up = await db().from('articles').update({ image_prompt: prompt }).eq('id', article.id);
+  unwrap(up);
   return { prompt, cost };
 }
 
@@ -89,9 +107,23 @@ async function logImageCall({ endpoint, ok, cost, ms, error }) {
   if (e) logger.warn({ err: e.message }, 'ai_call_log insert failed (image)');
 }
 
-/** Re-encoded JPEG (rotation applied, all metadata dropped), at most 1280 px wide. */
-export async function toFeedJpeg(buffer) {
-  const img = sharp(buffer).rotate().resize({ width: 1280, withoutEnlargement: true });
+/**
+ * Re-encoded JPEG (rotation applied, all metadata dropped), at most 1280 px wide. With a target size the image is
+ * centre-cropped to that shape first (models such as Flux Schnell return squares whatever size is asked).
+ */
+export async function toFeedJpeg(buffer, target = null) {
+  let img = sharp(buffer).rotate();
+  if (target?.width && target?.height) {
+    const meta = await sharp(buffer).rotate().metadata();
+    const want = target.width / target.height;
+    const have = (meta.width ?? 1) / (meta.height ?? 1);
+    if (meta.width && meta.height && Math.abs(Math.log(have / want)) > 0.01) {
+      const w = have > want ? Math.round(meta.height * want) : meta.width;
+      const h = have > want ? meta.height : Math.round(meta.width / want);
+      img = img.resize(w, h, { fit: 'cover', position: 'centre' });
+    }
+  }
+  img = sharp(await img.toBuffer()).resize({ width: 1280, withoutEnlargement: true });
   const { data, info } = await img.jpeg({ quality: 82, mozjpeg: true }).toBuffer({ resolveWithObject: true });
   return { jpeg: data, width: info.width, height: info.height };
 }
@@ -187,16 +219,20 @@ export async function removeAiPhoto(articleId) {
   return rows.length;
 }
 
+const ARTICLE_COLS =
+  'id, title, summary, body_md, image_prompt, status, categories(name_en), subcategories(name_en)';
+// Before migration 0035 there is no image_prompt_style column: read and save without it (the description is then
+// treated as written for another style, so it is written again for the job's style).
+const noStyleColumn = (e) => /image_prompt_style/.test(e?.message ?? '');
+
 async function loadArticle(id) {
-  return unwrap(
-    await db()
-      .from('articles')
-      .select(
-        'id, title, summary, body_md, image_prompt, status, categories(name_en), subcategories(name_en)',
-      )
-      .eq('id', id)
-      .maybeSingle(),
-  );
+  let r = await db()
+    .from('articles')
+    .select(`${ARTICLE_COLS}, image_prompt_style`)
+    .eq('id', id)
+    .maybeSingle();
+  if (noStyleColumn(r.error)) r = await db().from('articles').select(ARTICLE_COLS).eq('id', id).maybeSingle();
+  return unwrap(r);
 }
 
 const hasAiPhoto = async (id) =>
@@ -221,7 +257,10 @@ export async function processItem(job, item) {
 
   let prompt;
   try {
-    const p = await ensureImagePrompt(article);
+    const p = await ensureImagePrompt(article, {
+      style: job.params?.style,
+      rewrite: Boolean(job.params?.rewrite_prompts),
+    });
     prompt = p.prompt;
     cost += p.cost;
   } catch (err) {
@@ -238,7 +277,7 @@ export async function processItem(job, item) {
     return { status: 'pause', cost, pauseReason: `AI unavailable: ${err.reason ?? err.message}` };
   }
 
-  const finalPrompt = buildFinalPrompt(prompt, job.common_prompt);
+  const finalPrompt = buildFinalPrompt(prompt, job.common_prompt, ip.styleOf(job.params?.style));
   const started = Date.now();
   let out;
   try {
@@ -280,7 +319,7 @@ export async function processItem(job, item) {
   try {
     const raw =
       'url' in out.image ? await downloadImage(out.image.url) : Buffer.from(out.image.base64, 'base64');
-    const { jpeg, width, height } = await toFeedJpeg(raw);
+    const { jpeg, width, height } = await toFeedJpeg(raw, { width: job.width, height: job.height });
     const path = `${article.id}/${randomUUID()}.jpg`;
     const { error } = await bucket().upload(path, jpeg, {
       contentType: 'image/jpeg',
@@ -340,7 +379,9 @@ async function lane(jobId) {
       r = await processItem(job, item);
     } catch (err) {
       logger.error({ err: err.message, itemId: item.id }, 'photo item crashed');
-      r = { status: 'failed', cost: 0, error: String(err.message ?? err).slice(0, 200) };
+      // Show the database's own message to the admin (e.g. a migration that is not applied yet).
+      const detail = err.cause?.message ? `${err.message}: ${err.cause.message}` : (err.message ?? err);
+      r = { status: 'failed', cost: 0, error: String(detail).slice(0, 200) };
     }
     if (r.status === 'pause') {
       // Back in the queue (any cost already spent on it stays counted).
