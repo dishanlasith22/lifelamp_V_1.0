@@ -840,6 +840,7 @@ export const ADMIN_EN = {
     is: { pending: 'Waiting', running: 'Working', done: 'Done', failed: 'Failed', skipped: 'Skipped' },
     jobTitle: '{{cat}}',
     jobSingle: 'Single article',
+    jobGrowth: 'PG · Personal growth (chat lessons)',
     jobAuto: 'Automatic (new articles)',
     progressLine:
       '{{done}} / {{total}} ({{pct}}%) · saved {{saved}} · skipped {{skipped}} · failed {{failed}}',

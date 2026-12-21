@@ -741,9 +741,11 @@ function JobCard({ j, open, onToggle }) {
   const busy = (a) => act.isPending && act.variables?.action === a;
   const name = j.category
     ? `${j.category.code} · ${j.category.name_en}`
-    : j.params?.auto
-      ? t('photos.jobAuto')
-      : t('photos.jobSingle');
+    : j.source === 'growth'
+      ? t('photos.jobGrowth')
+      : j.params?.auto
+        ? t('photos.jobAuto')
+        : t('photos.jobSingle');
   const budgetHit = j.status === 'paused' && j.paused_reason === 'BUDGET_REACHED';
   return (
     <li className="rounded-2xl bg-card p-4 shadow-card dark:shadow-none dark:ring-1 dark:ring-line">

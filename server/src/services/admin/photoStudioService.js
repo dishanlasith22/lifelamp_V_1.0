@@ -16,11 +16,13 @@ import {
 } from '../runpodPodClient.js';
 import { secondsPerImage } from './photoPodSession.js';
 import { updateSetting } from './settingsAdmin.js';
-import { kickPhotoWorker, promptModel, removeAiPhoto } from './photoWorker.js';
+import { kickPhotoWorker, loadGrowthLesson, promptModel, removeAiPhoto } from './photoWorker.js';
 import { PHOTO_STYLES, styleOf } from '../prompts/imagePrompt.v4.js';
 
 export const MAX_PHOTO_JOB_ITEMS = 2000;
 const UUID = z.string().uuid();
+// The studio's "category" for Personal growth lessons (migration 0037, photo_growth_id()).
+export const GROWTH_CATEGORY_ID = '00000000-0000-4000-8000-00000000a001';
 const FILTERS = ['no_ai', 'no_photo', 'ai', 'no_prompt', 'all'];
 const dim = z.coerce
   .number()
@@ -148,12 +150,15 @@ export async function listArticles(query) {
       p_limit: q.limit,
       p_offset: q.offset,
     }),
-    db()
-      .from('subcategories')
-      .select('id, code, name_en, sort_order')
-      .eq('category_id', q.categoryId)
-      .order('sort_order')
-      .then(unwrap),
+    // Personal growth lessons have no sub categories (the topic is shown in their place).
+    q.categoryId === GROWTH_CATEGORY_ID
+      ? []
+      : db()
+          .from('subcategories')
+          .select('id, code, name_en, sort_order')
+          .eq('category_id', q.categoryId)
+          .order('sort_order')
+          .then(unwrap),
   ]);
   return {
     total: Number(rows?.[0]?.total ?? 0),
@@ -321,7 +326,7 @@ export async function listJobs() {
     await db()
       .from('photo_jobs')
       .select(
-        'id, status, endpoint, width, height, steps, concurrency, replace_stock, overwrite_ai, total, done, saved, failed, skipped, cost_usd, est_cost_usd, budget_usd, paused_reason, error, common_prompt, params, created_at, started_at, finished_at, category:categories(code, name_en), creator:users!photo_jobs_created_by_fkey(pi_username)',
+        'id, status, source, endpoint, width, height, steps, concurrency, replace_stock, overwrite_ai, total, done, saved, failed, skipped, cost_usd, est_cost_usd, budget_usd, paused_reason, error, common_prompt, params, created_at, started_at, finished_at, category:categories(code, name_en), creator:users!photo_jobs_created_by_fkey(pi_username)',
       )
       .order('created_at', { ascending: false })
       .limit(50),
@@ -342,7 +347,7 @@ export async function getJob(id) {
     await db()
       .from('photo_job_items')
       .select(
-        'id, article_id, position, status, attempts, prompt, cost_usd, image_url, error, finished_at, article:articles(title)',
+        'id, article_id, position, status, attempts, prompt, cost_usd, image_url, error, finished_at, article:articles_library(title)',
       )
       .eq('job_id', job.id)
       .order('position')
@@ -428,12 +433,15 @@ export async function retryFailed(actor, id) {
   return { retried: rows.length };
 }
 
+/** A catalog article, else a Personal growth lesson (0037; `table` says where its description is saved). */
 async function catalogArticle(id) {
   const a = unwrap(
     await db().from('articles').select('id, title, image_prompt').eq('id', UUID.parse(id)).maybeSingle(),
   );
-  if (!a) throw new AppError(404, 'NOT_FOUND', 'Article not found.');
-  return a;
+  if (a) return { ...a, table: 'articles' };
+  const g = await loadGrowthLesson(UUID.parse(id));
+  if (!g) throw new AppError(404, 'NOT_FOUND', 'Article not found.');
+  return { id: g.id, title: g.title, image_prompt: g.image_prompt, table: 'articles_library' };
 }
 
 /** Edit (or clear: null = written again by AI next time) the photo description of an article. */
@@ -445,11 +453,11 @@ export async function setArticlePrompt(actor, id, body) {
   const a = await catalogArticle(id);
   // A typed description is kept for every style ('manual'); cleared = written again by AI for the job's style.
   let up = await db()
-    .from('articles')
+    .from(a.table)
     .update({ image_prompt: imagePrompt, image_prompt_style: imagePrompt ? 'manual' : null })
     .eq('id', a.id);
   if (/image_prompt_style/.test(up.error?.message ?? ''))
-    up = await db().from('articles').update({ image_prompt: imagePrompt }).eq('id', a.id); // before 0035
+    up = await db().from(a.table).update({ image_prompt: imagePrompt }).eq('id', a.id); // before 0035
   unwrap(up);
   await logAudit(actor.id, 'photo.prompt_update', 'article', a.id, {
     before: a.image_prompt,

@@ -88,12 +88,13 @@ export async function ensureImagePrompt(article, { style = ip.DEFAULT_PHOTO_STYL
     throw err;
   }
   const prompt = ip.withMustShow(st, r.data.image_prompt, article.title);
+  const table = article.source === 'growth' ? 'articles_library' : 'articles';
   let up = await db()
-    .from('articles')
+    .from(table)
     .update({ image_prompt: prompt, image_prompt_style: st })
     .eq('id', article.id);
   if (noStyleColumn(up.error))
-    up = await db().from('articles').update({ image_prompt: prompt }).eq('id', article.id);
+    up = await db().from(table).update({ image_prompt: prompt }).eq('id', article.id);
   unwrap(up);
   return { prompt, cost };
 }
@@ -250,6 +251,38 @@ const ARTICLE_COLS =
 // treated as written for another style, so it is written again for the job's style).
 const noStyleColumn = (e) => /image_prompt_style/.test(e?.message ?? '');
 
+/**
+ * A Personal growth lesson (0037): written from chat straight into articles_library, no catalog row. Shaped like a
+ * catalog article for the prompt: category "Personal growth", the topic as the sub category, approved = published.
+ */
+export async function loadGrowthLesson(id) {
+  const l = unwrap(
+    await db()
+      .from('articles_library')
+      .select(
+        'id, title, summary, body_md, image_prompt, image_prompt_style, status, topic_key, catalog_mirror, translated_from_id, deleted_at',
+      )
+      .eq('id', id)
+      .maybeSingle(),
+  );
+  if (!l || l.catalog_mirror || l.translated_from_id || l.deleted_at) return null;
+  const topic = unwrap(
+    await db().from('taxonomy_topics').select('labels').eq('topic_key', l.topic_key).maybeSingle(),
+  );
+  return {
+    id: l.id,
+    title: l.title,
+    summary: l.summary,
+    body_md: l.body_md,
+    image_prompt: l.image_prompt,
+    image_prompt_style: l.image_prompt_style,
+    status: l.status === 'approved' ? 'published' : l.status,
+    categories: { name_en: 'Personal growth' },
+    subcategories: { name_en: topic?.labels?.en ?? l.topic_key },
+    source: 'growth',
+  };
+}
+
 async function loadArticle(id) {
   let r = await db()
     .from('articles')
@@ -257,7 +290,7 @@ async function loadArticle(id) {
     .eq('id', id)
     .maybeSingle();
   if (noStyleColumn(r.error)) r = await db().from('articles').select(ARTICLE_COLS).eq('id', id).maybeSingle();
-  return unwrap(r);
+  return unwrap(r) ?? loadGrowthLesson(id);
 }
 
 const hasAiPhoto = async (id) =>

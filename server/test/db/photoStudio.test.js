@@ -162,4 +162,88 @@ describe('0033 photo studio', () => {
     expect(r).toContain(ids[2]);
     expect(r).not.toContain(ids[1]); // no prompt yet
   });
+
+  it('0037: Personal growth lessons (chat, no catalog row) are listed, picked and photographed', async () => {
+    const GROWTH = '00000000-0000-4000-8000-00000000a001';
+    const band = (await one(`select id from age_groups where active order by min_age limit 1`)).id;
+    const lesson = async (status, extra = '') =>
+      (
+        await one(
+          `insert into articles_library (age_group_id, topic_key, feed_type, country, language, lesson_index, title, summary,
+             body_md, theory_name, discipline, source_refs, confidence, status${extra ? ', translated_from_id' : ''})
+           values ('${band}', 'anger_management', 'weakness', 'GLOBAL', 'en', $1, $2, 's', 'b', 'th', 'psychology', '[]',
+                   'high', $3${extra ? ', $4' : ''}) returning id`,
+          extra
+            ? [Math.floor(Math.random() * 1e6), `L ${status}`, status, extra]
+            : [Math.floor(Math.random() * 1e6), `L ${status}`, status],
+        )
+      ).id;
+    const pgRow = async () =>
+      (await q(`select * from photo_studio_categories()`)).find((r) => r.id === GROWTH);
+    const before = await pgRow(); // the seed's hand-written demo lessons are non-catalog lessons too
+    const approved = await lesson('approved');
+    const draft = await lesson('draft');
+    const rejected = await lesson('rejected');
+    const translation = await lesson('approved', approved);
+
+    expect(await pgRow()).toMatchObject({
+      code: 'PG',
+      articles: before.articles + 2,
+      with_ai: before.with_ai,
+    });
+    // Catalog mirrors are not Personal growth lessons; catalog counts are unchanged.
+    expect((await q(`select * from photo_studio_categories()`)).find((r) => r.id === cat).articles).toBe(3);
+
+    const list = await q(`select * from photo_studio_articles($1, null, 'all', null, 50, 0)`, [GROWTH]);
+    expect(list.map((r) => r.id)).toEqual(expect.arrayContaining([approved, draft]));
+    expect(list.find((r) => r.id === approved)).toMatchObject({
+      status: 'published',
+      sub_code: 'anger_management',
+    });
+    for (const id of [rejected, translation]) expect(list.map((r) => r.id)).not.toContain(id);
+
+    // By filter: the two new lessons and the demo ones (none has an AI photo).
+    const job = await one(`select * from photo_create_job(null, $1, null, 'no_ai', $2::jsonb, 100)`, [
+      GROWTH,
+      PARAMS,
+    ]);
+    expect(job).toMatchObject({ source: 'growth', category_id: null, total: before.articles + 2 });
+    const inJob = (await q(`select article_id from photo_job_items where job_id = $1`, [job.id])).map(
+      (r) => r.article_id,
+    );
+    expect(inJob).toEqual(expect.arrayContaining([approved, draft]));
+    expect(inJob).not.toContain(rejected);
+    // A lesson waiting in that job is not picked twice; a single "make photo now" job works by id once it is free.
+    expect(
+      await err(
+        db.query(`select photo_create_job(null, null, $1::uuid[], null, $2::jsonb, 10)`, [
+          [approved],
+          PARAMS,
+        ]),
+      ),
+    ).toMatch(/NOTHING_TO_DO/);
+    await db.query(`update photo_jobs set status = 'cancelled' where id = $1`, [job.id]);
+    const single = await one(`select * from photo_create_job(null, null, $1::uuid[], null, $2::jsonb, 10)`, [
+      [approved],
+      PARAMS,
+    ]);
+    expect(single).toMatchObject({ source: 'catalog', total: 1 });
+    await db.query(`update photo_jobs set status = 'cancelled' where id = $1`, [single.id]);
+    await db.query(`update photo_job_items set status = 'skipped' where job_id in ($1, $2)`, [
+      job.id,
+      single.id,
+    ]);
+
+    // Automatic photos: approved lessons without any photo (their description is written when the photo is made).
+    const auto = (await q(`select * from photo_auto_candidates(50)`)).map((x) => x.article_id);
+    expect(auto).toContain(approved);
+    expect(auto).not.toContain(draft);
+
+    await db.query(
+      `insert into article_photos (article_id, position, provider, provider_photo_id, url, photographer)
+       values ($1, 1, 'ai', 'p', $2, 'LifeLamp AI')`,
+      [approved, AI_URL(approved)],
+    );
+    expect((await pgRow()).with_ai).toBe(before.with_ai + 1);
+  });
 });

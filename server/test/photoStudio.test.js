@@ -428,3 +428,95 @@ describe('photo worker', () => {
     });
   });
 });
+
+describe('photo worker: Personal growth lessons (0037)', () => {
+  it('loads a chat lesson from articles_library, writes its description there and makes the photo', async () => {
+    let librarySaved = null;
+    const inserted = [];
+    fake = fakeDb({
+      tables: {
+        articles: () => ({ data: null }), // not a catalog article
+        articles_library: (ops) => {
+          const up = ops.find((o) => o[0] === 'update');
+          if (up) {
+            librarySaved = up[1];
+            return { data: null };
+          }
+          return {
+            data: {
+              id: 'g1',
+              title: 'Calming down when angry',
+              summary: 's',
+              body_md: 'b',
+              image_prompt: null,
+              image_prompt_style: null,
+              status: 'approved',
+              topic_key: 'anger_management',
+              catalog_mirror: false,
+              translated_from_id: null,
+              deleted_at: null,
+            },
+          };
+        },
+        taxonomy_topics: () => ({ data: { labels: { en: 'Anger management' } } }),
+        article_photos: (ops) => {
+          const ins = ops.find((o) => o[0] === 'insert');
+          if (ins) inserted.push(...ins[1]);
+          return { data: [] };
+        },
+        article_photo_state: () => ({ data: null }),
+        ai_call_log: () => ({ data: null }),
+      },
+    });
+    generateJson.mockResolvedValueOnce({
+      ok: true,
+      data: { image_prompt: 'Must show: a cup of tea. A calm table by a bright window with a cup of tea.' },
+    });
+    fetchMock
+      .mockResolvedValueOnce(
+        json({ id: 'j', status: 'COMPLETED', output: { result: 'https://image.runpod.ai/o.jpg' } }),
+      )
+      .mockResolvedValueOnce(new Response(jpeg, { status: 200 }));
+    const r = await processItem(
+      {
+        id: 'job2',
+        endpoint: 'black-forest-labs-flux-1-schnell',
+        common_prompt: 'Bright photo.',
+        width: 1024,
+        height: 768,
+        steps: 4,
+        guidance: '3.5',
+        replace_stock: true,
+        overwrite_ai: false,
+        params: { style: 'blend' },
+      },
+      { id: 'i1', article_id: 'g1', attempts: 1 },
+    );
+    expect(r.status).toBe('done');
+    const content = generateJson.mock.calls[0][0].userContent;
+    expect(content).toMatch(/Personal growth/);
+    expect(content).toMatch(/SUB CATEGORY: Anger management/);
+    expect(librarySaved).toMatchObject({ image_prompt_style: 'blend' });
+    expect(librarySaved.image_prompt).toMatch(/cup of tea/);
+    expect(inserted[0]).toMatchObject({ article_id: 'g1', position: 1, provider: 'ai' });
+  });
+
+  it('skips a translation or a catalog mirror (only master chat lessons get photos)', async () => {
+    fake = fakeDb({
+      tables: {
+        articles: () => ({ data: null }),
+        articles_library: () => ({
+          data: {
+            id: 'g2',
+            status: 'approved',
+            catalog_mirror: false,
+            translated_from_id: 'g1',
+            deleted_at: null,
+          },
+        }),
+      },
+    });
+    const r = await processItem({ id: 'job3', overwrite_ai: false }, { id: 'i2', article_id: 'g2' });
+    expect(r).toMatchObject({ status: 'skipped' });
+  });
+});
