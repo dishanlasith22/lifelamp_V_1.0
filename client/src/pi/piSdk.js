@@ -6,9 +6,10 @@ const SANDBOX = import.meta.env.VITE_PI_SANDBOX === 'true';
 // first sign-in shows a "share your username" consent screen: give the user time to read it.
 const AUTH_TIMEOUT_MS = 20_000;
 const AUTH_TIMEOUT_PI_BROWSER_MS = 120_000;
-// The SDK sometimes rejects the first calls of a page while its channel to the Pi Browser opens: try up to 3
-// times, waiting a little longer each time (users had to tap "Sign in" 3 times before).
-const RETRY_DELAYS_MS = [800, 1_600];
+// The SDK sometimes rejects the first calls of a page while its channel to the Pi Browser (or the sandbox
+// page) opens. 3 tries over ~2.5 s were not enough in the sandbox (the 2nd tap worked), so keep trying for
+// ~10 s: 5 tries, waiting a little longer each time.
+const RETRY_DELAYS_MS = [1_000, 2_000, 3_000, 4_000];
 
 let initialized = false;
 let ready = Promise.resolve();
@@ -91,7 +92,9 @@ export async function piAuthenticate() {
       r = await authenticateOnce();
       break;
     } catch (err) {
-      if (err instanceof PiUnavailableError || i >= RETRY_DELAYS_MS.length) throw err;
+      if (err instanceof PiUnavailableError) throw err;
+      console.warn(`[pi] authenticate try ${i + 1} failed:`, err?.message ?? err);
+      if (i >= RETRY_DELAYS_MS.length) throw err instanceof Error ? err : new Error(String(err));
       await sleep(RETRY_DELAYS_MS[i]);
     }
   }

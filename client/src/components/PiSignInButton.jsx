@@ -13,10 +13,12 @@ export function PiSignInButton({ size = 'md', className = '', redirectTo }) {
   const location = useLocation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [detail, setDetail] = useState(null);
   const [showPanel, setShowPanel] = useState(false);
 
   const onClick = async () => {
     setError(null);
+    setDetail(null);
     if (!canUsePi()) {
       setShowPanel(true);
       return;
@@ -32,7 +34,11 @@ export function PiSignInButton({ size = 'md', className = '', redirectTo }) {
       // Only the SDK's own error means "not in the Pi Browser"; a server error with the same code
       // (Pi API unreachable) has an HTTP status and is a normal "try again" failure.
       if (err?.code === 'PI_UNAVAILABLE' && !err?.status) setShowPanel(true);
-      else setError(t('pi.signInFailed'));
+      else {
+        setError(t('pi.signInFailed'));
+        // Pi's / the server's own words, small under the message, so a failed sign-in can be traced.
+        setDetail(String(err?.message ?? err?.code ?? '').slice(0, 200) || null);
+      }
     } finally {
       setBusy(false);
     }
@@ -49,6 +55,7 @@ export function PiSignInButton({ size = 'md', className = '', redirectTo }) {
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
           {error}
+          {detail && <span className="mt-1 block text-xs opacity-80">{detail}</span>}
         </p>
       )}
       <OpenInPiBrowserPanel open={showPanel} onClose={() => setShowPanel(false)} />
