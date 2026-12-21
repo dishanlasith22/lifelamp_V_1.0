@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Eye, Sparkles, Trash2 } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Eye, Sparkles, Trash2 } from 'lucide-react';
 import { endpoints } from '../api/endpoints.js';
 import { useAuth } from '../lib/auth.jsx';
 import { Card } from '../components/ui/Card.jsx';
@@ -99,6 +99,8 @@ export function Charts({ chart }) {
       : [{ id: 'd10', title: L.t('stars.chart.dasamsa'), field: 'dasamsa', first: chart.vargas.d10Lagna }]),
   ];
   const [tab, setTab] = useState('d1');
+  // Hidden until tapped (Dec 2026 decision): the header row slides the chart down, a second tap folds it up.
+  const [open, setOpen] = useState(false);
   const cur = tabs.find((x) => x.id === tab) ?? tabs[0];
   // The lagna is written in the middle box (house 1 = the top-middle box), so it is not listed in a house.
   const items = [
@@ -109,29 +111,59 @@ export function Charts({ chart }) {
     })),
   ];
   return (
-    <Card className="p-4">
-      <div role="tablist" className="mb-3 flex flex-wrap gap-2">
-        {tabs.map((x) => (
-          <button
-            key={x.id}
-            role="tab"
-            aria-selected={x.id === cur.id}
-            onClick={() => setTab(x.id)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-              x.id === cur.id ? 'bg-navy text-white' : 'bg-chip text-ink hover:brightness-95'
-            }`}
-          >
-            {x.title}
-          </button>
-        ))}
-      </div>
-      <div className="flex justify-center">
-        <RashiChart
-          title={cur.title}
-          centerLabel={noTime ? L.t('stars.chart.moonLagna') : L.t('stars.graha.lagna')}
-          firstSign={cur.first}
-          items={items}
+    <Card className="overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="stars-charts"
+        className="flex w-full items-center gap-3 p-4 text-start hover:bg-hover"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{L.t('stars.chart.title')}</span>
+          <span className="block text-sm text-muted">
+            {open ? L.t('stars.chart.hide') : L.t('stars.chart.show')}
+          </span>
+        </span>
+        <ChevronDown
+          className={`size-5 shrink-0 text-muted transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
+          aria-hidden
         />
+      </button>
+      <div
+        id="stars-charts"
+        className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+          open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+        }`}
+        inert={open ? undefined : ''}
+      >
+        <div className="overflow-hidden">
+          <div className="px-4 pb-4">
+            <div role="tablist" className="mb-3 flex flex-wrap gap-2">
+              {tabs.map((x) => (
+                <button
+                  key={x.id}
+                  role="tab"
+                  aria-selected={x.id === cur.id}
+                  onClick={() => setTab(x.id)}
+                  className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+                    x.id === cur.id ? 'bg-navy text-white' : 'bg-chip text-ink hover:brightness-95'
+                  }`}
+                >
+                  {x.title}
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-center">
+              <RashiChart
+                title={cur.title}
+                centerLabel={noTime ? L.t('stars.chart.moonLagna') : L.t('stars.graha.lagna')}
+                firstSign={cur.first}
+                items={items}
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </Card>
   );

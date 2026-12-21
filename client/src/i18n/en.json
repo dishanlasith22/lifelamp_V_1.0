@@ -879,6 +879,9 @@
       "pickPlace": "Please choose the birth place from the list."
     },
     "chart": {
+      "title": "Birth chart",
+      "show": "Tap to show the chart",
+      "hide": "Tap to hide the chart",
       "rashi": "Rashi chart (D1)",
       "navamsa": "Navamsa (D9)",
       "dasamsa": "Dasamsa (D10)",
