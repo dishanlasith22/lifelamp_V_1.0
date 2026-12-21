@@ -45,6 +45,10 @@
     "todayAction": "Today's small action",
     "backHome": "Back to home"
   },
+  "guest": {
+    "title": "Sign in to continue",
+    "body": "This part of LifeLamp is made just for you. Sign in with your Pi account to open it."
+  },
   "landing": {
     "heroTitle": "Your personal AI guide for life",
     "heroSubtitle": "Knowledge, reminders, health, career and values: short lessons made for you and grounded in real theories.",

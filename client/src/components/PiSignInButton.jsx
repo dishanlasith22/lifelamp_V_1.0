@@ -6,7 +6,7 @@ import { OpenInPiBrowserPanel } from './OpenInPiBrowserPanel.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { canUsePi } from '../pi/piSdk.js';
 
-export function PiSignInButton({ size = 'md', className = '' }) {
+export function PiSignInButton({ size = 'md', className = '', redirectTo }) {
   const { t } = useTranslation();
   const { signInWithPi } = useAuth();
   const navigate = useNavigate();
@@ -25,7 +25,7 @@ export function PiSignInButton({ size = 'md', className = '' }) {
     try {
       const me = await signInWithPi();
       // Every page but the landing feed needs sign-in: go back to the page the visitor tried to open.
-      const from = location.state?.from;
+      const from = redirectTo ?? location.state?.from;
       const back = typeof from === 'string' && from.startsWith('/') && from !== '/' ? from : '/home';
       navigate(me.onboardingRequired ? '/onboarding' : back);
     } catch (err) {

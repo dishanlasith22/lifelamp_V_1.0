@@ -1,20 +1,47 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { BellRing, Gauge } from 'lucide-react';
+import { BellRing, Gauge, ShieldCheck } from 'lucide-react';
 import { Icon } from '../ui/Icon.jsx';
 import { TodayReminders } from '../TodayReminders.jsx';
 import { endpoints } from '../../api/endpoints.js';
 import { pickLabel } from '../../lib/languages.js';
+import { useGuest } from './guest.jsx';
+import { PiSignInButton } from '../PiSignInButton.jsx';
+import { Footer } from '../Footer.jsx';
 
 export function RightRail() {
   const { t, i18n } = useTranslation();
-  const catalog = useQuery({ queryKey: ['catalog'], queryFn: endpoints.catalog, staleTime: 60_000 });
+  const guest = useGuest();
+  const catalog = useQuery({
+    queryKey: ['catalog'],
+    queryFn: endpoints.catalog,
+    staleTime: 60_000,
+    enabled: !guest,
+  });
   const recommended = (catalog.data?.categories ?? [])
     .filter((c) => c.recommended && !c.added && !c.alwaysOn)
     .slice(0, 4);
 
   const heading = 'mb-2 flex items-center gap-2 px-2 text-lg font-semibold text-muted';
+  if (guest) {
+    // Guest (landing page): reminders and categories are personal, so ask for sign-in instead.
+    return (
+      <aside className="sticky top-16 hidden max-h-[calc(100vh-4rem)] w-[300px] shrink-0 self-start overflow-y-auto py-4 xl:block">
+        <section className="space-y-3 px-2">
+          <h2 className="text-lg font-semibold">{t('landing.gateTitle')}</h2>
+          <p className="text-sm text-muted">{t('landing.gateBody')}</p>
+          <PiSignInButton className="w-full" redirectTo="/home" />
+          <p className="flex items-start gap-2 text-xs text-muted">
+            <ShieldCheck className="size-4 shrink-0 text-brand-700" aria-hidden /> {t('landing.privacyNote')}
+          </p>
+        </section>
+        <div className="mt-4 [&_footer]:border-0 [&_footer]:bg-transparent [&_footer>div]:flex-col [&_footer>div]:items-start [&_footer>div]:px-2">
+          <Footer />
+        </div>
+      </aside>
+    );
+  }
   return (
     <aside className="sticky top-16 hidden max-h-[calc(100vh-4rem)] w-[300px] shrink-0 self-start overflow-y-auto py-4 xl:block">
       <section className="pb-3">

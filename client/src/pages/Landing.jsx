@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Infinity as InfinityIcon, Lock, ShieldCheck } from 'lucide-react';
-import { PublicHeader } from '../components/PublicHeader.jsx';
 import { Footer } from '../components/Footer.jsx';
+import { AppShell } from '../components/layout/AppShell.jsx';
+import { GuestProvider } from '../components/layout/guest.jsx';
 import { PiSignInButton } from '../components/PiSignInButton.jsx';
 import { DevSignIn } from '../components/DevSignIn.jsx';
 import { ArticleCard } from '../components/ArticleCard.jsx';
@@ -49,9 +50,10 @@ function VisitorUnlockModal({ open, onClose, offer }) {
 }
 
 /**
- * Public landing page = the article feed (Dec 2026 decision). Visitors scroll `daily_feed_limit` (20) free
- * articles without signing in; past them a popup shows the 0.9 Pi lifetime unlock and asks for Pi sign-in.
- * Every other page needs Pi sign-in (App.jsx Guard).
+ * Public landing page = the article feed in the same layout as the signed-in app (guest mode, Dec 2026
+ * decision): top bar, left menu, right column and bottom tabs look the same, and every tab but Home asks for
+ * Pi sign-in. Visitors scroll `daily_feed_limit` (20) free articles; past them a popup shows the 0.9 Pi
+ * lifetime unlock and asks for Pi sign-in. Every other page also needs Pi sign-in (App.jsx Guard).
  */
 export default function Landing() {
   const { t, i18n } = useTranslation();
@@ -82,56 +84,60 @@ export default function Landing() {
   }, [locked, offer, articles.length]);
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <PublicHeader />
-      <main id="main" className="mx-auto w-full max-w-[680px] flex-1 space-y-4 px-4 py-6">
-        <Card className="space-y-3 p-4">
-          <div>
-            <h1 className="text-xl font-bold">{t('landing.heroTitle')}</h1>
-            <p className="mt-1 text-sm text-muted">{t('landing.feedSubtitle')}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <PiSignInButton />
-            <LanguageSwitcher className="sm:hidden" />
-          </div>
-          <p className="flex items-center gap-2 text-xs text-muted">
-            <ShieldCheck className="size-4 text-brand-700" aria-hidden /> {t('landing.privacyNote')}
-          </p>
-          <DevSignIn />
-        </Card>
-
-        <h2 className="text-lg font-bold">{t('landing.feedTitle')}</h2>
-        {feed.isPending && [0, 1, 2].map((i) => <CardSkeleton key={i} />)}
-        {feed.isError && <ErrorState error={feed.error} onRetry={() => feed.refetch()} />}
-        {feed.isSuccess && articles.length === 0 && <EmptyState title={t('landing.feedEmpty')} />}
-        {articles.map((a) => (
-          <ArticleCard key={a.id} article={a} />
-        ))}
-        <div ref={sentinel} aria-hidden />
-
-        {feed.isSuccess && articles.length > 0 && (
-          <Card className="flex flex-col items-center gap-3 border-amber-200 p-6 text-center dark:border-amber-900">
-            {locked && offer ? (
-              <>
-                <Lock className="size-6 text-amber-500" aria-hidden />
-                <p className="font-semibold">{t('feed.unlock.lockedCard', { free: offer.freePerDay })}</p>
-                <p className="text-sm text-muted">{t('landing.unlockSignIn', { pi: offer.pi })}</p>
-                <Button variant="secondary" size="sm" onClick={() => setPopup(true)}>
-                  {t('feed.unlock.pay', { pi: offer.pi })}
-                </Button>
-              </>
-            ) : (
-              <>
-                <p className="text-lg font-bold">{t('landing.gateTitle')}</p>
-                <p className="text-muted">{t('landing.gateBody')}</p>
-              </>
-            )}
-            <PiSignInButton />
+    <GuestProvider>
+      <AppShell>
+        <div className="space-y-4">
+          <Card className="space-y-3 p-4">
+            <div>
+              <h1 className="text-xl font-bold">{t('landing.heroTitle')}</h1>
+              <p className="mt-1 text-sm text-muted">{t('landing.feedSubtitle')}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <PiSignInButton />
+              <LanguageSwitcher className="sm:hidden" />
+            </div>
+            <p className="flex items-center gap-2 text-xs text-muted">
+              <ShieldCheck className="size-4 text-brand-700" aria-hidden /> {t('landing.privacyNote')}
+            </p>
+            <DevSignIn />
           </Card>
-        )}
-        <VisitorUnlockModal open={popup} onClose={() => setPopup(false)} offer={offer} />
-      </main>
-      <Footer />
-    </div>
+
+          <h2 className="text-lg font-bold">{t('landing.feedTitle')}</h2>
+          {feed.isPending && [0, 1, 2].map((i) => <CardSkeleton key={i} />)}
+          {feed.isError && <ErrorState error={feed.error} onRetry={() => feed.refetch()} />}
+          {feed.isSuccess && articles.length === 0 && <EmptyState title={t('landing.feedEmpty')} />}
+          {articles.map((a) => (
+            <ArticleCard key={a.id} article={a} />
+          ))}
+          <div ref={sentinel} aria-hidden />
+
+          {feed.isSuccess && articles.length > 0 && (
+            <Card className="flex flex-col items-center gap-3 border-amber-200 p-6 text-center dark:border-amber-900">
+              {locked && offer ? (
+                <>
+                  <Lock className="size-6 text-amber-500" aria-hidden />
+                  <p className="font-semibold">{t('feed.unlock.lockedCard', { free: offer.freePerDay })}</p>
+                  <p className="text-sm text-muted">{t('landing.unlockSignIn', { pi: offer.pi })}</p>
+                  <Button variant="secondary" size="sm" onClick={() => setPopup(true)}>
+                    {t('feed.unlock.pay', { pi: offer.pi })}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="text-lg font-bold">{t('landing.gateTitle')}</p>
+                  <p className="text-muted">{t('landing.gateBody')}</p>
+                </>
+              )}
+              <PiSignInButton />
+            </Card>
+          )}
+          <VisitorUnlockModal open={popup} onClose={() => setPopup(false)} offer={offer} />
+          {/* Legal links (wide screens show them in the right column). */}
+          <div className="xl:hidden [&_footer]:rounded-2xl">
+            <Footer />
+          </div>
+        </div>
+      </AppShell>
+    </GuestProvider>
   );
 }

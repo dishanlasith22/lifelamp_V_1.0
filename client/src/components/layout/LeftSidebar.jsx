@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../lib/auth.jsx';
 import { SIDEBAR_ITEMS } from './navItems.js';
+import { AppLink } from './guest.jsx';
 
 const ROW = 'flex min-h-[52px] items-center gap-3 rounded-xl px-2 text-sm font-medium transition-colors';
 
@@ -32,7 +33,7 @@ export function LeftSidebar() {
         {SIDEBAR_ITEMS.filter((i) => !i.feature || session?.features?.[i.feature]).map(
           ({ to, icon: Icon, label }) => (
             <li key={to}>
-              <NavLink
+              <AppLink
                 to={to}
                 className={({ isActive }) =>
                   `${ROW} ${isActive ? 'bg-navy font-semibold text-white' : 'text-slate-600 hover:bg-chip dark:text-ink'}`
@@ -52,7 +53,7 @@ export function LeftSidebar() {
                     {t(label)}
                   </>
                 )}
-              </NavLink>
+              </AppLink>
             </li>
           ),
         )}

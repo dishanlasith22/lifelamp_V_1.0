@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Landing from '../pages/Landing.jsx';
 import { renderWithProviders, mockFetch } from './renderApp.jsx';
@@ -39,6 +39,19 @@ describe('Landing page', () => {
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('0.9 Pi');
     expect(dialog).toHaveTextContent('Sign in with Pi first');
+  });
+
+  it('looks like the app: other tabs ask for Pi sign-in, Home stays on the feed', async () => {
+    const fetchMock = mockFetch({ '/public/feed': { articles: [1].map(article) } });
+    renderWithProviders(<Landing />);
+    await screen.findByText('Lesson 1');
+    const [chat] = screen.getAllByRole('button', { name: 'Chat' });
+    await userEvent.click(chat);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Sign in to continue');
+    expect(within(dialog).getByRole('button', { name: /Sign in with Pi/ })).toBeInTheDocument();
+    // Guest mode never calls signed-in endpoints (catalog, reminders, wallet).
+    expect(fetchMock.mock.calls.every(([u]) => String(u).includes('/public/feed'))).toBe(true);
   });
 
   it('shows an empty state when there are no articles yet', async () => {

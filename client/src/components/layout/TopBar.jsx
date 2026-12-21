@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Coins,
@@ -19,6 +19,8 @@ import { LanguageSwitcher } from '../LanguageSwitcher.jsx';
 import { useAuth } from '../../lib/auth.jsx';
 import { HEADER_ICON_BUTTON, MENU_PANEL } from '../ui/iconButton.js';
 import { TAB_ITEMS } from './navItems.js';
+import { AppLink, useGuest } from './guest.jsx';
+import { PiSignInButton } from '../PiSignInButton.jsx';
 
 function useOutsideClose(open, setOpen) {
   const ref = useRef(null);
@@ -40,6 +42,7 @@ export function TopBar() {
   const { t, i18n } = useTranslation();
   const { session, signOut, changeLanguage } = useAuth();
   const navigate = useNavigate();
+  const guest = useGuest();
   const [q, setQ] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false); // phones: the search box hides behind an icon
@@ -56,6 +59,10 @@ export function TopBar() {
   const onSearch = (e) => {
     e.preventDefault();
     setSearchOpen(false);
+    if (guest) {
+      guest.askSignIn(`/categories?q=${encodeURIComponent(q.trim())}`);
+      return;
+    }
     navigate(`/categories?q=${encodeURIComponent(q.trim())}`);
   };
 
@@ -86,7 +93,7 @@ export function TopBar() {
     <header className="on-navy sticky top-0 z-30 bg-navy text-white shadow-card">
       <div className="flex h-16 items-center gap-1.5 px-3 py-2.5 sm:gap-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-3 lg:w-[320px] lg:shrink-0">
-          <Logo to="/home" onDark />
+          <Logo to={guest ? '/' : '/home'} onDark />
           {searchBox(false)}
         </div>
 
@@ -98,7 +105,7 @@ export function TopBar() {
           <ul className="-my-2.5 flex h-16 w-full max-w-[680px]">
             {TAB_ITEMS.map(({ to, icon: TabIcon, label }) => (
               <li key={to} className="h-full flex-1">
-                <NavLink
+                <AppLink
                   to={to}
                   aria-label={t(label)}
                   title={t(label)}
@@ -113,7 +120,7 @@ export function TopBar() {
                   <span className="flex h-12 w-full max-w-28 items-center justify-center rounded-lg">
                     <TabIcon className="size-6" aria-hidden />
                   </span>
-                </NavLink>
+                </AppLink>
               </li>
             ))}
           </ul>
@@ -130,106 +137,120 @@ export function TopBar() {
             <Search className="size-5" aria-hidden />
           </button>
 
-          <Link
-            to="/wallet"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-3 text-sm font-bold text-white hover:brightness-105 sm:h-10"
-            aria-label={t('nav.points', { count: balance })}
-          >
-            <Coins className="size-4" aria-hidden />
-            {balance.toLocaleString(i18n.language)}
-          </Link>
-
-          <ReminderBell buttonClassName={HEADER_ICON_BUTTON} />
-
-          {/* Phones: the theme switch moves into the profile menu to leave room. */}
-          <span className="hidden sm:inline-flex">
-            <ThemeToggle buttonClassName={HEADER_ICON_BUTTON} />
-          </span>
-
-          <div className="relative" ref={menuRef}>
-            <button
-              onClick={() => setMenuOpen((v) => !v)}
-              className="inline-flex size-9 items-center justify-center rounded-full bg-gold font-bold text-navy transition hover:brightness-105 sm:size-10"
-              aria-label={t('nav.profile')}
-              aria-expanded={menuOpen}
-              aria-haspopup="menu"
-            >
-              {username.slice(0, 1).toUpperCase() || <UserRound className="size-5" />}
-            </button>
-            {menuOpen && (
-              <div
-                role="menu"
-                className={`absolute end-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] ${MENU_PANEL}`}
+          {guest ? (
+            <>
+              <LanguageSwitcher className="hidden sm:inline-flex" onChange={changeLanguage} />
+              <ThemeToggle buttonClassName={HEADER_ICON_BUTTON} />
+              <PiSignInButton
+                size="sm"
+                className="bg-gold! text-navy! hover:brightness-105"
+                redirectTo="/home"
+              />
+            </>
+          ) : (
+            <>
+              <Link
+                to="/wallet"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-3 text-sm font-bold text-white hover:brightness-105 sm:h-10"
+                aria-label={t('nav.points', { count: balance })}
               >
-                <p className="truncate px-3 py-2 text-sm font-semibold">@{username}</p>
-                <div className="px-3 py-2">
-                  <LanguageSwitcher className="w-full [&_select]:w-full" onChange={changeLanguage} />
-                </div>
-                <div className="sm:hidden">
-                  <ThemeToggle
-                    withLabel
-                    buttonClassName="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
-                  />
-                </div>
-                <Link
-                  role="menuitem"
-                  to="/privacy"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
-                >
-                  <ShieldCheck className="size-4" aria-hidden /> {t('nav.privacy')}
-                </Link>
-                <Link
-                  role="menuitem"
-                  to="/ads"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover lg:hidden"
-                >
-                  <Megaphone className="size-4" aria-hidden /> {t('nav.ads')}
-                </Link>
-                {session?.features?.stars && (
-                  <Link
-                    role="menuitem"
-                    to="/stars"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover lg:hidden"
-                  >
-                    <Sparkles className="size-4" aria-hidden /> {t('nav.stars')}
-                  </Link>
-                )}
-                {session?.features?.stars && (
-                  <Link
-                    role="menuitem"
-                    to="/qr"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
-                  >
-                    <ScanLine className="size-4" aria-hidden /> {t('nav.readQr')}
-                  </Link>
-                )}
-                {['reviewer', 'moderator', 'admin', 'super_admin'].includes(session?.user?.role) && (
-                  <Link
-                    role="menuitem"
-                    to="/admin"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
-                  >
-                    <LayoutDashboard className="size-4" aria-hidden /> {t('nav.admin')}
-                  </Link>
-                )}
+                <Coins className="size-4" aria-hidden />
+                {balance.toLocaleString(i18n.language)}
+              </Link>
+
+              <ReminderBell buttonClassName={HEADER_ICON_BUTTON} />
+
+              {/* Phones: the theme switch moves into the profile menu to leave room. */}
+              <span className="hidden sm:inline-flex">
+                <ThemeToggle buttonClassName={HEADER_ICON_BUTTON} />
+              </span>
+
+              <div className="relative" ref={menuRef}>
                 <button
-                  role="menuitem"
-                  onClick={() => {
-                    signOut();
-                    navigate('/');
-                  }}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  className="inline-flex size-9 items-center justify-center rounded-full bg-gold font-bold text-navy transition hover:brightness-105 sm:size-10"
+                  aria-label={t('nav.profile')}
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
                 >
-                  <LogOut className="size-4" aria-hidden /> {t('nav.signOut')}
+                  {username.slice(0, 1).toUpperCase() || <UserRound className="size-5" />}
                 </button>
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    className={`absolute end-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] ${MENU_PANEL}`}
+                  >
+                    <p className="truncate px-3 py-2 text-sm font-semibold">@{username}</p>
+                    <div className="px-3 py-2">
+                      <LanguageSwitcher className="w-full [&_select]:w-full" onChange={changeLanguage} />
+                    </div>
+                    <div className="sm:hidden">
+                      <ThemeToggle
+                        withLabel
+                        buttonClassName="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
+                      />
+                    </div>
+                    <Link
+                      role="menuitem"
+                      to="/privacy"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
+                    >
+                      <ShieldCheck className="size-4" aria-hidden /> {t('nav.privacy')}
+                    </Link>
+                    <Link
+                      role="menuitem"
+                      to="/ads"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover lg:hidden"
+                    >
+                      <Megaphone className="size-4" aria-hidden /> {t('nav.ads')}
+                    </Link>
+                    {session?.features?.stars && (
+                      <Link
+                        role="menuitem"
+                        to="/stars"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover lg:hidden"
+                      >
+                        <Sparkles className="size-4" aria-hidden /> {t('nav.stars')}
+                      </Link>
+                    )}
+                    {session?.features?.stars && (
+                      <Link
+                        role="menuitem"
+                        to="/qr"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
+                      >
+                        <ScanLine className="size-4" aria-hidden /> {t('nav.readQr')}
+                      </Link>
+                    )}
+                    {['reviewer', 'moderator', 'admin', 'super_admin'].includes(session?.user?.role) && (
+                      <Link
+                        role="menuitem"
+                        to="/admin"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
+                      >
+                        <LayoutDashboard className="size-4" aria-hidden /> {t('nav.admin')}
+                      </Link>
+                    )}
+                    <button
+                      role="menuitem"
+                      onClick={() => {
+                        signOut();
+                        navigate('/');
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-hover"
+                    >
+                      <LogOut className="size-4" aria-hidden /> {t('nav.signOut')}
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </>
+          )}
         </div>
       </div>
       {searchOpen && searchBox(true)}
