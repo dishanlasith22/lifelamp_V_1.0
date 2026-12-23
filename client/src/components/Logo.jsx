@@ -35,12 +35,18 @@ export function Wordmark({ onDark = false, className = '' }) {
   );
 }
 
-export function Logo({ to = '/', compact = false, onDark = false }) {
+export function Logo({
+  to = '/',
+  compact = false,
+  onDark = false,
+  wordmarkClassName = 'max-[359px]:hidden',
+}) {
   return (
     <Link to={to} className="flex shrink-0 items-center gap-2 rounded-lg" aria-label="LifeLamp">
       <LogoMark />
-      {/* On very narrow phones only the icon is shown, so the coins and avatar still fit. */}
-      {!compact && <Wordmark onDark={onDark} className="max-[359px]:hidden" />}
+      {/* On narrow phones only the icon is shown (signed in: under 360px; visitors: under 640px), so the
+          buttons next to it fit. */}
+      {!compact && <Wordmark onDark={onDark} className={wordmarkClassName} />}
     </Link>
   );
 }

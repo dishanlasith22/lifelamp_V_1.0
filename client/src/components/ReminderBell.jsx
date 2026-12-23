@@ -68,7 +68,7 @@ export function ReminderBell({ buttonClassName = ICON_BUTTON } = {}) {
                     onClick={() => setOpen(false)}
                     className={`flex gap-2 rounded-xl px-2 py-2 text-sm hover:bg-subtle ${n.read ? '' : 'bg-brand-50 dark:bg-brand-800/20'}`}
                   >
-                    <AlarmClock className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden />
+                    <AlarmClock className="mt-0.5 size-4 shrink-0 text-brand-700 dark:text-brand-200" aria-hidden />
                     <span>
                       {n.type === 'reminder_due'
                         ? t('bell.reminderDue', { text: n.payload?.text ?? '' })

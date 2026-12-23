@@ -27,6 +27,7 @@
   "landing": {
     "heroTitle": "Người hướng dẫn AI cá nhân cho cuộc sống của bạn",
     "signIn": "Đăng nhập bằng Pi",
+    "signInShort": "Đăng nhập",
     "privacyNote": "Không email, không số điện thoại. Chỉ đăng nhập bằng tài khoản Pi.",
     "rolesTitle": "Một người bạn đồng hành, sáu vai trò",
     "feedTitle": "Hôm nay trên LifeLamp",

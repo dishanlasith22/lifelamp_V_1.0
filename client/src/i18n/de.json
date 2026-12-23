@@ -27,6 +27,7 @@
   "landing": {
     "heroTitle": "Dein persönlicher KI-Begleiter fürs Leben",
     "signIn": "Mit Pi anmelden",
+    "signInShort": "Anmelden",
     "privacyNote": "Keine E-Mail, keine Telefonnummer. Anmeldung nur mit deinem Pi-Konto.",
     "rolesTitle": "Ein Begleiter, sechs Rollen",
     "feedTitle": "Heute auf LifeLamp",

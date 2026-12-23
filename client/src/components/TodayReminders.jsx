@@ -19,7 +19,7 @@ export function TodayReminders({ compact = false }) {
             to="/reminders"
             className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2 text-sm hover:bg-subtle"
           >
-            <AlarmClock className="size-4 text-brand-700" aria-hidden />
+            <AlarmClock className="size-4 text-brand-700 dark:text-brand-200" aria-hidden />
             <span className="font-medium">{r.text}</span>
             <span className="text-muted">{formatTime(r.dueAt, i18n.language)}</span>
           </Link>

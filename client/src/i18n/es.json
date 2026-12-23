@@ -27,6 +27,7 @@
   "landing": {
     "heroTitle": "Tu guía personal de IA para la vida",
     "signIn": "Iniciar sesión con Pi",
+    "signInShort": "Entrar",
     "privacyNote": "Sin correo ni número de teléfono. Inicia sesión solo con tu cuenta Pi.",
     "rolesTitle": "Un compañero, seis roles",
     "feedTitle": "Hoy en LifeLamp",

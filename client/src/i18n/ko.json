@@ -27,6 +27,7 @@
   "landing": {
     "heroTitle": "당신의 삶을 위한 개인 AI 가이드",
     "signIn": "Pi로 로그인",
+    "signInShort": "로그인",
     "privacyNote": "이메일도 전화번호도 필요 없습니다. Pi 계정으로만 로그인하세요.",
     "rolesTitle": "하나의 동반자, 여섯 가지 역할",
     "feedTitle": "오늘의 LifeLamp",

@@ -113,7 +113,7 @@ function ReminderRow({ r }) {
       <Card className={`p-3 ${r.status === 'done' ? 'opacity-60' : ''}`}>
         <div className="flex items-start gap-3">
           <AlarmClock
-            className={`mt-0.5 size-5 shrink-0 ${overdue ? 'text-rose-600' : 'text-brand-700'}`}
+            className={`mt-0.5 size-5 shrink-0 ${overdue ? 'text-rose-600' : 'text-brand-700 dark:text-brand-200'}`}
             aria-hidden
           />
           <div className="min-w-0 flex-1">

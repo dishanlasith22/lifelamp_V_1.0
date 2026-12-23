@@ -15,7 +15,7 @@ import {
 import { ReminderBell } from '../ReminderBell.jsx';
 import { Logo } from '../Logo.jsx';
 import { ThemeToggle } from '../ThemeToggle.jsx';
-import { LanguageSwitcher } from '../LanguageSwitcher.jsx';
+import { CompactLanguageButton, LanguageSwitcher } from '../LanguageSwitcher.jsx';
 import { useAuth } from '../../lib/auth.jsx';
 import { HEADER_ICON_BUTTON, MENU_PANEL } from '../ui/iconButton.js';
 import { TAB_ITEMS } from './navItems.js';
@@ -93,7 +93,8 @@ export function TopBar() {
     <header className="on-navy sticky top-0 z-30 bg-navy text-white shadow-card">
       <div className="flex h-16 items-center gap-1.5 px-3 py-2.5 sm:gap-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-3 lg:w-[320px] lg:shrink-0">
-          <Logo to={guest ? '/' : '/home'} onDark />
+          {/* Visitors' phones: the icon only, so the language, theme and sign-in buttons fit at 320px. */}
+          <Logo to={guest ? '/' : '/home'} onDark wordmarkClassName={guest ? 'max-sm:hidden' : undefined} />
           {searchBox(false)}
         </div>
 
@@ -130,7 +131,11 @@ export function TopBar() {
           <button
             type="button"
             onClick={() => setSearchOpen((v) => !v)}
-            className={`${HEADER_ICON_BUTTON} md:hidden`}
+            // Visitors under 360px: while the top bar shows its sign-in button there is no room for the
+            // search icon too; for visitors search only asks for sign-in, which that button already does.
+            className={`${HEADER_ICON_BUTTON} md:hidden ${
+              guest && !guest.heroSignInVisible ? 'max-[359px]:hidden' : ''
+            }`}
             aria-label={t('nav.search')}
             aria-expanded={searchOpen}
           >
@@ -139,11 +144,21 @@ export function TopBar() {
 
           {guest ? (
             <>
+              {/* Phones: a 44px language icon (same list); wider screens: the full selector. */}
+              <CompactLanguageButton
+                className="sm:hidden"
+                buttonClassName="bg-white/10 text-navy-soft hover:bg-white/20"
+                onChange={changeLanguage}
+              />
               <LanguageSwitcher className="hidden sm:inline-flex" onChange={changeLanguage} />
               <ThemeToggle buttonClassName={HEADER_ICON_BUTTON} />
+              {/* Phones: hidden while the hero's sign-in button is on screen, shown again after scrolling. */}
               <PiSignInButton
                 size="sm"
-                className="bg-gold! text-navy! hover:brightness-105"
+                compact
+                className={`bg-gold! text-navy! hover:brightness-105 ${
+                  guest.heroSignInVisible ? 'max-sm:hidden' : ''
+                }`}
                 redirectTo="/home"
               />
             </>

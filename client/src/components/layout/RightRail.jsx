@@ -33,7 +33,7 @@ export function RightRail() {
           <p className="text-sm text-muted">{t('landing.gateBody')}</p>
           <PiSignInButton className="w-full" redirectTo="/home" />
           <p className="flex items-start gap-2 text-xs text-muted">
-            <ShieldCheck className="size-4 shrink-0 text-brand-700" aria-hidden /> {t('landing.privacyNote')}
+            <ShieldCheck className="size-4 shrink-0 text-brand-700 dark:text-brand-200" aria-hidden /> {t('landing.privacyNote')}
           </p>
         </section>
         <div className="mt-4 [&_footer]:border-0 [&_footer]:bg-transparent [&_footer>div]:flex-col [&_footer>div]:items-start [&_footer>div]:px-2">

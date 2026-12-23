@@ -15,8 +15,14 @@ export const useGuest = () => useContext(GuestContext);
 
 export function GuestProvider({ children }) {
   const [target, setTarget] = useState(null);
+  // Phones: while the landing hero's big sign-in button is on screen, the top bar leaves its own out (one
+  // sign-in button at a time). True at first because the hero is at the top of the page.
+  const [heroSignInVisible, setHeroSignInVisible] = useState(true);
   const askSignIn = useCallback((to = '/home') => setTarget(to), []);
-  const value = useMemo(() => ({ askSignIn }), [askSignIn]);
+  const value = useMemo(
+    () => ({ askSignIn, heroSignInVisible, setHeroSignInVisible }),
+    [askSignIn, heroSignInVisible],
+  );
   return (
     <GuestContext.Provider value={value}>
       {children}

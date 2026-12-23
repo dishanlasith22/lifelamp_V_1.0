@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Landing from '../pages/Landing.jsx';
 import { renderWithProviders, mockFetch } from './renderApp.jsx';
+import { errorMessageKey } from '../components/ui/States.jsx';
 
 const article = (i) => ({
   id: `a${i}`,
@@ -78,5 +79,32 @@ describe('Landing page', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'See more' }));
     expect(container.querySelector('img[src="x"]')).toBeNull();
     expect(screen.getByText('safe').tagName).toBe('STRONG');
+  });
+
+  it('says the server is not answering (not "check your connection") and Try again refetches', async () => {
+    let fail = true;
+    const fn = vi.fn(async () => {
+      if (fail) throw new TypeError('Failed to fetch'); // DNS / CORS / server down look the same to fetch
+      return new Response(JSON.stringify({ articles: [article(1)] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+    vi.stubGlobal('fetch', fn);
+    renderWithProviders(<Landing />);
+    expect(await screen.findByText(/server isn't answering/)).toBeInTheDocument();
+    fail = false;
+    const calls = fn.mock.calls.length;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    // The retry shows the loading state, then the articles.
+    expect(await screen.findByText('Lesson 1')).toBeInTheDocument();
+    expect(fn.mock.calls.length).toBeGreaterThan(calls);
+  });
+
+  it('tells offline, server unreachable and server error apart', () => {
+    expect(errorMessageKey({ status: 0 }, false)).toBe('common.offline');
+    expect(errorMessageKey({ status: 0 }, true)).toBe('common.serverUnreachable');
+    expect(errorMessageKey({ status: 503 }, true)).toBe('common.serverError');
+    expect(errorMessageKey({ status: 400 }, true)).toBe('common.error');
   });
 });

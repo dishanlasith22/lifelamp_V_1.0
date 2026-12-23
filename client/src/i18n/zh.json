@@ -27,6 +27,7 @@
   "landing": {
     "heroTitle": "你的个人 AI 人生向导",
     "signIn": "使用 Pi 登录",
+    "signInShort": "登录",
     "privacyNote": "无需邮箱，无需手机号。仅使用你的 Pi 账户登录。",
     "rolesTitle": "一个伙伴，六种角色",
     "feedTitle": "今日 LifeLamp",

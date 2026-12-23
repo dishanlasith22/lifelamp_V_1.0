@@ -33,6 +33,18 @@ export const isPiBrowser = () => typeof navigator !== 'undefined' && /PiBrowser/
 
 export const canUsePi = () => isPiSdkLoaded() && (SANDBOX || isPiBrowser());
 
+/**
+ * True when the page runs inside another page's frame, as in the Pi Developer Portal sandbox. A page that is
+ * neither in the Pi Browser nor in a frame is a normal browser tab, where Pi sign-in cannot work.
+ */
+export const inFrame = () => {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true; // a cross-origin parent blocks the check: that is a frame
+  }
+};
+
 export function initPi() {
   if (initialized || !isPiSdkLoaded()) return ready;
   initialized = true;

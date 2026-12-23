@@ -4,11 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Infinity as InfinityIcon, Lock, ShieldCheck } from 'lucide-react';
 import { Footer } from '../components/Footer.jsx';
 import { AppShell } from '../components/layout/AppShell.jsx';
-import { GuestProvider } from '../components/layout/guest.jsx';
+import { GuestProvider, useGuest } from '../components/layout/guest.jsx';
 import { PiSignInButton } from '../components/PiSignInButton.jsx';
 import { DevSignIn } from '../components/DevSignIn.jsx';
 import { ArticleCard } from '../components/ArticleCard.jsx';
-import { LanguageSwitcher } from '../components/LanguageSwitcher.jsx';
 import { unlockText } from '../components/FeedUnlockModal.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
@@ -50,6 +49,54 @@ function VisitorUnlockModal({ open, onClose, offer }) {
 }
 
 /**
+ * The hero card. Its sign-in button is the main one on phones: while it is on screen the top bar hides its
+ * own (guest.heroSignInVisible), and shows it again once the visitor scrolls past. The language selector
+ * lives in the top bar only (a compact icon on phones).
+ */
+function Hero() {
+  const { t } = useTranslation();
+  const guest = useGuest();
+  const signInRef = useRef(null);
+  const setVisible = guest?.setHeroSignInVisible;
+
+  useEffect(() => {
+    const el = signInRef.current;
+    if (!el || !setVisible) return undefined;
+    // No observer (very old browsers): keep the top bar's button, so sign-in is always reachable.
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(false);
+      return undefined;
+    }
+    // The sticky 64px top bar covers the top of the page: a button under it does not count as visible.
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      rootMargin: '-64px 0px 0px 0px',
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      setVisible(true);
+    };
+  }, [setVisible]);
+
+  return (
+    <Card className="space-y-3 p-4">
+      <div>
+        <h1 className="text-xl font-bold">{t('landing.heroTitle')}</h1>
+        <p className="mt-1 text-sm text-muted">{t('landing.feedSubtitle')}</p>
+      </div>
+      <div ref={signInRef} className="flex flex-wrap items-center gap-3">
+        <PiSignInButton />
+      </div>
+      <p className="flex items-center gap-2 text-xs text-muted">
+        <ShieldCheck className="size-4 shrink-0 text-brand-700 dark:text-brand-200" aria-hidden />{' '}
+        {t('landing.privacyNote')}
+      </p>
+      <DevSignIn />
+    </Card>
+  );
+}
+
+/**
  * Public landing page = the article feed in the same layout as the signed-in app (guest mode, Dec 2026
  * decision): top bar, left menu, right column and bottom tabs look the same, and every tab but Home asks for
  * Pi sign-in. Visitors scroll `daily_feed_limit` (20) free articles; past them a popup shows the 0.9 Pi
@@ -87,23 +134,13 @@ export default function Landing() {
     <GuestProvider>
       <AppShell>
         <div className="space-y-4">
-          <Card className="space-y-3 p-4">
-            <div>
-              <h1 className="text-xl font-bold">{t('landing.heroTitle')}</h1>
-              <p className="mt-1 text-sm text-muted">{t('landing.feedSubtitle')}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <PiSignInButton />
-              <LanguageSwitcher className="sm:hidden" />
-            </div>
-            <p className="flex items-center gap-2 text-xs text-muted">
-              <ShieldCheck className="size-4 text-brand-700" aria-hidden /> {t('landing.privacyNote')}
-            </p>
-            <DevSignIn />
-          </Card>
+          <Hero />
 
           <h2 className="text-lg font-bold">{t('landing.feedTitle')}</h2>
           {feed.isPending && [0, 1, 2].map((i) => <CardSkeleton key={i} />)}
+          {/* Offline / server not answering / server error get their own words (ErrorState); "no articles
+              yet" is the empty state below. Try again refetches: with no articles loaded yet the query goes
+              back to pending, so the loading cards show until the answer comes. */}
           {feed.isError && <ErrorState error={feed.error} onRetry={() => feed.refetch()} />}
           {feed.isSuccess && articles.length === 0 && <EmptyState title={t('landing.feedEmpty')} />}
           {articles.map((a) => (

@@ -27,6 +27,7 @@
   "landing": {
     "heroTitle": "Ваш личный ИИ-гид по жизни",
     "signIn": "Войти через Pi",
+    "signInShort": "Войти",
     "privacyNote": "Без почты и номера телефона. Вход только через аккаунт Pi.",
     "rolesTitle": "Один спутник, шесть ролей",
     "feedTitle": "Сегодня в LifeLamp",

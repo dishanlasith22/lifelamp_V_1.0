@@ -2,9 +2,22 @@ import { AlertCircle, Inbox } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from './Button.jsx';
 
+/**
+ * What went wrong, in words the reader can act on: the phone is offline, the server did not answer
+ * (status 0 while online: DNS, CORS, server down), or the server answered with an error (5xx).
+ */
+export function errorMessageKey(
+  error,
+  online = typeof navigator === 'undefined' || navigator.onLine !== false,
+) {
+  if (error?.status === 0) return online ? 'common.serverUnreachable' : 'common.offline';
+  if (error?.status >= 500) return 'common.serverError';
+  return 'common.error';
+}
+
 export function ErrorState({ error, onRetry, className = '' }) {
   const { t } = useTranslation();
-  const message = error?.status === 0 ? t('common.networkError') : t('common.error');
+  const message = t(errorMessageKey(error));
   return (
     <div
       role="alert"

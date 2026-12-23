@@ -95,7 +95,7 @@ function ReplyExtras({ extras, onDismiss }) {
       )}
       {r && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-card p-3 text-sm">
-          <BellPlus className="size-4 text-brand-700" aria-hidden />
+          <BellPlus className="size-4 text-brand-700 dark:text-brand-200" aria-hidden />
           <span className="min-w-0 flex-1">
             <strong>{r.text}</strong> · {formatDateTime(r.dueAt, i18n.language)}
           </span>
@@ -120,12 +120,12 @@ function ReplyExtras({ extras, onDismiss }) {
           to={`/find?kind=${need.kind}&category=${encodeURIComponent(need.item_category)}&title=${encodeURIComponent(need.title)}`}
           className="flex items-center gap-2 rounded-xl border border-line bg-card p-3 text-sm font-semibold hover:bg-subtle"
         >
-          <MapPin className="size-4 text-brand-700" aria-hidden /> {t('chat.findNearMe')} · {need.title}
+          <MapPin className="size-4 text-brand-700 dark:text-brand-200" aria-hidden /> {t('chat.findNearMe')} · {need.title}
         </Link>
       )}
       {cat && !categoryAdded && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm dark:border-brand-800 dark:bg-brand-800/20">
-          <Sparkles className="size-4 text-brand-700" aria-hidden />
+          <Sparkles className="size-4 text-brand-700 dark:text-brand-200" aria-hidden />
           <span className="min-w-0 flex-1">
             <strong>{t('chat.addCategory', { category: pickLabel(cat.labels, i18n.language) })}</strong>{' '}
             <span className="text-muted">{t('chat.addCategoryAllFree')}</span>

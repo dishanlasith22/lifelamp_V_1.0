@@ -19,7 +19,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: APP_BASE_URL
-        value: https://lifelamp.xyz,https://www.lifelamp.xyz
+        value: https://lifelamp.pro,https://www.lifelamp.pro
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_TTL_MINUTES

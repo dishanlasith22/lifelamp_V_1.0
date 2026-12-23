@@ -163,7 +163,7 @@ export function FeedCard({ card }) {
         onClick={() => sendFeedback.mutate(feedback === 'helpful' ? null : 'helpful')}
       >
         <ThumbsUp
-          className={`size-5 shrink-0 ${feedback === 'helpful' ? 'fill-current text-brand-700' : ''}`}
+          className={`size-5 shrink-0 ${feedback === 'helpful' ? 'fill-current text-brand-700 dark:text-brand-200' : ''}`}
           aria-hidden
         />
         <span

@@ -108,4 +108,21 @@ describe('Sign in with Pi', () => {
     expect(await screen.findByRole('alert', {}, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.queryByText('Open LifeLamp in Pi Browser')).toBeNull();
   });
+
+  it('in a normal browser tab, an SDK that cannot sign in opens the "Open in Pi Browser" panel', async () => {
+    // A build made with VITE_PI_SANDBOX=true lets a normal tab try the SDK; it can never finish there.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      window.Pi.authenticate.mockRejectedValue(new Error('Pi SDK not ready'));
+      mockFetch({});
+      renderWithProviders(<PiSignInButton />);
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await user.click(screen.getByRole('button', { name: /Sign in with Pi/ }));
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(await screen.findByText('Open LifeLamp in Pi Browser')).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

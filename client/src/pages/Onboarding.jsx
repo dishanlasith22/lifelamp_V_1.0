@@ -398,7 +398,7 @@ export default function Onboarding() {
           {step === 'terms' && (
             <div className="space-y-4">
               <h1 className="flex items-center gap-2 text-2xl font-bold">
-                <ShieldCheck className="size-6 text-brand-700" aria-hidden /> {t('onboarding.terms.title')}
+                <ShieldCheck className="size-6 text-brand-700 dark:text-brand-200" aria-hidden /> {t('onboarding.terms.title')}
               </h1>
               <ul className="list-disc space-y-2 ps-5 text-muted">
                 {['p1', 'p2', 'p3', 'p4'].map((k) => (

@@ -27,6 +27,7 @@
   "landing": {
     "heroTitle": "あなたの人生のためのパーソナル AI ガイド",
     "signIn": "Pi でサインイン",
+    "signInShort": "ログイン",
     "privacyNote": "メールアドレスも電話番号も不要。Pi アカウントだけでサインインできます。",
     "rolesTitle": "ひとりの相棒、6つの役割",
     "feedTitle": "今日の LifeLamp",

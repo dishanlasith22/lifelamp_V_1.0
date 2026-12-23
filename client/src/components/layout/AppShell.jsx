@@ -14,7 +14,7 @@ export function AppShell({ children }) {
       <TopBar />
       <div className="flex justify-between gap-4 px-2 sm:px-4">
         <LeftSidebar />
-        <main id="main" className="mx-auto w-full max-w-[680px] min-w-0 flex-1 pt-4 pb-24 lg:pb-8">
+        <main id="main" className="pb-bottom-tabs mx-auto w-full max-w-[680px] min-w-0 flex-1 pt-4">
           {children ?? <Outlet />}
         </main>
         <RightRail />
