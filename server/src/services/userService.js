@@ -1,5 +1,6 @@
 import { db } from '../db.js';
 import { getConfig } from '../config.js';
+import { logger } from '../logger.js';
 import { AppError, unwrap } from '../utils/errors.js';
 
 const USER_COLUMNS =
@@ -13,16 +14,49 @@ export async function getUserById(id) {
   );
 }
 
+const isDevUid = (uid) => uid.startsWith('dev-');
+
+/**
+ * Pi gives each Developer Portal app its own uid for the same Pi account, so moving from the sandbox app to
+ * the production app (or Testnet → Mainnet) gives a known Pi username a new uid. Without this, the insert hit
+ * the unique pi_username and sign-in failed with "A row with this key already exists".
+ * DECISION: a live account with the same Pi username is re-linked to the new uid. The username comes from
+ * Pi's own /v2/me answer (never from the client) and Pi usernames are unique and fixed, so it is the same
+ * person. A dev-login account (uid `dev-…`, development only) holding the name is never handed to a real Pi
+ * user: its username is moved aside instead, and a dev login never takes over a real account.
+ * @returns {Promise<{id: string, role: string} | null>} the account to update, or null to insert a new one
+ */
+async function sameUsernameAccount(uid, username) {
+  const other = unwrap(
+    await db()
+      .from('users')
+      .select('id, role, pi_uid, deleted_at')
+      .eq('pi_username', username)
+      .is('deleted_at', null)
+      .maybeSingle(),
+  );
+  if (!other) return null;
+  if (isDevUid(uid)) return null; // dev login: the insert fails as before, the real account is untouched
+  if (isDevUid(other.pi_uid)) {
+    const aside = `dev_${other.id.replace(/-/g, '').slice(0, 12)}`;
+    unwrap(await db().from('users').update({ pi_username: aside }).eq('id', other.id));
+    return null;
+  }
+  logger.info({ userId: other.id }, 'Pi account signed in from another Pi app: uid re-linked');
+  return { id: other.id, role: other.role };
+}
+
 /**
  * Upsert a user by pi_uid using the identity verified by Pi (Section 9.2).
  * Bootstraps super admins from ADMIN_PI_UIDS.
  */
 export async function upsertPiUser({ uid, username }) {
   const { ADMIN_PI_UIDS } = getConfig();
-  const existing = unwrap(
+  let existing = unwrap(
     await db().from('users').select('id, role, deleted_at').eq('pi_uid', uid).maybeSingle(),
   );
   if (existing?.deleted_at) throw new AppError(403, 'ACCOUNT_DELETED', 'This account was deleted.');
+  if (!existing) existing = await sameUsernameAccount(uid, username);
 
   const patch = { pi_uid: uid, pi_username: username };
   if (ADMIN_PI_UIDS.includes(uid)) patch.role = 'super_admin';
