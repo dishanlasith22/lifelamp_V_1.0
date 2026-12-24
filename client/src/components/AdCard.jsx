@@ -99,7 +99,7 @@ export function AdCard({ ad }) {
 
   return (
     <div ref={ref}>
-      <Card className="overflow-hidden" aria-label={t('ads.card.label')}>
+      <Card className="feed-post overflow-hidden" aria-label={t('ads.card.label')}>
         <div className="flex items-center gap-3 p-4 pb-2">
           <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-gold text-navy">
             <Megaphone className="size-5" aria-hidden />

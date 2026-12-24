@@ -154,7 +154,7 @@ export function FeedCard({ card }) {
   );
 
   const footer = (
-    <div className="mx-4 flex items-center gap-1 border-t border-line py-1">
+    <div className="mx-3 flex items-center gap-1 border-t border-line py-1 sm:mx-4">
       <Button
         size="sm"
         variant="ghost"

@@ -71,7 +71,7 @@ export default function Home() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage, locked, offer]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2 sm:space-y-4">
       <h1 className="text-2xl font-bold">{t('home.welcome', { name: session?.user?.piUsername ?? '' })}</h1>
       <TodayReminders />
 

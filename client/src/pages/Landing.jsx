@@ -133,7 +133,7 @@ export default function Landing() {
   return (
     <GuestProvider>
       <AppShell>
-        <div className="space-y-4">
+        <div className="space-y-2 sm:space-y-4">
           <Hero />
 
           <h2 className="text-lg font-bold">{t('landing.feedTitle')}</h2>

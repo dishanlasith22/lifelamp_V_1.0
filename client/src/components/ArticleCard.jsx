@@ -108,8 +108,8 @@ export function ArticleCard({
   }, [expanded, article.body_md]);
 
   return (
-    <Card as="article" className="overflow-hidden">
-      <div className="px-4 pt-3">
+    <Card as="article" className="feed-post overflow-hidden">
+      <div className="px-3 pt-3 sm:px-4">
         <header className="mb-2 flex items-center gap-2">
           <Avatar category={article.category} />
           <div className="min-w-0">
@@ -168,7 +168,7 @@ export function ArticleCard({
       {!locked && <PhotoCredit photos={photos} />}
 
       {!locked && (
-        <div className="px-4 pt-2 pb-2">
+        <div className="px-3 pt-2 pb-2 sm:px-4">
           <button
             type="button"
             onClick={() => setShowSources((v) => !v)}

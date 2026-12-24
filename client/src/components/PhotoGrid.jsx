@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal } from './ui/Modal.jsx';
+import { PhotoViewer } from './PhotoViewer.jsx';
 
 const PROVIDER = { pexels: 'Pexels', unsplash: 'Unsplash' };
 
@@ -47,7 +47,7 @@ export function PhotoCredit({ photos }) {
       text
     );
   return (
-    <p className="px-4 pt-1.5 text-xs text-muted">
+    <p className="px-3 pt-1.5 text-xs text-muted sm:px-4">
       {hasAi && t('feed.aiPhoto')}
       {hasAi && list.length > 0 && ' · '}
       {list.length > 0 && (
@@ -68,7 +68,8 @@ export function PhotoCredit({ photos }) {
 
 /**
  * Social-post photo layouts, always a 4:3 box (the 1024 × 768 shape of AI photos): 1 → one photo; 2 → side by side; 3 → one big + two stacked;
- * 4 → a 2 × 2 grid. Edge to edge, 2px gaps. Tapping a photo opens it larger.
+ * 4 → a 2 × 2 grid. Edge to edge, 2px gaps. Tapping a photo opens the full-screen viewer (pinch / double-tap
+ * zoom, swipe between photos).
  */
 export function PhotoGrid({ photos, title }) {
   const { t } = useTranslation();
@@ -77,7 +78,7 @@ export function PhotoGrid({ photos, title }) {
   if (!list.length) return null;
   const label = (i) => t('feed.openPhoto', { n: i + 1, total: list.length, title });
   const cell = (p, i, className) => (
-    <Img key={i} p={p} className={className} onOpen={() => setOpen(p)} label={label(i)} />
+    <Img key={i} p={p} className={className} onOpen={() => setOpen(i)} label={label(i)} />
   );
 
   let grid;
@@ -106,21 +107,16 @@ export function PhotoGrid({ photos, title }) {
   return (
     <div className="mt-3">
       {grid}
-      <Modal open={Boolean(open)} onClose={() => setOpen(null)} title={title}>
-        {open && (
-          <figure>
-            <img
-              src={open.url}
-              alt={open.alt ?? ''}
-              referrerPolicy="no-referrer"
-              className="w-full rounded-lg"
-            />
-            <figcaption className="mt-2">
-              <PhotoCredit photos={[open]} />
-            </figcaption>
-          </figure>
-        )}
-      </Modal>
+      {open !== null && (
+        <PhotoViewer
+          photos={list}
+          index={open}
+          onIndex={setOpen}
+          onClose={() => setOpen(null)}
+          title={title}
+          credit={<PhotoCredit photos={[list[open]]} />}
+        />
+      )}
     </div>
   );
 }

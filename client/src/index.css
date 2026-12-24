@@ -138,8 +138,19 @@ body {
   }
 }
 
+/* Feed posts on phones (under 640px), like the big social apps' mobile feed: edge to edge (cancelling the
+   page's 8px side padding), square corners, no shadow; the page colour between posts separates them. */
+@media (max-width: 39.99rem) {
+  .feed-post {
+    margin-inline: -0.5rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
 /* Article text (feed cards, landing). Sinhala and Tamil letters carry vowel signs above and below the
-   line, so they get a larger size and more line spacing; "See more" cuts the text at 6 lines. */
+   line, so they get a slightly larger size; the line spacing stays close to Latin text (1.55 looked too
+   loose, Dec 2026). "See more" cuts the text at 6 lines. */
 .article-body {
   --article-lh: 1.4;
   line-height: var(--article-lh);
@@ -149,7 +160,7 @@ body {
 }
 .article-body:lang(si),
 .article-body:lang(ta) {
-  --article-lh: 1.55;
+  --article-lh: 1.42;
   font-size: 1rem;
 }
 .article-clamp {
@@ -159,7 +170,7 @@ body {
 .article-title:lang(si),
 .article-title:lang(ta) {
   font-size: 1.0625rem;
-  line-height: 1.45;
+  line-height: 1.3;
 }
 
 /* The "lifelamp" wordmark: Poppins 700 (index.html loads only these 8 letters), system font fallback. */
