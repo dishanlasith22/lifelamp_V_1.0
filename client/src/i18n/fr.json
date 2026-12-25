@@ -22,7 +22,7 @@
     "search": "Rechercher",
     "searchPlaceholder": "Rechercher des leçons",
     "mainNav": "Navigation principale",
-    "points": "{{count}} points"
+    "points": "{{count}} jetons"
   },
   "landing": {
     "heroTitle": "Votre guide personnel IA pour la vie",
@@ -112,7 +112,7 @@
       "p1": "Nous ne demandons jamais votre nom, numéro de téléphone, e-mail ou adresse.",
       "p2": "Vos discussions aident à choisir des leçons pour vous. Vous pouvez voir et supprimer ce que LifeLamp apprend à tout moment.",
       "p3": "LifeLamp donne des conseils généraux, et non des avis médicaux, juridiques ou financiers.",
-      "p4": "Les points achetés avec Pi sont uniquement des crédits intégrés à l'application. Ils ne peuvent pas être retirés ou transférés.",
+      "p4": "Les jetons achetés avec Pi sont uniquement des crédits d'application. Ils ne peuvent pas être retirés ni transférés.",
       "accept": "J'accepte les conditions d'utilisation et la politique de confidentialité",
       "readTerms": "Lire les conditions"
     },
@@ -136,10 +136,10 @@
     "lessons": "{{count}} leçons",
     "noResults": "Aucune catégorie ne correspond à votre recherche.",
     "limitTitle": "Tous les emplacements gratuits sont utilisés",
-    "limitBody": "Tous les emplacements gratuits sont utilisés. Les catégories supplémentaires coûtent {{cost}} points par semaine : facturées maintenant pour cette semaine, puis chaque lundi.",
+    "limitBody": "Tous les emplacements gratuits sont utilisés. Les catégories supplémentaires coûtent {{cost}} jetons par semaine : prélevés maintenant pour cette semaine, puis chaque lundi.",
     "continueToFeed": "Continuer vers mon fil",
     "pickAtLeastOne": "Choisissez au moins une catégorie pour commencer.",
-    "addPaid": "Ajouter pour {{cost}} points/semaine",
+    "addPaid": "Ajouter pour {{cost}} jetons/semaine",
     "paidSlot": "Emplacement payant"
   },
   "roles": {
@@ -186,7 +186,7 @@
     "about": "À propos",
     "privacy": "Confidentialité",
     "terms": "Conditions",
-    "points": "Politique des points",
+    "points": "Politique des jetons",
     "contact": "Contact",
     "rights": "© {{year}} LifeLamp. Orientation éducative uniquement, pas de conseil professionnel."
   },
@@ -228,8 +228,8 @@
       "body": "LifeLamp est réservé aux adultes de 18 ans et plus. L'application offre des conseils éducatifs généraux et ne remplace pas un médecin, un avocat, un thérapeute ou un conseiller financier. Consultez toujours un professionnel qualifié pour des conseils spécifiques. N'utilisez pas LifeLamp pour partager des articles interdits ou du contenu nuisible."
     },
     "points": {
-      "title": "Politique de points",
-      "body": "Les points sont des crédits LifeLamp en circuit fermé achetés avec Pi. Ils ne peuvent être dépensés que dans LifeLamp, ne sont pas transférables entre utilisateurs, ne peuvent pas être retirés ou convertis en Pi, et ne sont pas remboursables. Les leçons du fil d'actualité dans la limite quotidienne sont toujours gratuites, et le support de sécurité et de crise est toujours gratuit."
+      "title": "Politique des jetons",
+      "body": "Les jetons sont des crédits LifeLamp en circuit fermé achetés avec Pi. Ils ne peuvent être dépensés que dans LifeLamp, ne sont pas transférables entre utilisateurs, ne peuvent pas être retirés ou convertis en Pi, et ne sont pas remboursables. Les leçons du fil d'actualité dans la limite quotidienne sont toujours gratuites, et l'assistance pour la sécurité et les crises n'est jamais facturée."
     },
     "contact": {
       "title": "Contact",
@@ -245,9 +245,9 @@
     "empty": "Bonjour ! À quoi pensez-vous aujourd'hui ? Vous pouvez me demander n'importe quoi, dans votre propre langue.",
     "thinking": "LifeLamp réfléchit…",
     "disclaimer": "LifeLamp est une IA. Elle fournit des conseils généraux, et non des avis médicaux, juridiques ou financiers.",
-    "freeLeft": "{{count}} messages gratuits restants cette semaine",
+    "freeLeft": "{{count}} messages gratuits restants",
     "learned": "Noté : {{topic}}",
-    "outOfFree": "Vous avez utilisé les messages gratuits de cette semaine et n'avez pas assez de points.",
+    "outOfFree": "Vous avez utilisé vos messages gratuits et n'avez plus assez de jetons. Rechargez avec Pi pour continuer à chatter.",
     "topUp": "Recharger avec Pi",
     "clear": "Effacer la discussion",
     "clearConfirm": "Supprimer cette conversation ? Ce que LifeLamp a appris reste enregistré jusqu'à ce que vous le supprimiez dans Confidentialité.",
@@ -261,9 +261,10 @@
     "findNearMe": "Trouver cela près de chez moi ?",
     "addCategory": "Ajouter {{category}} ?",
     "addCategoryFree": "{{count}} emplacement gratuit restant",
-    "addCategoryPaid": "L'ajouter pour {{cost}} points/semaine",
+    "addCategoryPaid": "L'ajouter pour {{cost}} jetons/semaine",
     "add": "Ajouter",
-    "dismiss": "Pas maintenant"
+    "dismiss": "Pas maintenant",
+    "tokensUsed": "Cette réponse : {{tokens}} jetons · {{balance}} restants"
   },
   "crisis": {
     "title": "Vous n'êtes pas seul",
@@ -304,12 +305,12 @@
     "reminderDue": "Rappel : {{text}}",
     "markAllRead": "Tout marquer comme lu",
     "types": {
-      "low_balance": "Vos points s'épuisent (il en reste {{balance}}). Rechargez avec Pi pour continuer.",
-      "monthly_topup": "Cela fait un mois depuis votre dernière recharge. Solde : {{balance}} points.",
-      "category_paused": "{{count}} catégories supplémentaires ont été mises en pause : pas assez de points pour cette semaine.",
+      "low_balance": "Vos jetons s'épuisent ({{balance}} restants). Rechargez avec Pi pour continuer.",
+      "monthly_topup": "Un mois s'est écoulé depuis votre dernière recharge. Solde : {{balance}} jetons.",
+      "category_paused": "{{count}} catégories supplémentaires ont été suspendues : pas assez de jetons pour cette semaine.",
       "match_request": "Quelqu'un souhaite se connecter à propos de « {{title}} ».",
       "match_accepted": "Votre demande a été acceptée. Le chat est ouvert.",
-      "match_needs_points": "Votre demande a été acceptée, mais vous avez besoin de points pour ouvrir le chat. Rechargez et réessayez.",
+      "match_needs_points": "Votre demande a été acceptée, mais il vous faut des jetons pour ouvrir le chat. Rechargez et réessayez.",
       "matching_suspended": "La mise en relation pour les biens est suspendue pour votre compte pendant {{days}} jours.",
       "intent_approved": "Votre publication « {{title}} » est maintenant en ligne.",
       "intent_rejected": "Votre publication « {{title}} » n'a pas été approuvée."
@@ -338,9 +339,9 @@
       "exportBody": "Obtenez une copie de tout ce que LifeLamp stocke à votre sujet, sous forme de fichier JSON.",
       "exportLimit": "Vous pouvez télécharger vos données 5 fois par heure. Veuillez réessayer plus tard.",
       "delete": "Supprimer mon compte",
-      "deleteBody": "La suppression de votre compte supprime votre profil, vos chats, vos clés de croissance, vos rappels, votre plan de vie et vos catégories. Les points non dépensés sont perdus. Les enregistrements de paiement sont conservés sans votre nom (à des fins comptables), ainsi que les rapports nécessaires pour la sécurité.",
+      "deleteBody": "La suppression de votre compte supprime votre profil, vos chats, vos clés d'évolution, vos rappels, votre plan de vie et vos catégories. Les jetons non dépensés sont perdus. Les enregistrements de paiement sont conservés sans votre nom (pour la comptabilité), ainsi que les rapports nécessaires à la sécurité.",
       "deleteTitle": "Supprimer votre compte ?",
-      "deleteWarning": "Cette action est irréversible. Vos points ne peuvent pas être remboursés ni transférés.",
+      "deleteWarning": "Cette action est irréversible. Vos jetons ne peuvent pas être remboursés ou déplacés.",
       "typeUsername": "Tapez votre nom d'utilisateur Pi ({{username}}) pour confirmer",
       "deleteConfirm": "Supprimer définitivement"
     }
@@ -438,27 +439,28 @@
     "topUpTitle": "Recharger avec Pi",
     "choosePackage": "Choisir un pack",
     "piAmount": "{{amount}} π",
-    "pointsValue": "{{count}} points",
-    "bonus": "+{{count}} points bonus",
+    "pointsValue": "{{count}} jetons",
+    "bonus": "+{{count}} jetons de bonus",
     "payWithPi": "Payer {{amount}} π",
     "devTopUp": "Simuler la recharge (dév)",
     "paying": "En attente de Pi…",
-    "memo": "Recharge du portefeuille LifeLamp : {{points}} points",
-    "policy": "Les points sont des crédits de l'application LifeLamp. Ils ne peuvent être utilisés qu'au sein de LifeLamp, ne sont pas transférables à d'autres utilisateurs, ne peuvent pas être retirés ou convertis en Pi, et ne sont pas remboursables.",
+    "memo": "Recharge du portefeuille LifeLamp : {{points}} jetons",
+    "policy": "Les jetons sont des crédits de l'application LifeLamp. Ils ne peuvent être utilisés qu'à l'intérieur de LifeLamp, ne sont pas transférables à d'autres utilisateurs, ne peuvent pas être retirés ou convertis en Pi, et ne sont pas remboursables.",
     "openInPi": "Ouvrez LifeLamp dans le Pi Browser pour recharger.",
-    "neededNote": "Il vous manque {{count}} points pour ceci.",
-    "successTitle": "{{points}} points ajoutés !",
-    "newBalance": "Nouveau solde : {{balance}} points",
+    "neededNote": "Il vous manque {{count}} jetons pour cela.",
+    "successTitle": "{{points}} jetons ajoutés !",
+    "newBalance": "Nouveau solde : {{balance}} jetons",
     "error": {
       "cancelled": "Paiement annulé. Aucun montant n'a été prélevé.",
-      "failed": "Le paiement a échoué. Si des Pi ont été débités, vos points seront ajoutés automatiquement d'ici quelques minutes.",
-      "blocked": "Les recharges ne sont pas disponibles pour ce compte pour le moment."
+      "failed": "Le paiement a échoué. Si des Pi ont été débités, vos jetons seront ajoutés automatiquement d'ici quelques minutes.",
+      "blocked": "Les recharges ne sont pas disponibles pour ce compte pour le moment.",
+      "rate": "Le cours du Pi n'est pas disponible pour le moment. Veuillez réessayer dans quelques minutes."
     },
-    "balance": "Solde de points",
+    "balance": "Solde de jetons",
     "weeksLeft": "Dure environ {{count}} semaines à votre rythme actuel",
-    "weeksLeftUnknown": "Vous n'avez pas encore dépensé de points",
+    "weeksLeftUnknown": "Vous n'avez pas encore dépensé de jetons",
     "lowBalance": "Votre solde est bas. Rechargez pour continuer à discuter après vos messages gratuits.",
-    "monthlyHint": "Astuce : une recharge par mois suffit généralement.",
+    "monthlyHint": "Vos jetons n'expirent jamais.",
     "thisWeek": "Quota gratuit de cette semaine",
     "meters": {
       "chat": "Messages de chat",
@@ -466,16 +468,16 @@
       "goods": "Recherches de produits",
       "match": "Discussions de correspondance"
     },
-    "afterFree": "Après le quota gratuit, chaque message de chat coûte {{chat}} point. Les leçons du fil d'actualité sont toujours gratuites.",
+    "afterFree": "Après vos messages gratuits, chaque réponse coûte les jetons réellement utilisés : votre message, la conversation lue et la réponse. Les leçons du fil sont toujours gratuites.",
     "categoriesTitle": "Catégories supplémentaires",
     "paidCategories": "{{active}} actives, {{paused}} en pause",
-    "upcomingCharge": "Prochain prélèvement : {{points}} points le {{date}}",
+    "upcomingCharge": "Prochain prélèvement : {{points}} jetons le {{date}}",
     "noUpcomingCharge": "Aucun prélèvement hebdomadaire. Vos catégories sont toutes gratuites.",
     "tabs": {
-      "points": "Historique des points",
+      "points": "Historique des jetons",
       "payments": "Paiements Pi"
     },
-    "noHistory": "Aucune activité de points pour le moment.",
+    "noHistory": "Aucune activité de jetons pour le moment.",
     "noPayments": "Aucun paiement Pi pour le moment.",
     "loadMore": "Charger plus",
     "balanceAfter": "Solde {{count}}",
@@ -497,7 +499,10 @@
       "completed": "Terminé",
       "cancelled": "Annulé",
       "failed": "Échoué"
-    }
+    },
+    "freeChats": "Messages de départ gratuits",
+    "rateNote": "Prix actuel : 1 π ≈ ${{rate}} (OKX). ${{usd}} = {{million}} jetons. Le montant est fixé lors du paiement.",
+    "usd": "≈ ${{usd}}"
   },
   "plan": {
     "subtitle": "Votre histoire de vie à travers six dimensions : ce que vous avez fait, votre objectif actuel et les prochaines étapes.",
@@ -668,13 +673,13 @@
       "error": "Impossible d'obtenir des suggestions pour le moment. Veuillez réessayer."
     },
     "list": {
-      "searchCost": "Vous avez utilisé vos recherches gratuites cette semaine. Les recherches coûtent des points.",
+      "searchCost": "Vous avez épuisé vos recherches gratuites cette semaine. Les recherches coûtent des jetons.",
       "none": "Aucune correspondance pour le moment",
       "noneBody": "Nous garderons votre publication ouverte pendant 30 jours. Revenez plus tard.",
       "reputation": "Réputation {{score}}",
       "nearYou": "Près de chez vous",
       "request": "Envoyer une demande",
-      "costNote": "Les recherches utilisent d'abord votre quota gratuit hebdomadaire. Si l'autre personne accepte, l'ouverture du chat utilise votre chat gratuit ou vos points."
+      "costNote": "Les recherches utilisent d'abord votre quota gratuit hebdomadaire. Si l'autre personne accepte, l'ouverture du chat utilise votre chat gratuit ou vos jetons."
     },
     "posts": {
       "empty": "Aucune publication pour le moment",

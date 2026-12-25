@@ -16,7 +16,8 @@ import {
   recordSafetyEvent,
   restingReply,
 } from './safetyService.js';
-import { getWalletSummary, refund, spend } from './walletService.js';
+import { getWalletSummary, refund, settleSpend, spend } from './walletService.js';
+import { getSetting } from './settingsService.js';
 import { getTaxonomy, saveDetectedKeys } from './growthKeyService.js';
 import { saveLifeTraits } from './lifeTraitService.js';
 import { getUserById, updateUser } from './userService.js';
@@ -61,12 +62,14 @@ export async function handleMessage(userId, { text, inputMode, roleMode }) {
     return crisisResult(userId, user, session, saveTurn, pre.category, crisisReply(lang), null);
   }
 
-  // --- Spend (free allowance first, then points). Throws 402 INSUFFICIENT_POINTS. ---
+  const maxReply = Number(await getSetting('chat_reply_max_tokens', 250)) || 250;
+  // --- Spend (free messages first, then tokens; the real cost is charged after the answer). Throws 402 INSUFFICIENT_POINTS. ---
   const spendKey = `chat:${randomUUID()}`;
   const wallet = await spend(userId, 'chat_message', session.id, spendKey);
 
   // --- One Gemini call ---
   let result;
+  let usage = null; // the last call's tokens: a retry after our own bad JSON is not the user's cost
   try {
     const [roles, ctx, taxonomy] = await Promise.all([
       repo.getRolePrompts(),
@@ -84,6 +87,7 @@ export async function handleMessage(userId, { text, inputMode, roleMode }) {
         topicsByType: taxonomy.byType,
         nowLocal: nowLocalString(user.timezone),
         languageName: ctx.languageName,
+        maxReplyTokens: maxReply,
       }),
       userContent: buildUserContent({ summary: session.summary, history, text: clean }),
       responseSchema: companionResponseSchema,
@@ -91,6 +95,11 @@ export async function handleMessage(userId, { text, inputMode, roleMode }) {
       userId,
       aiRole: roleMode === 'auto' ? null : roleMode,
       promptVersion: PROMPT_VERSION,
+      // Room for the other JSON fields (tags, safety, summary), so the answer is never cut in the middle.
+      maxOutputTokens: maxReply * 2 + 700,
+      onUsage: (u) => {
+        usage = u;
+      },
     });
   } catch (err) {
     await refund(spendKey);
@@ -123,15 +132,22 @@ export async function handleMessage(userId, { text, inputMode, roleMode }) {
     return crisisResult(userId, user, session, saveTurn, ai.safety.category, ai.reply, activeRole);
   }
   if (ai.safety.category === 'possible_minor') {
+    await refund(spendKey); // a safety message is never charged
     await recordSafetyEvent(userId, 'concern', 'possible_minor', 'chat');
     if (user.status === 'active') await updateUser(userId, { status: 'age_review' });
     const reply = minorReply(lang);
     await saveTurn(reply, { aiRole: activeRole, safetyLevel: 'concern' });
-    return baseResult({ reply, activeRole, safety: ai.safety, wallet });
+    return baseResult({
+      reply,
+      activeRole,
+      safety: ai.safety,
+      wallet: await walletAfterRefund(wallet),
+    });
   }
   if (ai.safety.level === 'concern') await recordSafetyEvent(userId, 'concern', ai.safety.category, 'chat');
 
   // --- Normal turn ---
+  const paid = await settleSpend(spendKey, wallet, usage);
   await saveTurn(ai.reply, { aiRole: activeRole, safetyLevel: ai.safety.level });
   if (ai.updated_summary)
     await repo.updateSession(session.id, { summary: maskPii(ai.updated_summary).slice(0, 600) });
@@ -156,7 +172,7 @@ export async function handleMessage(userId, { text, inputMode, roleMode }) {
     reply: ai.reply,
     activeRole,
     safety: ai.safety,
-    wallet,
+    wallet: paid,
     detectedKeysSaved: saved.map((k) => ({
       topicKey: k.topic_key,
       signal: k.signal,
@@ -187,7 +203,11 @@ function baseResult(r) {
     physicalNeed: r.physicalNeed ?? null,
     categorySuggestion: r.categorySuggestion ?? null,
     resting: Boolean(r.resting),
-    wallet: { balance: r.wallet?.balance ?? 0, freeLeft: r.wallet?.freeLeft ?? 0 },
+    wallet: {
+      balance: r.wallet?.balance ?? 0,
+      freeLeft: r.wallet?.freeLeft ?? 0,
+      tokens: r.wallet?.cost ?? 0,
+    },
   };
 }
 

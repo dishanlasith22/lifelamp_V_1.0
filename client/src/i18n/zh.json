@@ -22,7 +22,7 @@
     "search": "搜索",
     "searchPlaceholder": "搜索课程",
     "mainNav": "主导航",
-    "points": "{{count}} 积分"
+    "points": "{{count}} tokens"
   },
   "landing": {
     "heroTitle": "你的个人 AI 人生向导",
@@ -112,7 +112,7 @@
       "p1": "我们绝不会索取你的姓名、电话号码、电子邮箱或地址。",
       "p2": "你的聊天记录有助于为你挑选课程。你可以随时查看并删除 LifeLamp 所学习的内容。",
       "p3": "LifeLamp 提供的是一般性指导，不构成医疗、法律或财务建议。",
-      "p4": "你使用 Pi 购买的点数仅作为应用内积分，无法提现或转让。",
+      "p4": "您用 Pi 购买的 tokens 仅为应用内积分。它们无法提现或转让。",
       "accept": "我同意服务条款与隐私政策",
       "readTerms": "阅读条款"
     },
@@ -136,10 +136,10 @@
     "lessons": "{{count}} 节课",
     "noResults": "未找到与搜索匹配的分类。",
     "limitTitle": "免费名额已用完",
-    "limitBody": "所有免费名额均已用完。额外分类需每周 {{cost}} 点：本周费用将立即扣除，之后于每周一扣费。",
+    "limitBody": "所有免费名额已用完。额外分类每週需花费 {{cost}} tokens：本周立即扣除，之后於每周一扣费。",
     "continueToFeed": "前往我的动态",
     "pickAtLeastOne": "请至少选择一个分类以开始。",
-    "addPaid": "添加（{{cost}} 点/周）",
+    "addPaid": "添加（{{cost}} tokens/周）",
     "paidSlot": "付费栏位"
   },
   "roles": {
@@ -186,7 +186,7 @@
     "about": "关于",
     "privacy": "隐私",
     "terms": "条款",
-    "points": "积分政策",
+    "points": "Tokens 政策",
     "contact": "联系我们",
     "rights": "© {{year}} LifeLamp。仅提供教育指导，不构成专业建议。"
   },
@@ -228,8 +228,8 @@
       "body": "LifeLamp 仅面向 18 岁及以上的成年人。它提供一般性教育指导，并非医生、律师、治疗师或财务顾问。如需具体建议，请务必咨询合格的专业人士。请勿使用 LifeLamp 分享违禁物品或有害内容。"
     },
     "points": {
-      "title": "积分政策",
-      "body": "积分为闭环 LifeLamp 额度，通过 Pi 购买。它们仅可在 LifeLamp 内部使用，不可在用户之间转让，不可提取或兑换回 Pi，且不予退款。每日限额内的动态课程始终免费，安全与危机支持永不收费。"
+      "title": "Tokens 政策",
+      "body": "Tokens 是通过 Pi 购买的 LifeLamp 闭环应用内积分。它们只能在 LifeLamp 内部使用，不可在用户之间转账，不可提现或兑换回 Pi，且概不退款。每日限额内的动态课程始终免费，安全与危机支援绝不扣费。"
     },
     "contact": {
       "title": "联系我们",
@@ -245,9 +245,9 @@
     "empty": "嗨！今天在想些什么？你可以用你自己的语言向我询问任何问题。",
     "thinking": "LifeLamp 正在思考…",
     "disclaimer": "LifeLamp 是一个 AI。它提供一般性指导，而非医疗、法律或财务建议。",
-    "freeLeft": "本周还剩 {{count}} 条免费消息",
+    "freeLeft": "还剩 {{count}} 条免费消息",
     "learned": "已记住：{{topic}}",
-    "outOfFree": "你已用完本周的免费消息且积分不足。",
+    "outOfFree": "您的免费消息已用完且 tokens 不足。使用 Pi 充值以继续聊天。",
     "topUp": "用 Pi 充值",
     "clear": "清空聊天",
     "clearConfirm": "删除此对话？LifeLamp 了解到的内容会保留，直到你在“隐私”中将其删除。",
@@ -261,9 +261,10 @@
     "findNearMe": "在附近找找？",
     "addCategory": "想要添加 {{category}} 吗？",
     "addCategoryFree": "还剩 {{count}} 个免费栏位",
-    "addCategoryPaid": "添加，每周 {{cost}} 积分",
+    "addCategoryPaid": "添加（{{cost}} tokens/周）",
     "add": "添加",
-    "dismiss": "暂不"
+    "dismiss": "暂不",
+    "tokensUsed": "本条回答消耗：{{tokens}} tokens · 剩余 {{balance}}"
   },
   "crisis": {
     "title": "你并不孤单",
@@ -304,12 +305,12 @@
     "reminderDue": "提醒：{{text}}",
     "markAllRead": "全部标为已读",
     "types": {
-      "low_balance": "你的积分快用完了（剩余 {{balance}}）。请用 Pi 充值以继续使用。",
-      "monthly_topup": "距离上次充值已过去一个月。当前余额：{{balance}} 积分。",
-      "category_paused": "{{count}} 个额外分类已暂停：本周积分不足。",
+      "low_balance": "您的 tokens 余额不足（剩余 {{balance}}）。使用 Pi 充值以继续使用。",
+      "monthly_topup": "距离您上次充值已满一个月。余额：{{balance}} tokens。",
+      "category_paused": "{{count}} 个额外分类已暂停：本周 tokens 不足。",
       "match_request": "有人想就“{{title}}”与你联系。",
       "match_accepted": "你的请求已被接受，聊天已开启。",
-      "match_needs_points": "你的请求已被接受，但需要积分才能打开聊天。请充值后再试。",
+      "match_needs_points": "您的请求已被接受，但您需要 tokens 才能开启聊天。请充值后再试。",
       "matching_suspended": "你的账号物品匹配功能已暂停 {{days}} 天。",
       "intent_approved": "你的帖子“{{title}}”现已发布。",
       "intent_rejected": "你的帖子“{{title}}”未通过审核。"
@@ -338,9 +339,9 @@
       "exportBody": "获取 LifeLamp 存储的关于你的所有内容的 JSON 格式副本。",
       "exportLimit": "每小时最多可下载数据 5 次。请稍后再试。",
       "delete": "删除我的账号",
-      "deleteBody": "删除账号将移除你的个人资料、聊天记录、成长秘钥、提醒、人生规划和分类。未使用的积分将丢失。支付记录（用于记账）和安全所需的报告将被保留，但不含你的姓名。",
+      "deleteBody": "删除您的账户将移除您的个人资料、聊天、成长密钥、提醒、生活计划和分类。未消费的 tokens 将会丢失。支付记录将被匿名保留（用於财务核算），且为安全起见所需的举报将被保留。",
       "deleteTitle": "确定要删除账号吗？",
-      "deleteWarning": "此操作无法撤销。你的积分无法退款或转移。",
+      "deleteWarning": "此操作无法撤销。您的 tokens 无法退款或转移。",
       "typeUsername": "输入你的 Pi 用户名（{{username}}）以确认",
       "deleteConfirm": "永久删除"
     }
@@ -438,27 +439,28 @@
     "topUpTitle": "使用 Pi 充值",
     "choosePackage": "选择套餐",
     "piAmount": "{{amount}} π",
-    "pointsValue": "{{count}} 积分",
-    "bonus": "+{{count}} 奖励积分",
+    "pointsValue": "{{count}} tokens",
+    "bonus": "+{{count}} 奖励 tokens",
     "payWithPi": "支付 {{amount}} π",
     "devTopUp": "模拟充值（仅限开发）",
     "paying": "等待 Pi…",
-    "memo": "LifeLamp 钱包充值：{{points}} 积分",
-    "policy": "积分为 LifeLamp 应用内额度。仅限 LifeLamp 内部使用，不可转让给其他用户，不可提现或兑换回 Pi，且概不退款。",
+    "memo": "LifeLamp 钱包充值：{{points}} tokens",
+    "policy": "Tokens 是 LifeLamp 应用内积分。它们只能在 LifeLamp 内部使用，不可转让给其他用户，不可提现或兑换回 Pi，且概不退款。",
     "openInPi": "请在 Pi Browser 中打开 LifeLamp 进行充值。",
-    "neededNote": "您还需要 {{count}} 积分。",
-    "successTitle": "已添加 {{points}} 积分！",
-    "newBalance": "当前余额：{{balance}} 积分",
+    "neededNote": "您还需要 {{count}} 个 tokens 才能进行此操作。",
+    "successTitle": "已添加 {{points}} tokens！",
+    "newBalance": "新余额：{{balance}} tokens",
     "error": {
       "cancelled": "支付已取消，未扣除任何费用。",
-      "failed": "支付未能完成。如果已扣除 Pi，您的积分将在几分钟内自动到账。",
-      "blocked": "该账户目前无法充值。"
+      "failed": "支付未成功。如果已扣除 Pi，您的 tokens 将在几分钟内自动到账。",
+      "blocked": "该账户目前无法充值。",
+      "rate": "Pi 价格暂时不可用。请在几分钟后重试。"
     },
-    "balance": "积分余额",
+    "balance": "Tokens 余额",
     "weeksLeft": "按目前使用频率，约可使用 {{count}} 周",
-    "weeksLeftUnknown": "您尚未消费积分",
+    "weeksLeftUnknown": "您尚未消耗 tokens",
     "lowBalance": "您的余额不足。充值以在免费消息用尽后继续聊天。",
-    "monthlyHint": "提示：通常每月充值一次即可。",
+    "monthlyHint": "您的 tokens 永不过期。",
     "thisWeek": "本周免费额度",
     "meters": {
       "chat": "聊天消息",
@@ -466,16 +468,16 @@
       "goods": "商品搜索",
       "match": "匹配聊天"
     },
-    "afterFree": "免费额度用完后，每条聊天消息消耗 {{chat}} 积分。动态课程始终免费。",
+    "afterFree": "免费消息用完后，每条回答将根据实际消耗的 tokens 收费：包括您的消息、上下文对话以及回答。动态课程始终免费。",
     "categoriesTitle": "额外分类",
     "paidCategories": "已激活 {{active}} 个，已暂停 {{paused}} 个",
-    "upcomingCharge": "下次扣费：{{date}} 扣除 {{points}} 积分",
+    "upcomingCharge": "下次扣费：将在 {{date}} 扣除 {{points}} tokens",
     "noUpcomingCharge": "无每周扣费。您的所有分类均免费。",
     "tabs": {
-      "points": "积分历史",
+      "points": "Tokens 历史",
       "payments": "Pi 支付记录"
     },
-    "noHistory": "暂无积分记录。",
+    "noHistory": "暂无 tokens 记录。",
     "noPayments": "暂无 Pi 支付记录。",
     "loadMore": "加载更多",
     "balanceAfter": "余额 {{count}}",
@@ -497,7 +499,10 @@
       "completed": "已完成",
       "cancelled": "已取消",
       "failed": "失败"
-    }
+    },
+    "freeChats": "新手免费消息",
+    "rateNote": "当前价格：1 π ≈ ${{rate}} (OKX)。${{usd}} = {{million}} tokens。金额将在您支付时锁定。",
+    "usd": "≈ ${{usd}}"
   },
   "plan": {
     "subtitle": "六大维度展现你的生命故事：你已完成的事、当下的专注以及未来的步骤。",
@@ -668,13 +673,13 @@
       "error": "暂时无法获取建议，请重试。"
     },
     "list": {
-      "searchCost": "您本周的免费搜索次数已用完。搜索需要消耗积分。",
+      "searchCost": "您本周的免费搜索次数已用完。搜索需要消耗 tokens。",
       "none": "暂无匹配",
       "noneBody": "您的发布将保留30天，请稍后再来看看。",
       "reputation": "信誉 {{score}}",
       "nearYou": "离您最近",
       "request": "发送请求",
-      "costNote": "搜索将优先使用您每周的免费额度。若对方接受，开启聊天将消耗您的免费聊天次数或积分。"
+      "costNote": "搜索将优先使用您的每周免费额度。如果对方接受，开启聊天将消耗您的免费聊天次数或 tokens。"
     },
     "posts": {
       "empty": "暂无发布",

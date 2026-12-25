@@ -76,7 +76,7 @@ Content is **established knowledge only**: named theories, research, laws, safet
 7. **Safety before tagging.** Crisis content (self-harm, suicide, abuse, violence, exploitation) is handled by the safety layer (Section 12) and is **never** saved as an ordinary growth `topic_key`.
 8. **Secrets stay server-side.** `PI_API_KEY`, `GEMINI_API_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` exist only in `server/.env`. The React client never sees them and never calls Gemini or the Pi Platform API directly.
 9. **Never trust the client for money or identity.** Pi user identity is verified server-side with the Pi `/v2/me` endpoint. Payments are verified server-side with the Pi Platform API before any quota is credited.
-10. **Points are closed-loop app credits.** Points bought with Pi can only be spent inside LifeLamp. They are non-transferable between users, cannot be withdrawn or converted back to Pi, and are never paid out (consistent with guardrail 1). Show this clearly at top-up.
+10. **Points (called "tokens" in the app since Dec 2026) are closed-loop app credits.** Tokens bought with Pi can only be spent inside LifeLamp. They are non-transferable between users, cannot be withdrawn or converted back to Pi, and are never paid out (consistent with guardrail 1). Show this clearly at top-up.
 11. **Pi sign-in only.** No email/password, phone OTP, or social logins. Identity = Pi account (`pi_uid`).
 
 ---
@@ -610,8 +610,8 @@ create table app_settings (            -- single-row key/value config editable i
 -- auto_approve_non_sensitive, companion_chat_retention_days, match_chat_retention_days,
 -- lifetime_instructions, report_suspend_threshold,
 -- free_category_limit (default 3), [category_change_limit_per_30d: removed in 0031],
--- points_per_pi (default 100), topup_packages (jsonb list: {id, pi_amount, bonus_points}), min_topup_pi,
--- weekly_free (jsonb: {chat_messages, match_chats, goods_searches, voice_transcriptions}),
+-- tokens_usd_per_million (3), free_chat_start (15), chat_reply_max_tokens (250), charge_prompt_tokens, topup_packages (jsonb list: {id, pi_amount, bonus_points}), min_topup_pi,
+-- weekly_free (jsonb: {match_chats, goods_searches, voice_transcriptions}),
 -- point_costs (jsonb: {chat_message, voice_transcription, extra_category_per_week, match_chat_open, goods_search, where_to_find}),
 -- low_balance_threshold_points, ai_kill_switch (bool), default_ai_daily_cap_per_user
 ```
@@ -1006,7 +1006,7 @@ create table pi_u2a_transactions (
   user_id uuid not null references users(id),
   package_id text not null,                    -- from topup_packages
   amount numeric(18,7) not null,               -- Pi
-  points_to_credit int not null,               -- computed by server at approve time: amount * points_per_pi + bonus
+  points_to_credit int not null,               -- computed by server at approve time: Pi × USD price ÷ tokens_usd_per_million (Section 10.1)
   memo text,
   status text not null default 'created'
     check (status in ('created','approved','completed','cancelled','failed')),
@@ -1310,8 +1310,8 @@ Pi.createPayment({amount, memo,
 All Pi API calls use header `Authorization: Key <PI_API_KEY>`.
 
 **Rules**
-- **Payments are wallet top-ups (Pi → points)**, plus one exception (admin decision, Dec 2026): the one-time **lifetime feed unlock** (package `feed_lifetime`, price `feed_lifetime_pi`), which unlocks the account instead of crediting points. Everything else (extra chat, extra categories, match chats, goods searches) is paid with points.
-- **Price list lives on the server** (`app_settings.topup_packages`, `points_per_pi`). The client sends only `packageId`; the server computes `points_to_credit` at approve time, stores it on the transaction, and rejects mismatched amounts. A later change of `points_per_pi` never changes an already-approved payment.
+- **Payments are wallet top-ups (Pi → tokens, by the Pi price in dollars, Section 10.1)**, plus one exception (admin decision, Dec 2026): the one-time **lifetime feed unlock** (package `feed_lifetime`, price `feed_lifetime_pi`), which unlocks the account instead of crediting points. Everything else (extra chat, extra categories, match chats, goods searches) is paid with points.
+- **Price list lives on the server** (`app_settings.topup_packages`, `tokens_usd_per_million`). The client sends only `packageId`; the server computes `points_to_credit` at approve time, stores it on the transaction, and rejects mismatched amounts. A later change of the price list or of the Pi price never changes an already-approved payment.
 - **Idempotency**: `pi_payment_id` is unique. Calling approve/complete twice must be safe; crediting happens only once (`credited=false → true`).
 - **Incomplete payments**: `onIncompletePaymentFound(payment)` (called during `authenticate`) sends the payment to `POST /api/payments/incomplete`. The server fetches it from Pi; if it has a `transaction.txid` and is verified, call `/complete` and credit (idempotently); if it was never approved or is cancelled, mark it cancelled. A user with an unresolved incomplete payment cannot start a new one until it's resolved, so this handler is mandatory.
 - **Reconciliation job** (`jobs/reconcilePayments.js`, every 10 minutes): rows stuck in `approved` for > 10 minutes are re-checked against `GET /v2/payments/{id}` and completed or cancelled.
@@ -1323,43 +1323,42 @@ All Pi API calls use header `Authorization: Key <PI_API_KEY>`.
 
 ## 10. Points Wallet, Weekly Free Limits & Rate Limits
 
-### 10.1 How it works
+### 10.1 How it works (token pricing, admin decision, Dec 2026, migration `0039_tokens.sql`)
 ```
-Every week (Mon 00:00 in the user's timezone): free allowances reset
+New account → 15 free chat messages, given ONCE (free_chat_start), never again
         │
         ▼
-User acts (chat, extra category, open match chat, goods search ...)
-        │
-   free allowance left? ── yes ─► free (weekly_usage +1)
-        │ no
-        ▼
-   enough points? ── yes ─► deduct points (points_ledger) 
-        │ no
-        ▼
-   402 INSUFFICIENT_POINTS → PiTopUpModal ("Top up with Pi")
+AI action (chat, plan step, where to find, voice, My Stars guide)      Other action (goods search, match chat, ads)
+        │                                                                      │
+   free messages left? ── yes ─► free                                    weekly free allowance? ── yes ─► free
+        │ no                                                                   │ no
+   balance ≥ small minimum? ── yes ─► AI answers ─► charge the            enough tokens? ── yes ─► fixed token price
+        │ no                          tokens the call really used              │ no
+        └──────────────► 402 INSUFFICIENT_POINTS → PiTopUpModal ◄──────────────┘
 ```
-- **Top-up with Pi**: users top up their **points wallet** with Pi via U2A (Section 9). The admin sets **how many points 1 Pi gives** (`points_per_pi`) and the top-up packages (e.g. 1 Pi, 5 Pi + 5% bonus, 10 Pi + 10% bonus).
-- **Monthly top-up rhythm**: the app is designed around **one top-up per month**. The wallet shows "Your balance lasts about N weeks at your current usage"; a monthly reminder notification and a low-balance warning (`low_balance_threshold_points`) prompt the user to top up. Top-ups are allowed anytime.
-- **Weekly cycle**: free limits and extra-category charges run **weekly**. Points do not expire (admin can add expiry later if Pi policy requires).
+- The wallet unit is a **token**. Tables, columns and error codes keep the word `points`; the UI says tokens. Old points moved over at 1 point = 1,000 tokens (balances, history, prices, ads).
+- **Top-up by dollar value**: **$3 = 1,000,000 tokens** (`tokens_usd_per_million`). Packages 1 / 2 / 5 / 10 Pi (`topup_packages`, optional bonus, 0 now). Tokens = Pi × the Pi price in USD ÷ 3 × 1,000,000, computed by the server and frozen with the price (`pi_u2a_transactions.pi_usd_rate`) when the payment is approved.
+- **Pi price** (`piRateService.js`): OKX public ticker `PI-USDT` (no key, no user data sent), kept 10 minutes; the last good price (`app_settings.pi_usd_last`) is used for up to 24 hours when OKX is down or answers a price more than 3× away; after that top-ups are refused (`503 RATE_UNAVAILABLE`), never guessed. Testnet uses the same price.
+- **AI actions**: `spend()` lets the call start when the balance is at least `point_costs[action]` (calls still running count against it), `settle_spend()` charges input + output tokens of the final call after the answer (once per key, never below zero). Failed answers, crisis, safety blocks and `possible_minor` replies are never charged; a retry after broken JSON is not the user's cost. `charge_prompt_tokens` off = only the written tokens are charged.
+- **Answer length**: `chat_reply_max_tokens` (250) goes into the chat prompt (`companionChat.v1.3`): ≈ 210 words in English, but only ≈ 90 in Sinhala and ≈ 110 in Tamil (measured). The hard output cap is higher (2 × + 700) because the JSON also holds tags, safety and the summary. A whole chat call is about 2,000 tokens, mostly the instructions and the conversation it reads.
+- Tokens do not expire. The weekly cycle (Monday 00:00 in the user's timezone) only resets the weekly free allowances.
 
-### 10.2 Default allowances and costs (all admin-editable)
-| Action | Free per week | Cost after free (points) |
+### 10.2 Default allowances and prices (all admin-editable, super_admin)
+| Action | Free | After that |
 |---|---|---|
-| Companion chat message (any role) | 100 | 1 |
-| Voice transcription via Gemini (fallback only) | 20 | 1 |
-| Life categories | `free_category_limit` (3) + `personal_growth` always free | 20 points per extra category **per week** |
-| Physical goods search (find matches) | 10 | 2 |
-| Opening a match chat room (Objective 3) | 1 | 10 (charged to the requester when the room opens) |
-| "Where can I find this?" guidance | counts as chat | 1 |
-| Feed cards | `daily_feed_limit` per day, **always free** | not sold (knowledge stays free within the daily limit) |
+| Companion chat message, "Where can I find this?", plan step text | 15 in total, once per account | real tokens (minimum balance 1,000; where to find 500) |
+| Voice transcription via Gemini (fallback only) | 20 a week | real tokens (minimum balance 500) |
+| My Stars guide | none | real tokens (minimum balance 10,000; about 9,000 used) |
+| Physical goods search | 10 a week | 2,000 tokens |
+| Opening a match chat room | 1 a week | 10,000 tokens (the requester pays when the room opens) |
+| Ads | none | `ad_points_per_1000` tokens per 1,000 views |
+| Life categories, reminders, crisis / safety messages | always free | never charged |
+| Feed cards | `daily_feed_limit` per day | lifetime unlock (0030) |
 | New intents (posts) | 3 per day | not sold (anti-spam) |
-| Reminders | unlimited (fair use) | free |
-| Crisis / safety messages | always free | never charged |
 
 ### 10.3 User Wallet Dashboard (`/wallet`)
-- Big balance card: points balance, "≈ N weeks left", **Top up with Pi** button.
-- This week's usage meters: chat 63/100 free, goods searches 4/10, match chats 0/1, categories 3 free + 2 paid.
-- Upcoming weekly charge: "Next Monday: 40 points for 2 extra categories".
+- Big balance card: token balance, "≈ N weeks left", **Top up with Pi** button.
+- Free starting chat messages used (9/15), and this week's meters: voice, goods searches 4/10, match chats 0/1.
 - History tab: points ledger (date, action, ±points, balance) and Pi payments (amount, status, txid link to the Pi block explorer).
 - Points policy text: points are app credits only, non-refundable, non-transferable, not withdrawable.
 
@@ -1477,7 +1476,7 @@ Sections:
 1. **Overview dashboard**: daily/weekly active users, new users, users by country / language / age band / life situation, most-added categories, Pi received (today/week/month), points issued vs spent, Gemini calls & tokens & estimated cost (today/week/month, by purpose and by role), feed cache hit rate, open reports, payment errors.
 2. **AI usage (per user)**: search or click any user → see their Gemini **API calls, input/output tokens, estimated cost**, broken down by purpose (chat, article, translation, moderation, embedding...), by AI role, and by day (chart + table). Also points spent and Pi paid by that user, so admins can see **cost vs revenue per user**. Leaderboard of top token users; flag unusual usage (e.g. > 5× average). Actions: set a personal daily AI cap, block AI for the user, add/remove points (with reason → ledger `admin_adjust`).
 3. **Users**: list with filters; user detail page (profile attributes, status, wallet & ledger, payments, categories, growth keys count, reminders count, reports, AI usage). Suspend/ban/restore, resolve `age_review`. Admins **cannot read companion chat content** (privacy).
-4. **Points & pricing** (super_admin): `points_per_pi`, top-up packages & bonuses, weekly free allowances, action costs, low-balance threshold, preview "what a typical user pays per month".
+4. **Tokens & pricing** (super_admin): `tokens_usd_per_million`, free starting messages, answer length, top-up packages & bonuses, weekly free allowances, action prices, low-balance threshold, preview "what a typical user pays per month".
 5. **Payments**: all Pi U2A transactions with status, txid, points credited; manual re-check (reconcile) button; no refund/payout buttons (U2A only).
 6. **Article review queue**: filter by status/discipline/language; preview; edit; approve/reject; bulk approve non-sensitive; translation review.
 7. **Content coverage & pre-generation**: heatmap of approved articles per category × age band × language; trigger pre-generation/translation for gaps with a cost estimate before running.
@@ -1909,7 +1908,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
   - Age bands: DB rejects bands below 18 and overlapping active bands; users on a deactivated band are forced to re-pick.
   - Categories: free limit enforced under 20 parallel add requests; `personal_growth` not counted; paid slots raise the limit after `complete` only; change limit enforced; expired slots pause newest categories; feed only uses topics from active categories + growth keys.
   - Points: `spend()` uses free allowance first, then points; never goes negative under 50 parallel requests; failed Gemini call creates a reversal; crisis messages never charged.
-  - Top-up: points credited = server-computed `points_to_credit`, exactly once, even if complete/incomplete/reconcile all run; changing `points_per_pi` doesn't affect approved payments.
+  - Top-up: points credited = server-computed `points_to_credit`, exactly once, even if complete/incomplete/reconcile all run; a new Pi price or `tokens_usd_per_million` doesn't affect approved payments.
   - Weekly billing: runs once per user per week (timezone-aware); insufficient points pauses newest extra categories; top-up resumes them.
   - AI usage: every Gemini call writes `ai_call_log` with tokens and cost; admin per-user totals match the log.
   - i18n: every UI key exists in `en`; RTL layout renders for `ar`/`ur`; chat replies in the user's language.

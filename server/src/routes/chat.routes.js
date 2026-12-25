@@ -6,7 +6,7 @@ import { chatLimiter } from '../middleware/rateLimit.js';
 import { handleMessage } from '../services/chatService.js';
 import { clearHistory, listMessages } from '../services/chatRepo.js';
 import { AiUnavailableError, transcribeAudio } from '../services/geminiService.js';
-import { refund, spend } from '../services/walletService.js';
+import { refund, settleSpend, spend } from '../services/walletService.js';
 import { getUserById } from '../services/userService.js';
 import { getLanguages } from '../services/lookupService.js';
 import { AppError } from '../utils/errors.js';
@@ -51,12 +51,21 @@ router.post(
     const { audio, mimeType } = transcribeSchema.parse(req.body);
     const user = await getUserById(req.auth.userId);
     const key = `voice:${randomUUID()}`;
-    await spend(user.id, 'voice_transcription', null, key);
+    const wallet = await spend(user.id, 'voice_transcription', null, key);
     let text;
+    let usage = null;
     try {
       const languageName =
         (await getLanguages()).find((l) => l.code === user.preferred_language)?.english_name ?? 'English';
-      text = await transcribeAudio({ audioBase64: audio, mimeType, languageName, userId: user.id });
+      text = await transcribeAudio({
+        audioBase64: audio,
+        mimeType,
+        languageName,
+        userId: user.id,
+        onUsage: (u) => {
+          usage = u;
+        },
+      });
     } catch (err) {
       await refund(key);
       if (err instanceof AiUnavailableError)
@@ -67,6 +76,7 @@ router.post(
       await refund(key);
       throw new AppError(422, 'NO_SPEECH', 'No speech detected, please try again.');
     }
+    await settleSpend(key, wallet, usage);
     res.json({ text });
   }),
 );

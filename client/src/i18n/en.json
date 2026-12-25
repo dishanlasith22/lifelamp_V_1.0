@@ -22,7 +22,7 @@
     "search": "Search",
     "searchPlaceholder": "Search lessons",
     "mainNav": "Main navigation",
-    "points": "{{count}} points",
+    "points": "{{count}} tokens",
     "stars": "My Stars",
     "readQr": "Read a trait QR",
     "ads": "My ads"
@@ -117,7 +117,7 @@
     "about": "About",
     "privacy": "Privacy",
     "terms": "Terms",
-    "points": "Points policy",
+    "points": "Tokens policy",
     "contact": "Contact",
     "rights": "© {{year}} LifeLamp. Educational guidance only, not professional advice."
   },
@@ -177,7 +177,7 @@
       "p1": "We never ask for your name, phone number, email or address.",
       "p2": "Your chats help pick lessons for you. You can see and delete what LifeLamp learns anytime.",
       "p3": "LifeLamp gives general guidance, not medical, legal or financial advice.",
-      "p4": "Points you buy with Pi are app credits only. They can't be withdrawn or transferred.",
+      "p4": "Tokens you buy with Pi are app credits only. They can't be withdrawn or transferred.",
       "accept": "I agree to the Terms and Privacy policy",
       "readTerms": "Read the terms"
     },
@@ -201,10 +201,10 @@
     "lessons": "{{count}} lessons",
     "noResults": "No categories match your search.",
     "limitTitle": "All free slots used",
-    "limitBody": "All free slots are used. Extra categories cost {{cost}} points per week: charged now for this week, then every Monday.",
+    "limitBody": "All free slots are used. Extra categories cost {{cost}} tokens per week: charged now for this week, then every Monday.",
     "continueToFeed": "Continue to my feed",
     "pickAtLeastOne": "Pick at least one category to get started.",
-    "addPaid": "Add for {{cost}} points/week",
+    "addPaid": "Add for {{cost}} tokens/week",
     "paidSlot": "Paid slot",
     "showSubs": "Show sub categories of {{name}}",
     "subTicked": "{{count}} of {{total}} sub categories in your feed",
@@ -246,8 +246,8 @@
       "body": "LifeLamp is for adults aged 18 and over. It offers general educational guidance and is not a doctor, lawyer, therapist or financial adviser. Always consult a qualified professional for specific advice. Do not use LifeLamp to share prohibited items or harmful content."
     },
     "points": {
-      "title": "Points policy",
-      "body": "Points are closed-loop LifeLamp credits bought with Pi. They can be spent only inside LifeLamp, cannot be transferred between users, cannot be withdrawn or converted back to Pi, and are non-refundable. Feed lessons within the daily limit are always free, and safety and crisis support is never charged."
+      "title": "Tokens policy",
+      "body": "Tokens are closed-loop LifeLamp credits bought with Pi. They can be spent only inside LifeLamp, cannot be transferred between users, cannot be withdrawn or converted back to Pi, and are non-refundable. Feed lessons within the daily limit are always free, and safety and crisis support is never charged."
     },
     "contact": {
       "title": "Contact",
@@ -263,9 +263,9 @@
     "empty": "Hi! What is on your mind today? You can ask me anything, in your own language.",
     "thinking": "LifeLamp is thinking…",
     "disclaimer": "LifeLamp is an AI. It gives general guidance, not medical, legal or financial advice.",
-    "freeLeft": "{{count}} free messages left this week",
+    "freeLeft": "{{count}} free messages left",
     "learned": "Noted: {{topic}}",
-    "outOfFree": "You've used this week's free messages and don't have enough points.",
+    "outOfFree": "You've used your free messages and don't have enough tokens. Top up with Pi to keep chatting.",
     "topUp": "Top up with Pi",
     "clear": "Clear chat",
     "clearConfirm": "Delete this conversation? What LifeLamp learned stays until you delete it in Privacy.",
@@ -279,11 +279,12 @@
     "findNearMe": "Find this near me?",
     "addCategory": "Want to add {{category}}?",
     "addCategoryFree": "{{count}} free slot left",
-    "addCategoryPaid": "Add it for {{cost}} points/week",
+    "addCategoryPaid": "Add it for {{cost}} tokens/week",
     "add": "Add",
     "dismiss": "Not now",
     "noted": "Noted:",
-    "addCategoryAllFree": "It's free."
+    "addCategoryAllFree": "It's free.",
+    "tokensUsed": "This answer: {{tokens}} tokens · {{balance}} left"
   },
   "crisis": {
     "title": "You are not alone",
@@ -324,12 +325,12 @@
     "reminderDue": "Reminder: {{text}}",
     "markAllRead": "Mark all as read",
     "types": {
-      "low_balance": "Your points are running low ({{balance}} left). Top up with Pi to keep going.",
-      "monthly_topup": "It's been a month since your last top-up. Balance: {{balance}} points.",
-      "category_paused": "{{count}} extra categories were paused: not enough points for this week.",
+      "low_balance": "Your tokens are running low ({{balance}} left). Top up with Pi to keep going.",
+      "monthly_topup": "It's been a month since your last top-up. Balance: {{balance}} tokens.",
+      "category_paused": "{{count}} extra categories were paused: not enough tokens for this week.",
       "match_request": "Someone wants to connect about “{{title}}”.",
       "match_accepted": "Your request was accepted. The chat is open.",
-      "match_needs_points": "Your request was accepted, but you need points to open the chat. Top up and ask again.",
+      "match_needs_points": "Your request was accepted, but you need tokens to open the chat. Top up and ask again.",
       "matching_suspended": "Goods matching is paused for your account for {{days}} days.",
       "intent_approved": "Your post “{{title}}” is now live.",
       "intent_rejected": "Your post “{{title}}” was not approved.",
@@ -337,7 +338,7 @@
       "ad_rejected": "Your ad “{{title}}” was not approved.",
       "ad_removed": "Your ad “{{title}}” was removed by LifeLamp.",
       "ad_ended": "Your ad “{{title}}” has ended.",
-      "ad_no_points": "Your ad “{{title}}” is out of points. Top up to keep it showing."
+      "ad_no_points": "Your ad “{{title}}” is out of tokens. Top up to keep it showing."
     }
   },
   "privacy": {
@@ -363,9 +364,9 @@
       "exportBody": "Get a copy of everything LifeLamp stores about you, as a JSON file.",
       "exportLimit": "You can download your data 5 times per hour. Please try again later.",
       "delete": "Delete my account",
-      "deleteBody": "Deleting your account removes your profile, chat, growth keys, reminders, life plan and categories. Unspent points are lost. Payment records are kept without your name (for accounting), and reports needed for safety are kept.",
+      "deleteBody": "Deleting your account removes your profile, chat, growth keys, reminders, life plan and categories. Unspent tokens are lost. Payment records are kept without your name (for accounting), and reports needed for safety are kept.",
       "deleteTitle": "Delete your account?",
-      "deleteWarning": "This cannot be undone. Your points cannot be refunded or moved.",
+      "deleteWarning": "This cannot be undone. Your tokens cannot be refunded or moved.",
       "typeUsername": "Type your Pi username ({{username}}) to confirm",
       "deleteConfirm": "Delete forever"
     },
@@ -509,28 +510,29 @@
     "topUpTitle": "Top up with Pi",
     "choosePackage": "Choose a package",
     "piAmount": "{{amount}} π",
-    "pointsValue": "{{count}} points",
-    "bonus": "+{{count}} bonus points",
+    "pointsValue": "{{count}} tokens",
+    "bonus": "+{{count}} bonus tokens",
     "payWithPi": "Pay {{amount}} π",
     "devTopUp": "Simulate top-up (dev only)",
     "paying": "Waiting for Pi…",
-    "memo": "LifeLamp wallet top-up: {{points}} points",
-    "policy": "Points are LifeLamp app credits. They can only be used inside LifeLamp, cannot be transferred to other users, cannot be withdrawn or converted back to Pi, and are non-refundable.",
+    "memo": "LifeLamp wallet top-up: {{points}} tokens",
+    "policy": "Tokens are LifeLamp app credits. They can only be used inside LifeLamp, cannot be transferred to other users, cannot be withdrawn or converted back to Pi, and are non-refundable.",
     "openInPi": "Open LifeLamp in the Pi Browser to top up.",
-    "neededNote": "You need {{count}} more points for this.",
-    "successTitle": "{{points}} points added!",
-    "newBalance": "New balance: {{balance}} points",
+    "neededNote": "You need {{count}} more tokens for this.",
+    "successTitle": "{{points}} tokens added!",
+    "newBalance": "New balance: {{balance}} tokens",
     "error": {
       "cancelled": "Payment cancelled. Nothing was charged.",
-      "failed": "The payment didn't go through. If Pi was taken, your points will be added automatically within a few minutes.",
+      "failed": "The payment didn't go through. If Pi was taken, your tokens will be added automatically within a few minutes.",
       "blocked": "Top-ups are not available for this account right now.",
-      "off": "Pi payments are not open yet. Please check back soon."
+      "off": "Pi payments are not open yet. Please check back soon.",
+      "rate": "The Pi price is not available right now. Please try again in a few minutes."
     },
-    "balance": "Points balance",
+    "balance": "Tokens balance",
     "weeksLeft": "Lasts about {{count}} weeks at your current usage",
-    "weeksLeftUnknown": "You haven't spent points yet",
+    "weeksLeftUnknown": "You haven't spent tokens yet",
     "lowBalance": "Your balance is low. Top up to keep chatting after your free messages.",
-    "monthlyHint": "Tip: one top-up a month is usually enough.",
+    "monthlyHint": "Your tokens do not expire.",
     "thisWeek": "This week's free allowance",
     "meters": {
       "chat": "Chat messages",
@@ -538,16 +540,16 @@
       "goods": "Goods searches",
       "match": "Match chats"
     },
-    "afterFree": "After the free allowance, each chat message costs {{chat}} point. Feed lessons are always free.",
+    "afterFree": "After your free messages, each answer costs the tokens it really used: your message, the conversation it reads and the answer. Feed lessons are always free.",
     "categoriesTitle": "Extra categories",
     "paidCategories": "{{active}} active, {{paused}} paused",
-    "upcomingCharge": "Next charge: {{points}} points on {{date}}",
+    "upcomingCharge": "Next charge: {{points}} tokens on {{date}}",
     "noUpcomingCharge": "No weekly charges. Your categories are all free.",
     "tabs": {
-      "points": "Points history",
+      "points": "Tokens history",
       "payments": "Pi payments"
     },
-    "noHistory": "No points activity yet.",
+    "noHistory": "No tokens activity yet.",
     "noPayments": "No Pi payments yet.",
     "loadMore": "Load more",
     "balanceAfter": "Balance {{count}}",
@@ -571,7 +573,10 @@
       "completed": "Completed",
       "cancelled": "Cancelled",
       "failed": "Failed"
-    }
+    },
+    "usd": "≈ ${{usd}}",
+    "rateNote": "Price now: 1 π ≈ ${{rate}} (OKX). ${{usd}} = {{million}} tokens. The amount is fixed when you pay.",
+    "freeChats": "Free starting messages"
   },
   "plan": {
     "subtitle": "Your life story across six dimensions: what you have done, your focus now, and the steps ahead.",
@@ -742,13 +747,13 @@
       "error": "Couldn't get suggestions right now. Please try again."
     },
     "list": {
-      "searchCost": "You have used your free searches this week. Searching costs points.",
+      "searchCost": "You have used your free searches this week. Searching costs tokens.",
       "none": "No matches yet",
       "noneBody": "We will keep your post open for 30 days. Check back later.",
       "reputation": "Reputation {{score}}",
       "nearYou": "Near you",
       "request": "Send request",
-      "costNote": "Searches use your weekly free allowance first. If the other person accepts, opening the chat uses your free chat or points."
+      "costNote": "Searches use your weekly free allowance first. If the other person accepts, opening the chat uses your free chat or tokens."
     },
     "posts": {
       "empty": "No posts yet",
@@ -1105,13 +1110,13 @@
       "offerCareer": "Work and career paths that fit your chart",
       "offerYogas": "Yogas in your chart and your strongest grahas",
       "offerPeriod": "What the dasha running now is linked with",
-      "price_one": "Costs {{count}} point, once. Reading it again is free. A corrected chart or another language needs a new guide.",
-      "price_other": "Costs {{count}} points, once. Reading it again is free. A corrected chart or another language needs a new guide.",
-      "write_one": "Write my guide ({{count}} point)",
-      "write_other": "Write my guide ({{count}} points)",
+      "price_one": "Costs about {{tokens}} tokens (what the AI really uses), once. Reading it again is free. A corrected chart or another language needs a new guide.",
+      "price_other": "Costs about {{tokens}} tokens (what the AI really uses), once. Reading it again is free. A corrected chart or another language needs a new guide.",
+      "write_one": "Write my guide (about {{tokens}} tokens)",
+      "write_other": "Write my guide (about {{tokens}} tokens)",
       "writing": "Writing your guide. This takes about 30 seconds…",
-      "failed": "Couldn't write your guide right now. No points were taken. Please try again.",
-      "resting": "LifeLamp is resting. Please try again later. No points were taken.",
+      "failed": "Couldn't write your guide right now. No tokens were taken. Please try again.",
+      "resting": "LifeLamp is resting. Please try again later. No tokens were taken.",
       "personality": "Your nature",
       "strengths": "Strengths",
       "growth": "Growth areas",
@@ -1576,9 +1581,9 @@
     "intro": "Show a picture or a short video in the article feed of people who follow a category, in your country. LifeLamp checks every ad before it shows. Each person sees your ad once.",
     "form": {
       "title": "New ad",
-      "price": "Price: {{points}} points for every 1,000 views",
-      "balance": "Your balance: {{points}} points",
-      "howItWorks": "Points are taken from your wallet as people see your ad, never more than your budget. Points are LifeLamp credits only: they cannot be withdrawn or sent to anyone.",
+      "price": "Price: {{points}} tokens for every 1,000 views",
+      "balance": "Your balance: {{points}} tokens",
+      "howItWorks": "Tokens are taken from your wallet as people see your ad, never more than your budget. Tokens are LifeLamp credits only: they cannot be withdrawn or sent to anyone.",
       "kind": "Ad type",
       "kinds": {
         "image": "Picture",
@@ -1591,7 +1596,7 @@
       "pickCategory": "Choose a category",
       "audience": "Only people in your country see it.",
       "endsOn": "Last day",
-      "budget": "Budget (most points to spend)",
+      "budget": "Budget (most tokens to spend)",
       "budgetViews": "About {{views}} views",
       "addImage": "Add a picture",
       "addVideo": "Add a video (up to {{seconds}} seconds)",
@@ -1599,7 +1604,7 @@
       "preview": "Ad picture",
       "removeMedia": "Remove",
       "mediaRules": "No faces of people, documents or screenshots with personal details. Videos: MP4 or WebM, under 20 MB. Location data is removed from your files.",
-      "startNeed": "You need at least {{points}} points in your wallet to send this ad.",
+      "startNeed": "You need at least {{points}} tokens in your wallet to send this ad.",
       "send": "Send for review",
       "reviewNote": "LifeLamp checks your ad first. You will get a notification when it is approved."
     },
@@ -1615,9 +1620,9 @@
     },
     "mine": {
       "until": "until {{date}}",
-      "rate": "{{points}} points / 1,000 views",
+      "rate": "{{points}} tokens / 1,000 views",
       "views": "Views",
-      "spent": "Points spent",
+      "spent": "Tokens spent",
       "spentOf": "{{spent}} of {{budget}}",
       "budgetUsed": "Budget used",
       "reported": "People reported this ad, so LifeLamp is checking it again.",
@@ -1651,9 +1656,9 @@
       "AD_END_DATE": "Pick a last day from today to 90 days ahead.",
       "AD_CATEGORY": "Choose a category.",
       "AD_DAILY_LIMIT": "You have made the most ads for today. Try again tomorrow.",
-      "AD_BUDGET_LOW": "The budget cannot be less than the points already spent.",
+      "AD_BUDGET_LOW": "The budget cannot be less than the tokens already spent.",
       "AD_CLOSED": "This ad can no longer be changed.",
-      "INSUFFICIENT_POINTS": "Not enough points. Top up with Pi to continue.",
+      "INSUFFICIENT_POINTS": "Not enough tokens. Top up with Pi to continue.",
       "ACCOUNT_RESTRICTED": "Ads are not available for this account.",
       "PHOTO_INVALID": "This picture could not be read. Try another one.",
       "VIDEO_TOO_BIG": "The video must be under 20 MB.",

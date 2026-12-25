@@ -129,7 +129,7 @@ export function Guide({ guide, categories = [] }) {
 }
 
 export function StarsGuide() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const { openTopUp } = useTopUp();
   const q = useQuery({ queryKey: ['starsGuide'], queryFn: endpoints.starsGuide });
@@ -164,14 +164,23 @@ export function StarsGuide() {
         <li>{t('stars.guide.offerYogas')}</li>
         <li>{t('stars.guide.offerPeriod')}</li>
       </ul>
-      <p className="text-sm text-muted">{t('stars.guide.price', { count: q.data.cost })}</p>
+      <p className="text-sm text-muted">
+        {t('stars.guide.price', {
+          count: q.data.cost,
+          tokens: Number(q.data.cost).toLocaleString(i18n.language),
+        })}
+      </p>
       {write.isPending ? (
         <p className="rounded-xl bg-chip p-3 text-sm" role="status">
           {t('stars.guide.writing')}
         </p>
       ) : (
         <Button onClick={() => write.mutate()}>
-          <Sparkles className="size-4" aria-hidden /> {t('stars.guide.write', { count: q.data.cost })}
+          <Sparkles className="size-4" aria-hidden />{' '}
+          {t('stars.guide.write', {
+            count: q.data.cost,
+            tokens: Number(q.data.cost).toLocaleString(i18n.language),
+          })}
         </Button>
       )}
       {err && (

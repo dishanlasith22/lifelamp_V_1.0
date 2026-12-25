@@ -9,7 +9,12 @@ import { endpoints } from '../api/endpoints.js';
 import { useAuth } from '../lib/auth.jsx';
 import { canUsePi, piTopUp } from '../pi/piSdk.js';
 
-const ERROR_KEYS = { CANCELLED: 'cancelled', PAYMENTS_BLOCKED: 'blocked', PAYMENTS_OFF: 'off' };
+const ERROR_KEYS = {
+  CANCELLED: 'cancelled',
+  PAYMENTS_BLOCKED: 'blocked',
+  PAYMENTS_OFF: 'off',
+  RATE_UNAVAILABLE: 'rate',
+};
 
 /** Wallet top-up with Pi (Sections 9.3, 10.1). States: choose → paying → success | error. */
 export function PiTopUpModal({ open, onClose, needed = null }) {
@@ -24,12 +29,12 @@ export function PiTopUpModal({ open, onClose, needed = null }) {
     queryKey: ['packages'],
     queryFn: endpoints.packages,
     enabled: open,
-    staleTime: 300_000,
+    staleTime: 60_000, // the Pi price moves
   });
 
   const list = packages.data?.packages ?? [];
   const pkg = list.find((p) => p.id === selected) ?? list[0];
-  const fmt = (n) => Number(n).toLocaleString(i18n.language);
+  const fmt = (n, digits = 3) => Number(n).toLocaleString(i18n.language, { maximumFractionDigits: digits });
   const piReady = canUsePi();
   const devTopup = !piReady ? endpoints.devTopup : undefined;
   const blocked = session?.user?.status && session.user.status !== 'active';
@@ -88,10 +93,17 @@ export function PiTopUpModal({ open, onClose, needed = null }) {
         <div className="space-y-4">
           {needed ? (
             <p className="text-sm text-amber-900 dark:text-amber-200">
-              {t('wallet.neededNote', { count: needed })}
+              {t('wallet.neededNote', { count: fmt(needed) })}
             </p>
           ) : null}
-          {packages.isError && <ErrorState error={packages.error} onRetry={() => packages.refetch()} />}
+          {packages.isError && packages.error?.code === 'RATE_UNAVAILABLE' && (
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+              {t('wallet.error.rate')}
+            </p>
+          )}
+          {packages.isError && packages.error?.code !== 'RATE_UNAVAILABLE' && (
+            <ErrorState error={packages.error} onRetry={() => packages.refetch()} />
+          )}
           {packages.isPending && <p className="text-muted">{t('common.loading')}</p>}
           {list.length > 0 && (
             <fieldset className="space-y-2">
@@ -116,6 +128,11 @@ export function PiTopUpModal({ open, onClose, needed = null }) {
                       <span className="block font-semibold">
                         {t('wallet.piAmount', { amount: fmt(p.piAmount) })}
                       </span>
+                      {p.usd > 0 && (
+                        <span className="block text-xs text-muted">
+                          {t('wallet.usd', { usd: fmt(p.usd, 2) })}
+                        </span>
+                      )}
                       {p.bonusPoints > 0 && (
                         <span className="text-xs text-emerald-700 dark:text-emerald-300">
                           {t('wallet.bonus', { count: fmt(p.bonusPoints) })}
@@ -130,6 +147,15 @@ export function PiTopUpModal({ open, onClose, needed = null }) {
                 </label>
               ))}
             </fieldset>
+          )}
+          {packages.data?.piUsd > 0 && (
+            <p className="text-xs text-muted">
+              {t('wallet.rateNote', {
+                rate: fmt(packages.data.piUsd, 4),
+                usd: fmt(packages.data.usdPerMillion, 2),
+                million: fmt(1_000_000),
+              })}
+            </p>
           )}
 
           <p className="rounded-xl bg-subtle p-3 text-xs text-muted">{t('wallet.policy')}</p>

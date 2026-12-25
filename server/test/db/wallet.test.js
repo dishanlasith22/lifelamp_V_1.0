@@ -80,10 +80,10 @@ describe('complete_pi_payment', () => {
   it('uses the points fixed at approve time and never credits cancelled payments', async () => {
     const u = await makeUser(0);
     await payment(u, 'pay-fixed', 100);
-    await db.query(`update app_settings set value = '999' where key = 'points_per_pi'`);
+    await db.query(`update app_settings set value = '1' where key = 'tokens_usd_per_million'`);
     await one(`select complete_pi_payment('pay-fixed', 'tx-fixed', null) as r`);
     expect(await balance(u)).toBe(100);
-    await db.query(`update app_settings set value = '100' where key = 'points_per_pi'`);
+    await db.query(`update app_settings set value = '3' where key = 'tokens_usd_per_million'`);
     await payment(u, 'pay-cancelled', 100, 'cancelled');
     const r = await one(`select complete_pi_payment('pay-cancelled', 'tx-c', null) as r`);
     expect(r.r).toMatchObject({ credited: false, status: 'cancelled' });
@@ -105,8 +105,7 @@ describe('wallet_overview & reminders', () => {
       next_weekly_charge: 0, // categories are free (0032)
       paid_categories: { active: 0, paused: 0 },
     });
-    expect(o.usage.chat_messages).toBe(1);
-    expect(o.free.chat_messages).toBe(100);
+    expect(o.free_chat).toEqual({ limit: 15, used: 1 });
   });
 
   it('sends a low-balance reminder once a week, only to users who spend', async () => {

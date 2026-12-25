@@ -396,7 +396,7 @@ describe('settings', () => {
     expect(
       (
         await request(app)
-          .put('/api/admin/settings/points_per_pi')
+          .put('/api/admin/settings/tokens_usd_per_million')
           .set('Authorization', as('admin'))
           .send({ value: 50 })
       ).status,

@@ -9,7 +9,7 @@ import { getSetting } from './settingsService.js';
 import { requireAccess } from './horoscopeService.js';
 import { getProfileContext } from './chatRepo.js';
 import { generateJson, AiUnavailableError } from './geminiService.js';
-import { spend, refund } from './walletService.js';
+import { spend, settleSpend, refund } from './walletService.js';
 import { chartFeatures } from './astro/features.js';
 import { currentDasha } from './astro/dasha.js';
 import { defaultGuideModel, guideModelOptions } from './astro/guideModels.js';
@@ -118,6 +118,7 @@ export async function createMyGuide(userId) {
   const wallet = await spend(userId, 'stars_guide', userId, key);
   let r;
   let input;
+  let usage = null;
   const model = await guideModel();
   try {
     input = await buildGuideInput(user, row.chart);
@@ -131,6 +132,9 @@ export async function createMyGuide(userId) {
       userId,
       promptVersion: prompt.PROMPT_VERSION,
       timeoutMs: 120_000,
+      onUsage: (u) => {
+        usage = u;
+      },
     });
   } catch (err) {
     await refund(key);
@@ -160,6 +164,6 @@ export async function createMyGuide(userId) {
   return {
     guide: saved ? { ...saved.guide, createdAt: saved.created_at } : guide,
     charged: wallet.source === 'points',
-    wallet,
+    wallet: await settleSpend(key, wallet, usage),
   };
 }

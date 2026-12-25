@@ -22,7 +22,7 @@
     "search": "Tìm kiếm",
     "searchPlaceholder": "Tìm bài học",
     "mainNav": "Điều hướng chính",
-    "points": "{{count}} điểm"
+    "points": "{{count}} token"
   },
   "landing": {
     "heroTitle": "Người hướng dẫn AI cá nhân cho cuộc sống của bạn",
@@ -112,7 +112,7 @@
       "p1": "Chúng tôi không bao giờ hỏi tên, số điện thoại, email hay địa chỉ của bạn.",
       "p2": "Các cuộc trò chuyện giúp chọn bài học cho bạn. Bạn có thể xem và xóa những gì LifeLamp học được bất cứ lúc nào.",
       "p3": "LifeLamp cung cấp hướng dẫn chung, không phải là lời khuyên y tế, pháp lý hay tài chính.",
-      "p4": "Điểm bạn mua bằng Pi chỉ là tín dụng trong ứng dụng. Chúng không thể rút hoặc chuyển nhượng.",
+      "p4": "Token bạn mua bằng Pi chỉ là tín dụng trong ứng dụng. Chúng không thể được rút hay chuyển nhượng.",
       "accept": "Tôi đồng ý với Điều khoản và Chính sách quyền riêng tư",
       "readTerms": "Đọc các điều khoản"
     },
@@ -136,10 +136,10 @@
     "lessons": "{{count}} bài học",
     "noResults": "Không tìm thấy danh mục nào phù hợp.",
     "limitTitle": "Đã dùng hết suất miễn phí",
-    "limitBody": "Đã dùng hết tất cả suất miễn phí. Danh mục bổ sung có giá {{cost}} điểm/tuần: trừ phí ngay cho tuần này, sau đó vào mỗi thứ Hai.",
+    "limitBody": "Tất cả ô miễn phí đã được dùng. Danh mục bổ sung có giá {{cost}} token mỗi tuần: trừ phí ngay cho tuần này, sau đó vào mỗi thứ Hai.",
     "continueToFeed": "Tiếp tục đến bảng tin của tôi",
     "pickAtLeastOne": "Chọn ít nhất một danh mục để bắt đầu.",
-    "addPaid": "Thêm với giá {{cost}} điểm/tuần",
+    "addPaid": "Thêm với giá {{cost}} token/tuần",
     "paidSlot": "Ô trả phí"
   },
   "roles": {
@@ -186,7 +186,7 @@
     "about": "Giới thiệu",
     "privacy": "Quyền riêng tư",
     "terms": "Điều khoản",
-    "points": "Chính sách điểm",
+    "points": "Chính sách token",
     "contact": "Liên hệ",
     "rights": "© {{year}} LifeLamp. Chỉ mang tính hướng dẫn giáo dục, không phải lời khuyên chuyên môn."
   },
@@ -228,8 +228,8 @@
       "body": "LifeLamp dành cho người lớn từ 18 tuổi trở lên. Ứng dụng cung cấp hướng dẫn giáo dục chung và không thay thế bác sĩ, luật sư, chuyên gia tâm lý hay cố vấn tài chính. Luôn tham khảo ý kiến chuyên gia có trình độ để được tư vấn cụ thể. Không sử dụng LifeLamp để chia sẻ các mặt hàng bị cấm hoặc nội dung có hại."
     },
     "points": {
-      "title": "Chính sách điểm",
-      "body": "Điểm là tín dụng LifeLamp khép kín được mua bằng Pi. Điểm chỉ có thể được sử dụng bên trong LifeLamp, không thể chuyển nhượng giữa những người dùng, không thể rút ra hoặc chuyển đổi lại thành Pi, và không được hoàn lại. Các bài học trên bảng tin trong giới hạn hàng ngày luôn miễn phí, và hỗ trợ an toàn hay khủng hoảng không bao giờ bị tính phí."
+      "title": "Chính sách token",
+      "body": "Token là tín dụng khép kín của LifeLamp được mua bằng Pi. Token chỉ có thể được sử dụng bên trong LifeLamp, không thể chuyển nhượng giữa những người dùng, không thể rút hoặc chuyển đổi lại thành Pi, và không được hoàn tiền. Các bài học nguồn cấp trong giới hạn hàng ngày luôn miễn phí, và hỗ trợ an toàn cùng khủng hoảng không bao giờ bị tính phí."
     },
     "contact": {
       "title": "Liên hệ",
@@ -245,9 +245,9 @@
     "empty": "Xin chào! Hôm nay bạn đang bận tâm điều gì? Bạn có thể hỏi tôi bất cứ điều gì, bằng ngôn ngữ của riêng bạn.",
     "thinking": "LifeLamp đang suy nghĩ…",
     "disclaimer": "LifeLamp là một AI. Ứng dụng cung cấp hướng dẫn chung, không phải tư vấn y tế, pháp lý hay tài chính.",
-    "freeLeft": "Còn lại {{count}} tin nhắn miễn phí trong tuần này",
+    "freeLeft": "Còn lại {{count}} tin nhắn miễn phí",
     "learned": "Đã ghi nhận: {{topic}}",
-    "outOfFree": "Bạn đã sử dụng hết số tin nhắn miễn phí trong tuần này và không có đủ điểm.",
+    "outOfFree": "Bạn đã dùng hết tin nhắn miễn phí và không có đủ token. Nạp thêm bằng Pi để tiếp tục trò chuyện.",
     "topUp": "Nạp thêm bằng Pi",
     "clear": "Xóa đoạn chat",
     "clearConfirm": "Xóa cuộc trò chuyện này? Những gì LifeLamp đã học được sẽ được giữ lại cho đến khi bạn xóa nó trong phần Quyền riêng tư.",
@@ -261,9 +261,10 @@
     "findNearMe": "Tìm việc này ở gần tôi?",
     "addCategory": "Bạn muốn thêm {{category}}?",
     "addCategoryFree": "Còn lại {{count}} ô miễn phí",
-    "addCategoryPaid": "Thêm với giá {{cost}} điểm/tuần",
+    "addCategoryPaid": "Thêm với giá {{cost}} token/tuần",
     "add": "Thêm",
-    "dismiss": "Để sau"
+    "dismiss": "Để sau",
+    "tokensUsed": "Câu trả lời này: {{tokens}} token · còn lại {{balance}}"
   },
   "crisis": {
     "title": "Bạn không cô đơn",
@@ -304,12 +305,12 @@
     "reminderDue": "Nhắc nhở: {{text}}",
     "markAllRead": "Đánh dấu tất cả là đã đọc",
     "types": {
-      "low_balance": "Điểm của bạn sắp hết (còn lại {{balance}}). Nạp thêm bằng Pi để tiếp tục nhé.",
-      "monthly_topup": "Đã một tháng kể từ lần nạp gần nhất. Số dư: {{balance}} điểm.",
-      "category_paused": "{{count}} danh mục phụ đã tạm dừng: không đủ điểm cho tuần này.",
+      "low_balance": "Token của bạn sắp hết (còn lại {{balance}}). Nạp thêm bằng Pi để tiếp tục.",
+      "monthly_topup": "Đã một tháng kể từ lần nạp trước. Số dư: {{balance}} token.",
+      "category_paused": "Đã tạm dừng {{count}} danh mục bổ sung: không đủ token cho tuần này.",
       "match_request": "Có người muốn kết nối về “{{title}}”.",
       "match_accepted": "Yêu cầu của bạn đã được chấp nhận. Cuộc trò chuyện đã mở.",
-      "match_needs_points": "Yêu cầu của bạn đã được chấp nhận, nhưng bạn cần điểm để mở chat. Hãy nạp thêm và thử lại nhé.",
+      "match_needs_points": "Yêu cầu của bạn đã được chấp nhận, nhưng bạn cần token để mở trò chuyện. Hãy nạp thêm và thử lại.",
       "matching_suspended": "Tính năng ghép nối hàng hóa đã tạm dừng với tài khoản của bạn trong {{days}} ngày.",
       "intent_approved": "Bài đăng “{{title}}” của bạn đã được đăng.",
       "intent_rejected": "Bài đăng “{{title}}” của bạn không được phê duyệt."
@@ -338,9 +339,9 @@
       "exportBody": "Nhận bản sao mọi thông tin LifeLamp lưu về bạn dưới dạng tệp JSON.",
       "exportLimit": "Bạn có thể tải dữ liệu 5 lần mỗi giờ. Vui lòng thử lại sau.",
       "delete": "Xóa tài khoản của tôi",
-      "deleteBody": "Xóa tài khoản sẽ gỡ bỏ hồ sơ, đoạn chat, chìa khóa phát triển, lời nhắc, kế hoạch cuộc sống và danh mục của bạn. Điểm chưa dùng sẽ mất. Hồ sơ thanh toán được giữ lại nhưng không có tên bạn (để kế toán), và các báo cáo cần thiết cho an toàn sẽ được giữ lại.",
+      "deleteBody": "Xóa tài khoản sẽ xóa hồ sơ, đoạn chat, chìa khóa phát triển, lời nhắc, kế hoạch cuộc sống và danh mục của bạn. Token chưa dùng sẽ mất. Hồ sơ thanh toán được giữ lại mà không có tên của bạn (để kế toán), và các báo cáo cần thiết cho sự an toàn được lưu giữ.",
       "deleteTitle": "Xóa tài khoản của bạn?",
-      "deleteWarning": "Hành động này không thể hoàn tác. Điểm của bạn không thể được hoàn lại hoặc chuyển đổi.",
+      "deleteWarning": "Hành động này không thể hoàn tác. Token của bạn không thể được hoàn lại hoặc chuyển đi.",
       "typeUsername": "Nhập tên người dùng Pi của bạn ({{username}}) để xác nhận",
       "deleteConfirm": "Xóa vĩnh viễn"
     }
@@ -438,27 +439,28 @@
     "topUpTitle": "Nạp tiền bằng Pi",
     "choosePackage": "Chọn gói",
     "piAmount": "{{amount}} π",
-    "pointsValue": "{{count}} điểm",
-    "bonus": "+{{count}} điểm thưởng",
+    "pointsValue": "{{count}} token",
+    "bonus": "+{{count}} token thưởng",
     "payWithPi": "Thanh toán {{amount}} π",
     "devTopUp": "Mô phỏng nạp tiền (dành cho nhà phát triển)",
     "paying": "Đang chờ Pi…",
-    "memo": "Nạp ví LifeLamp: {{points}} điểm",
-    "policy": "Điểm là tín dụng trong ứng dụng LifeLamp. Chỉ có thể sử dụng bên trong LifeLamp, không thể chuyển cho người dùng khác, không thể rút hoặc chuyển đổi lại thành Pi và không được hoàn tiền.",
+    "memo": "Nạp ví LifeLamp: {{points}} token",
+    "policy": "Token là tín dụng của ứng dụng LifeLamp. Chúng chỉ có thể được sử dụng bên trong LifeLamp, không thể chuyển cho người dùng khác, không thể rút hoặc chuyển đổi lại thành Pi, và không được hoàn tiền.",
     "openInPi": "Mở LifeLamp trong Pi Browser để nạp tiền.",
-    "neededNote": "Bạn cần thêm {{count}} điểm cho việc này.",
-    "successTitle": "Đã thêm {{points}} điểm!",
-    "newBalance": "Số dư mới: {{balance}} điểm",
+    "neededNote": "Bạn cần thêm {{count}} token cho việc này.",
+    "successTitle": "Đã cộng {{points}} token!",
+    "newBalance": "Số dư mới: {{balance}} token",
     "error": {
       "cancelled": "Đã hủy thanh toán. Không có khoản phí nào được tính.",
-      "failed": "Thanh toán không thành công. Nếu Pi đã bị trừ, điểm của bạn sẽ tự động được cộng trong vài phút tới.",
-      "blocked": "Tính năng nạp tiền hiện không khả dụng cho tài khoản này."
+      "failed": "Thanh toán không thành công. Nếu Pi đã bị trừ, token của bạn sẽ được cộng tự động trong vài phút tới.",
+      "blocked": "Tính năng nạp tiền hiện không khả dụng cho tài khoản này.",
+      "rate": "Hiện không có giá Pi. Vui lòng thử lại sau vài phút."
     },
-    "balance": "Số dư điểm",
+    "balance": "Số dư token",
     "weeksLeft": "Dùng được khoảng {{count}} tuần với mức sử dụng hiện tại của bạn",
-    "weeksLeftUnknown": "Bạn chưa dùng điểm nào",
+    "weeksLeftUnknown": "Bạn chưa chi tiêu token nào",
     "lowBalance": "Số dư của bạn sắp hết. Hãy nạp thêm để tiếp tục trò chuyện sau khi hết tin nhắn miễn phí.",
-    "monthlyHint": "Mẹo: nạp tiền một lần mỗi tháng là thường đủ.",
+    "monthlyHint": "Token của bạn không hết hạn.",
     "thisWeek": "Hạn mức miễn phí tuần này",
     "meters": {
       "chat": "Tin nhắn trò chuyện",
@@ -466,16 +468,16 @@
       "goods": "Tìm kiếm hàng hóa",
       "match": "Trò chuyện ghép đôi"
     },
-    "afterFree": "Sau hạn mức miễn phí, mỗi tin nhắn trò chuyện có giá {{chat}} điểm. Bài học nguồn cấp luôn miễn phí.",
+    "afterFree": "Sau các tin nhắn miễn phí, mỗi câu trả lời sẽ tốn số token thực tế đã dùng: tin nhắn của bạn, cuộc trò chuyện mà AI đọc và câu trả lời. Bài học nguồn cấp luôn miễn phí.",
     "categoriesTitle": "Danh mục bổ sung",
     "paidCategories": "{{active}} đang hoạt động, {{paused}} đã tạm dừng",
-    "upcomingCharge": "Khoản phí tiếp theo: {{points}} điểm vào ngày {{date}}",
+    "upcomingCharge": "Lần trừ phí tiếp theo: {{points}} token vào ngày {{date}}",
     "noUpcomingCharge": "Không có phí hàng tuần. Tất cả danh mục của bạn đều miễn phí.",
     "tabs": {
-      "points": "Lịch sử điểm",
+      "points": "Lịch sử token",
       "payments": "Thanh toán bằng Pi"
     },
-    "noHistory": "Chưa có hoạt động điểm nào.",
+    "noHistory": "Chưa có hoạt động token nào.",
     "noPayments": "Chưa có thanh toán Pi nào.",
     "loadMore": "Tải thêm",
     "balanceAfter": "Số dư {{count}}",
@@ -497,7 +499,10 @@
       "completed": "Đã hoàn thành",
       "cancelled": "Đã hủy",
       "failed": "Thất bại"
-    }
+    },
+    "freeChats": "Tin nhắn khởi đầu miễn phí",
+    "rateNote": "Giá hiện tại: 1 π ≈ ${{rate}} (OKX). ${{usd}} = {{million}} token. Số tiền được cố định khi bạn thanh toán.",
+    "usd": "≈ ${{usd}}"
   },
   "plan": {
     "subtitle": "Câu chuyện cuộc đời bạn qua sáu khía cạnh: những gì bạn đã làm, trọng tâm hiện tại và các bước tiếp theo.",
@@ -668,13 +673,13 @@
       "error": "Chưa thể lấy gợi ý lúc này. Vui lòng thử lại sau."
     },
     "list": {
-      "searchCost": "Bạn đã dùng hết lượt tìm kiếm miễn phí trong tuần này. Tìm kiếm sẽ tốn điểm.",
+      "searchCost": "Bạn đã sử dụng hết lượt tìm kiếm miễn phí trong tuần này. Tìm kiếm sẽ tốn token.",
       "none": "Chưa có kết quả phù hợp",
       "noneBody": "Chúng tôi sẽ giữ bài đăng của bạn trong 30 ngày. Hãy kiểm tra lại sau nhé.",
       "reputation": "Uy tín {{score}}",
       "nearYou": "Gần bạn",
       "request": "Gửi yêu cầu",
-      "costNote": "Tìm kiếm sẽ ưu tiên sử dụng hạn mức miễn phí hàng tuần của bạn. Nếu đối phương chấp nhận, việc mở trò chuyện sẽ dùng lượt trò chuyện miễn phí hoặc điểm của bạn."
+      "costNote": "Tìm kiếm sẽ sử dụng hạn mức miễn phí hàng tuần của bạn trước. Nếu đối phương chấp nhận, việc mở trò chuyện sẽ dùng lượt trò chuyện miễn phí hoặc token của bạn."
     },
     "posts": {
       "empty": "Chưa có bài đăng nào",

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { endpoints } from '../../api/endpoints.js';
 import { Panel, fmtNum, inputCls, useAdminT } from '../ui.jsx';
 import { SettingsGroups, useSettings } from './SettingsPage.jsx';
 
@@ -6,19 +8,21 @@ import { SettingsGroups, useSettings } from './SettingsPage.jsx';
 function Preview() {
   const { t } = useAdminT();
   const q = useSettings();
-  const [u, setU] = useState({ chat: 150, extra: 1, searches: 12, matches: 2 });
+  const packages = useQuery({ queryKey: ['packages'], queryFn: endpoints.packages, retry: false });
+  const [u, setU] = useState({ chat: 20, tokens: 2000, searches: 12, matches: 2 });
   if (!q.data) return null;
   const v = Object.fromEntries(q.data.settings.map((s) => [s.key, s.value]));
   const free = v.weekly_free ?? {};
   const cost = v.point_costs ?? {};
   const over = (n, f) => Math.max(0, n - (Number(f) || 0));
   const weekly =
-    over(u.chat, free.chat_messages) * (cost.chat_message ?? 0) +
-    u.extra * (cost.extra_category_per_week ?? 0) +
+    u.chat * u.tokens +
     over(u.searches, free.goods_searches) * (cost.goods_search ?? 0) +
     over(u.matches, free.match_chats) * (cost.match_chat_open ?? 0);
   const points = Math.round(weekly * 4.33);
-  const pi = v.points_per_pi ? points / v.points_per_pi : null;
+  const usd = (points / 1_000_000) * (v.tokens_usd_per_million ?? 3);
+  const rate = packages.data?.piUsd || v.pi_usd_estimate || null; // OKX price now, else the estimate
+  const pi = rate ? usd / rate : null;
   const field = (k, label) => (
     <label className="text-xs text-muted" key={k}>
       {label}
@@ -35,7 +39,7 @@ function Preview() {
     <Panel title={t('pricing.preview')} description={t('pricing.previewIntro')}>
       <div className="flex flex-wrap gap-3">
         {field('chat', t('pricing.chatPerWeek'))}
-        {field('extra', t('pricing.extraCategories'))}
+        {field('tokens', t('pricing.tokensPerChat'))}
         {field('searches', t('pricing.searchesPerWeek'))}
         {field('matches', t('pricing.matchChatsPerWeek'))}
       </div>
@@ -46,11 +50,7 @@ function Preview() {
         {pi != null && (
           <p className="text-sm tabular-nums">{t('pricing.piPerMonth', { pi: fmtNum(pi, 3) })}</p>
         )}
-        {pi != null && v.pi_usd_estimate && (
-          <p className="text-sm tabular-nums">
-            {t('pricing.usdPerMonth', { usd: fmtNum(pi * v.pi_usd_estimate, 2) })}
-          </p>
-        )}
+        <p className="text-sm tabular-nums">{t('pricing.usdPerMonth', { usd: fmtNum(usd, 2) })}</p>
       </div>
     </Panel>
   );

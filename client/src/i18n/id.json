@@ -22,7 +22,7 @@
     "search": "Cari",
     "searchPlaceholder": "Cari pelajaran",
     "mainNav": "Navigasi utama",
-    "points": "{{count}} poin"
+    "points": "{{count}} token"
   },
   "landing": {
     "heroTitle": "Pemandu AI pribadi untuk hidupmu",
@@ -112,7 +112,7 @@
       "p1": "Kami tidak pernah meminta nama, nomor telepon, email, atau alamat Anda.",
       "p2": "Obrolan Anda membantu memilih pelajaran yang pas. Anda dapat melihat dan menghapus apa yang dipelajari LifeLamp kapan saja.",
       "p3": "LifeLamp memberikan panduan umum, bukan nasihat medis, hukum, atau keuangan.",
-      "p4": "Poin yang Anda beli dengan Pi hanya berupa kredit aplikasi. Poin tidak dapat ditarik atau ditransfer.",
+      "p4": "Token yang Anda beli dengan Pi hanya merupakan kredit aplikasi. Token tidak dapat ditarik atau ditransfer.",
       "accept": "Saya menyetujui Ketentuan dan Kebijakan Privasi",
       "readTerms": "Baca ketentuan"
     },
@@ -136,10 +136,10 @@
     "lessons": "{{count}} pelajaran",
     "noResults": "Tidak ada kategori yang cocok dengan pencarian Anda.",
     "limitTitle": "Semua slot gratis terpakai",
-    "limitBody": "Semua slot gratis sudah terpakai. Kategori tambahan seharga {{cost}} poin per minggu: ditagih sekarang untuk minggu ini, lalu setiap hari Senin.",
+    "limitBody": "Semua slot gratis sudah terpakai. Kategori tambahan berbiaya {{cost}} token per minggu: ditagih sekarang untuk minggu ini, lalu setiap Senin.",
     "continueToFeed": "Lanjutkan ke beranda saya",
     "pickAtLeastOne": "Pilih setidaknya satu kategori untuk memulai.",
-    "addPaid": "Tambah seharga {{cost}} poin/minggu",
+    "addPaid": "Tambah seharga {{cost}} token/minggu",
     "paidSlot": "Slot berbayar"
   },
   "roles": {
@@ -186,7 +186,7 @@
     "about": "Tentang",
     "privacy": "Privasi",
     "terms": "Ketentuan",
-    "points": "Kebijakan poin",
+    "points": "Kebijakan token",
     "contact": "Kontak",
     "rights": "© {{year}} LifeLamp. Panduan edukasi saja, bukan nasihat profesional."
   },
@@ -228,8 +228,8 @@
       "body": "LifeLamp ditujukan untuk orang dewasa berusia 18 tahun ke atas. Aplikasi ini menawarkan panduan edukasi umum dan bukan pengganti dokter, pengacara, terapis, atau penasihat keuangan. Selalu konsultasikan dengan profesional berkualifikasi untuk saran spesifik. Jangan gunakan LifeLamp untuk membagikan barang terlarang atau konten berbahaya."
     },
     "points": {
-      "title": "Kebijakan Poin",
-      "body": "Poin adalah kredit LifeLamp tertutup yang dibeli dengan Pi. Poin hanya dapat digunakan di dalam LifeLamp, tidak dapat ditransfer antar pengguna, tidak dapat ditarik atau dikembalikan ke Pi, dan tidak dapat di refund. Pelajaran di feed dalam batas harian selalu gratis, dan dukungan keselamatan serta krisis tidak pernah dikenakan biaya."
+      "title": "Kebijakan token",
+      "body": "Token adalah kredit tertutup LifeLamp yang dibeli dengan Pi. Token hanya dapat digunakan di dalam LifeLamp, tidak dapat ditransfer antar pengguna, tidak dapat ditarik atau dikonversi kembali ke Pi, dan tidak dapat dikembalikan. Pelajaran umpan dalam batas harian selalu gratis, dan dukungan keselamatan serta krisis tidak akan pernah dikenakan biaya."
     },
     "contact": {
       "title": "Kontak",
@@ -245,9 +245,9 @@
     "empty": "Halo! Apa yang Anda pikirkan hari ini? Anda dapat bertanya apa saja kepada saya, dalam bahasa Anda sendiri.",
     "thinking": "LifeLamp sedang berpikir…",
     "disclaimer": "LifeLamp adalah AI. Ini memberikan panduan umum, bukan saran medis, hukum, atau keuangan.",
-    "freeLeft": "Sisa {{count}} pesan gratis minggu ini",
+    "freeLeft": "Sisa {{count}} pesan gratis",
     "learned": "Dicatat: {{topic}}",
-    "outOfFree": "Anda telah menggunakan pesan gratis minggu ini dan poin Anda tidak mencukupi.",
+    "outOfFree": "Anda telah menghabiskan pesan gratis dan tidak memiliki cukup token. Isi ulang dengan Pi untuk terus mengobrol.",
     "topUp": "Isi ulang dengan Pi",
     "clear": "Hapus obrolan",
     "clearConfirm": "Hapus percakapan ini? Apa yang dipelajari LifeLamp tetap ada hingga Anda menghapusnya di Privasi.",
@@ -261,9 +261,10 @@
     "findNearMe": "Cari ini di dekat saya?",
     "addCategory": "Ingin menambahkan {{category}}?",
     "addCategoryFree": "Sisa {{count}} slot gratis",
-    "addCategoryPaid": "Tambahkan seharga {{cost}} poin/minggu",
+    "addCategoryPaid": "Tambah seharga {{cost}} token/minggu",
     "add": "Tambah",
-    "dismiss": "Nanti saja"
+    "dismiss": "Nanti saja",
+    "tokensUsed": "Jawaban ini: {{tokens}} token · sisa {{balance}}"
   },
   "crisis": {
     "title": "Anda tidak sendiri",
@@ -304,12 +305,12 @@
     "reminderDue": "Pengingat: {{text}}",
     "markAllRead": "Tandai semua sudah dibaca",
     "types": {
-      "low_balance": "Poin Anda hampir habis (sisa {{balance}}). Isi ulang dengan Pi untuk terus lanjut.",
-      "monthly_topup": "Sudah sebulan sejak pengisian ulang terakhir Anda. Saldo: {{balance}} poin.",
-      "category_paused": "{{count}} kategori tambahan dijeda: poin tidak cukup untuk minggu ini.",
+      "low_balance": "Token Anda hampir habis (sisa {{balance}}). Isi ulang dengan Pi untuk lanjut.",
+      "monthly_topup": "Sudah sebulan sejak pengisian ulang terakhir Anda. Saldo: {{balance}} token.",
+      "category_paused": "{{count}} kategori tambahan dijeda: token tidak cukup untuk minggu ini.",
       "match_request": "Seseorang ingin terhubung tentang \"{{title}}\".",
       "match_accepted": "Permintaan Anda diterima. Obrolan sudah dibuka.",
-      "match_needs_points": "Permintaan Anda diterima, tetapi Anda memerlukan poin untuk membuka obrolan. Isi ulang dan minta lagi.",
+      "match_needs_points": "Permintaan Anda diterima, tetapi Anda butuh token untuk membuka obrolan. Isi ulang dan tanyakan lagi.",
       "matching_suspended": "Pencocokan barang dijeda untuk akun Anda selama {{days}} hari.",
       "intent_approved": "Postingan Anda \"{{title}}\" kini sudah tayang.",
       "intent_rejected": "Postingan Anda \"{{title}}\" tidak disetujui."
@@ -338,9 +339,9 @@
       "exportBody": "Dapatkan salinan dari semua yang disimpan LifeLamp tentang Anda, sebagai file JSON.",
       "exportLimit": "Anda dapat mengunduh data 5 kali per jam. Silakan coba lagi nanti.",
       "delete": "Hapus akun saya",
-      "deleteBody": "Menghapus akun Anda akan menghilangkan profil, obrolan, kunci pertumbuhan, pengingat, rencana hidup, dan kategori Anda. Poin yang belum digunakan akan hilang. Catatan pembayaran disimpan tanpa nama Anda (untuk akuntansi), dan laporan yang diperlukan untuk keselamatan tetap disimpan.",
+      "deleteBody": "Menghapus akun Anda akan menghilangkan profil, obrolan, kunci pertumbuhan, pengingat, rencana hidup, and kategori. Token yang belum digunakan akan hilang. Catatan pembayaran disimpan tanpa nama Anda (untuk akuntansi), dan laporan yang diperlukan untuk keselamatan tetap disimpan.",
       "deleteTitle": "Hapus akun Anda?",
-      "deleteWarning": "Tindakan ini tidak dapat dibatalkan. Poin Anda tidak dapat dikembalikan atau dipindahkan.",
+      "deleteWarning": "Tindakan ini tidak dapat dibatalkan. Token Anda tidak dapat dikembalikan atau dipindahkan.",
       "typeUsername": "Ketik nama pengguna Pi Anda ({{username}}) untuk mengonfirmasi",
       "deleteConfirm": "Hapus selamanya"
     }
@@ -438,27 +439,28 @@
     "topUpTitle": "Isi ulang dengan Pi",
     "choosePackage": "Pilih paket",
     "piAmount": "{{amount}} π",
-    "pointsValue": "{{count}} poin",
-    "bonus": "+{{count}} poin bonus",
+    "pointsValue": "{{count}} token",
+    "bonus": "+{{count}} token bonus",
     "payWithPi": "Bayar {{amount}} π",
     "devTopUp": "Simulasikan isi ulang (khusus dev)",
     "paying": "Menunggu Pi…",
-    "memo": "Isi ulang dompet LifeLamp: {{points}} poin",
-    "policy": "Poin adalah kredit aplikasi LifeLamp. Poin hanya dapat digunakan di dalam LifeLamp, tidak dapat ditransfer ke pengguna lain, tidak dapat ditarik atau dikonversi kembali ke Pi, dan tidak dapat dikembalikan.",
+    "memo": "Isi ulang dompet LifeLamp: {{points}} token",
+    "policy": "Token adalah kredit aplikasi LifeLamp. Token hanya dapat digunakan di dalam LifeLamp, tidak dapat ditransfer ke pengguna lain, tidak dapat ditarik atau dikonversi kembali ke Pi, dan tidak dapat dikembalikan.",
     "openInPi": "Buka LifeLamp di Pi Browser untuk mengisi ulang.",
-    "neededNote": "Kamu butuh {{count}} poin lagi untuk ini.",
-    "successTitle": "{{points}} poin ditambahkan!",
-    "newBalance": "Saldo baru: {{balance}} poin",
+    "neededNote": "Anda butuh {{count}} token lagi untuk ini.",
+    "successTitle": "{{points}} token ditambahkan!",
+    "newBalance": "Saldo baru: {{balance}} token",
     "error": {
       "cancelled": "Pembayaran dibatalkan. Tidak ada biaya yang dikenakan.",
-      "failed": "Pembayaran gagal diproses. Jika saldo Pi terpotong, poinmu akan ditambahkan secara otomatis dalam beberapa menit.",
-      "blocked": "Pengisian ulang tidak tersedia untuk akun ini saat ini."
+      "failed": "Pembayaran gagal. Jika Pi telah terpotong, token Anda akan ditambahkan secara otomatis dalam beberapa menit.",
+      "blocked": "Pengisian ulang tidak tersedia untuk akun ini saat ini.",
+      "rate": "Harga Pi sedang tidak tersedia. Silakan coba lagi dalam beberapa menit."
     },
-    "balance": "Saldo poin",
+    "balance": "Saldo token",
     "weeksLeft": "Bertahan sekitar {{count}} minggu dengan penggunaan saat ini",
-    "weeksLeftUnknown": "Kamu belum menggunakan poin",
+    "weeksLeftUnknown": "Anda belum pernah menggunakan token",
     "lowBalance": "Saldomu menipis. Isi ulang agar bisa terus mengobrol setelah pesan gratis habis.",
-    "monthlyHint": "Tips: satu kali isi ulang sebulan biasanya sudah cukup.",
+    "monthlyHint": "Token Anda tidak memiliki masa kedaluwarsa.",
     "thisWeek": "Jatah gratis minggu ini",
     "meters": {
       "chat": "Pesan obrolan",
@@ -466,16 +468,16 @@
       "goods": "Pencarian barang",
       "match": "Obrolan jodoh"
     },
-    "afterFree": "Setelah jatah gratis habis, setiap pesan obrolan berbiaya {{chat}} poin. Pelajaran di Beranda selalu gratis.",
+    "afterFree": "Setelah pesan gratis Anda habis, setiap jawaban memakan token sesuai penggunaan aktual: pesan Anda, percakapan yang dibaca, dan jawaban. Pelajaran umpan selalu gratis.",
     "categoriesTitle": "Kategori tambahan",
     "paidCategories": "{{active}} aktif, {{paused}} dijeda",
-    "upcomingCharge": "Biaya berikutnya: {{points}} poin pada {{date}}",
+    "upcomingCharge": "Tagihan berikutnya: {{points}} token pada {{date}}",
     "noUpcomingCharge": "Tidak ada biaya mingguan. Semua kategorimu gratis.",
     "tabs": {
-      "points": "Riwayat poin",
+      "points": "Riwayat token",
       "payments": "Pembayaran Pi"
     },
-    "noHistory": "Belum ada aktivitas poin.",
+    "noHistory": "Belum ada aktivitas token.",
     "noPayments": "Belum ada pembayaran Pi.",
     "loadMore": "Muat lainnya",
     "balanceAfter": "Saldo {{count}}",
@@ -497,7 +499,10 @@
       "completed": "Selesai",
       "cancelled": "Dibatalkan",
       "failed": "Gagal"
-    }
+    },
+    "freeChats": "Pesan awal gratis",
+    "rateNote": "Harga saat ini: 1 π ≈ ${{rate}} (OKX). ${{usd}} = {{million}} token. Jumlah bersifat tetap saat Anda membayar.",
+    "usd": "≈ ${{usd}}"
   },
   "plan": {
     "subtitle": "Kisah hidupmu dalam enam dimensi: apa yang telah kamu lakukan, fokusmu saat ini, dan langkah selanjutnya.",
@@ -668,13 +673,13 @@
       "error": "Gagal mendapatkan saran saat ini. Silakan coba lagi."
     },
     "list": {
-      "searchCost": "Anda telah menggunakan jatah pencarian gratis minggu ini. Pencarian memerlukan poin.",
+      "searchCost": "Anda telah menggunakan pencarian gratis minggu ini. Pencarian memerlukan token.",
       "none": "Belum ada kecocokan",
       "noneBody": "Kami akan menjaga postingan Anda tetap aktif selama 30 hari. Cek lagi nanti.",
       "reputation": "Reputasi {{score}}",
       "nearYou": "Di dekat Anda",
       "request": "Kirim permintaan",
-      "costNote": "Pencarian menggunakan jatah gratis mingguan Anda terlebih dahulu. Jika pihak lain menerima, membuka obrolan akan menggunakan kuota obrolan gratis atau poin Anda."
+      "costNote": "Pencarian menggunakan jatah gratis mingguan Anda terlebih dahulu. Jika orang lain menerima, membuka obrolan akan menggunakan obrolan gratis atau token Anda."
     },
     "posts": {
       "empty": "Belum ada postingan",

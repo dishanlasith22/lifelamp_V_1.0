@@ -69,6 +69,7 @@ async function callOnce({
   responseSchema,
   meta: metaIn,
   timeoutMs: customTimeout,
+  maxOutputTokens,
 }) {
   const started = Date.now();
   // onUsage (optional) receives the call's tokens and estimated cost; it is not logged.
@@ -99,6 +100,7 @@ async function callOnce({
           ? { responseMimeType: 'application/json', responseJsonSchema: responseSchema }
           : {}),
         temperature: 0.6,
+        ...(maxOutputTokens ? { maxOutputTokens } : {}),
         abortSignal: AbortSignal.timeout(timeoutMs),
       },
     });
@@ -188,7 +190,7 @@ function parseJson(text) {
  * @param {{ purpose: string, model: string, systemPrompt: string, userContent: string,
  *   responseSchema: object, zodSchema: import('zod').ZodTypeAny, userId?: string|null,
  *   aiRole?: string|null, promptVersion?: string, timeoutMs?: number, fallbackModel?: string,
- *   images?: { mimeType: string, data: string }[], jobId?: string|null,
+ *   images?: { mimeType: string, data: string }[], jobId?: string|null, maxOutputTokens?: number,
  *   onUsage?: (u: { input: number, output: number, cost: number }) => void }} p
  *   images = base64, kept in memory only; onUsage is called once per Gemini call
  * @returns {Promise<{ ok: true, data: any, model: string } | { ok: false, reason: 'safety_block'|'invalid_json'|'error', status?: number|null }>}
@@ -221,6 +223,7 @@ export async function generateJson(p) {
           responseSchema: p.responseSchema,
           meta,
           timeoutMs: p.timeoutMs,
+          maxOutputTokens: p.maxOutputTokens,
         },
         attempt === 0 ? p.fallbackModel : null,
       );
@@ -266,10 +269,16 @@ export async function generateJson(p) {
  * Voice fallback (Section 2, guardrail 5): transcribe short audio, return text only.
  * The audio buffer lives only in memory for this call and is never stored.
  */
-export async function transcribeAudio({ audioBase64, mimeType, languageName, userId }) {
+export async function transcribeAudio({ audioBase64, mimeType, languageName, userId, onUsage }) {
   await assertAiAllowed(userId);
   const model = getConfig().GEMINI_MODEL_CHAT;
-  const meta = { user_id: userId, purpose: 'transcription', ai_role: null, prompt_version: 'transcribe.v1' };
+  const meta = {
+    user_id: userId,
+    purpose: 'transcription',
+    ai_role: null,
+    prompt_version: 'transcribe.v1',
+    ...(onUsage ? { onUsage } : {}),
+  };
   try {
     const out = await callWithRetry({
       model,

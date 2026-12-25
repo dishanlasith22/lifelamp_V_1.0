@@ -22,7 +22,7 @@
     "search": "Maghanap",
     "searchPlaceholder": "Maghanap ng mga aralin",
     "mainNav": "Pangunahing nabigasyon",
-    "points": "{{count}} puntos"
+    "points": "{{count}} token"
   },
   "landing": {
     "heroTitle": "Ang iyong personal na AI gabay sa buhay",
@@ -112,7 +112,7 @@
       "p1": "Hindi namin hinihingi ang iyong pangalan, numero ng telepono, email, o address.",
       "p2": "Ang iyong mga chat ay tumutulong na pumili ng mga aralin para sa iyo. Maaari mong tingnan at tanggalin ang natutunan ng LifeLamp anumang oras.",
       "p3": "Nagbibigay ang LifeLamp ng pangkalahatang gabay, hindi medikal, legal, o pinansyal na payo.",
-      "p4": "Ang mga puntong binibili mo gamit ang Pi ay mga credit sa app lamang. Hindi ito maaaring i-withdraw o ilipat.",
+      "p4": "Ang mga token na binili mo gamit ang Pi ay mga kredito lamang ng app. Hindi ito ma-i-withdraw o ma-i-transfer.",
       "accept": "Sumasang-ayon ako sa Mga Tuntunin at Patakaran sa Privacy",
       "readTerms": "Basahin ang mga tuntunin"
     },
@@ -136,10 +136,10 @@
     "lessons": "{{count}} na aralin",
     "noResults": "Walang kategoryang tugma sa iyong paghahanap.",
     "limitTitle": "Nagamit na ang lahat ng libreng slot",
-    "limitBody": "Nagamit na ang lahat ng libreng slot. Ang karagdagang mga kategorya ay nagkakahalaga ng {{cost}} na puntos bawat linggo: sinisingil ngayon para sa linggong ito, pagkatapos ay tuwing Lunes.",
+    "limitBody": "Puno na ang lahat ng libreng puwang. Ang mga extra na kategorya ay nagkakahalaga ng {{cost}} token bawat linggo: sisingilin ngayon para sa linggong ito, at tuwing Lunes pagkatapos.",
     "continueToFeed": "Magpatuloy sa aking feed",
     "pickAtLeastOne": "Pumili ng kahit isang kategorya para nagsimula.",
-    "addPaid": "Idagdag sa halagang {{cost}} na puntos/linggo",
+    "addPaid": "Idagdag sa halagang {{cost}} token/linggo",
     "paidSlot": "May bayad na puwang"
   },
   "roles": {
@@ -186,7 +186,7 @@
     "about": "Tungkol sa amin",
     "privacy": "隐私",
     "terms": "Mga Tuntunin",
-    "points": "Patakaran sa puntos",
+    "points": "Patakaran sa mga token",
     "contact": "Makipag-ugnayan",
     "rights": "© {{year}} LifeLamp. Gabay na pang-edukasyon lamang, hindi propesyonal na payo."
   },
@@ -228,8 +228,8 @@
       "body": "Ang LifeLamp ay para sa mga nasa hustong gulang na 18 pataas. Nag-aalok ito ng pangkalahatang patnubay sa edukasyon at hindi doktor, abogado, therapist, o tagapayo sa pananalapi. Palaging kumunsulta sa isang kwalipikadong propesyonal para sa tiyak na payo. Huwag gamit ang LifeLamp upang magbahagi ng mga ipinagbabawal na aytem o nakakapinsalang nilalaman."
     },
     "points": {
-      "title": "Patakaran sa mga Puntos",
-      "body": "Ang mga puntos ay mga closed-loop na kredito ng LifeLamp na binili gamit ang Pi. Maaari silang gastusin lamang sa loob ng LifeLamp, hindi mailipat sa pagitan ng mga gumagamit, hindi ma-withdraw o ma-convert pabalik sa Pi, at hindi maibabalik ang bayad. Ang mga aralin sa feed sa loob ng limitasyon sa araw-araw ay palaging libre, at ang suporta sa kaligtasan at krisis ay hindi kailanman sinisingil."
+      "title": "Patakaran sa mga token",
+      "body": "Ang mga token ay mga closed-loop na kredito ng LifeLamp na binili gamit ang Pi. Magagamit lamang ang mga ito sa loob ng LifeLamp, hindi maaaring ilipat sa ibang mga user, hindi maaaring i-withdraw o i-convert pabalik sa Pi, at hindi refundable. Ang mga aralin sa Feed sa loob ng araw-araw na limitasyon ay laging libre, at ang kaligtasan at tulong sa krisis ay hindi kailanman sinisingil."
     },
     "contact": {
       "title": "Makipag-ugnayan",
@@ -245,9 +245,9 @@
     "empty": "Hi! Ano ang nasa isip mo ngayon? Maaari mo akong tanungin ng anuman, sa iyong sariling wika.",
     "thinking": "Nag-iisip ang LifeLamp…",
     "disclaimer": "Ang LifeLamp ay isang AI. Nagbibigay ito ng pangkalahatang patnubay, hindi medikal, legal, o pinansyal na payo.",
-    "freeLeft": "{{count}} libreng mensahe ang natitira ngayong linggo",
+    "freeLeft": "May {{count}} libreng mensahe na lang na natitira",
     "learned": "Nabatid: {{topic}}",
-    "outOfFree": "Nagamit mo na ang mga libreng mensahe ngayong linggo at wala kang sapat na puntos.",
+    "outOfFree": "Nagamit mo na ang iyong mga libreng mensahe at kulang ang iyong mga token. Mag-top up gamit ang Pi para makapag-chat pa.",
     "topUp": "Mag-top up gamit ang Pi",
     "clear": "I-clear ang chat",
     "clearConfirm": "Tanggalin ang pag-uusap na ito? Ang natutunan ng LifeLamp ay mananatili hanggang sa tanggalin mo ito sa Pagkapribado.",
@@ -261,9 +261,10 @@
     "findNearMe": "Hanapin ito malapit sa akin?",
     "addCategory": "Gusto mo bang idagdag ang {{category}}?",
     "addCategoryFree": "{{count}} libreng puwang ang natitira",
-    "addCategoryPaid": "Idagdag ito sa halagang {{cost}} puntos/linggo",
+    "addCategoryPaid": "Idagdag ito sa halagang {{cost}} token/linggo",
     "add": "Idagdag",
-    "dismiss": "Huwag muna"
+    "dismiss": "Huwag muna",
+    "tokensUsed": "Sagot na ito: {{tokens}} token · natitira ang {{balance}}"
   },
   "crisis": {
     "title": "Hindi ka nag-iisa",
@@ -304,12 +305,12 @@
     "reminderDue": "Paalala: {{text}}",
     "markAllRead": "Markahan lahat bilang nabasa na",
     "types": {
-      "low_balance": "Kakaunti na ang iyong mga puntos ({{balance}} na lang ang natitira). Mag-top up gamit ang Pi paratuloy-tuloy.",
-      "monthly_topup": "Isang buwan na mula noong huli mong pag-top up. Balanse: {{balance}} na puntos.",
-      "category_paused": "{{count}} karagdagang kategorya ang nai-pause: kulang sa mga puntos para sa linggong ito.",
+      "low_balance": "Konti na lang ang iyong mga token (natitira ang {{balance}}). Mag-top up gamit ang Pi para magpatuloy.",
+      "monthly_topup": "Isang buwan na mula noong huli mong top-up. Balanse: {{balance}} token.",
+      "category_paused": "Na-pause ang {{count}} extra na kategorya: kulang ang iyong mga token para sa linggong ito.",
       "match_request": "May gustong kumonekta tungkol sa “{{title}}”.",
       "match_accepted": "Tinanggap ang iyong kahilingan. Bukas na ang chat.",
-      "match_needs_points": "Tinanggap ang iyong kahilingan, pero kailangan mo ng mga puntos para buksan ang chat. Mag-top up at magtanong ulit.",
+      "match_needs_points": "Tinanggap ang iyong kahilingan, pero kailangan mo ng mga token para buksan ang chat. Mag-top up at magtanong muli.",
       "matching_suspended": "Pansamantalang itinigil ang pagtutugma ng mga paninda para sa iyong account sa loob ng {{days}} araw.",
       "intent_approved": "Live na ngayon ang iyong post na “{{title}}”.",
       "intent_rejected": "Hindi naaprubahan ang iyong post na “{{title}}”."
@@ -338,9 +339,9 @@
       "exportBody": "Kumuha ng kopya ng lahat ng iniimbak ng LifeLamp tungkol sa iyo, bilang isang JSON file.",
       "exportLimit": "Maaari mong i-download ang iyong data nang 5 beses bawat oras. Subukang muli mamaya.",
       "delete": "Tanggalin ang aking account",
-      "deleteBody": "Ang pagtanggal sa iyong account ay mag-aalis ng iyong profile, chat, mga growth key, paalala, life plan, at mga kategorya. Mawawala ang mga hindi nagamit na puntos. Ang mga tala sa pagbabayad ay itatago nang walang pangalan mo (para sa accounting), at ang mga ulat na kailangan para sa kaligtasan ay itatago.",
+      "deleteBody": "Ang pag-delete ng iyong account ay aalisin ang iyong profile, chat, mga susi ng pag-unlad, paalala, plano sa buhay at mga kategorya. Mawawala ang mga hindi nagamit na token. Ang mga rekord ng pagbabayad ay itatago nang walang pangalan mo (para sa accounting), at ang mga ulat na kailangan para sa kaligtasan ay itatago.",
       "deleteTitle": "Tanggalin ang iyong account?",
-      "deleteWarning": "Hindi na ito maibabalik. Ang iyong mga puntos ay hindi na maibabalik o maililipat.",
+      "deleteWarning": "Hindi na ito maibabalik. Ang iyong mga token ay hindi ma-i-refund o maililipat.",
       "typeUsername": "I-type ang iyong Pi username ({{username}}) para kumpirmahin",
       "deleteConfirm": "Tanggalin magpakailanman"
     }
@@ -438,27 +439,28 @@
     "topUpTitle": "Mag-top up gamit ang Pi",
     "choosePackage": "Pumili ng package",
     "piAmount": "{{amount}} π",
-    "pointsValue": "{{count}} puntos",
-    "bonus": "+{{count}} bonus na puntos",
+    "pointsValue": "{{count}} token",
+    "bonus": "+{{count}} bonus na token",
     "payWithPi": "Magbayad ng {{amount}} π",
     "devTopUp": "I-simulate ang top-up (dev lang)",
     "paying": "Naghihintay sa Pi...",
-    "memo": "LifeLamp wallet top-up: {{points}} puntos",
-    "policy": "Ang mga puntos ay mga credit sa LifeLamp app. Magagamit lamang ang mga ito sa loob ng LifeLamp, hindi maaaring ilipat sa ibang mga user, hindi maaaring i-withdraw o i-convert pabalik sa Pi, at hindi nare-refund.",
+    "memo": "Top-up sa wallet ng LifeLamp: {{points}} token",
+    "policy": "Ang mga token ay mga kredito ng LifeLamp app. Magagamit lamang ang mga ito sa loob ng LifeLamp, hindi maaaring ilipat sa ibang mga user, hindi ma-i-withdraw o ma-i-convert pabalik sa Pi, at hindi refundable.",
     "openInPi": "Buksan ang LifeLamp sa Pi Browser para mag-top up.",
-    "neededNote": "Kailangan mo pa ng {{count}} na puntos para dito.",
-    "successTitle": "Nadagdagan ng {{points}} puntos!",
-    "newBalance": "Bagong balanse: {{balance}} puntos",
+    "neededNote": "Kailangan mo pa ng {{count}} token para dito.",
+    "successTitle": "Naidagdag ang {{points}} token!",
+    "newBalance": "Bagong balanse: {{balance}} token",
     "error": {
       "cancelled": "Kinansela ang pagbabayad. Walang nabawas.",
-      "failed": "Hindi natuloy ang pagbabayad. Kung nabawasan ka ng Pi, awtomatikong darating ang iyong mga puntos sa loob ng ilang minuto.",
-      "blocked": "Hindi available ang mga top-up para sa account na ito sa ngayon."
+      "failed": "Hindi natuloy ang pagbabayad. Kung nabawasan ang iyong Pi, awtomatikong idadagdag ang iyong mga token sa loob ng ilang minuto.",
+      "blocked": "Hindi available ang mga top-up para sa account na ito sa ngayon.",
+      "rate": "Hindi available ang presyo ng Pi sa ngayon. Pakisubukan ulit paglipas ng ilang minuto."
     },
-    "balance": "Balanse ng puntos",
+    "balance": "Balanse ng token",
     "weeksLeft": "Tumatagal nang mga {{count}} linggo sa iyong kasalukuyang paggamit",
-    "weeksLeftUnknown": "Wala ka pang ginagastos na puntos",
+    "weeksLeftUnknown": "Wala ka pang nagagastos na token",
     "lowBalance": "Mababa na ang iyong balanse. Mag-top up para patuloy na makipag-chat pagkatapos ng iyong mga libreng mensahe.",
-    "monthlyHint": "Tip: ang isang top-up sa isang buwan ay karaniwang sapat na.",
+    "monthlyHint": "Hindi nag-e-expire ang iyong mga token.",
     "thisWeek": "Libreng alokasyon ngayong linggo",
     "meters": {
       "chat": "Mga mensahe sa chat",
@@ -466,16 +468,16 @@
       "goods": "Mga paghahanap ng produkto",
       "match": "Mga chat sa match"
     },
-    "afterFree": "Pagkatapos ng libreng alokasyon, ang bawat mensahe sa chat ay nagkakahalaga ng {{chat}} puntos. Laging libre ang mga aralin sa feed.",
+    "afterFree": "Pagkatapos ng iyong mga libreng mensahe, ang bawat sagot ay nagkakahalaga ng mga token na aktwal nitong ginamit: ang iyong mensahe, ang usapang binabasa nito, at ang sagot. Laging libre ang mga aralin sa Feed.",
     "categoriesTitle": "Mga karagdagang kategorya",
     "paidCategories": "{{active}} aktibo, {{paused}} naka-pause",
-    "upcomingCharge": "Susunod na bayarin: {{points}} puntos sa {{date}}",
+    "upcomingCharge": "Susunod na singil: {{points}} token sa {{date}}",
     "noUpcomingCharge": "Walang lingguhang bayarin. Libre ang lahat ng iyong kategorya.",
     "tabs": {
-      "points": "Kasaysayan ng puntos",
+      "points": "Kasaysayan ng token",
       "payments": "Mga bayad sa Pi"
     },
-    "noHistory": "Wala pang aktibidad sa puntos.",
+    "noHistory": "Wala pang aktibidad sa token.",
     "noPayments": "Wala pang bayad sa Pi.",
     "loadMore": "Mag-load pa",
     "balanceAfter": "Balanse {{count}}",
@@ -497,7 +499,10 @@
       "completed": "Tapos na",
       "cancelled": "Kinansela",
       "failed": "Nabigo"
-    }
+    },
+    "freeChats": "Mga libreng simula ng mensahe",
+    "rateNote": "Presyo ngayon: 1 π ≈ ${{rate}} (OKX). ${{usd}} = {{million}} token. Ang halaga ay nakatakda kapag nagbayad ka.",
+    "usd": "≈ ${{usd}}"
   },
   "plan": {
     "subtitle": "Ang kwento ng iyong buhay sa anim na dimensyon: ang iyong nagawa, ang iyong pokus ngayon, and mga susunod na hakbang.",
@@ -668,13 +673,13 @@
       "error": "Hindi makuha ang mga mungkahi sa ngayon. Subukan ulit."
     },
     "list": {
-      "searchCost": "Nagamit mo na ang iyong mga libreng paghahanap ngayong linggo. May bayad na puntos ang paghahanap.",
+      "searchCost": "Nagamit mo na ang iyong mga libreng paghahanap ngayong linggo. Ang paghahanap ay gumagamit ng mga token.",
       "none": "Wala pang mga tugma",
       "noneBody": "Pananatilihin naming bukas ang iyong post sa loob ng 30 araw. Bumalik mamaya.",
       "reputation": "Reputasyon {{score}}",
       "nearYou": "Malapit sa iyo",
       "request": "Magpadala ng kahilingan",
-      "costNote": "Unang ginagamit ang iyong lingguhang libreng alawans para sa paghahanap. Kung tatanggapin ng kabilang panig, ang pagbubukas ng chat ay gagamit ng iyong libreng chat o mga puntos."
+      "costNote": "Inuuna ng mga paghahanap ang iyong lingguhang libreng allowance. Kung tatanggapin ng kabilang tao, ang pagbubukas ng chat ay gagamit ng iyong libreng chat o mga token."
     },
     "posts": {
       "empty": "Wala pang mga post",

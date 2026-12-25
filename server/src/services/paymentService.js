@@ -6,13 +6,16 @@ import { getSetting, getSettings, paymentsEnabled } from './settingsService.js';
 import { getUserById } from './userService.js';
 import * as pi from './piU2aService.js';
 import { isFeedUnlocked } from './feedService.js';
+import { getPiUsd } from './piRateService.js';
 
 // ---------------------------------------------------------------------------
 // Price list — lives on the server only (Section 9.3). The client sends just a packageId.
 // ---------------------------------------------------------------------------
+// Tokens by dollar value: Pi × the OKX price now ÷ tokens_usd_per_million × 1,000,000 (+ optional bonus).
 export async function getPackages() {
-  const s = await getSettings();
-  const perPi = Number(s.points_per_pi ?? 100);
+  const [s, { rate }] = await Promise.all([getSettings(), getPiUsd()]);
+  const usdPerMillion = Number(s.tokens_usd_per_million ?? 3);
+  const perPi = (rate / usdPerMillion) * 1_000_000;
   const packages = (Array.isArray(s.topup_packages) ? s.topup_packages : [])
     .filter((p) => p && p.id && Number(p.pi_amount) >= Number(s.min_topup_pi ?? 1))
     .map((p) => {
@@ -21,12 +24,13 @@ export async function getPackages() {
       return {
         id: String(p.id),
         piAmount: Number(p.pi_amount),
+        usd: Math.round(Number(p.pi_amount) * rate * 10000) / 10000,
         basePoints: base,
         bonusPoints: bonus,
         points: base + bonus,
       };
     });
-  return { pointsPerPi: perPi, packages };
+  return { piUsd: rate, usdPerMillion, packages };
 }
 
 // The lifetime feed unlock (0030) is the one payment that is not a points top-up.
@@ -77,12 +81,12 @@ async function validatePayment(payment, user) {
     if (!near(payment.amount, price)) fail('PAYMENT_AMOUNT_MISMATCH', 'The amount does not match the price');
     return { id: LIFETIME_PACKAGE, piAmount: price, points: 0 };
   }
-  const { packages } = await getPackages();
+  const { packages, piUsd } = await getPackages();
   const pkg = packages.find((p) => p.id === payment.metadata?.packageId);
   if (!pkg) fail('PACKAGE_NOT_FOUND', 'Unknown top-up package');
   if (!near(payment.amount, pkg.piAmount))
     fail('PAYMENT_AMOUNT_MISMATCH', 'The amount does not match the package');
-  return pkg;
+  return { ...pkg, piUsd };
 }
 
 /** Top-up packages for one user, with their network's admin switch. */
@@ -108,7 +112,7 @@ async function setTxStatus(paymentId, status, raw) {
   );
 }
 
-/** Create our record (idempotent). Points are computed and frozen here (approve time). */
+/** Create our record (idempotent). Tokens and the Pi price are computed and frozen here (approve time). */
 async function ensureTx(payment, user, pkg) {
   const existing = await findTx(payment.identifier);
   if (existing) {
@@ -124,6 +128,7 @@ async function ensureTx(payment, user, pkg) {
       package_id: pkg.id,
       amount: pkg.piAmount,
       points_to_credit: pkg.points,
+      pi_usd_rate: pkg.piUsd ?? null,
       memo: payment.memo ?? null,
       status: 'created',
       raw_payment: payment,

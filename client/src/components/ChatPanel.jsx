@@ -148,7 +148,7 @@ function ReplyExtras({ extras, onDismiss }) {
 }
 
 export function ChatPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { openTopUp } = useTopUp();
   const qc = useQueryClient();
   const history = useQuery({ queryKey: ['chatMessages'], queryFn: endpoints.chatMessages });
@@ -159,6 +159,7 @@ export function ChatPanel() {
   const [extras, setExtras] = useState(null);
   const [notice, setNotice] = useState(null);
   const [freeLeft, setFreeLeft] = useState(null);
+  const [charged, setCharged] = useState(null); // tokens of the last answer, once free messages are used up
   const endRef = useRef(null);
   const role = roleMode ?? history.data?.roleMode ?? 'auto';
 
@@ -176,6 +177,7 @@ export function ChatPanel() {
       ]);
       setExtras(r);
       if (r.wallet?.freeLeft !== null && r.wallet?.freeLeft !== undefined) setFreeLeft(r.wallet.freeLeft);
+      setCharged(r.wallet?.tokens > 0 ? r.wallet : null);
       qc.setQueryData(['me'], (me) =>
         me ? { ...me, wallet: { ...me.wallet, balance: r.wallet.balance } } : me,
       );
@@ -320,7 +322,12 @@ export function ChatPanel() {
         </Button>
       </form>
       <p className="mt-1 text-center text-[11px] text-muted">
-        {freeLeft !== null && `${t('chat.freeLeft', { count: freeLeft })} · `}
+        {charged
+          ? `${t('chat.tokensUsed', {
+              tokens: charged.tokens.toLocaleString(i18n.language),
+              balance: charged.balance.toLocaleString(i18n.language),
+            })} · `
+          : freeLeft !== null && `${t('chat.freeLeft', { count: freeLeft })} · `}
         {t('chat.disclaimer')}
       </p>
     </div>

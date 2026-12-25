@@ -137,8 +137,12 @@ function CreateAd({ options, onDone }) {
     <Card className="space-y-4 p-4">
       <h2 className="font-semibold">{t('ads.form.title')}</h2>
       <div className="rounded-xl bg-brand-50 p-3 text-sm dark:bg-brand-800/30">
-        <p className="font-semibold">{t('ads.form.price', { points: options.pointsPer1000 })}</p>
-        <p className="text-muted">{t('ads.form.balance', { points: options.balance })}</p>
+        <p className="font-semibold">
+          {t('ads.form.price', { points: Number(options.pointsPer1000).toLocaleString(i18n.language) })}
+        </p>
+        <p className="text-muted">
+          {t('ads.form.balance', { points: Number(options.balance).toLocaleString(i18n.language) })}
+        </p>
         <p className="mt-1 text-xs text-muted">{t('ads.form.howItWorks')}</p>
       </div>
 
@@ -276,7 +280,9 @@ function CreateAd({ options, onDone }) {
         )}
         <p className="text-xs text-muted">{t('ads.form.mediaRules')}</p>
 
-        <p className="text-sm">{t('ads.form.startNeed', { points: startNeed })}</p>
+        <p className="text-sm">
+          {t('ads.form.startNeed', { points: Number(startNeed).toLocaleString(i18n.language) })}
+        </p>
         <ErrorText error={submit.error} vars={{ seconds: options.maxVideoSeconds }} />
         <Button type="submit" className="w-full" disabled={!ready} loading={submit.isPending}>
           {t('ads.form.send')}
@@ -399,7 +405,7 @@ function MyAdRow({ ad }) {
           <p className="text-xs text-muted">
             {ad.category ? pickLabel(ad.category.labels, i18n.language) : ''} ·{' '}
             {t('ads.mine.until', { date: date(ad.endsAt) })} ·{' '}
-            {t('ads.mine.rate', { points: ad.pointsPer1000 })}
+            {t('ads.mine.rate', { points: Number(ad.pointsPer1000).toLocaleString(i18n.language) })}
           </p>
           {ad.reviewNote && <p className="mt-1 text-sm text-red-700 dark:text-red-300">{ad.reviewNote}</p>}
           {ad.reported && ad.status === 'pending' && (
@@ -416,7 +422,10 @@ function MyAdRow({ ad }) {
         <div className="rounded-xl bg-chip p-2">
           <dt className="text-xs text-muted">{t('ads.mine.spent')}</dt>
           <dd className="text-lg font-bold">
-            {t('ads.mine.spentOf', { spent: ad.pointsSpent, budget: ad.budgetPoints })}
+            {t('ads.mine.spentOf', {
+              spent: Number(ad.pointsSpent).toLocaleString(i18n.language),
+              budget: Number(ad.budgetPoints).toLocaleString(i18n.language),
+            })}
           </dd>
         </div>
       </dl>

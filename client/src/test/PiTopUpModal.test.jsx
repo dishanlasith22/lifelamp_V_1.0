@@ -10,10 +10,11 @@ const me = {
   wallet: { balance: 0 },
 };
 const packages = {
-  pointsPerPi: 100,
+  piUsd: 0.06,
+  usdPerMillion: 3,
   packages: [
-    { id: 'pi1', piAmount: 1, basePoints: 100, bonusPoints: 0, points: 100 },
-    { id: 'pi5', piAmount: 5, basePoints: 500, bonusPoints: 25, points: 525 },
+    { id: 'pi1', piAmount: 1, usd: 0.06, basePoints: 20000, bonusPoints: 0, points: 20000 },
+    { id: 'pi5', piAmount: 5, usd: 0.3, basePoints: 100000, bonusPoints: 25, points: 100025 },
   ],
 };
 
@@ -32,11 +33,12 @@ describe('PiTopUpModal', () => {
     delete window.Pi;
   });
 
-  it('shows server packages with bonus and the closed-loop points policy', async () => {
+  it('shows server packages with bonus and the closed-loop policy', async () => {
     mockFetch({ '/payments/packages': packages, '/me': me });
     renderWithProviders(<PiTopUpModal open onClose={() => {}} />);
-    expect(await screen.findByText('525 points')).toBeInTheDocument();
-    expect(screen.getByText('+25 bonus points')).toBeInTheDocument();
+    expect(await screen.findByText('100,025 tokens')).toBeInTheDocument();
+    expect(screen.getByText('+25 bonus tokens')).toBeInTheDocument();
+    expect(screen.getByText(/1 π ≈ \$0\.06 \(OKX\)\. \$3 = 1,000,000 tokens/)).toBeInTheDocument();
     expect(screen.getByText(/cannot be withdrawn or converted back to Pi/)).toBeInTheDocument();
   });
 
@@ -59,11 +61,11 @@ describe('PiTopUpModal', () => {
     renderWithProviders(<PiTopUpModal open onClose={() => {}} />);
     await userEvent.click(await screen.findByLabelText(/5 π/));
     await userEvent.click(screen.getByRole('button', { name: 'Pay 5 π' }));
-    expect(await screen.findByText('525 points added!')).toBeInTheDocument();
+    expect(await screen.findByText('525 tokens added!')).toBeInTheDocument();
     const [data] = window.Pi.createPayment.mock.calls[0];
     expect(data).toEqual({
       amount: 5,
-      memo: 'LifeLamp wallet top-up: 525 points',
+      memo: 'LifeLamp wallet top-up: 100,025 tokens',
       metadata: { packageId: 'pi5', appUserId: 'u1' },
     });
     const bodies = fetchMock.mock.calls
@@ -122,8 +124,9 @@ describe('Wallet dashboard', () => {
         balance: 545,
         weeksLeft: 9,
         lowBalance: false,
-        usage: { chat_messages: 63, voice_transcriptions: 0, match_chats: 0, goods_searches: 4 },
-        free: { chat_messages: 100, voice_transcriptions: 20, match_chats: 1, goods_searches: 10 },
+        freeChat: { limit: 15, used: 9 },
+        usage: { voice_transcriptions: 0, match_chats: 0, goods_searches: 4 },
+        free: { voice_transcriptions: 20, match_chats: 1, goods_searches: 10 },
         costs: { chat_message: 1 },
         paidCategories: { active: 2, paused: 0 },
         nextWeeklyCharge: 40,
@@ -133,8 +136,8 @@ describe('Wallet dashboard', () => {
     });
     renderWithProviders(<Wallet />, { path: '/wallet' });
     expect(await screen.findByText('Lasts about 9 weeks at your current usage')).toBeInTheDocument();
-    expect(screen.getByRole('meter', { name: 'Chat messages' })).toHaveAttribute('aria-valuenow', '63');
-    expect(screen.getByText(/Next charge: 40 points/)).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: 'Chat messages' })).toHaveAttribute('aria-valuenow', '9');
+    expect(screen.getByText(/Next charge: 40 tokens/)).toBeInTheDocument();
     expect(await screen.findByText('Top-up with Pi')).toBeInTheDocument();
     expect(screen.getByText('+525')).toBeInTheDocument();
   });

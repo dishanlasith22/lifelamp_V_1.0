@@ -19,6 +19,10 @@ vi.mock('../src/services/chatRepo.js', () => ({
 vi.mock('../src/services/walletService.js', () => ({
   spend: vi.fn(async () => ({ source: 'free', balance: 0, freeLeft: 99 })),
   refund: vi.fn(async () => {}),
+  settleSpend: vi.fn(async (_k, w, u) => ({
+    ...w,
+    cost: w.source === 'points' ? (u?.input ?? 0) + (u?.output ?? 0) : 0,
+  })),
 }));
 vi.mock('../src/services/safetyService.js', () => ({
   preFilter: vi.fn((t) =>

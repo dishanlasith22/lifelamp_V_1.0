@@ -5,7 +5,7 @@ import { maskPii } from '../utils/pii.js';
 import { weekStartLocal } from '../utils/time.js';
 import { getUserById } from './userService.js';
 import { getSetting } from './settingsService.js';
-import { spend, refund } from './walletService.js';
+import { spend, settleSpend, refund } from './walletService.js';
 import { generateJson, AiUnavailableError } from './geminiService.js';
 import { getProfileContext } from './chatRepo.js';
 import { preFilter, getHelplines, recordSafetyEvent } from './safetyService.js';
@@ -87,6 +87,7 @@ export async function personalizeNode(userId, nodeId) {
   const spendKey = `plan:${nodeId}`; // idempotent: double taps are charged once
   const wallet = await spend(userId, 'chat_message', nodeId, spendKey);
   let result;
+  let usage = null;
   try {
     const [ctx, lifetimeInstructions, interests, dims] = await Promise.all([
       getProfileContext(user),
@@ -111,6 +112,9 @@ export async function personalizeNode(userId, nodeId) {
       userId,
       promptVersion: PROMPT_VERSION,
       timeoutMs: 30_000,
+      onUsage: (u) => {
+        usage = u;
+      },
     });
   } catch (err) {
     await refund(spendKey);
@@ -135,7 +139,11 @@ export async function personalizeNode(userId, nodeId) {
   const saved = unwrap(
     await db().from('user_plan_nodes').select('personalized_text').eq('id', nodeId).single(),
   );
-  return { personalizedText: saved.personalized_text, cached: false, wallet };
+  return {
+    personalizedText: saved.personalized_text,
+    cached: false,
+    wallet: await settleSpend(spendKey, wallet, usage),
+  };
 }
 
 /**

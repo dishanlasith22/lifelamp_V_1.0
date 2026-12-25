@@ -55,8 +55,8 @@ describe('MyAds', () => {
     mockFetch({ '/me': session, '/ads/options': options, '/ads/mine': { ads: [] } });
     renderWithProviders(<MyAds />, { path: '/ads' });
     await userEvent.click(await screen.findByRole('button', { name: /New ad/ }));
-    expect(screen.getByText('Price: 100 points for every 1,000 views')).toBeInTheDocument();
-    expect(screen.getByText('Your balance: 250 points')).toBeInTheDocument();
+    expect(screen.getByText('Price: 100 tokens for every 1,000 views')).toBeInTheDocument();
+    expect(screen.getByText('Your balance: 250 tokens')).toBeInTheDocument();
     const budget = screen.getByLabelText(/Budget/);
     await userEvent.clear(budget);
     await userEvent.type(budget, '500');

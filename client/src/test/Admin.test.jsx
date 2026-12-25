@@ -56,7 +56,7 @@ describe('Admin console', () => {
     renderWithProviders(<AdminApp />, { path: '/admin/overview', routePath: '/admin/*' });
     expect(await screen.findByText(/kill switch is ON/i)).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Admin sections' });
-    expect(within(nav).getByRole('link', { name: /Points & pricing/ })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: /Tokens & pricing/ })).toBeInTheDocument();
     expect(screen.getByText('120')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /: 60$/ }).length).toBe(1); // one hit target per bar
     await userEvent.click(screen.getAllByRole('button', { name: 'Show as table' })[0]);
@@ -128,7 +128,7 @@ describe('Admin console', () => {
     const settings = {
       settings: [
         {
-          key: 'points_per_pi',
+          key: 'tokens_usd_per_million',
           group: 'pricing',
           type: 'int',
           editable: true,
@@ -141,7 +141,7 @@ describe('Admin console', () => {
           type: 'json',
           editable: true,
           role: 'super_admin',
-          value: { chat_messages: 100, goods_searches: 10, match_chats: 1 },
+          value: { goods_searches: 10, match_chats: 1 },
         },
         {
           key: 'point_costs',
@@ -169,7 +169,7 @@ describe('Admin console', () => {
     renderWithProviders(<AdminApp />, { path: '/admin/pricing', routePath: '/admin/*' });
     expect(await screen.findByText('Top-up packages')).toBeInTheDocument();
     expect(screen.queryByText(/"pi_amount"/)).not.toBeInTheDocument(); // no raw JSON
-    const chat = screen.getByLabelText('Chat messages');
+    const chat = screen.getByLabelText('Goods searches');
     await userEvent.clear(chat);
     await userEvent.type(chat, '150');
     const weekly = chat.closest('form');
@@ -180,7 +180,7 @@ describe('Admin console', () => {
       ).toBe(true),
     );
     const [, init] = fetch.mock.calls.find(([u]) => String(u).includes('/settings/weekly_free'));
-    expect(JSON.parse(init.body).value).toEqual({ chat_messages: 150, goods_searches: 10, match_chats: 1 });
+    expect(JSON.parse(init.body).value).toEqual({ goods_searches: 150, match_chats: 1 });
     // packages: add a row and save as an array
     const pk = screen.getByText('Top-up packages').closest('form');
     await userEvent.click(within(pk).getByRole('button', { name: /Add/ }));

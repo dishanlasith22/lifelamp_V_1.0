@@ -24,15 +24,18 @@ router.post(
     if (!pkg) throw new AppError(400, 'PACKAGE_NOT_FOUND', 'Unknown package');
     const pid = `dev-${randomUUID()}`;
     unwrap(
-      await db().from('pi_u2a_transactions').insert({
-        pi_payment_id: pid,
-        user_id: req.auth.userId,
-        package_id: pkg.id,
-        amount: pkg.piAmount,
-        points_to_credit: pkg.points,
-        memo: 'DEV simulated top-up',
-        status: 'approved',
-      }),
+      await db()
+        .from('pi_u2a_transactions')
+        .insert({
+          pi_payment_id: pid,
+          user_id: req.auth.userId,
+          package_id: pkg.id,
+          amount: pkg.piAmount,
+          points_to_credit: pkg.points,
+          pi_usd_rate: pkg.piUsd ?? null,
+          memo: 'DEV simulated top-up',
+          status: 'approved',
+        }),
     );
     const r = unwrap(
       await db().rpc('complete_pi_payment', { p_payment_id: pid, p_txid: null, p_raw: { dev: true } }),

@@ -198,7 +198,10 @@ export async function setUserRole(actor, userId, body) {
 
 export async function adjustPoints(actor, userId, body) {
   const b = z
-    .object({ delta: z.number().int().min(-1000000).max(1000000), note: z.string().trim().min(3).max(300) })
+    .object({
+      delta: z.number().int().min(-1_000_000_000).max(1_000_000_000),
+      note: z.string().trim().min(3).max(300),
+    })
     .parse(body);
   const { data, error } = await db().rpc('admin_adjust_points', {
     p_actor: actor.id,

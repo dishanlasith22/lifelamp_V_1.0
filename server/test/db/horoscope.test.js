@@ -108,30 +108,35 @@ describe('horoscope_guides (0024)', () => {
     expect(await count(u)).toBe(0);
   });
 
-  it('costs 20 points, never the free chat allowance, and refunds', async () => {
+  it('is paid with the tokens it used, never the free chats, and costs nothing when it fails', async () => {
     const u = await makeUser();
     expect(
       (await one(`select value->'stars_guide' as c from app_settings where key = 'point_costs'`)).c,
-    ).toBe(20);
+    ).toBe(10000);
     expect(await err(one(`select * from spend($1, 'stars_guide', null, 'k-none')`, [u]))).toMatch(
       /INSUFFICIENT_POINTS/,
     );
     await db.query(
-      `insert into point_wallets (user_id, balance) values ($1, 25)
-      on conflict (user_id) do update set balance = 25`,
+      `insert into point_wallets (user_id, balance) values ($1, 25000)
+      on conflict (user_id) do update set balance = 25000`,
       [u],
     );
     const r = await one(`select * from spend($1, 'stars_guide', null, 'k1')`, [u]);
-    expect(r).toMatchObject({ source: 'points', cost: 20 });
-    expect(Number(r.balance)).toBe(5);
+    expect(r).toMatchObject({ source: 'points', cost: 0 });
+    await one(`select refund_spend('k1')`);
+    expect(Number((await one(`select balance from point_wallets where user_id = $1`, [u])).balance)).toBe(
+      25000,
+    );
+    await one(`select * from spend($1, 'stars_guide', null, 'k1')`, [u]);
+    await one(`select * from settle_spend('k1', 8863)`);
     // the same key never charges twice
     await one(`select * from spend($1, 'stars_guide', null, 'k1')`, [u]);
-    expect(Number((await one(`select balance from point_wallets where user_id = $1`, [u])).balance)).toBe(5);
+    expect(Number((await one(`select balance from point_wallets where user_id = $1`, [u])).balance)).toBe(
+      16137,
+    );
     expect((await one(`select reason from points_ledger where idempotency_key = 'k1'`)).reason).toBe(
       'stars_guide',
     );
-    await one(`select refund_spend('k1')`);
-    expect(Number((await one(`select balance from point_wallets where user_id = $1`, [u])).balance)).toBe(25);
   });
 });
 

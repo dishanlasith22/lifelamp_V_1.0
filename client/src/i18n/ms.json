@@ -22,7 +22,7 @@
     "search": "Cari",
     "searchPlaceholder": "Cari pelajaran",
     "mainNav": "Navigasi utama",
-    "points": "{{count}} mata"
+    "points": "{{count}} token"
   },
   "landing": {
     "heroTitle": "Pemandu AI peribadi untuk hidup anda",
@@ -112,7 +112,7 @@
       "p1": "Kami tidak pernah meminta nama, nombor telefon, e-mel atau alamat anda.",
       "p2": "Sembang anda membantu memilih pelajaran untuk anda. Anda boleh melihat dan memadam apa yang LifeLamp pelajari pada bila-bila masa.",
       "p3": "LifeLamp memberikan panduan am, bukan nasihat perubatan, undang-undang atau kewangan.",
-      "p4": "Mata yang anda beli dengan Pi adalah kredit aplikasi sahaja. Ia tidak boleh dikeluarkan atau dipindahkan.",
+      "p4": "Token yang anda beli dengan Pi adalah kredit aplikasi sahaja. Ia tidak boleh dikeluarkan atau dipindah milik.",
       "accept": "Saya bersetuju dengan Terma dan Dasar privasi",
       "readTerms": "Baca terma"
     },
@@ -138,9 +138,9 @@
     "limitTitle": "Semua slot percuma telah digunakan",
     "continueToFeed": "Teruskan ke suapan saya",
     "pickAtLeastOne": "Pilih sekurang-kurangnya satu kategori untuk bermula.",
-    "addPaid": "Tambah dengan {{cost}} mata/minggu",
+    "addPaid": "Tambah untuk {{cost}} token/minggu",
     "paidSlot": "Slot berbayar",
-    "limitBody": "Semua slot percuma telah digunakan. Kategori tambahan berharga {{cost}} mata seminggu: dicaj sekarang untuk minggu ini, kemudian setiap Isnin."
+    "limitBody": "Semua slot percuma telah digunakan. Kategori tambahan berharga {{cost}} token seminggu: dicaj sekarang untuk minggu ini, kemudian setiap Isnin."
   },
   "roles": {
     "friend": {
@@ -186,7 +186,7 @@
     "about": "Tentang",
     "privacy": "Privasi",
     "terms": "Syarat",
-    "points": "Dasar mata",
+    "points": "Dasar token",
     "contact": "Hubungi",
     "rights": "© {{year}} LifeLamp. Panduan pendidikan sahaja, bukan nasihat profesional."
   },
@@ -228,8 +228,8 @@
       "body": "LifeLamp adalah untuk orang dewasa berumur 18 tahun ke atas. Ia menawarkan panduan pendidikan am dan bukan doktor, peguam, ahli terapi atau penasihat kewangan. Sentiasa rujuk profesional yang berkelayakan untuk nasihat khusus. Jangan gunakan LifeLamp untuk berkongsi barangan dilarang atau kandungan berbahaya."
     },
     "points": {
-      "title": "Polisi mata",
-      "body": "Mata ialah kredit LifeLamp gelung tertutup yang dibeli dengan Pi. Ia hanya boleh dibelanjakan di dalam LifeLamp, tidak boleh dipindahkan antara pengguna, tidak boleh dikeluarkan atau ditukar kembali kepada Pi, dan tidak boleh dikembalikan. Pelajaran suapan dalam had harian sentiasa percuma, dan sokongan keselamatan serta krisis tidak pernah dikenakan bayaran."
+      "title": "Dasar token",
+      "body": "Token adalah kredit LifeLamp gelung tertutup yang dibeli dengan Pi. Ia hanya boleh dibelanjakan di dalam LifeLamp, tidak boleh dipindah milik antara pengguna, tidak boleh dikeluarkan atau ditukar kembali kepada Pi, dan tidak boleh dikembalikan. Pelajaran suapan dalam had harian sentiasa percuma, dan sokongan keselamatan serta krisis tidak pernah dicaj."
     },
     "contact": {
       "title": "Hubungi",
@@ -245,9 +245,9 @@
     "empty": "Hai! Apakah yang anda fikirkan hari ini? Anda boleh tanya saya apa sahaja, dalam bahasa anda sendiri.",
     "thinking": "LifeLamp sedang berfikir…",
     "disclaimer": "LifeLamp ialah AI. Ia memberikan panduan am, bukan nasihat perubatan, undang-undang atau kewangan.",
-    "freeLeft": "{{count}} mesej percuma tinggal minggu ini",
+    "freeLeft": "{{count}} mesej percuma lagi",
     "learned": "Dicatat: {{topic}}",
-    "outOfFree": "Anda telah menggunakan mesej percuma minggu ini dan tidak mempunyai cukup mata.",
+    "outOfFree": "Anda telah menggunakan mesej percuma dan tidak mempunyai token yang mencukupi. Tambah nilai dengan Pi untuk terus berbual.",
     "topUp": "Tambah nilai dengan Pi",
     "clear": "Kosongkan perbualan",
     "clearConfirm": "Padam perbualan ini? Apa yang LifeLamp pelajari kekal sehingga anda memadamkannya dalam Privasi.",
@@ -261,9 +261,10 @@
     "findNearMe": "Cari ini berdekatan saya?",
     "addCategory": "Mahu menambah {{category}}?",
     "addCategoryFree": "{{count}} slot percuma tinggal",
-    "addCategoryPaid": "Tambah untuk {{cost}} mata/minggu",
+    "addCategoryPaid": "Tambah untuk {{cost}} token/minggu",
     "add": "Tambah",
-    "dismiss": "Jangan sekarang"
+    "dismiss": "Jangan sekarang",
+    "tokensUsed": "Jawapan ini: {{tokens}} token · baki {{balance}}"
   },
   "crisis": {
     "title": "Anda tidak sendirian",
@@ -304,12 +305,12 @@
     "reminderDue": "Peringatan: {{text}}",
     "markAllRead": "Tanda semua sebagai dibaca",
     "types": {
-      "low_balance": "Mata anda hampir habis (baki {{balance}}). Tambah nilai dengan Pi untuk teruskan.",
-      "monthly_topup": "Sudah sebulan sejak tambah nilai terakhir anda. Baki: {{balance}} mata.",
-      "category_paused": "{{count}} kategori tambahan dijeda: mata tidak mencukupi untuk minggu ini.",
+      "low_balance": "Token anda semakin berkurangan (baki {{balance}}). Tambah nilai dengan Pi untuk teruskan.",
+      "monthly_topup": "Sudah sebulan sejak tambah nilai terakhir anda. Baki: {{balance}} token.",
+      "category_paused": "{{count}} kategori tambahan dijeda: token tidak mencukupi untuk minggu ini.",
       "match_request": "Seseorang ingin berhubung mengenai “{{title}}”.",
       "match_accepted": "Permintaan anda diterima. Chat telah dibuka.",
-      "match_needs_points": "Permintaan anda diterima, tetapi anda memerlukan mata untuk membuka chat. Tambah nilai dan tanya lagi.",
+      "match_needs_points": "Permintaan anda diterima, tetapi anda memerlukan token untuk membuka sembang. Tambah nilai dan tanya semula.",
       "matching_suspended": "Padanan barangan dijeda untuk akaun anda selama {{days}} hari.",
       "intent_approved": "Hantaran anda “{{title}}” kini disiarkan.",
       "intent_rejected": "Hantaran anda “{{title}}” tidak diluluskan."
@@ -338,9 +339,9 @@
       "exportBody": "Dapatkan salinan segala yang disimpan oleh LifeLamp tentang anda, sebagai fail JSON.",
       "exportLimit": "Anda boleh memuat turun data anda 5 kali sejam. Sila cuba lagi nanti.",
       "delete": "Padam akaun saya",
-      "deleteBody": "Memadam akaun anda akan membuang profil, chat, kekunci pertumbuhan, peringatan, pelan hidup dan kategori anda. Mata yang belum dibelanjakan akan hilang. Rekod pembayaran disimpan tanpa nama anda (untuk perakaunan), dan laporan yang diperlukan untuk keselamatan akan disimpan.",
+      "deleteBody": "Menghadamkan akaun anda akan memadamkan profil, sembang, kekunci pertumbuhan, peringatan, pelan hidup dan kategori anda. Token yang belum dibelanjakan akan hilang. Rekod pembayaran disimpan tanpa nama anda (untuk perakaunan), dan laporan yang diperlukan untuk keselamatan akan disimpan.",
       "deleteTitle": "Padam akaun anda?",
-      "deleteWarning": "Tindakan ini tidak boleh dibatalkan. Mata anda tidak boleh dikembalikan atau dipindahkan.",
+      "deleteWarning": "Ini tidak boleh dibatalkan. Token anda tidak boleh dikembalikan atau dipindahkan.",
       "typeUsername": "Taip nama pengguna Pi anda ({{username}}) untuk mengesahkan",
       "deleteConfirm": "Padam selamanya"
     }
@@ -438,27 +439,28 @@
     "topUpTitle": "Tambah nilai dengan Pi",
     "choosePackage": "Pilih pakej",
     "piAmount": "{{amount}} π",
-    "pointsValue": "{{count}} mata",
-    "bonus": "+{{count}} mata bonus",
+    "pointsValue": "{{count}} token",
+    "bonus": "+{{count}} token bonus",
     "payWithPi": "Bayar {{amount}} π",
     "devTopUp": "Simulasi tambah nilai (khusus pembangun)",
     "paying": "Menunggu Pi…",
-    "memo": "Tambah nilai dompet LifeLamp: {{points}} mata",
-    "policy": "Mata ialah kredit aplikasi LifeLamp. Ia hanya boleh digunakan di dalam LifeLamp, tidak boleh dipindahkan kepada pengguna lain, tidak boleh dikeluarkan atau ditukar kembali kepada Pi, dan tidak boleh dikembalikan.",
+    "memo": "Tambah nilai dompet LifeLamp: {{points}} token",
+    "policy": "Token adalah kredit aplikasi LifeLamp. Ia hanya boleh digunakan di dalam LifeLamp, tidak boleh dipindah milik kepada pengguna lain, tidak boleh dikeluarkan atau ditukar kembali kepada Pi, dan tidak boleh dikembalikan.",
     "openInPi": "Buka LifeLamp dalam Pi Browser untuk menambah nilai.",
-    "neededNote": "Anda memerlukan {{count}} lagi mata untuk ini.",
-    "successTitle": "{{points}} mata ditambahkan!",
-    "newBalance": "Baki baharu: {{balance}} mata",
+    "neededNote": "Anda memerlukan {{count}} lagi token untuk ini.",
+    "successTitle": "{{points}} token ditambah!",
+    "newBalance": "Baki baharu: {{balance}} token",
     "error": {
       "cancelled": "Pembayaran dibatalkan. Tiada bayaran dikenakan.",
-      "failed": "Pembayaran tidak berjaya. Jika Pi telah ditolak, mata anda akan ditambahkan secara automatik dalam beberapa minit.",
-      "blocked": "Tambah nilai tidak tersedia untuk akaun ini buat masa ini."
+      "failed": "Pembayaran tidak berjaya. Jika Pi telah ditolak, token anda akan ditambah secara automatik dalam masa beberapa minit.",
+      "blocked": "Tambah nilai tidak tersedia untuk akaun ini buat masa ini.",
+      "rate": "Harga Pi tidak tersedia buat masa ini. Sila cuba lagi dalam beberapa minit."
     },
-    "balance": "Baki mata",
+    "balance": "Baki token",
     "weeksLeft": "Bertahan selama kira-kira {{count}} minggu dengan penggunaan semasa anda",
-    "weeksLeftUnknown": "Anda belum membelanjakan mata lagi",
+    "weeksLeftUnknown": "Anda belum membelanjakan token lagi",
     "lowBalance": "Baki anda rendah. Tambah nilai untuk terus bersembang selepas mesej percuma anda.",
-    "monthlyHint": "Petua: satu tambah nilai sebulan biasanya sudah mencukupi.",
+    "monthlyHint": "Token anda tidak akan tamat tempoh.",
     "thisWeek": "Peruntukan percuma minggu ini",
     "meters": {
       "chat": "Mesej sembang",
@@ -466,16 +468,16 @@
       "goods": "Carian barangan",
       "match": "Sembang padanan"
     },
-    "afterFree": "Selepas peruntukan percuma, setiap mesej sembang berharga {{chat}} mata. Pelajaran suapan adalah sentiasa percuma.",
+    "afterFree": "Selepas mesej percuma anda, setiap jawapan mengenakan kos token mengikut penggunaan sebenar: mesej anda, perbualan yang dibaca, dan jawapannya. Pelajaran suapan sentiasa percuma.",
     "categoriesTitle": "Kategori tambahan",
     "paidCategories": "{{active}} aktif, {{paused}} dijeda",
-    "upcomingCharge": "Cas seterusnya: {{points}} mata pada {{date}}",
+    "upcomingCharge": "Caj seterusnya: {{points}} token pada {{date}}",
     "noUpcomingCharge": "Tiada cas mingguan. Semua kategori anda adalah percuma.",
     "tabs": {
-      "points": "Sejarah mata",
+      "points": "Sejarah token",
       "payments": "Pembayaran Pi"
     },
-    "noHistory": "Tiada aktiviti mata lagi.",
+    "noHistory": "Tiada aktiviti token lagi.",
     "noPayments": "Tiada pembayaran Pi lagi.",
     "loadMore": "Muat lagi",
     "balanceAfter": "Baki {{count}}",
@@ -497,7 +499,10 @@
       "completed": "Selesai",
       "cancelled": "Dibatalkan",
       "failed": "Gagal"
-    }
+    },
+    "freeChats": "Mesej permulaan percuma",
+    "rateNote": "Harga sekarang: 1 π ≈ ${{rate}} (OKX). ${{usd}} = {{million}} token. Jumlah ditetapkan semasa anda membayar.",
+    "usd": "≈ ${{usd}}"
   },
   "plan": {
     "subtitle": "Kisah hidup anda merentasi enam dimensi: apa yang telah anda lakukan, tumpuan anda sekarang, and langkah seterusnya.",
@@ -668,13 +673,13 @@
       "error": "Tidak dapat mendapatkan cadangan sekarang. Sila cuba lagi."
     },
     "list": {
-      "searchCost": "Anda telah menggunakan carian percuma minggu ini. Carian kos menggunakan mata.",
+      "searchCost": "Anda telah menggunakan carian percuma minggu ini. Mencari memerlukan token.",
       "none": "Tiada padanan lagi",
       "noneBody": "Kami akan memastikan hantaran anda dibuka selama 30 hari. Semak semula nanti.",
       "reputation": "Reputasi {{score}}",
       "nearYou": "Berdekatan anda",
       "request": "Hantar permintaan",
-      "costNote": "Carian menggunakan kuota percuma mingguan anda dahulu. Jika pihak satu lagi terima, membuka sembang menggunakan sembang percuma atau mata anda."
+      "costNote": "Carian menggunakan kuota percuma mingguan anda dahulu. Jika orang itu menerima, membuka sembang akan menggunakan sembang percuma atau token anda."
     },
     "posts": {
       "empty": "Tiada hantaran lagi",

@@ -1,5 +1,7 @@
 import { db } from '../db.js';
+import { logger } from '../logger.js';
 import { AppError, unwrap } from '../utils/errors.js';
+import { getSetting } from './settingsService.js';
 
 /** Minimal wallet summary for /me. The full wallet dashboard arrives in M4. */
 export async function getWalletSummary(userId) {
@@ -8,7 +10,8 @@ export async function getWalletSummary(userId) {
 }
 
 /**
- * Atomic spend in Postgres (free allowance first, then points). Never read-then-write in Node.
+ * Atomic spend in Postgres (free allowance first, then tokens). Never read-then-write in Node.
+ * AI actions only need a minimum balance here (cost 0 comes back): call settleSpend() after the AI answered.
  * @returns {Promise<{ source: 'free'|'points', cost: number, balance: number, freeLeft: number }>}
  * @throws AppError 402 INSUFFICIENT_POINTS { needed, balance, packages }
  */
@@ -29,8 +32,12 @@ export async function spend(userId, action, refId, idempotencyKey) {
       }
       // Server-computed packages (points included), same as GET /payments/packages.
       const { getPackages } = await import('./paymentService.js');
-      const [wallet, { packages }] = await Promise.all([getWalletSummary(userId), getPackages()]);
-      throw new AppError(402, 'INSUFFICIENT_POINTS', 'Not enough points', {
+      const [wallet, { packages }] = await Promise.all([
+        getWalletSummary(userId),
+        // No Pi price right now must not hide the real reason.
+        getPackages().catch(() => ({ packages: [] })),
+      ]);
+      throw new AppError(402, 'INSUFFICIENT_POINTS', 'Not enough tokens', {
         needed,
         balance: wallet.balance,
         packages,
@@ -40,6 +47,28 @@ export async function spend(userId, action, refId, idempotencyKey) {
   }
   const r = data?.[0];
   return { source: r.source, cost: r.cost, balance: Number(r.balance ?? 0), freeLeft: r.free_left };
+}
+
+/**
+ * Charge an AI action with the tokens its call really used (once per key, never below zero).
+ * Free messages cost nothing. A charging problem never takes the answer away from the user.
+ * @param {string} idempotencyKey the key given to spend()
+ * @param {{ source: string, cost: number, balance: number, freeLeft: number }} wallet what spend() returned
+ * @param {{ input: number, output: number } | null} usage tokens of the AI call
+ */
+export async function settleSpend(idempotencyKey, wallet, usage) {
+  if (wallet.source !== 'points') return wallet;
+  const prompt = (await getSetting('charge_prompt_tokens', true)) ? (usage?.input ?? 0) : 0;
+  const { data, error } = await db().rpc('settle_spend', {
+    p_idempotency_key: idempotencyKey,
+    p_tokens: prompt + (usage?.output ?? 0),
+  });
+  if (error) {
+    logger.error({ err: error }, 'charging tokens failed');
+    return wallet;
+  }
+  const r = data?.[0];
+  return r ? { ...wallet, cost: r.cost, balance: Number(r.balance ?? 0) } : wallet;
 }
 
 /** Give back a spend (failed AI call / crisis). Safe to call more than once. */
@@ -58,6 +87,7 @@ export async function getWalletOverview(userId) {
     lastTopupAt: o.last_topup_at,
     weekStart: o.week_start,
     nextWeekStart: o.next_week_start,
+    freeChat: o.free_chat,
     usage: o.usage,
     free: o.free,
     costs: o.costs,

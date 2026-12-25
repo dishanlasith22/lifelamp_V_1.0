@@ -22,7 +22,7 @@
     "search": "Buscar",
     "searchPlaceholder": "Buscar lecciones",
     "mainNav": "Navegación principal",
-    "points": "{{count}} puntos"
+    "points": "{{count}} tokens"
   },
   "landing": {
     "heroTitle": "Tu guía personal de IA para la vida",
@@ -112,7 +112,7 @@
       "p1": "Nunca pedimos tu nombre, número de teléfono, correo electrónico o dirección.",
       "p2": "Tus chats ayudan a elegir lecciones para ti. Puedes ver y borrar lo que LifeLamp aprende cuando quieras.",
       "p3": "LifeLamp ofrece orientación general, no consejos médicos, legales o financieros.",
-      "p4": "Los puntos que compras con Pi son solo créditos de la app. No se pueden retirar ni transferir.",
+      "p4": "Los tokens que compras con Pi son solo créditos de la aplicación. No se pueden retirar ni transferir.",
       "accept": "Acepto los Términos y la política de Privacidad",
       "readTerms": "Leer los términos"
     },
@@ -136,10 +136,10 @@
     "lessons": "{{count}} lecciones",
     "noResults": "Ninguna categoría coincide con tu búsqueda.",
     "limitTitle": "Todos los espacios gratis usados",
-    "limitBody": "Todos los espacios gratuitos están ocupados. Las categorías extra cuestan {{cost}} puntos por semana: se cobran ahora para esta semana y luego cada lunes.",
+    "limitBody": "Todos los espacios gratuitos están llenos. Las categorías adicionales cuestan {{cost}} tokens por semana: se cobran ahora para esta semana y luego cada lunes.",
     "continueToFeed": "Ir a mi contenido",
     "pickAtLeastOne": "Elige al menos una categoría para empezar.",
-    "addPaid": "Añadir por {{cost}} puntos/semana",
+    "addPaid": "Añadir por {{cost}} tokens/semana",
     "paidSlot": "Espacio de pago"
   },
   "roles": {
@@ -186,7 +186,7 @@
     "about": "Acerca de",
     "privacy": "Privacidad",
     "terms": "Términos",
-    "points": "Política de puntos",
+    "points": "Política de tokens",
     "contact": "Contacto",
     "rights": "© {{year}} LifeLamp. Solo orientación educativa, no asesoramiento profesional."
   },
@@ -228,8 +228,8 @@
       "body": "LifeLamp es para adultos mayores de 18 años. Ofrece orientación educativa general y no es un médico, abogado, terapeuta ni asesor financiero. Consulta siempre a un profesional cualificado para obtener asesoramiento específico. No utilices LifeLamp para compartir elementos prohibidos o contenido dañino."
     },
     "points": {
-      "title": "Política de puntos",
-      "body": "Los puntos son créditos de circuito cerrado de LifeLamp comprados con Pi. Solo se pueden gastar dentro de LifeLamp, no se pueden transferir entre usuarios, no se pueden retirar ni convertir de nuevo a Pi, y no son reembolsables. Las lecciones del feed dentro del límite diario siempre son gratis, y el soporte de seguridad y crisis nunca se cobra."
+      "title": "Política de tokens",
+      "body": "Los tokens son créditos de circuito cerrado de LifeLamp comprados con Pi. Solo se pueden gastar dentro de LifeLamp, no se pueden transferir entre usuarios, no se pueden retirar ni convertir de nuevo a Pi, y no son reembolsables. Las lecciones del feed dentro del límite diario siempre son gratuitas, y el soporte de seguridad y crisis nunca tiene costo."
     },
     "contact": {
       "title": "Contacto",
@@ -245,9 +245,9 @@
     "empty": "¡Hola! ¿Qué tienes en mente hoy? Puedes preguntarme lo que quieras, en tu propio idioma.",
     "thinking": "LifeLamp está pensando…",
     "disclaimer": "LifeLamp es una AI. Ofrece orientación general, no asesoramiento médico, legal ni financiero.",
-    "freeLeft": "Quedan {{count}} mensajes gratis esta semana",
+    "freeLeft": "Quedan {{count}} mensajes gratuitos",
     "learned": "Anotado: {{topic}}",
-    "outOfFree": "Has usado los mensajes gratis de esta semana y no tienes suficientes puntos.",
+    "outOfFree": "Has usado tus mensajes gratuitos y no tienes suficientes tokens. Recarga con Pi para seguir chateando.",
     "topUp": "Recargar con Pi",
     "clear": "Borrar chat",
     "clearConfirm": "¿Eliminar esta conversación? Lo que LifeLamp aprendió se queda hasta que lo elimines en Privacidad.",
@@ -261,9 +261,10 @@
     "findNearMe": "¿Buscar esto cerca de mí?",
     "addCategory": "¿Quieres añadir {{category}}?",
     "addCategoryFree": "Queda {{count}} espacio gratis",
-    "addCategoryPaid": "Añádelo por {{cost}} puntos/semana",
+    "addCategoryPaid": "Añádelo por {{cost}} tokens/semana",
     "add": "Añadir",
-    "dismiss": "Ahora no"
+    "dismiss": "Ahora no",
+    "tokensUsed": "Esta respuesta: {{tokens}} tokens · quedan {{balance}}"
   },
   "crisis": {
     "title": "No estás solo",
@@ -304,12 +305,12 @@
     "reminderDue": "Recordatorio: {{text}}",
     "markAllRead": "Marcar todo como leído",
     "types": {
-      "low_balance": "Tus puntos se están agotando (quedan {{balance}}). Recarga con Pi para seguir.",
-      "monthly_topup": "Ha pasado un mes desde tu última recarga. Saldo: {{balance}} puntos.",
-      "category_paused": "{{count}} categorías adicionales se pausaron: no hay suficientes puntos para esta semana.",
+      "low_balance": "Tus tokens se están agotando (quedan {{balance}}). Recarga con Pi para continuar.",
+      "monthly_topup": "Ha pasado un mes desde tu última recarga. Saldo: {{balance}} tokens.",
+      "category_paused": "{{count}} categorías adicionales se pausaron: no hay suficientes tokens para esta semana.",
       "match_request": "Alguien quiere conectar sobre “{{title}}”.",
       "match_accepted": "Tu solicitud fue aceptada. El chat está abierto.",
-      "match_needs_points": "Tu solicitud fue aceptada, pero necesitas puntos para abrir el chat. Recarga y vuelve a preguntar.",
+      "match_needs_points": "Tu solicitud fue aceptada, pero necesitas tokens para abrir el chat. Recarga y vuelve a intentarlo.",
       "matching_suspended": "La coincidencia de bienes está pausada para tu cuenta durante {{days}} días.",
       "intent_approved": "Tu publicación “{{title}}” ya está activa.",
       "intent_rejected": "Tu publicación “{{title}}” no fue aprobada."
@@ -338,9 +339,9 @@
       "exportBody": "Obtén una copia de todo lo que LifeLamp almacena sobre ti como archivo JSON.",
       "exportLimit": "Puedes descargar tus datos 5 veces por hora. Por favor, inténtalo más tarde.",
       "delete": "Eliminar mi cuenta",
-      "deleteBody": "Eliminar tu cuenta borra tu perfil, chat, claves de crecimiento, recordatorios, plan de vida y categorías. Los puntos no gastados se pierden. Se conservan los registros de pago sin tu nombre (para contabilidad) y los informes necesarios por seguridad.",
+      "deleteBody": "Eliminar tu cuenta borra tu perfil, chat, claves de crecimiento, recordatorios, plan de vida y categorías. Los tokens no gastados se pierden. Los registros de pago se guardan sin tu nombre (por contabilidad) y se conservan los informes necesarios para la seguridad.",
       "deleteTitle": "¿Eliminar tu cuenta?",
-      "deleteWarning": "Esto no se puede deshacer. Tus puntos no se pueden reembolsar ni transferir.",
+      "deleteWarning": "Esto no se puede deshacer. Tus tokens no se pueden reembolsar ni transferir.",
       "typeUsername": "Escribe tu nombre de usuario de Pi ({{username}}) para confirmar",
       "deleteConfirm": "Eliminar para siempre"
     }
@@ -438,27 +439,28 @@
     "topUpTitle": "Recargar con Pi",
     "choosePackage": "Elige un paquete",
     "piAmount": "{{amount}} π",
-    "pointsValue": "{{count}} puntos",
-    "bonus": "+{{count}} puntos de bonificación",
+    "pointsValue": "{{count}} tokens",
+    "bonus": "+{{count}} tokens de bonificación",
     "payWithPi": "Pagar {{amount}} π",
     "devTopUp": "Simular recarga (solo desarrolladores)",
     "paying": "Esperando a Pi…",
-    "memo": "Recarga de monedero de LifeLamp: {{points}} puntos",
-    "policy": "Los puntos son créditos de la aplicación LifeLamp. Solo se pueden usar dentro de LifeLamp, no se pueden transferir a otros usuarios, no se pueden retirar ni convertir de nuevo a Pi, y no son reembolsables.",
+    "memo": "Recarga de monedero de LifeLamp: {{points}} tokens",
+    "policy": "Los tokens son créditos de la aplicación LifeLamp. Solo se pueden usar dentro de LifeLamp, no se pueden transferir a otros usuarios, no se pueden retirar ni convertir de nuevo a Pi, y no son reembolsables.",
     "openInPi": "Abre LifeLamp en el Pi Browser para recargar.",
-    "neededNote": "Necesitas {{count}} puntos más para esto.",
-    "successTitle": "¡{{points}} puntos añadidos!",
-    "newBalance": "Nuevo saldo: {{balance}} puntos",
+    "neededNote": "Necesitas {{count}} tokens más para esto.",
+    "successTitle": "¡Se añadieron {{points}} tokens!",
+    "newBalance": "Nuevo saldo: {{balance}} tokens",
     "error": {
       "cancelled": "Pago cancelado. No se ha cobrado nada.",
-      "failed": "El pago no se ha completado. Si se han descontado Pi, tus puntos se añadirán automáticamente en unos minutos.",
-      "blocked": "Las recargas no están disponibles para esta cuenta ahora mismo."
+      "failed": "El pago no se pudo procesar. Si se descontó Pi, tus tokens se añadirán automáticamente en pocos minutos.",
+      "blocked": "Las recargas no están disponibles para esta cuenta ahora mismo.",
+      "rate": "El precio de Pi no está disponible en este momento. Inténtalo de nuevo en unos minutos."
     },
-    "balance": "Saldo de puntos",
+    "balance": "Saldo de tokens",
     "weeksLeft": "Dura unas {{count}} semanas según tu uso actual",
-    "weeksLeftUnknown": "Aún no has gastado puntos",
+    "weeksLeftUnknown": "Aún no has gastado tokens",
     "lowBalance": "Tu saldo es bajo. Recarga para seguir chateando después de tus mensajes gratuitos.",
-    "monthlyHint": "Consejo: una recarga al mes suele ser suficiente.",
+    "monthlyHint": "Tus tokens no caducan.",
     "thisWeek": "Cuota gratuita de esta semana",
     "meters": {
       "chat": "Mensajes de chat",
@@ -466,16 +468,16 @@
       "goods": "Búsquedas de productos",
       "match": "Chats de coincidencias"
     },
-    "afterFree": "Después de la cuota gratuita, cada mensaje de chat cuesta {{chat}} punto. Las lecciones del feed siempre son gratuitas.",
+    "afterFree": "Después de tus mensajes gratuitos, cada respuesta cuesta los tokens que realmente consumió: tu mensaje, la conversación que lee y la respuesta. Las lecciones del feed siempre son gratuitas.",
     "categoriesTitle": "Categorías adicionales",
     "paidCategories": "{{active}} activas, {{paused}} pausadas",
-    "upcomingCharge": "Próximo cobro: {{points}} puntos el {{date}}",
+    "upcomingCharge": "Próximo cobro: {{points}} tokens el {{date}}",
     "noUpcomingCharge": "Sin cobros semanales. Todas tus categorías son gratuitas.",
     "tabs": {
-      "points": "Historial de puntos",
+      "points": "Historial de tokens",
       "payments": "Pagos en Pi"
     },
-    "noHistory": "Aún no hay actividad de puntos.",
+    "noHistory": "Aún no hay actividad de tokens.",
     "noPayments": "Aún no hay pagos en Pi.",
     "loadMore": "Cargar más",
     "balanceAfter": "Saldo {{count}}",
@@ -497,7 +499,10 @@
       "completed": "Completado",
       "cancelled": "Cancelado",
       "failed": "Fallido"
-    }
+    },
+    "freeChats": "Mensajes iniciales gratuitos",
+    "rateNote": "Precio actual: 1 π ≈ ${{rate}} (OKX). ${{usd}} = {{million}} tokens. El monto se fija al pagar.",
+    "usd": "≈ ${{usd}}"
   },
   "plan": {
     "subtitle": "Tu historia de vida a través de seis dimensiones: lo que has hecho, tu enfoque actual y los próximos pasos.",
@@ -668,13 +673,13 @@
       "error": "No se pudieron obtener sugerencias en este momento. Inténtalo de nuevo."
     },
     "list": {
-      "searchCost": "Has usado tus búsquedas gratuitas esta semana. Las búsquedas cuestan puntos.",
+      "searchCost": "Has usado tus búsquedas gratuitas esta semana. Buscar cuesta tokens.",
       "none": "Aún no hay coincidencias",
       "noneBody": "Mantendremos tu publicación abierta durante 30 días. Vuelve a consultar más tarde.",
       "reputation": "Reputación {{score}}",
       "nearYou": "Cerca de ti",
       "request": "Enviar solicitud",
-      "costNote": "Las búsquedas usan primero tu cupón gratuito semanal. Si la otra persona acepta, abrir el chat usará tu chat gratuito o tus puntos."
+      "costNote": "Las búsquedas usan primero tu asignación semanal gratuita. Si la otra persona acepta, abrir el chat usa tu chat gratuito o tus tokens."
     },
     "posts": {
       "empty": "Aún no hay publicaciones",

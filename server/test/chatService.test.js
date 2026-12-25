@@ -31,6 +31,10 @@ vi.mock('../src/services/chatRepo.js', () => ({
 vi.mock('../src/services/walletService.js', () => ({
   spend: vi.fn(async () => ({ source: 'free', cost: 0, balance: 0, freeLeft: 99 })),
   refund: vi.fn(async () => {}),
+  settleSpend: vi.fn(async (_k, w, u) => ({
+    ...w,
+    cost: w.source === 'points' ? (u?.input ?? 0) + (u?.output ?? 0) : 0,
+  })),
   getWalletSummary: vi.fn(async () => ({ balance: 0 })),
 }));
 vi.mock('../src/services/geminiService.js', async (orig) => ({
@@ -63,7 +67,7 @@ vi.mock('../src/services/lifeTraitService.js', () => ({
 
 const { handleMessage } = await import('../src/services/chatService.js');
 const { generateJson, AiUnavailableError } = await import('../src/services/geminiService.js');
-const { spend, refund } = await import('../src/services/walletService.js');
+const { spend, refund, settleSpend } = await import('../src/services/walletService.js');
 const { saveDetectedKeys } = await import('../src/services/growthKeyService.js');
 const { recordSafetyEvent } = await import('../src/services/safetyService.js');
 const { insertMessages } = await import('../src/services/chatRepo.js');
@@ -152,6 +156,28 @@ describe('chat: normal turns', () => {
     expect(saveDetectedKeys).toHaveBeenCalledTimes(1);
     expect(r.detectedKeysSaved[0]).toMatchObject({ topicKey: 'procrastination', signal: 'weakness' });
     expect(refund).not.toHaveBeenCalled();
+  });
+
+  it('charges the tokens the answer really used, and nothing when it fails', async () => {
+    spend.mockResolvedValue({ source: 'points', cost: 0, balance: 9000, freeLeft: 0 });
+    generateJson.mockImplementationOnce(async (p) => {
+      p.onUsage({ input: 900, output: 90 }); // broken JSON, our retry
+      p.onUsage({ input: 1750, output: 225 });
+      expect(p.maxOutputTokens).toBeGreaterThan(250);
+      expect(p.systemPrompt).toMatch(/at most 250 tokens/);
+      return {
+        ok: true,
+        data: { reply: 'ok', detected_topic_keys: [], safety: { level: 'none', category: 'none' } },
+      };
+    });
+    const r = await send();
+    expect(settleSpend.mock.calls.at(-1)[2]).toEqual({ input: 1750, output: 225 });
+    expect(r.wallet.tokens).toBe(1975);
+    settleSpend.mockClear();
+    generateJson.mockResolvedValueOnce({ ok: false, reason: 'invalid_json' });
+    await send();
+    expect(settleSpend).not.toHaveBeenCalled();
+    spend.mockResolvedValue({ source: 'free', cost: 0, balance: 0, freeLeft: 99 });
   });
 
   it('does not tag when auto-tagging is off', async () => {

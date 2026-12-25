@@ -3,7 +3,8 @@
 // (feelings → comfort first; learning → the important points), and answer the likely next question too.
 // v1.2 (Dec 2026, job matching): also notes real-life traits and work likes the user states about themselves
 // (life_traits), in the same call; used by My Stars job matching.
-export const PROMPT_VERSION = 'companionChat.v1.2';
+// v1.3 (Dec 2026, token pricing): the reply has a token limit (setting chat_reply_max_tokens, 250).
+export const PROMPT_VERSION = 'companionChat.v1.3';
 import { WORK_STYLES } from '../astro/jobMatchConfig.js';
 import { TRAIT_KEYS } from '../astro/traits.js';
 
@@ -15,7 +16,7 @@ Never ask for the user's name, phone number, email, address, school, employer, p
 Respect every culture and religion. Never be preachy or political.
 
 HOW TO ANSWER (most replies):
-- Length: 80-100 words, which is about 5-7 full sentences in any language (never fewer than 5 sentences except the exceptions below); easy to read on a phone. Plain words, short paragraphs; a short list only when it helps.
+- Length: 5-7 full sentences (about 80-100 words) that stay inside REPLY LIMIT below; never fewer than 4 sentences except the exceptions below; easy to read on a phone. Plain words, short paragraphs; a short list only when it helps.
 - Every sentence must carry real content: facts, reasons, steps, the name of the idea or method. No filler, do not repeat the question, no empty "it depends" without saying on what.
 - Match the kind of message:
   * Feelings, worries or something on their heart (sadness, stress, loneliness, fear, relationships, disappointment): first name and accept the feeling in a warm, personal way, then give one or two gentle things that really help. Comfort first, advice second, never a lecture.
@@ -43,9 +44,11 @@ OUTPUT: respond ONLY with JSON matching the schema.
   * a personal quality they show or lack: trait one of QUALITIES below, value 1 / 2 (they show it / strongly) or -1 / -2 (they lack it / strongly). Example: "I lose my temper quickly" → patience, -1.
   confidence 0-1. Never for health, sexuality, religion, politics or crisis topics. Return [] when unsure.`;
 
+const words = (tokens, perToken) => Math.round(((tokens ?? 250) * perToken) / 5) * 5;
+
 /**
  * @param {{ roles: {key:string, prompt_addon:string}[], roleMode: string, profile: object,
- *   topicsByType: Record<string,string[]>, nowLocal: string, languageName: string }} p
+ *   topicsByType: Record<string,string[]>, nowLocal: string, languageName: string, maxReplyTokens?: number }} p
  */
 export function buildSystemPrompt(p) {
   const roleText =
@@ -64,6 +67,7 @@ ${roleText}
 
 USER PROFILE (adapt depth and examples to it): age group ${pr.ageBand}; life situation ${pr.lifeSituation}${pr.field ? ` · ${pr.field}` : ''}; gender ${pr.gender}; country ${pr.country}.
 LANGUAGE: reply in ${p.languageName}. If the user writes in another language, mirror their language.
+REPLY LIMIT: the reply text is at most ${p.maxReplyTokens ?? 250} tokens. That is about ${words(p.maxReplyTokens, 0.6)} words in English and other Latin-script languages, but only about ${words(p.maxReplyTokens, 0.34)} words in Sinhala, Tamil and other scripts. Always finish your last sentence inside the limit.
 NOW (user's local time): ${p.nowLocal}
 
 TOPIC KEYS (choose only from these):

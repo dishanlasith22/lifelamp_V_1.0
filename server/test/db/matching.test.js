@@ -41,8 +41,8 @@ beforeAll(async () => {
 
 describe('Pi networks (0038)', () => {
   it('a Testnet account and a Mainnet account never match, and cannot request each other', async () => {
-    const real = await user({ country: 'JP', region: null, points: 100 });
-    const tester = await user({ country: 'JP', region: null, points: 100 });
+    const real = await user({ country: 'JP', region: null, points: 100000 });
+    const tester = await user({ country: 'JP', region: null, points: 100000 });
     await db.query(`update users set network = 'testnet' where id = $1`, [tester]);
     const need = await intent(real, 'need', 'School books');
     const offer = await intent(tester, 'offer', 'School books');
@@ -129,7 +129,7 @@ describe('posting guard', () => {
 
 describe('match requests & rooms', () => {
   it('requester pays once when the room opens (free allowance first); decline charges nothing', async () => {
-    const a = await user({ points: 25 });
+    const a = await user({ points: 25000 });
     const b = await user();
     const need = await intent(a, 'need', 'Bicycle');
     const offer = await intent(b, 'offer', 'Bicycle for kids');
@@ -151,15 +151,15 @@ describe('match requests & rooms', () => {
     expect(r2.room_id).toBe(r1.room_id);
     const usage = await one(`select match_chats from weekly_usage where user_id = $1`, [a]);
     expect(usage.match_chats).toBe(1); // first room of the week is free
-    expect((await one(`select balance from point_wallets where user_id = $1`, [a])).balance).toBe(25);
+    expect((await one(`select balance from point_wallets where user_id = $1`, [a])).balance).toBe(25000);
 
-    // Second room this week costs 10 points.
+    // Second room this week costs 10,000 tokens.
     const need2 = await intent(a, 'need', 'Bicycle pump');
     const c = await user();
     const offer2 = await intent(c, 'offer', 'Bicycle pump');
     const req2 = (await one(`select (create_match_request($1, $2, $3)).id as id`, [a, need2, offer2])).id;
     await db.query(`select accept_match_request($1, $2)`, [c, req2]);
-    expect((await one(`select balance from point_wallets where user_id = $1`, [a])).balance).toBe(15);
+    expect((await one(`select balance from point_wallets where user_id = $1`, [a])).balance).toBe(15000);
 
     // Declined → nothing charged.
     const need3 = await intent(a, 'need', 'Bicycle lock');
@@ -167,7 +167,7 @@ describe('match requests & rooms', () => {
     const offer3 = await intent(d, 'offer', 'Bicycle lock');
     const req3 = (await one(`select (create_match_request($1, $2, $3)).id as id`, [a, need3, offer3])).id;
     await db.query(`select respond_match_request($1, $2, 'decline')`, [d, req3]);
-    expect((await one(`select balance from point_wallets where user_id = $1`, [a])).balance).toBe(15);
+    expect((await one(`select balance from point_wallets where user_id = $1`, [a])).balance).toBe(15000);
   });
 
   it('cannot request without free allowance or points; accept reports requester_cannot_pay without opening a room', async () => {
@@ -182,7 +182,7 @@ describe('match requests & rooms', () => {
     expect(await err(q(`select create_match_request($1, $2, $3)`, [a, need, offer]))).toMatch(
       /INSUFFICIENT_POINTS/,
     );
-    await db.query(`update point_wallets set balance = 10 where user_id = $1`, [a]);
+    await db.query(`update point_wallets set balance = 10000 where user_id = $1`, [a]);
     const req = (await one(`select (create_match_request($1, $2, $3)).id as id`, [a, need, offer])).id;
     await db.query(`update point_wallets set balance = 0 where user_id = $1`, [a]);
     const r = (await one(`select accept_match_request($1, $2) r`, [b, req])).r;
@@ -193,7 +193,7 @@ describe('match requests & rooms', () => {
   });
 
   it('complete → feedback updates reputation once; close returns posts to matching', async () => {
-    const a = await user({ points: 50 });
+    const a = await user({ points: 50000 });
     const b = await user();
     const need = await intent(a, 'need', 'Lamp');
     const offer = await intent(b, 'offer', 'Lamp');
@@ -224,7 +224,11 @@ describe('match requests & rooms', () => {
 describe('reports', () => {
   it('reporting a message freezes the room; 3 distinct reporters suspend matching; possible_minor → age_review', async () => {
     const bad = await user();
-    const reporters = [await user({ points: 50 }), await user({ points: 50 }), await user({ points: 50 })];
+    const reporters = [
+      await user({ points: 50000 }),
+      await user({ points: 50000 }),
+      await user({ points: 50000 }),
+    ];
     let firstRoom;
     for (const [i, r] of reporters.entries()) {
       const need = await intent(r, 'need', `Thing ${i}`);
@@ -269,7 +273,7 @@ describe('reports', () => {
 
 describe('jobs', () => {
   it('expires old intents and purges old finished rooms unless a report is open', async () => {
-    const a = await user({ points: 50 });
+    const a = await user({ points: 50000 });
     const b = await user();
     const old = await intent(a, 'need', 'Old');
     await db.query(`update physical_intents set expires_at = now() - interval '1 day' where id = $1`, [old]);

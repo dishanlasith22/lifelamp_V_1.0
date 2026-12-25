@@ -30,6 +30,10 @@ vi.mock('../src/services/chatRepo.js', () => ({
 vi.mock('../src/services/walletService.js', () => ({
   spend: vi.fn(async () => ({ source: 'points', cost: 20, balance: 80, freeLeft: 0 })),
   refund: vi.fn(async () => {}),
+  settleSpend: vi.fn(async (_k, w, u) => ({
+    ...w,
+    cost: w.source === 'points' ? (u?.input ?? 0) + (u?.output ?? 0) : 0,
+  })),
 }));
 vi.mock('../src/services/geminiService.js', () => {
   class AiUnavailableError extends Error {}

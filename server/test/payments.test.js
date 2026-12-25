@@ -16,13 +16,19 @@ vi.mock('../src/services/settingsService.js', () => ({
   getSetting: vi.fn(async (k, d) => extraSettings[k] ?? d),
   paymentsEnabled: vi.fn(async (n) => extraSettings[`pi_${n}_payments_enabled`] ?? true),
   getSettings: vi.fn(async () => ({
-    points_per_pi: 100,
+    tokens_usd_per_million: 3,
     min_topup_pi: 1,
     topup_packages: [
       { id: 'pi1', pi_amount: 1, bonus_points: 0 },
       { id: 'pi5', pi_amount: 5, bonus_points: 25 },
+      { id: 'pi10', pi_amount: 10, bonus_points: 0 },
     ],
   })),
+}));
+
+let piUsd = 0.06; // 1 Pi = 20,000 tokens at $3 a million
+vi.mock('../src/services/piRateService.js', () => ({
+  getPiUsd: vi.fn(async () => ({ rate: piUsd, at: Date.now() })),
 }));
 
 let fake;
@@ -135,11 +141,12 @@ beforeEach(() => {
 });
 
 describe('packages', () => {
-  it('computes points on the server from points_per_pi + bonus', async () => {
+  it('computes tokens on the server from the Pi price in dollars ($3 = 1,000,000 tokens) + bonus', async () => {
     const { packages } = await svc.getPackages();
     expect(packages).toEqual([
-      { id: 'pi1', piAmount: 1, basePoints: 100, bonusPoints: 0, points: 100 },
-      { id: 'pi5', piAmount: 5, basePoints: 500, bonusPoints: 25, points: 525 },
+      { id: 'pi1', piAmount: 1, usd: 0.06, basePoints: 20000, bonusPoints: 0, points: 20000 },
+      { id: 'pi5', piAmount: 5, usd: 0.3, basePoints: 100000, bonusPoints: 25, points: 100025 },
+      { id: 'pi10', piAmount: 10, usd: 0.6, basePoints: 200000, bonusPoints: 0, points: 200000 },
     ]);
   });
 });
@@ -147,15 +154,24 @@ describe('packages', () => {
 describe('approve', () => {
   it('verifies with Pi, freezes points, approves at Pi with the Key header', async () => {
     piPayments.set('pay1', dto());
-    expect(await svc.approve('u1', 'pay1')).toEqual({ status: 'approved', points: 525 });
+    expect(await svc.approve('u1', 'pay1')).toEqual({ status: 'approved', points: 100025 });
     expect(txs.get('pay1')).toMatchObject({
       user_id: 'u1',
       amount: 5,
-      points_to_credit: 525,
+      points_to_credit: 100025,
       status: 'approved',
     });
     expect(piCalls.map((c) => c[1])).toEqual(['get', 'approve']);
     expect(piCalls[0][2]).toBe('Key test-key');
+  });
+
+  it('freezes the tokens and the Pi price at approve time: a later price changes nothing', async () => {
+    piPayments.set('pay1', dto());
+    await svc.approve('u1', 'pay1');
+    piUsd = 0.6;
+    expect((await svc.approve('u1', 'pay1')).points).toBe(100025);
+    expect(txs.get('pay1')).toMatchObject({ points_to_credit: 100025, pi_usd_rate: 0.06 });
+    piUsd = 0.06;
   });
 
   it.each([
@@ -200,9 +216,9 @@ describe('complete', () => {
     signed(p);
     const r1 = await svc.complete('u1', 'pay1', 'tx123456789');
     const r2 = await svc.complete('u1', 'pay1', 'tx123456789');
-    expect(r1).toMatchObject({ status: 'completed', credited: true, points: 525 });
+    expect(r1).toMatchObject({ status: 'completed', credited: true, points: 100025 });
     expect(r2).toMatchObject({ status: 'completed', credited: false });
-    expect(credits).toEqual([525]);
+    expect(credits).toEqual([100025]);
     expect(piCalls.filter((c) => c[1] === 'complete')).toHaveLength(1);
   });
 
@@ -249,7 +265,7 @@ describe('incomplete payments & reconciliation', () => {
     signed(p);
     expect(await svc.resolveIncomplete('u1', 'pay1')).toMatchObject({ status: 'completed', credited: true });
     expect(await svc.complete('u1', 'pay1', 'tx123456789')).toMatchObject({ credited: false });
-    expect(credits).toEqual([525]);
+    expect(credits).toEqual([100025]);
   });
 
   it('cancels an incomplete payment we never approved so the user is unblocked', async () => {
@@ -274,7 +290,7 @@ describe('incomplete payments & reconciliation', () => {
     expect(r).toEqual({ checked: 1, results: { completed: 1 } });
     await svc.resolveIncomplete('u1', 'pay1');
     await svc.complete('u1', 'pay1', 'tx123456789');
-    expect(credits).toEqual([525]);
+    expect(credits).toEqual([100025]);
   });
 });
 
@@ -316,11 +332,11 @@ describe('both networks on one API (0038)', () => {
   it('approves and completes a Mainnet payment with the Mainnet key, crediting once', async () => {
     const p = dto({ network: 'Pi Network' });
     piPayments.set('pay1', p);
-    expect(await svc.approve('u1', 'pay1')).toEqual({ status: 'approved', points: 525 });
+    expect(await svc.approve('u1', 'pay1')).toEqual({ status: 'approved', points: 100025 });
     signed(p);
-    expect(await svc.complete('u1', 'pay1', 'tx123456789')).toMatchObject({ credited: true, points: 525 });
+    expect(await svc.complete('u1', 'pay1', 'tx123456789')).toMatchObject({ credited: true, points: 100025 });
     await svc.complete('u1', 'pay1', 'tx123456789');
-    expect(credits).toEqual([525]);
+    expect(credits).toEqual([100025]);
     expect(new Set(piCalls.map((c) => c[2]))).toEqual(new Set(['Key main-key']));
   });
 

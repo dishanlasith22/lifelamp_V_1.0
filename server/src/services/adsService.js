@@ -40,7 +40,7 @@ export const adEvery = () => positiveInt('ad_every_n_articles', 10);
 async function insufficient(userId, needed) {
   const { getPackages } = await import('./paymentService.js');
   const [wallet, { packages }] = await Promise.all([getWalletSummary(userId), getPackages()]);
-  return new AppError(402, 'INSUFFICIENT_POINTS', 'Not enough points', {
+  return new AppError(402, 'INSUFFICIENT_POINTS', 'Not enough tokens', {
     needed,
     balance: wallet.balance,
     packages,
@@ -104,7 +104,7 @@ export const createSchema = z
     body: z.string().trim().max(300).optional(),
     categoryId: z.uuid(),
     endsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    budgetPoints: z.number().int().min(1).max(1_000_000),
+    budgetPoints: z.number().int().min(1).max(1_000_000_000),
     image: z.string().max(8_000_000).optional(),
   })
   .strict()
@@ -308,7 +308,7 @@ const editSchema = z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
       .optional(),
-    budgetPoints: z.number().int().min(1).max(1_000_000).optional(),
+    budgetPoints: z.number().int().min(1).max(1_000_000_000).optional(),
     paused: z.boolean().optional(),
   })
   .strict();
@@ -328,7 +328,7 @@ export async function updateMyAd(userId, adId, input) {
   if (b.endsOn) patch.ends_at = checkEndDate(user, b.endsOn).toISOString();
   if (b.budgetPoints != null) {
     if (b.budgetPoints < ad.points_spent)
-      throw new AppError(400, 'AD_BUDGET_LOW', 'The budget cannot be less than the points already spent.', {
+      throw new AppError(400, 'AD_BUDGET_LOW', 'The budget cannot be less than the tokens already spent.', {
         field: 'budgetPoints',
       });
     patch.budget_points = b.budgetPoints;

@@ -6,7 +6,7 @@ import { AppError, fromDbError, unwrap } from '../utils/errors.js';
 import { maskPii } from '../utils/pii.js';
 import { getUserById } from './userService.js';
 import { getRegions } from './lookupService.js';
-import { spend, refund } from './walletService.js';
+import { spend, settleSpend, refund } from './walletService.js';
 import { generateJson, embedText, AiUnavailableError } from './geminiService.js';
 import { getProfileContext } from './chatRepo.js';
 import { preFilter, getHelplines, recordSafetyEvent, crisisReply } from './safetyService.js';
@@ -249,6 +249,7 @@ export async function whereToFind(userId, { title, itemCategory }) {
   }
   const key = `wtf:${randomUUID()}`;
   const wallet = await spend(userId, 'where_to_find', null, key);
+  let usage = null;
   let r;
   try {
     const ctx = await getProfileContext(user);
@@ -264,6 +265,9 @@ export async function whereToFind(userId, { title, itemCategory }) {
       zodSchema: whereToFindZod,
       userId,
       promptVersion: wtf.PROMPT_VERSION,
+      onUsage: (u) => {
+        usage = u;
+      },
     });
   } catch (err) {
     await refund(key);
@@ -281,7 +285,7 @@ export async function whereToFind(userId, { title, itemCategory }) {
     intro: scrub(r.data.intro),
     placeTypes: r.data.place_types.map((p) => ({ place: scrub(p.place), tip: scrub(p.tip) })),
     safetyNote: scrub(r.data.safety_note),
-    wallet,
+    wallet: await settleSpend(key, wallet, usage),
   };
 }
 

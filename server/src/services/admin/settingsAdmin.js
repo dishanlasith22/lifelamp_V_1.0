@@ -94,7 +94,7 @@ export const SETTINGS = {
   photo_auto_new: { group: 'photos', role: 'admin', type: 'bool', schema: z.boolean() },
   photo_auto_max_per_run: { group: 'photos', role: 'admin', type: 'int', schema: int(0, 500) },
   // User ads in the feed (0029): the price is pricing (super_admin); how often ads appear is a feed choice.
-  ad_points_per_1000: { group: 'ads', role: 'super_admin', type: 'int', schema: int(1, 1_000_000) },
+  ad_points_per_1000: { group: 'ads', role: 'super_admin', type: 'int', schema: int(1, 1_000_000_000) },
   ad_every_n_articles: { group: 'ads', role: 'admin', type: 'int', schema: int(0, 100) },
   // Categories
   // Retention & safety
@@ -168,8 +168,16 @@ export const SETTINGS = {
   // AI
   default_ai_daily_cap_per_user: { group: 'ai', role: 'admin', type: 'int', schema: int(0, 100000) },
   ai_kill_switch: { group: 'ai', role: 'super_admin', type: 'bool', schema: z.boolean() },
-  // Points & pricing (super_admin)
-  points_per_pi: { group: 'pricing', role: 'super_admin', type: 'int', schema: int(1, 1000000) },
+  // Tokens & pricing (super_admin)
+  tokens_usd_per_million: {
+    group: 'pricing',
+    role: 'super_admin',
+    type: 'number',
+    schema: z.number().min(0.01).max(100000),
+  },
+  free_chat_start: { group: 'pricing', role: 'super_admin', type: 'int', schema: int(0, 100000) },
+  chat_reply_max_tokens: { group: 'pricing', role: 'super_admin', type: 'int', schema: int(100, 2000) },
+  charge_prompt_tokens: { group: 'pricing', role: 'super_admin', type: 'bool', schema: z.boolean() },
   min_topup_pi: {
     group: 'pricing',
     role: 'super_admin',
@@ -185,7 +193,7 @@ export const SETTINGS = {
           .object({
             id: z.string().regex(/^[a-z0-9_-]{1,20}$/),
             pi_amount: z.number().positive().max(100000),
-            bonus_points: int(0, 10000000),
+            bonus_points: int(0, 100_000_000),
           })
           .strict(),
       )
@@ -196,7 +204,7 @@ export const SETTINGS = {
   weekly_free: {
     group: 'pricing',
     role: 'super_admin',
-    schema: intMap(['chat_messages', 'match_chats', 'goods_searches', 'voice_transcriptions'], 100000),
+    schema: intMap(['match_chats', 'goods_searches', 'voice_transcriptions'], 100000),
   },
   point_costs: {
     group: 'pricing',
@@ -211,14 +219,14 @@ export const SETTINGS = {
         'where_to_find',
         'stars_guide',
       ],
-      1000000,
+      1_000_000_000,
     ),
   },
   low_balance_threshold_points: {
     group: 'pricing',
     role: 'super_admin',
     type: 'int',
-    schema: int(0, 1000000),
+    schema: int(0, 1_000_000_000),
   },
   pi_usd_estimate: {
     group: 'pricing',

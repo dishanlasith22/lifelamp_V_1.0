@@ -16,7 +16,6 @@ const EXPLORER = (
 ).replace(/\/?$/, '/');
 
 const METERS = [
-  ['chat_messages', 'chat'],
   ['voice_transcriptions', 'voice'],
   ['goods_searches', 'goods'],
   ['match_chats', 'match'],
@@ -82,7 +81,7 @@ function Ledger() {
                 {r.delta.toLocaleString(i18n.language)}
               </span>
               <span className="text-xs text-muted">
-                {t('wallet.balanceAfter', { count: r.balanceAfter })}
+                {t('wallet.balanceAfter', { count: r.balanceAfter.toLocaleString(i18n.language) })}
               </span>
             </span>
           </li>
@@ -115,7 +114,8 @@ function Payments() {
         <li key={p.paymentId} className="flex items-center justify-between gap-3 py-2 text-sm">
           <span>
             <span className="block font-medium">
-              {t('wallet.piAmount', { amount: p.amount })} → {t('wallet.pointsValue', { count: p.points })}
+              {t('wallet.piAmount', { amount: p.amount })} →{' '}
+              {t('wallet.pointsValue', { count: Number(p.points).toLocaleString(i18n.language) })}
             </span>
             <span className="text-xs text-muted">{new Date(p.createdAt).toLocaleString(i18n.language)}</span>
           </span>
@@ -176,6 +176,16 @@ export default function Wallet() {
           </Card>
 
           <Card className="space-y-3 p-5">
+            <h2 className="font-semibold">{t('wallet.freeChats')}</h2>
+            <Meter
+              label={t('wallet.meters.chat')}
+              used={w.data.freeChat?.used ?? 0}
+              free={w.data.freeChat?.limit ?? 0}
+            />
+            <p className="text-sm text-muted">{t('wallet.afterFree')}</p>
+          </Card>
+
+          <Card className="space-y-3 p-5">
             <h2 className="font-semibold">{t('wallet.thisWeek')}</h2>
             {METERS.map(([key, label]) => (
               <Meter
@@ -185,9 +195,6 @@ export default function Wallet() {
                 free={w.data.free?.[key] ?? 0}
               />
             ))}
-            <p className="text-sm text-muted">
-              {t('wallet.afterFree', { chat: w.data.costs?.chat_message ?? 1 })}
-            </p>
           </Card>
 
           <Card className="space-y-1 p-5">
