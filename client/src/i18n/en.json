@@ -436,7 +436,8 @@
         "failed": "The payment did not go through. Please try again.",
         "openInPi": "Open LifeLamp in the Pi Browser to pay.",
         "already": "This account is already unlocked.",
-        "blocked": "Payments are not available for this account."
+        "blocked": "Payments are not available for this account.",
+        "off": "Pi payments are not open yet. Please check back soon."
       }
     },
     "photoPrev": "Previous photo",
@@ -522,7 +523,8 @@
     "error": {
       "cancelled": "Payment cancelled. Nothing was charged.",
       "failed": "The payment didn't go through. If Pi was taken, your points will be added automatically within a few minutes.",
-      "blocked": "Top-ups are not available for this account right now."
+      "blocked": "Top-ups are not available for this account right now.",
+      "off": "Pi payments are not open yet. Please check back soon."
     },
     "balance": "Points balance",
     "weeksLeft": "Lasts about {{count}} weeks at your current usage",

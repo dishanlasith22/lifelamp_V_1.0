@@ -42,7 +42,10 @@ describe('Sign in with Pi', () => {
     await userEvent.click(screen.getByRole('button', { name: /Sign in with Pi/ }));
     await waitFor(() => expect(authCalls(fetchMock)).toHaveLength(1), { timeout: 4000 });
     expect(window.Pi.authenticate).toHaveBeenCalledTimes(2);
-    expect(JSON.parse(authCalls(fetchMock)[0][1].body)).toEqual({ accessToken: 'pi-token' });
+    expect(JSON.parse(authCalls(fetchMock)[0][1].body)).toEqual({
+      accessToken: 'pi-token',
+      network: 'testnet',
+    });
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -74,7 +77,10 @@ describe('Sign in with Pi', () => {
     renderWithProviders(<PiSignInButton />);
     await userEvent.click(screen.getByRole('button', { name: /Sign in with Pi/ }));
     await waitFor(() => expect(authCalls(fetchMock)).toHaveLength(2), { timeout: 4000 });
-    expect(JSON.parse(authCalls(fetchMock)[1][1].body)).toEqual({ accessToken: 'pi-token-2' });
+    expect(JSON.parse(authCalls(fetchMock)[1][1].body)).toEqual({
+      accessToken: 'pi-token-2',
+      network: 'testnet',
+    });
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

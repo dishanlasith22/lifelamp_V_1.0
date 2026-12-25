@@ -4,7 +4,7 @@ import { logger } from '../logger.js';
 import { AppError, unwrap } from '../utils/errors.js';
 
 const USER_COLUMNS =
-  'id, pi_uid, pi_username, age_group_id, life_situation, study_field_id, work_field_id, gender, country, region, ' +
+  'id, network, pi_uid, pi_username, age_group_id, life_situation, study_field_id, work_field_id, gender, country, region, ' +
   'preferred_language, timezone, role, auto_tagging_enabled, terms_accepted_at, adult_confirmed_at, ' +
   'reputation_score, status, suspended_until, created_at';
 
@@ -26,11 +26,12 @@ const isDevUid = (uid) => uid.startsWith('dev-');
  * user: its username is moved aside instead, and a dev login never takes over a real account.
  * @returns {Promise<{id: string, role: string} | null>} the account to update, or null to insert a new one
  */
-async function sameUsernameAccount(uid, username) {
+async function sameUsernameAccount(uid, username, network) {
   const other = unwrap(
     await db()
       .from('users')
       .select('id, role, pi_uid, deleted_at')
+      .eq('network', network)
       .eq('pi_username', username)
       .is('deleted_at', null)
       .maybeSingle(),
@@ -49,14 +50,21 @@ async function sameUsernameAccount(uid, username) {
 /**
  * Upsert a user by pi_uid using the identity verified by Pi (Section 9.2).
  * Bootstraps super admins from ADMIN_PI_UIDS.
+ * `network` (0038) comes from the site the user is on. It only picks which of their own two accounts opens;
+ * payments are checked with that network's API key, so a wrong value can never turn test Pi into real points.
  */
-export async function upsertPiUser({ uid, username }) {
+export async function upsertPiUser({ uid, username, network = getConfig().piNetwork }) {
   const { ADMIN_PI_UIDS } = getConfig();
   let existing = unwrap(
-    await db().from('users').select('id, role, deleted_at').eq('pi_uid', uid).maybeSingle(),
+    await db()
+      .from('users')
+      .select('id, role, deleted_at')
+      .eq('network', network)
+      .eq('pi_uid', uid)
+      .maybeSingle(),
   );
   if (existing?.deleted_at) throw new AppError(403, 'ACCOUNT_DELETED', 'This account was deleted.');
-  if (!existing) existing = await sameUsernameAccount(uid, username);
+  if (!existing) existing = await sameUsernameAccount(uid, username, network);
 
   const patch = { pi_uid: uid, pi_username: username };
   if (ADMIN_PI_UIDS.includes(uid)) patch.role = 'super_admin';
@@ -65,7 +73,13 @@ export async function upsertPiUser({ uid, username }) {
   if (existing) {
     row = unwrap(await db().from('users').update(patch).eq('id', existing.id).select(USER_COLUMNS).single());
   } else {
-    row = unwrap(await db().from('users').insert(patch).select(USER_COLUMNS).single());
+    row = unwrap(
+      await db()
+        .from('users')
+        .insert({ ...patch, network })
+        .select(USER_COLUMNS)
+        .single(),
+    );
   }
   return { user: row, isNew: !existing };
 }
@@ -93,6 +107,7 @@ export function toPublicUser(user) {
   return {
     id: user.id,
     piUsername: user.pi_username,
+    network: user.network,
     role: user.role,
     status: user.status,
     ageGroupId: user.age_group_id,

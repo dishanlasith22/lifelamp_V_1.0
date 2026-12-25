@@ -6,8 +6,8 @@ import {
   approve,
   cancel,
   complete,
-  getPackages,
   listPayments,
+  packagesFor,
   resolveIncomplete,
 } from '../services/paymentService.js';
 import { getLedger, getWalletOverview } from '../services/walletService.js';
@@ -25,7 +25,7 @@ const paymentId = z
 
 router.get(
   '/payments/packages',
-  ah(async (_req, res) => res.json(await getPackages())),
+  ah(async (req, res) => res.json(await packagesFor(req.auth.userId))),
 );
 router.get(
   '/payments',

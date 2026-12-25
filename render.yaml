@@ -19,7 +19,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: APP_BASE_URL
-        value: https://lifelamp.pro,https://www.lifelamp.pro
+        value: https://lifelamp.pro,https://www.lifelamp.pro,https://test.lifelamp.pro
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_TTL_MINUTES
@@ -52,13 +52,17 @@ services:
         value: claude-haiku-5-5
       - key: CLAUDE_STUDIO_MODELS
         value: claude-haiku-5-5,claude-sonnet-5-5
-      - key: PI_API_KEY
+      # One key per Pi app: Mainnet (lifelamp.pro) and Testnet (test.lifelamp.pro). Payments are opened and
+      # closed per network in Admin → Settings → Pi payments.
+      - key: PI_API_KEY_MAINNET
+        sync: false
+      - key: PI_API_KEY_TESTNET
         sync: false
       - key: PI_API_BASE
         value: https://api.minepi.com
       - key: PI_SANDBOX
         value: 'false'
       - key: PI_NETWORK
-        value: testnet # switch to mainnet only when the app moves to Pi Mainnet
+        value: mainnet # default network for a client that names none
       - key: ADMIN_PI_UIDS
         sync: false

@@ -1,8 +1,9 @@
+import { PI_NETWORK } from '../pi/network.js';
 import { api } from './client.js';
 
 export const endpoints = {
   // auth
-  authPi: (accessToken) => api('/auth/pi', { method: 'POST', body: { accessToken } }),
+  authPi: (accessToken) => api('/auth/pi', { method: 'POST', body: { accessToken, network: PI_NETWORK } }),
   // Dev-only mock login; removed from production builds (import.meta.env.DEV is false there).
   authDev: import.meta.env.DEV
     ? (username) => api('/auth/dev', { method: 'POST', body: { username } })

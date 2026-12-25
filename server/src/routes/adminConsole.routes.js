@@ -30,7 +30,7 @@ const mod = requireRole('moderator');
 const admin = requireRole('admin');
 const sup = requireRole('super_admin');
 const uuid = z.string().uuid();
-const actor = (req) => ({ id: req.user.id, role: req.user.role });
+const actor = (req) => ({ id: req.user.id, role: req.user.role, network: req.user.network });
 
 // Extra cap on admin writes (a leaked staff token cannot mass-edit quickly).
 router.use('/admin', (req, res, next) => (req.method === 'GET' ? next() : adminWriteLimiter(req, res, next)));

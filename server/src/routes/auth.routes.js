@@ -8,13 +8,18 @@ import { AppError } from '../utils/errors.js';
 
 const router = Router();
 
-// POST /api/auth/pi { accessToken } → verify with Pi /v2/me, upsert user, return app JWT.
+// POST /api/auth/pi { accessToken, network? } → verify with Pi /v2/me, upsert user, return app JWT.
 router.post(
   '/pi',
   ah(async (req, res) => {
-    const { accessToken } = z.object({ accessToken: z.string().min(10).max(4096) }).parse(req.body);
+    const { accessToken, network } = z
+      .object({
+        accessToken: z.string().min(10).max(4096),
+        network: z.enum(['testnet', 'mainnet']).optional(),
+      })
+      .parse(req.body);
     const identity = await verifyPiAccessToken(accessToken); // never trust client-sent uid/username
-    const { user, isNew } = await upsertPiUser(identity);
+    const { user, isNew } = await upsertPiUser({ ...identity, network });
     if (user.status === 'banned') throw new AppError(403, 'ACCOUNT_BANNED', 'This account is banned.');
     res.json({ ...(await buildSession(user, { withToken: true })), isNew });
   }),

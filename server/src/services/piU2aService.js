@@ -12,14 +12,16 @@ export const setPiFetch = (f) => {
   fetchImpl = f;
 };
 
-async function piCall(method, path, body) {
-  const { PI_API_BASE, PI_API_KEY } = getConfig();
-  if (!PI_API_KEY) throw new AppError(503, 'PAYMENTS_NOT_CONFIGURED', 'Payments are not set up yet.');
+/** @param {'mainnet'|'testnet'} network the account's network: it picks the Pi app's API key */
+async function piCall(network, method, path, body) {
+  const { PI_API_BASE, piKeys } = getConfig();
+  const key = piKeys[network];
+  if (!key) throw new AppError(503, 'PAYMENTS_NOT_CONFIGURED', 'Payments are not set up yet.');
   let res;
   try {
     res = await fetchImpl(`${PI_API_BASE}/v2${path}`, {
       method,
-      headers: { Authorization: `Key ${PI_API_KEY}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Key ${key}`, 'Content-Type': 'application/json' },
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(15_000),
     });
@@ -53,11 +55,13 @@ async function piCall(method, path, body) {
 const id = (paymentId) => encodeURIComponent(paymentId);
 
 /** @returns {Promise<PaymentDTO>} */
-export const getPayment = (paymentId) => piCall('GET', `/payments/${id(paymentId)}`);
-export const approvePayment = (paymentId) => piCall('POST', `/payments/${id(paymentId)}/approve`);
-export const completePayment = (paymentId, txid) =>
-  piCall('POST', `/payments/${id(paymentId)}/complete`, { txid });
-export const cancelPayment = (paymentId) => piCall('POST', `/payments/${id(paymentId)}/cancel`);
+export const getPayment = (network, paymentId) => piCall(network, 'GET', `/payments/${id(paymentId)}`);
+export const approvePayment = (network, paymentId) =>
+  piCall(network, 'POST', `/payments/${id(paymentId)}/approve`);
+export const completePayment = (network, paymentId, txid) =>
+  piCall(network, 'POST', `/payments/${id(paymentId)}/complete`, { txid });
+export const cancelPayment = (network, paymentId) =>
+  piCall(network, 'POST', `/payments/${id(paymentId)}/cancel`);
 
 /**
  * @typedef {{ identifier: string, user_uid: string, amount: number, memo: string, metadata: any,

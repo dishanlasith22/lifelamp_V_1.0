@@ -149,6 +149,7 @@ export const ADMIN_EN = {
   users: {
     searchPlaceholder: 'Search Pi username',
     username: 'Pi username',
+    network: 'Pi network',
     band: 'Age band',
     situation: 'Situation',
     language: 'Language',
@@ -859,6 +860,7 @@ export const ADMIN_EN = {
   },
   settings: {
     groups: {
+      pi: 'Pi payments (Mainnet / Testnet)',
       feed: 'Feed & content',
       studio: 'Content studio & articles',
       photos: 'Photo studio (AI photos)',
@@ -876,6 +878,8 @@ export const ADMIN_EN = {
     superOnly: 'super admin only',
     defaultOption: 'Default',
     labels: {
+      pi_mainnet_payments_enabled: 'Mainnet payments (lifelamp.pro)',
+      pi_testnet_payments_enabled: 'Testnet payments (test.lifelamp.pro)',
       daily_feed_limit: 'Free articles per user per day',
       feed_unlocked_daily_max: 'Most articles a day for unlocked accounts',
       feed_skill_every: 'One skill development article at every Nth place (0 = none)',
@@ -948,6 +952,10 @@ export const ADMIN_EN = {
       bonus_points: 'Bonus points',
     },
     help: {
+      pi_mainnet_payments_enabled:
+        'Real Pi. Turn on when the Mainnet app’s wallet is connected in the Pi Developer Portal and PI_API_KEY_MAINNET is set on the server. Off = nobody can start a payment; payments already made are still credited.',
+      pi_testnet_payments_enabled:
+        'Test Pi, for the Testnet site only. Its accounts and points are separate from the Mainnet site, but AI used there costs real money.',
       ad_points_per_1000:
         'Charged to the advertiser as people see the ad. A new price applies to ads sent for review after the change; ads already sent keep their price.',
       ad_every_n_articles:

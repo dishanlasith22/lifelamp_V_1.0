@@ -1,8 +1,9 @@
+import { getConfig } from '../config.js';
 import { db } from '../db.js';
 import { logger } from '../logger.js';
 import { AppError, unwrap } from '../utils/errors.js';
 import { localDateString } from '../utils/time.js';
-import { getSetting } from './settingsService.js';
+import { getSetting, paymentsEnabled } from './settingsService.js';
 import { getUserById } from './userService.js';
 import { photosFor, queuePhotoFill, unsearched } from './photoService.js';
 import { feedAds } from './adsService.js';
@@ -141,6 +142,13 @@ export async function unlockOffer() {
   };
 }
 
+/** The offer for a signed-in user, with their Pi network's payment switch (0038). */
+export async function unlockOfferFor(user) {
+  const network = user?.network ?? getConfig().piNetwork;
+  const [offer, enabled] = await Promise.all([unlockOffer(), paymentsEnabled(network)]);
+  return { ...offer, enabled };
+}
+
 /**
  * New articles for the positions after `have` (1-based ordinals in the day): every `skillEvery`-th position
  * is a skill development article when one is available; the rest come from the user's own feed (W / M repeats
@@ -272,7 +280,7 @@ export async function getFeedPage(userId, { offset = 0 } = {}) {
     locked,
     // Nothing more to read right now (every article in the user's language is read); new ones come daily.
     caughtUp: atEnd && exhausted && !atLimit,
-    unlock: locked ? await unlockOffer() : null,
+    unlock: locked ? await unlockOfferFor(user) : null,
   };
 }
 

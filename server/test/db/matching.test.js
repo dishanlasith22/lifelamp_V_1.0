@@ -39,6 +39,21 @@ beforeAll(async () => {
   await db.query(`update app_settings set value = '100' where key = 'intents_per_day'`);
 }, 120_000);
 
+describe('Pi networks (0038)', () => {
+  it('a Testnet account and a Mainnet account never match, and cannot request each other', async () => {
+    const real = await user({ country: 'JP', region: null, points: 100 });
+    const tester = await user({ country: 'JP', region: null, points: 100 });
+    await db.query(`update users set network = 'testnet' where id = $1`, [tester]);
+    const need = await intent(real, 'need', 'School books');
+    const offer = await intent(tester, 'offer', 'School books');
+    expect(await matches(real, need)).toHaveLength(0);
+    expect(await matches(tester, offer)).toHaveLength(0);
+    await expect(db.query(`select create_match_request($1, $2, $3)`, [real, need, offer])).rejects.toThrow(
+      /NOT_A_MATCH/,
+    );
+  });
+});
+
 describe('find_matches', () => {
   it('same country only, opposite kind, excludes own, blocked, age_review and suspended users; same region first', async () => {
     const me = await user({ region: 'LK-11' });

@@ -56,6 +56,7 @@ export async function grantReviewer(actor, body) {
     await db()
       .from('users')
       .select('id, role, status')
+      .eq('network', actor.network ?? 'mainnet')
       .eq('pi_username', b.username)
       .is('deleted_at', null)
       .maybeSingle(),

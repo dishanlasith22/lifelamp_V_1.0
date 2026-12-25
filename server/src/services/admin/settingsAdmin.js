@@ -16,6 +16,9 @@ const intMap = (keys, max) => z.object(Object.fromEntries(keys.map((k) => [k, in
  * Pricing, allowances and the AI kill switch are super_admin only.
  */
 export const SETTINGS = {
+  // Pi payments per network (0038): lifelamp.pro = Mainnet, test.lifelamp.pro = Testnet.
+  pi_mainnet_payments_enabled: { group: 'pi', role: 'super_admin', type: 'bool', schema: z.boolean() },
+  pi_testnet_payments_enabled: { group: 'pi', role: 'super_admin', type: 'bool', schema: z.boolean() },
   // Feed & content
   daily_feed_limit: { group: 'feed', role: 'admin', type: 'int', schema: int(1, 50) },
   // Scrolling feed (0030): unlocked accounts' daily cap (against scraping), skill development articles.

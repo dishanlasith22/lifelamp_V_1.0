@@ -8,6 +8,7 @@ let fake;
 vi.mock('../src/db.js', () => ({ db: () => fake.client }));
 const settings = {};
 vi.mock('../src/services/settingsService.js', () => ({
+  paymentsEnabled: vi.fn(async () => true),
   getSetting: vi.fn(async (k, d) => settings[k] ?? d),
 }));
 vi.mock('../src/services/userService.js', () => ({
@@ -270,7 +271,12 @@ describe('feed pages (0030: database only, infinite scroll, free limit, skill ar
     await getFeedPage('u1');
     const p2 = await getFeedPage('u1', { offset: 10 });
     expect(p2).toMatchObject({ hasMore: false, locked: true, deliveredToday: 20 });
-    expect(p2.unlock).toEqual({ pi: 0.9, message: { en: 'Pay {{pi}} Pi once' }, freePerDay: 20 });
+    expect(p2.unlock).toEqual({
+      pi: 0.9,
+      message: { en: 'Pay {{pi}} Pi once' },
+      freePerDay: 20,
+      enabled: true,
+    });
     const p3 = await getFeedPage('u1', { offset: 20 });
     expect(p3.cards).toEqual([]);
     expect(fake.today).toHaveLength(20); // nothing more delivered

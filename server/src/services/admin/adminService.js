@@ -228,7 +228,7 @@ export async function listPayments(q) {
   let qb = db()
     .from('pi_u2a_transactions')
     .select(
-      'pi_payment_id, user_id, package_id, amount, points_to_credit, status, txid, credited, created_at, updated_at, users(pi_username)',
+      'pi_payment_id, user_id, package_id, amount, points_to_credit, status, txid, credited, created_at, updated_at, users(pi_username, network)',
       { count: 'exact' },
     );
   if (p.status) qb = qb.eq('status', p.status);
@@ -239,7 +239,11 @@ export async function listPayments(q) {
     .range(from, from + p.pageSize - 1);
   if (error) throw fromDbError(error);
   return {
-    rows: data.map(({ users, ...r }) => ({ ...r, pi_username: users?.pi_username ?? null })),
+    rows: data.map(({ users, ...r }) => ({
+      ...r,
+      pi_username: users?.pi_username ?? null,
+      network: users?.network ?? null,
+    })),
     total: count ?? data.length,
     page: p.page,
     pageSize: p.pageSize,

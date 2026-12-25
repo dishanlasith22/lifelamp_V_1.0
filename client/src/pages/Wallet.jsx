@@ -7,12 +7,12 @@ import { Button } from '../components/ui/Button.jsx';
 import { CardSkeleton } from '../components/ui/Skeleton.jsx';
 import { EmptyState, ErrorState } from '../components/ui/States.jsx';
 import { endpoints } from '../api/endpoints.js';
+import { PI_NETWORK } from '../pi/network.js';
 import { useTopUp } from '../lib/topup.jsx';
 
 // DECISION: explorer URL is configurable; the default follows Pi's public block explorer layout.
 const EXPLORER = (
-  import.meta.env.VITE_PI_EXPLORER_TX_URL ??
-  `https://blockexplorer.minepi.com/${import.meta.env.VITE_PI_NETWORK === 'mainnet' ? 'mainnet' : 'testnet'}/transactions/`
+  import.meta.env.VITE_PI_EXPLORER_TX_URL ?? `https://blockexplorer.minepi.com/${PI_NETWORK}/transactions/`
 ).replace(/\/?$/, '/');
 
 const METERS = [

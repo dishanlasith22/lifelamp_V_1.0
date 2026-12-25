@@ -109,6 +109,9 @@ const schema = z
     // Pi Browser (dev only); the network says which Pi blockchain this deployment accepts payments from.
     // Production must name it explicitly, so going to Mainnet is always a deliberate switch.
     PI_NETWORK: z.enum(['testnet', 'mainnet']).optional(),
+    // Both networks on one API (0038): each Pi app has its own key. PI_API_KEY stays the key of PI_NETWORK.
+    PI_API_KEY_MAINNET: z.string().optional().default(''),
+    PI_API_KEY_TESTNET: z.string().optional().default(''),
 
     // My Stars trait QR: AES-256 key, base64 of 32 random bytes (server only). Empty = derived from JWT_SECRET.
     TRAIT_QR_KEY: z
@@ -130,9 +133,11 @@ const schema = z
   })
   .superRefine((c, ctx) => {
     if (c.NODE_ENV !== 'production') return;
-    for (const key of ['GEMINI_API_KEY', 'GEMINI_MODEL_CHAT', 'GEMINI_MODEL_ARTICLE', 'PI_API_KEY']) {
+    for (const key of ['GEMINI_API_KEY', 'GEMINI_MODEL_CHAT', 'GEMINI_MODEL_ARTICLE']) {
       if (!c[key]) ctx.addIssue({ code: 'custom', path: [key], message: 'required in production' });
     }
+    if (!c.PI_API_KEY && !c.PI_API_KEY_MAINNET && !c.PI_API_KEY_TESTNET)
+      ctx.addIssue({ code: 'custom', path: ['PI_API_KEY'], message: 'required in production' });
     if (c.PI_SANDBOX)
       ctx.addIssue({ code: 'custom', path: ['PI_SANDBOX'], message: 'must be false in production' });
     if (!c.PI_NETWORK)
@@ -155,6 +160,10 @@ export function loadConfig(env = process.env) {
     ...c,
     isProd: c.NODE_ENV === 'production',
     piNetwork: c.PI_NETWORK ?? 'testnet',
+    piKeys: {
+      mainnet: c.PI_API_KEY_MAINNET || (c.PI_NETWORK === 'mainnet' ? c.PI_API_KEY : ''),
+      testnet: c.PI_API_KEY_TESTNET || (c.PI_NETWORK === 'mainnet' ? '' : c.PI_API_KEY),
+    },
     // The model that writes new articles: Claude when a key is set, else the Gemini article model.
     articleModel:
       c.ANTHROPIC_API_KEY && c.CLAUDE_MODEL_ARTICLE ? c.CLAUDE_MODEL_ARTICLE : c.GEMINI_MODEL_ARTICLE,

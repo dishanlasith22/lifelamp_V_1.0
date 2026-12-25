@@ -5,12 +5,13 @@ import { ah } from '../utils/asyncHandler.js';
 import {
   getFeedPage,
   isFeedUnlocked,
-  unlockOffer,
+  unlockOfferFor,
   recordProgress,
   reportArticle,
   setFeedback,
   setRepeat,
 } from '../services/feedService.js';
+import { getUserById } from '../services/userService.js';
 
 const router = Router();
 const articleId = z.string().uuid();
@@ -29,9 +30,10 @@ router.get(
 // Price and text of the lifetime unlock (admin settings), and whether this account has it.
 router.get(
   '/feed/unlock',
-  ah(async (req, res) =>
-    res.json({ ...(await unlockOffer()), unlocked: await isFeedUnlocked(req.auth.userId) }),
-  ),
+  ah(async (req, res) => {
+    const offer = await unlockOfferFor(await getUserById(req.auth.userId));
+    res.json({ ...offer, unlocked: await isFeedUnlocked(req.auth.userId) });
+  }),
 );
 
 router.post(

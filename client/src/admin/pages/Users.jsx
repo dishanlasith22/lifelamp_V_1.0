@@ -10,6 +10,7 @@ import { CsvButton, Pager, Panel, SimpleTable, fmtDay, fmtNum, inputCls, useAdmi
 
 const COLS = [
   'pi_username',
+  'network',
   'status',
   'role',
   'country',
@@ -37,6 +38,7 @@ export default function Users() {
   const set = (k, v) => setF((s) => ({ ...s, [k]: v, page: 1 }));
   const labels = {
     pi_username: t('users.username'),
+    network: t('users.network'),
     status: t('common.status'),
     role: t('common.role'),
     country: t('common.country'),

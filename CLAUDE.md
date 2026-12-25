@@ -472,6 +472,8 @@ RUNPOD_IMAGE_ENDPOINTS=black-forest-labs-flux-1-schnell,p-image-t2i,z-image-turb
 RUNPOD_POD_API_KEY=                         # optional: rented GPU mode (scopes pods:read, pods:write, catalog:read)
 
 PI_API_KEY=                                 # from Pi Developer Portal, server only
+PI_API_KEY_MAINNET=                         # both networks on one API (0038)
+PI_API_KEY_TESTNET=
 PI_API_BASE=https://api.minepi.com
 PI_SANDBOX=true
 
@@ -1705,6 +1707,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 
 **Implementation decisions (M8)** — keep this list current (step-by-step guide: `DEPLOY.md`):
 - **Hosts**: React app on Vercel at `lifelamp.pro` (redirects to `www.lifelamp.pro`; both are in `APP_BASE_URL` for CORS) (`vercel.json` at the repo root: installs only the client workspace, SPA rewrites that leave `assets/`, `validation-key.txt` and `favicon.svg` alone, immutable cache for hashed assets). API on a paid Render Starter instance at `api.lifelamp.pro` (`render.yaml` Blueprint: installs only the server's production deps, health check `/api/health`, secrets `sync: false`, `JWT_SECRET` generated). Not a free instance: in-process jobs stop while it sleeps.
+- **Mainnet and Testnet together (admin decision, Dec 2026, Pi hackathon; migration `0038_two_networks.sql`)**: `lifelamp.pro` = Mainnet and `test.lifelamp.pro` = Testnet run on one Vercel project, one API and one database. The host picks the network (`client/src/pi/network.js`), sent with `POST /auth/pi`. `users.network`: the same Pi user has a separate account per network (unique `(network, pi_uid)` and `(network, pi_username)`), so wallets, payments, unlocks, matches, ads and trait QRs never mix; articles, categories and settings are shared; dashboard money figures count Mainnet accounts only. The server uses the Pi key of the account's network (`PI_API_KEY_MAINNET` / `PI_API_KEY_TESTNET`; `PI_API_KEY` alone = the key of `PI_NETWORK`), so a wrong client value can never turn test Pi into real points. **Switches** (super_admin, Settings → Pi payments): `pi_mainnet_payments_enabled` (starts off) and `pi_testnet_payments_enabled`; off = new payments refused (`PAYMENTS_OFF`), payments already approved still complete. Domain keys: `client/public/validation-keys/{mainnet,testnet}.txt`, served as `/validation-key.txt` by host (`vercel.json`). `supabase/maintenance/reset_testnet_points.sql` (by hand, once) zeroes the test points of Mainnet accounts.
 - **`PI_NETWORK`** (`testnet` | `mainnet`, server) is separate from `PI_SANDBOX`. Sandbox = desktop testing outside the Pi Browser (must be false in production); the network decides which payments are accepted (a payment from the other network → 400 `PAYMENT_WRONG_NETWORK`). Required in production; defaults to `testnet` elsewhere. Launch on Testnet first. Client `VITE_PI_NETWORK` picks the block-explorer link.
 
 **Implementation decisions (Content studio, after M7)** — keep this list current:
@@ -1874,7 +1877,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - Super admin panel (all sections in Section 13, especially per-user AI usage and points pricing), audit log, purge/expiry jobs, i18n completeness for all 20 languages (native-speaker review of at least en/si/ta), RTL check, accessibility pass, performance (indexes checked with `explain`), security review.
 
 **M8 — Deploy**
-- Frontend: static host (e.g. Vercel/Netlify). Backend: Render/Railway/Fly or similar Node host. Set the app URL in the Pi Developer Portal; production uses HTTPS. Production domain: **lifelamp.xyz** (HTTPS). Domain verification: copy the key from the Pi Developer Portal into `client/public/validation-key.txt` so it is served at `https://lifelamp.xyz/validation-key.txt`, deploy, then click verify in the portal. Then complete one test U2A payment to finish the portal checklist.
+- Frontend: static host (e.g. Vercel/Netlify). Backend: Render/Railway/Fly or similar Node host. Set the app URL in the Pi Developer Portal; production uses HTTPS. Production domain: **lifelamp.xyz** (HTTPS). Domain verification: copy the key from the Pi Developer Portal into `client/public/validation-keys/mainnet.txt` (Testnet app: `testnet.txt`) so it is served at `https://lifelamp.xyz/validation-key.txt`, deploy, then click verify in the portal. Then complete one test U2A payment to finish the portal checklist.
 
 ---
 

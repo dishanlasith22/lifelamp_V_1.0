@@ -57,7 +57,7 @@ describe('upsertPiUser', () => {
     const writes = setup();
     const { isNew } = await upsertPiUser({ uid: 'pi-1', username: 'alice' });
     expect(isNew).toBe(true);
-    expect(writes).toEqual([{ insert: { pi_uid: 'pi-1', pi_username: 'alice' } }]);
+    expect(writes).toEqual([{ insert: { pi_uid: 'pi-1', pi_username: 'alice', network: 'testnet' } }]);
   });
 
   it('re-links the same Pi username coming from another Pi app (new uid) instead of failing', async () => {
@@ -77,7 +77,7 @@ describe('upsertPiUser', () => {
     const { isNew } = await upsertPiUser({ uid: 'prod-uid', username: 'alice' });
     expect(isNew).toBe(true);
     expect(writes[0]).toEqual({ update: { pi_username: 'dev_abcdef012345' }, id: 'abcd-ef01-2345-6789' });
-    expect(writes[1]).toEqual({ insert: { pi_uid: 'prod-uid', pi_username: 'alice' } });
+    expect(writes[1]).toEqual({ insert: { pi_uid: 'prod-uid', pi_username: 'alice', network: 'testnet' } });
   });
 
   it('never lets a dev login take over a real account', async () => {

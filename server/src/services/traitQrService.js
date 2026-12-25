@@ -98,6 +98,7 @@ export async function createTraitQr(userId, body) {
     await db()
       .from('users')
       .select('id, pi_username')
+      .eq('network', user.network ?? 'mainnet')
       .eq('pi_username', recipient)
       .is('deleted_at', null)
       .maybeSingle(),

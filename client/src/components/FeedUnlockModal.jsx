@@ -73,7 +73,9 @@ export function FeedUnlockModal({ open, onClose, offer }) {
             ? 'already'
             : err?.code === 'PAYMENTS_BLOCKED'
               ? 'blocked'
-              : 'failed',
+              : err?.code === 'PAYMENTS_OFF'
+                ? 'off'
+                : 'failed',
       );
       setPhase('offer');
     }
@@ -102,6 +104,11 @@ export function FeedUnlockModal({ open, onClose, offer }) {
             </p>
           </div>
           <p className="rounded-xl bg-subtle p-3 text-xs text-muted">{t('feed.unlock.note')}</p>
+          {offer?.enabled === false && !error && (
+            <p role="alert" className="text-sm text-muted">
+              {t('feed.unlock.errors.off')}
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-sm text-red-700 dark:text-red-300">
               {t(`feed.unlock.errors.${error}`)}
@@ -112,7 +119,12 @@ export function FeedUnlockModal({ open, onClose, offer }) {
             <Button variant="secondary" onClick={close} className="flex-1" disabled={phase === 'paying'}>
               {t('feed.unlock.later')}
             </Button>
-            <Button onClick={pay} loading={phase === 'paying'} className="flex-1">
+            <Button
+              onClick={pay}
+              loading={phase === 'paying'}
+              disabled={offer?.enabled === false}
+              className="flex-1"
+            >
               {t('feed.unlock.pay', { pi: offer?.pi })}
             </Button>
           </div>

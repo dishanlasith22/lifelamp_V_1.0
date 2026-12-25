@@ -293,6 +293,7 @@ export default function SettingsPage() {
       <h1 className="text-2xl font-bold">{t('nav.settings')}</h1>
       <SettingsGroups
         groups={[
+          'pi',
           'feed',
           'studio',
           'categories',

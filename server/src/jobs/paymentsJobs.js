@@ -20,7 +20,8 @@ export async function runWeeklyBilling() {
 
 /** Every 10 min: payments stuck in created/approved are re-checked with Pi (Section 9.3). */
 export async function runReconcile() {
-  if (!getConfig().PI_API_KEY) return; // payments not configured yet
+  const { piKeys } = getConfig();
+  if (!piKeys.mainnet && !piKeys.testnet) return; // payments not configured yet
   const r = await reconcileStuckPayments();
   if (r.checked) logger.info(r, 'payment reconciliation');
 }

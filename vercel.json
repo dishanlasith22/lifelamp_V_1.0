@@ -6,7 +6,13 @@
   "outputDirectory": "client/dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|logo/|validation-key\\.txt$|favicon\\.png$|apple-touch-icon\\.png$).*)",
+      "source": "/validation-key.txt",
+      "has": [{ "type": "host", "value": "test.lifelamp.pro" }],
+      "destination": "/validation-keys/testnet.txt"
+    },
+    { "source": "/validation-key.txt", "destination": "/validation-keys/mainnet.txt" },
+    {
+      "source": "/((?!assets/|logo/|validation-keys/|validation-key\\.txt$|favicon\\.png$|apple-touch-icon\\.png$).*)",
       "destination": "/index.html"
     }
   ],

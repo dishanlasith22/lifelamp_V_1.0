@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useTestConfig } from './helpers/testConfig.js';
 import { fakeDb, opArg, hasOp } from './helpers/fakeDb.js';
 
@@ -14,6 +14,7 @@ const extraSettings = { feed_lifetime_pi: 0.9 };
 let unlockedAt = null;
 vi.mock('../src/services/settingsService.js', () => ({
   getSetting: vi.fn(async (k, d) => extraSettings[k] ?? d),
+  paymentsEnabled: vi.fn(async (n) => extraSettings[`pi_${n}_payments_enabled`] ?? true),
   getSettings: vi.fn(async () => ({
     points_per_pi: 100,
     min_topup_pi: 1,
@@ -298,5 +299,53 @@ describe('lifetime feed unlock (0030)', () => {
     piPayments.set('pay2', unlock({ identifier: 'pay2' }));
     await expect(svc.approve('u1', 'pay2')).rejects.toMatchObject({ code: 'ALREADY_UNLOCKED' });
     expect(piCalls.filter((c) => c[1] === 'approve')).toHaveLength(0);
+  });
+});
+
+describe('both networks on one API (0038)', () => {
+  beforeEach(() => {
+    useTestConfig({ PI_API_KEY_MAINNET: 'main-key', PI_API_KEY_TESTNET: 'test-key', PI_NETWORK: 'mainnet' });
+    U.network = 'mainnet';
+  });
+  afterEach(() => {
+    useTestConfig({ PI_API_KEY: 'test-key', PI_SANDBOX: 'true' });
+    delete U.network;
+    delete extraSettings.pi_mainnet_payments_enabled;
+  });
+
+  it('approves and completes a Mainnet payment with the Mainnet key, crediting once', async () => {
+    const p = dto({ network: 'Pi Network' });
+    piPayments.set('pay1', p);
+    expect(await svc.approve('u1', 'pay1')).toEqual({ status: 'approved', points: 525 });
+    signed(p);
+    expect(await svc.complete('u1', 'pay1', 'tx123456789')).toMatchObject({ credited: true, points: 525 });
+    await svc.complete('u1', 'pay1', 'tx123456789');
+    expect(credits).toEqual([525]);
+    expect(new Set(piCalls.map((c) => c[2]))).toEqual(new Set(['Key main-key']));
+  });
+
+  it('a Testnet account uses the Testnet key', async () => {
+    U.network = 'testnet';
+    piPayments.set('pay1', dto());
+    await svc.approve('u1', 'pay1');
+    expect(new Set(piCalls.map((c) => c[2]))).toEqual(new Set(['Key test-key']));
+  });
+
+  it('refuses test Pi on a Mainnet account', async () => {
+    piPayments.set('pay1', dto());
+    await expect(svc.approve('u1', 'pay1')).rejects.toMatchObject({ code: 'PAYMENT_WRONG_NETWORK' });
+    expect(txs.size).toBe(0);
+  });
+
+  it('the admin switch stops new payments but still completes one already approved', async () => {
+    const p = dto({ network: 'Pi Network' });
+    piPayments.set('pay1', p);
+    await svc.approve('u1', 'pay1');
+    extraSettings.pi_mainnet_payments_enabled = false;
+    piPayments.set('pay2', dto({ identifier: 'pay2', network: 'Pi Network' }));
+    await expect(svc.approve('u1', 'pay2')).rejects.toMatchObject({ code: 'PAYMENTS_OFF' });
+    expect((await svc.packagesFor('u1')).enabled).toBe(false);
+    signed(p);
+    expect(await svc.complete('u1', 'pay1', 'tx123456789')).toMatchObject({ credited: true });
   });
 });

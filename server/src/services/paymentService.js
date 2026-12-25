@@ -2,7 +2,7 @@ import { db } from '../db.js';
 import { getConfig } from '../config.js';
 import { logger } from '../logger.js';
 import { AppError, unwrap } from '../utils/errors.js';
-import { getSetting, getSettings } from './settingsService.js';
+import { getSetting, getSettings, paymentsEnabled } from './settingsService.js';
 import { getUserById } from './userService.js';
 import * as pi from './piU2aService.js';
 import { isFeedUnlocked } from './feedService.js';
@@ -33,6 +33,8 @@ export async function getPackages() {
 export const LIFETIME_PACKAGE = 'feed_lifetime';
 
 const near = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-7;
+/** The Pi network of an account (0038): its payments use that network's Pi app only. */
+const networkOf = (user) => user.network ?? getConfig().piNetwork;
 const isTestnet = (p) => /testnet/i.test(String(p?.network ?? ''));
 
 /** Users under age review or suspended cannot pay (Sections 9.3, 12.4). */
@@ -53,10 +55,10 @@ async function validatePayment(payment, user) {
   if (!payment || typeof payment.identifier !== 'string') fail('PAYMENT_INVALID', 'Invalid payment');
   if (payment.user_uid !== user.pi_uid) fail('PAYMENT_USER_MISMATCH', 'This payment belongs to another user');
   if (payment.direction !== 'user_to_app') fail('PAYMENT_INVALID', 'Only wallet top-ups are supported');
-  if (isTestnet(payment) !== (getConfig().piNetwork === 'testnet'))
+  if (isTestnet(payment) !== (networkOf(user) === 'testnet'))
     fail(
       'PAYMENT_WRONG_NETWORK',
-      getConfig().piNetwork === 'testnet'
+      networkOf(user) === 'testnet'
         ? 'Only Testnet payments are accepted'
         : 'Testnet payments are not accepted',
     );
@@ -81,6 +83,12 @@ async function validatePayment(payment, user) {
   if (!near(payment.amount, pkg.piAmount))
     fail('PAYMENT_AMOUNT_MISMATCH', 'The amount does not match the package');
   return pkg;
+}
+
+/** Top-up packages for one user, with their network's admin switch. */
+export async function packagesFor(userId) {
+  const [list, user] = await Promise.all([getPackages(), getUserById(userId)]);
+  return { ...list, enabled: user ? await paymentsEnabled(networkOf(user)) : false };
 }
 
 async function findTx(paymentId) {
@@ -131,7 +139,9 @@ async function ensureTx(payment, user, pkg) {
 export async function approve(userId, paymentId) {
   const user = await getUserById(userId);
   assertCanPay(user);
-  const payment = await pi.getPayment(paymentId);
+  if (!(await paymentsEnabled(networkOf(user))))
+    throw new AppError(403, 'PAYMENTS_OFF', 'Payments are not open yet.');
+  const payment = await pi.getPayment(networkOf(user), paymentId);
   if (payment.status?.cancelled || payment.status?.user_cancelled) {
     throw new AppError(409, 'PAYMENT_CANCELLED', 'This payment was cancelled');
   }
@@ -144,7 +154,7 @@ export async function approve(userId, paymentId) {
   }
   if (!payment.status?.developer_approved) {
     try {
-      await pi.approvePayment(paymentId);
+      await pi.approvePayment(networkOf(user), paymentId);
     } catch (err) {
       await setTxStatus(paymentId, 'failed');
       throw err;
@@ -182,7 +192,7 @@ async function settle(payment, user, { expectedTxid = null } = {}) {
       throw new AppError(400, 'PAYMENT_AMOUNT_MISMATCH', 'Amount mismatch');
     if (!payment.status?.developer_completed) {
       // Per Pi docs: if /complete fails, do NOT credit.
-      await pi.completePayment(pid, tx.txid);
+      await pi.completePayment(networkOf(user), pid, tx.txid);
     }
     const r = unwrap(
       await db().rpc('complete_pi_payment', { p_payment_id: pid, p_txid: tx.txid, p_raw: payment }),
@@ -198,7 +208,7 @@ async function settle(payment, user, { expectedTxid = null } = {}) {
   if (!payment.status?.developer_approved) {
     // Never approved by us (e.g. approval failed): cancel so the user can start a new payment.
     try {
-      await pi.cancelPayment(pid);
+      await pi.cancelPayment(networkOf(user), pid);
     } catch (err) {
       logger.warn({ status: err.piStatus }, 'Pi cancel failed');
     }
@@ -224,7 +234,7 @@ export async function complete(userId, paymentId, txid) {
       unlocked: row.package_id === LIFETIME_PACKAGE,
     };
   }
-  const payment = await pi.getPayment(paymentId);
+  const payment = await pi.getPayment(networkOf(user), paymentId);
   if (payment.user_uid !== user.pi_uid)
     throw new AppError(400, 'PAYMENT_USER_MISMATCH', 'This payment belongs to another user');
   if (!payment.transaction?.txid)
@@ -244,7 +254,7 @@ export async function cancel(userId, paymentId) {
 export async function resolveIncomplete(userId, paymentId) {
   const user = await getUserById(userId);
   if (!user) throw new AppError(401, 'UNAUTHENTICATED', 'Sign in required');
-  const payment = await pi.getPayment(paymentId);
+  const payment = await pi.getPayment(networkOf(user), paymentId);
   if (payment.user_uid !== user.pi_uid)
     throw new AppError(400, 'PAYMENT_USER_MISMATCH', 'This payment belongs to another user');
   return settle(payment, user);
@@ -253,8 +263,13 @@ export async function resolveIncomplete(userId, paymentId) {
 /** Reconciliation job: re-check rows stuck in created/approved for > 10 minutes. */
 /** Re-check one stored payment against the Pi API and settle it (shared by reconciliation and admin). */
 async function recheckRow(row) {
-  const [user, payment] = await Promise.all([getUserById(row.user_id), pi.getPayment(row.pi_payment_id)]);
-  if (!user || payment.user_uid !== user.pi_uid) {
+  const user = await getUserById(row.user_id);
+  if (!user) {
+    await setTxStatus(row.pi_payment_id, 'failed');
+    return { status: 'failed' };
+  }
+  const payment = await pi.getPayment(networkOf(user), row.pi_payment_id);
+  if (payment.user_uid !== user.pi_uid) {
     await setTxStatus(row.pi_payment_id, 'failed', payment);
     return { status: 'failed' };
   }

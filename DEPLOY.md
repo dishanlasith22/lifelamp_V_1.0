@@ -55,7 +55,7 @@ jobs run inside it), so it uses a paid Render instance, not the free one that sl
 3. **Domains**: add `lifelamp.xyz` and `www.lifelamp.xyz` (redirect `www` → apex), and set the DNS records
    Vercel shows.
 4. Check `https://lifelamp.xyz/validation-key.txt` shows the key from the Pi Developer Portal
-   (`client/public/validation-key.txt`) and that a deep link like `https://lifelamp.xyz/wallet` loads the app.
+   (`client/public/validation-keys/mainnet.txt`) and that a deep link like `https://lifelamp.xyz/wallet` loads the app.
 
 ## 4. Pi Developer Portal (Testnet)
 
@@ -74,7 +74,36 @@ jobs run inside it), so it uses a paid Render instance, not the free one that sl
 - Chat answers (Gemini key and model ids are right); Admin → Overview shows the call in AI usage.
 - Before real users: verify helpline numbers (Admin → Helplines) and set model prices (AI roles & models).
 
-## Moving to Mainnet later
+## Mainnet and Testnet together
 
-Change `PI_NETWORK=mainnet` on Render and `VITE_PI_NETWORK=mainnet` on Vercel (redeploy), and use the Mainnet
-app's API key in `PI_API_KEY`. Testnet payments are then refused.
+Admin decision (Pi hackathon): both sites are live from ONE Vercel project, ONE API and ONE database.
+
+| | Mainnet | Testnet |
+| --- | --- | --- |
+| Site | `lifelamp.pro` | `test.lifelamp.pro` |
+| Pi app (Developer Portal) | Mainnet app | Testnet app |
+| Server key (Render) | `PI_API_KEY_MAINNET` | `PI_API_KEY_TESTNET` |
+| Domain key file | `client/public/validation-keys/mainnet.txt` | `client/public/validation-keys/testnet.txt` |
+| Payments on / off | Admin → Settings → Pi payments | Admin → Settings → Pi payments |
+
+The site address picks the network. The same Pi user has a separate account on each site, so points, payments,
+unlocks, matches and ads never mix; articles, categories and settings are shared. AI used on the Testnet site
+costs real money.
+
+**Order of work**
+
+1. **Database first**: run `supabase/migrations/0038_two_networks.sql` in the Supabase SQL editor. The new server
+   does not work without it. Existing accounts become Mainnet accounts.
+2. **Render** (`lifelamp-api`): set `PI_API_KEY_MAINNET`, `PI_API_KEY_TESTNET`, `PI_NETWORK=mainnet`, `PI_SANDBOX=false`
+   and `APP_BASE_URL=https://lifelamp.pro,https://www.lifelamp.pro,https://test.lifelamp.pro`. Remove `PI_API_KEY`.
+   Deploy the new code.
+3. **Vercel**: `VITE_PI_NETWORK=mainnet`, `VITE_PI_SANDBOX=false`, remove `VITE_APP_URL` (each site then uses its own
+   address), add the domain `test.lifelamp.pro`, deploy. **DNS**: the CNAME record `test` with the value Vercel shows.
+4. **Developer Portal**: the Testnet app's URL = `https://test.lifelamp.pro`, the Mainnet app's =
+   `https://lifelamp.pro`. Check both domain key files, then verify both domains. Connect the App Wallet of each app.
+   LifeLamp never needs a wallet address, passphrase or secret key.
+5. **Test points**: after a backup, run `supabase/maintenance/reset_testnet_points.sql` once. It zeroes the test
+   points the Mainnet accounts got before the split, and refuses to run once a Mainnet payment exists.
+6. **Open Mainnet**: Admin → Settings → Pi payments → Mainnet on (super admin; it starts off). Make one small real
+   top-up and check Wallet and Admin → Payments.
+7. Each Pi app gives a user its own uid: put your uid of both apps in `ADMIN_PI_UIDS`.

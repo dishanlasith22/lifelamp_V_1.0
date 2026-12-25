@@ -9,6 +9,8 @@ import { endpoints } from '../api/endpoints.js';
 import { useAuth } from '../lib/auth.jsx';
 import { canUsePi, piTopUp } from '../pi/piSdk.js';
 
+const ERROR_KEYS = { CANCELLED: 'cancelled', PAYMENTS_BLOCKED: 'blocked', PAYMENTS_OFF: 'off' };
+
 /** Wallet top-up with Pi (Sections 9.3, 10.1). States: choose → paying → success | error. */
 export function PiTopUpModal({ open, onClose, needed = null }) {
   const { t, i18n } = useTranslation();
@@ -64,9 +66,7 @@ export function PiTopUpModal({ open, onClose, needed = null }) {
       setPhase('success');
       refresh();
     } catch (err) {
-      setErrorCode(
-        err?.code === 'CANCELLED' ? 'cancelled' : err?.code === 'PAYMENTS_BLOCKED' ? 'blocked' : 'failed',
-      );
+      setErrorCode(ERROR_KEYS[err?.code] ?? 'failed');
       setPhase('choose');
     }
   };
@@ -142,6 +142,10 @@ export function PiTopUpModal({ open, onClose, needed = null }) {
           {blocked ? (
             <p role="alert" className="text-sm text-red-700 dark:text-red-300">
               {t('wallet.error.blocked')}
+            </p>
+          ) : packages.data?.enabled === false ? (
+            <p role="alert" className="text-sm text-muted">
+              {t('wallet.error.off')}
             </p>
           ) : piReady || devTopup ? (
             <Button className="w-full" onClick={pay} loading={phase === 'paying'} disabled={!pkg}>

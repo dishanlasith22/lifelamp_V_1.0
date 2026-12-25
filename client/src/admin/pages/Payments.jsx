@@ -9,6 +9,7 @@ import { CsvButton, ErrorText, Pager, Panel, SimpleTable, fmtDate, inputCls, use
 const COLS = [
   'created_at',
   'pi_username',
+  'network',
   'package_id',
   'amount',
   'points_to_credit',
@@ -75,10 +76,11 @@ export default function Payments() {
           <>
             <SimpleTable
               rows={q.data.rows}
-              columns={[...COLS.slice(0, 8), 'actions']}
+              columns={[...COLS.slice(0, 9), 'actions']}
               labels={{
                 created_at: t('payments.created'),
                 pi_username: t('aiUsage.user'),
+                network: t('users.network'),
                 package_id: t('payments.package'),
                 amount: t('payments.amount'),
                 points_to_credit: t('payments.points'),

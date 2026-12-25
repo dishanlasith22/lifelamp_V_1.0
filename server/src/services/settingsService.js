@@ -20,3 +20,11 @@ export async function getSetting(key, fallback) {
   const s = await getSettings();
   return s[key] ?? fallback;
 }
+
+/**
+ * Admin switch per Pi network (0038, Settings → Pi payments). Off = no new payments on that network's site;
+ * payments already made are still completed.
+ * @param {'mainnet'|'testnet'} network
+ */
+export const paymentsEnabled = async (network) =>
+  Boolean(await getSetting(`pi_${network}_payments_enabled`, true));
