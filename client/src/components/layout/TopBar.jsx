@@ -91,7 +91,7 @@ export function TopBar() {
 
   return (
     <header className="on-navy sticky top-0 z-30 bg-navy text-white shadow-card">
-      <div className="flex h-16 items-center gap-1.5 px-3 py-2.5 sm:gap-2 sm:px-4">
+      <div className="flex h-13 items-center gap-1.5 px-3 py-2.5 sm:h-16 sm:gap-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-3 lg:w-[320px] lg:shrink-0">
           {/* Visitors' phones: the icon only, so the language, theme and sign-in buttons fit at 320px. */}
           <Logo to={guest ? '/' : '/home'} onDark wordmarkClassName={guest ? 'max-sm:hidden' : undefined} />
@@ -144,10 +144,10 @@ export function TopBar() {
 
           {guest ? (
             <>
-              {/* Phones: a 44px language icon (same list); wider screens: the full selector. */}
+              {/* Phones: a 32px language icon with a 44px high tap area (same list); wider screens: the full selector. */}
               <CompactLanguageButton
                 className="sm:hidden"
-                buttonClassName="bg-white/10 text-navy-soft hover:bg-white/20"
+                buttonClassName="size-8! bg-white/10 text-navy-soft hover:bg-white/20 [&>select]:-inset-y-1.5! [&>select]:h-11! [&>svg]:size-4.5"
                 onChange={changeLanguage}
               />
               <LanguageSwitcher className="hidden sm:inline-flex" onChange={changeLanguage} />
@@ -156,7 +156,7 @@ export function TopBar() {
               <PiSignInButton
                 size="sm"
                 compact
-                className={`bg-gold! text-navy! hover:brightness-105 ${
+                className={`max-sm:h-8! bg-gold! text-navy! hover:brightness-105 ${
                   guest.heroSignInVisible ? 'max-sm:hidden' : ''
                 }`}
                 redirectTo="/home"
@@ -166,7 +166,7 @@ export function TopBar() {
             <>
               <Link
                 to="/wallet"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-3 text-sm font-bold text-white hover:brightness-105 sm:h-10"
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-accent px-2.5 text-[13px] font-bold text-white hover:brightness-105 sm:h-10 sm:gap-1.5 sm:px-3 sm:text-sm"
                 aria-label={t('nav.points', { count: balance })}
               >
                 <Coins className="size-4" aria-hidden />
@@ -183,7 +183,7 @@ export function TopBar() {
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setMenuOpen((v) => !v)}
-                  className="inline-flex size-9 items-center justify-center rounded-full bg-gold font-bold text-navy transition hover:brightness-105 sm:size-10"
+                  className="inline-flex size-8 items-center justify-center rounded-full bg-gold text-sm font-bold text-navy transition sm:text-base hover:brightness-105 sm:size-10"
                   aria-label={t('nav.profile')}
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"

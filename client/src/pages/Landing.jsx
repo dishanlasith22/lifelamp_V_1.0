@@ -67,9 +67,9 @@ function Hero() {
       setVisible(false);
       return undefined;
     }
-    // The sticky 64px top bar covers the top of the page: a button under it does not count as visible.
+    // The sticky top bar (52px on phones, else 64px) covers the top of the page: a button under it does not count as visible.
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
-      rootMargin: '-64px 0px 0px 0px',
+      rootMargin: `-${window.innerWidth < 640 ? 52 : 64}px 0px 0px 0px`,
     });
     io.observe(el);
     return () => {

@@ -43,10 +43,13 @@ export function Logo({
 }) {
   return (
     <Link to={to} className="flex shrink-0 items-center gap-2 rounded-lg" aria-label="LifeLamp">
-      <LogoMark />
+      {/* The navy header is lower on phones: a 32px icon and a smaller wordmark there. */}
+      <LogoMark className={onDark ? 'max-sm:size-8! max-sm:rounded-[10px]!' : ''} />
       {/* On narrow phones only the icon is shown (signed in: under 360px; visitors: under 640px), so the
           buttons next to it fit. */}
-      {!compact && <Wordmark onDark={onDark} className={wordmarkClassName} />}
+      {!compact && (
+        <Wordmark onDark={onDark} className={`${onDark ? 'max-sm:text-[19px]' : ''} ${wordmarkClassName}`} />
+      )}
     </Link>
   );
 }
