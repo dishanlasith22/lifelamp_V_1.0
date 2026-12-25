@@ -67,9 +67,11 @@ function Hero() {
       setVisible(false);
       return undefined;
     }
-    // The sticky top bar (52px on phones, else 64px) covers the top of the page: a button under it does not count as visible.
+    // The sticky top bar (52px on phones, else 64px; + the 45px tab row below 1024px) covers the top of
+    // the page: a button under it does not count as visible.
+    const barHeight = (window.innerWidth < 640 ? 52 : 64) + (window.innerWidth < 1024 ? 45 : 0);
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
-      rootMargin: `-${window.innerWidth < 640 ? 52 : 64}px 0px 0px 0px`,
+      rootMargin: `-${barHeight}px 0px 0px 0px`,
     });
     io.observe(el);
     return () => {

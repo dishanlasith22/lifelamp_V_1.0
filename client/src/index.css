@@ -120,14 +120,12 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Room at the end of the page for the fixed bottom tabs (phones and tablets, below lg): the tab bar's height
-   (min-h-14 + its 1px top border) + the phone's safe area (gesture bar) + a gap, so the footer and the last
-   card can scroll fully into view. Desktop has no bottom tabs. */
-.pb-bottom-tabs {
-  padding-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px) + 1.5rem);
+/* Room at the end of the page: a gap + the phone's safe area (gesture bar). */
+.pb-page {
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 }
 @media (min-width: 64rem) {
-  .pb-bottom-tabs {
+  .pb-page {
     padding-bottom: 2rem;
   }
 }

@@ -120,7 +120,8 @@ function ReplyExtras({ extras, onDismiss }) {
           to={`/find?kind=${need.kind}&category=${encodeURIComponent(need.item_category)}&title=${encodeURIComponent(need.title)}`}
           className="flex items-center gap-2 rounded-xl border border-line bg-card p-3 text-sm font-semibold hover:bg-subtle"
         >
-          <MapPin className="size-4 text-brand-700 dark:text-brand-200" aria-hidden /> {t('chat.findNearMe')} · {need.title}
+          <MapPin className="size-4 text-brand-700 dark:text-brand-200" aria-hidden /> {t('chat.findNearMe')}{' '}
+          · {need.title}
         </Link>
       )}
       {cat && !categoryAdded && (
@@ -210,7 +211,7 @@ export function ChatPanel() {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-11rem)] flex-col lg:h-[calc(100dvh-6.5rem)]">
+    <div className="flex h-[calc(100dvh_-_8.75rem_-_env(safe-area-inset-bottom,0px))] sm:h-[calc(100dvh-9.5rem)] flex-col lg:h-[calc(100dvh-6.5rem)]">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h1 className="text-xl font-bold">{t('chat.title')}</h1>
         {messages.length > 0 && (

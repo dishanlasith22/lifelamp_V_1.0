@@ -26,7 +26,7 @@ export const SIDEBAR_ITEMS = [
   { to: '/privacy', icon: ShieldCheck, label: 'nav.privacy' },
 ];
 
-// Bottom tabs (mobile, primary in Pi Browser).
+// Main tabs: in the top bar on desktop, in a row under it on phones (primary in Pi Browser).
 export const TAB_ITEMS = [
   { to: '/home', icon: Home, label: 'nav.home' },
   { to: '/chat', icon: MessageCircle, label: 'nav.chatShort' },

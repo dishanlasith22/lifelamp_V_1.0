@@ -301,7 +301,7 @@ export default function Categories() {
       </ul>
 
       {welcome && catalog.isSuccess && (
-        <div className="sticky bottom-20 z-10 lg:bottom-4">
+        <div className="sticky bottom-4 z-10">
           <Card className="flex flex-col items-center gap-2 p-3 shadow-lg sm:flex-row sm:justify-between">
             {!pickedAny && <p className="text-sm text-muted">{t('categories.pickAtLeastOne')}</p>}
             <Button
