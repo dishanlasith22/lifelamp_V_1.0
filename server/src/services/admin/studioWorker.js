@@ -547,7 +547,7 @@ async function saveBatchResult(job, item, result, { words, purpose, promptVersio
   };
   const req =
     job.type === 'generate'
-      ? await buildGenerateRequest(item.title_id, { words })
+      ? await buildGenerateRequest(item.title_id, { words, lookUp: false })
       : await buildTranslateRequest(item.article_id, job.lang_code);
   if (req.status === 'exists')
     return finish(item, 'skipped', 'Already exists', req.articleId ?? req.translationId, usage);

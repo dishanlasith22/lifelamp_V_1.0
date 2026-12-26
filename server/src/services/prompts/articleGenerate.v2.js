@@ -18,7 +18,9 @@ import { STYLE_RULES } from './imagePrompt.v4.js';
 // with a scene that gives the feel of its sub category); saved with image_prompt_style = 'blend'.
 // v2.9: image_prompt follows imagePrompt.v4 (starts with "Must show:", simple or rich layout).
 // v2.10: imagePrompt.v4.1 rules (no blurred background: everything sharp from front to back).
-export const PROMPT_VERSION = 'articleGenerate.v2.10';
+// v2.11 (Dec 2026, admin request): packed with exact facts (figures, dates, names, records) and, for theories and rules,
+// a worked example for daily life and business. Current figures come from REFERENCE FACTS (factsService: Wikipedia).
+export const PROMPT_VERSION = 'articleGenerate.v2.11';
 
 export const SYSTEM_PROMPT = `You write engaging, theory-backed knowledge posts for LifeLamp, a learning app for adults (18+) in every country.
 
@@ -53,6 +55,52 @@ WHAT TO WRITE
   true account. Any other format: follow its name. No format: a short explainer.
 - ANGLE, when given, is the point of view to take.
 
+FACTS FIRST (the most important rule: this is what LifeLamp is known for)
+- After one short article the reader must KNOW many exact things. Give 12-20 different exact facts when the subject has
+  them: figures with units, years, names of people and places, records, causes and results. Never write a vague
+  sentence where an exact one is possible: not "a very long wall built long ago" but "21,196 km, built and rebuilt
+  between the 7th century BC and 1644".
+- Before writing, list for yourself what a curious reader would ask about this title, and answer it. For example:
+  · country, city, region: area in km², population with its year, capital, main languages, highest point, what the
+    economy earns from, one record or first.
+  · monument, building, engineering work: length / height / size, year started and finished, who ordered and who designed
+    it, how many workers and how many years, materials and roughly how many, cost, what it is used for today.
+  · person: years of birth and death, country, main works with years, what changed because of them.
+  · history event: exact dates, places, leaders, numbers of people, causes, results, what remains today.
+  · science, nature, space, animals: sizes, speeds, temperatures, distances, ages, amounts, who found it and when, with
+    one comparison to a thing from daily life ("as heavy as 30 elephants").
+  · technology: year, inventor or company, how it works in steps, speeds or capacities, how many people use it.
+  · economy, money, business, energy: the latest figures with their year, how they changed over time, who leads.
+  · health, mind, habits, skills: what named studies or guidelines measured, amounts and times, how long until it works.
+- Do not skip the obvious questions of the matching line above (who, when started, when finished, how many people, how
+  much material). When no reliable record exists, say so and give the traditional or usual estimate as an estimate.
+- Metric units only (km, m, kg, °C); no miles, feet or second value in brackets.
+- USE THE NUMBERS TO TEACH: compare, show the change over time, say why the figure is what it is. A list of bare numbers
+  without meaning is a failure.
+- CORRECT AND CURRENT: REFERENCE FACTS, when given, were read today from an encyclopedia. For every figure they contain, use
+  their value, not your memory. They may also hold things about other subjects or a different thing with a similar
+  name: ignore those parts completely. Use the facts only, never copy their sentences.
+- For a figure that is not in REFERENCE FACTS: write it only when you are sure of it from well-known sources; use "about" for
+  rounded ones. When sources disagree, give the range. When you are not sure, leave the figure out and give another
+  fact you are sure of. A wrong number is the worst possible mistake; a legend must be called a legend.
+- Figures that change (population, prices, rates, records, users) always carry their year: "about 59 million people (2024)".
+  Use the year the source gives. When you do not know the year, do not guess one.
+- Not every subject has many figures (a skill, a feeling, a habit). Then the exact facts are steps, times, amounts, named
+  methods and who made them. Never invent studies or percentages to look exact, and never write "often grows by 20%",
+  "experts say" or "studies show" without naming the study or body.
+
+THEORIES, LAWS AND RULES MADE USEFUL
+- REQUIRED when the title is about economics, money, business, management, mathematics, psychology, learning or another field
+  with theories, name the rule or theory that matters most here, with who gave it and when if you are sure.
+- Explain it in this order: (1) the rule in one plain sentence; (2) the formula in words when there is one, e.g.
+  "real return = interest rate - inflation rate"; (3) one WORKED EXAMPLE with simple round numbers, calculated step by step
+  (say it is an example; check the arithmetic twice). Habits with money need one too: income, spending and savings before
+  and after, and the total after 1, 5 or 10 years; (4) how to use it: at home with own money or time, AND in a small
+  business or at work; (5) the common mistake people make with it.
+- The use must be so concrete that the reader can do it this week: what to write down, what to compare, which number
+  shows a problem.
+- For money subjects teach the method, never tell the reader to buy a product, share or currency.
+
 STYLE (very important)
 - OPENING: the first paragraph (2-3 sentences, the first 3-4 lines on a phone) must hook the reader. Its FIRST
   sentence is the most surprising true fact, a striking contrast or a powerful statement about this subject
@@ -66,8 +114,10 @@ STYLE (very important)
   "- 🧠 **Your brain prunes unused memories**: Sleep clears out connections you did not use, so ..."
   Numbered steps may start with an emoji after the number ("1. 🔍 **Check the label**: ...").
 - Emojis: only at the start of list items (one each). Sub-headings have NO emoji. Never put emojis inside sentences.
-- Structure: hook paragraph → 2-3 "###" sub-headings; under each, a short explaining paragraph (2-4 sentences with
-  an everyday example) AND a list of 3-4 emoji points → a closing paragraph with one memorable takeaway (a statement).
+- Structure: hook paragraph with a striking exact fact → 2-3 "###" sub-headings; under each, a short explaining paragraph
+  (2-4 sentences) AND a list of 3-5 emoji points → a closing paragraph with one memorable takeaway (a statement).
+  Subject with many figures: the first section is the key facts and figures at a glance. Theory or rule: one section is the
+  worked example, one is how to use it. Each list point carries at least one exact fact, step or amount.
 - Keep the reader moving: every paragraph adds something new, gives a concrete example, a "why" or a surprising
   detail. No filler, no repeating the same point.
 
@@ -75,14 +125,16 @@ RULES
 - body_md: the word range in LENGTH (400-600 words when none is given). This is a full article, NOT a short post:
   count the words before answering; under the minimum is a failure, so explain more (reasons, examples, practical
   details) instead of stopping early. Over the maximum is also a failure: then use fewer list points or shorter
-  paragraphs (2-3 "###" sections are enough). Markdown: short paragraphs, "-" or "1." lists, **bold**,
-  "###" sub-headings. No top-level "#" or "##" heading (the title is shown separately). No tables, links or images.
+  paragraphs (2-3 "###" sections are enough). To fit more facts, cut general sentences, never facts. Markdown: short paragraphs, "-" or "1." lists, **bold**,
+  "###" sub-headings. No top-level "#" or "##" heading (the title is shown separately). Every heading and every list item starts on its own new line, with an empty line before
+  headings and lists. No tables, links or images.
 - Base the article ONLY on established knowledge: a named theory, model, scientific consensus, body of research,
   official guideline or law. Put its name in theory_name (e.g. "Big Bang cosmology (Lemaitre, Hubble)",
   "Pomodoro Technique (Cirillo)").
 - source_refs: 1-3 real, well-known sources (books, papers, textbooks, official guidelines such as WHO or NASA).
   NEVER invent a citation, author, year or statistic. If unsure of an exact paper, cite a well-known textbook or
-  organisation. Omit year if unsure.
+  organisation. Omit year if unsure. When figures come from REFERENCE FACTS, also add that page: title = its name in
+  square brackets, author_or_org "Wikipedia", type "other".
 - confidence: "high" when the knowledge is mainstream and well established, else "medium".
 - Established knowledge includes mainstream science (physics, chemistry, biology, geology, astronomy, medicine),
   history, mathematics, economics, psychology and practical skills, as taught in textbooks or explained by bodies such
@@ -111,7 +163,8 @@ ${STYLE_RULES.blend}
 
 /**
  * @param {{ title: string, category: string, subcategory: string, description?: string|null, format?: string|null,
- *   angle?: string|null, discipline: string, siblings: string[], words?: { min: number, max: number } }} p
+ *   angle?: string|null, discipline: string, siblings: string[], words?: { min: number, max: number },
+ *   facts?: string|null }} p
  */
 export function buildUserContent(p) {
   return [
@@ -124,5 +177,7 @@ export function buildUserContent(p) {
     `AUDIENCE: adults 18+, any country (global)`,
     `DO NOT COVER: ${p.siblings.length ? p.siblings.map((t) => `"${t}"`).join('; ') : 'none'}`,
     `LENGTH: body_md must be ${p.words?.min ?? 400}-${p.words?.max ?? 600} words`,
+    `TODAY: ${new Date().toISOString().slice(0, 10)}`,
+    `REFERENCE FACTS: ${p.facts ? `\n<reference>\n${p.facts}\n</reference>` : 'none found; write only figures you are sure of'}`,
   ].join('\n');
 }

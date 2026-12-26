@@ -17,6 +17,7 @@ import {
   translationZod,
 } from './schemas/article.js';
 import * as gen from './prompts/articleGenerate.v2.js';
+import { findFacts } from './factsService.js';
 import * as tr from './prompts/articleTranslate.v2.js';
 
 const MAX_SIBLINGS = 80; // keeps the prompt short for the largest sub categories
@@ -128,7 +129,7 @@ export async function generateCatalogArticle(
  * @returns {Promise<{status:'exists', articleId?:string}|{status:'invalid', reason:string}|
  *   {status:'ready', systemPrompt:string, userContent:string, responseSchema:object, ctx:object}>}
  */
-export async function buildGenerateRequest(titleId, { words = null } = {}) {
+export async function buildGenerateRequest(titleId, { words = null, lookUp = true } = {}) {
   const done = unwrap(await db().from('articles').select('id').eq('title_id', titleId).maybeSingle());
   if (done) return { status: 'exists', articleId: done.id };
   const t = unwrap(
@@ -143,7 +144,7 @@ export async function buildGenerateRequest(titleId, { words = null } = {}) {
   );
   if (!t) return { status: 'invalid', reason: 'title_not_found' };
   const sub = t.subcategories;
-  const [siblings, topic] = await Promise.all([
+  const [siblings, topic, facts] = await Promise.all([
     db()
       .from('article_titles')
       .select('title')
@@ -160,6 +161,7 @@ export async function buildGenerateRequest(titleId, { words = null } = {}) {
           .maybeSingle()
           .then(unwrap)
       : null,
+    lookUp ? findFacts({ title: t.title, subcategory: sub.name_en }) : null,
   ]);
   const discipline = topic?.discipline ?? 'general';
   return {
@@ -177,6 +179,7 @@ export async function buildGenerateRequest(titleId, { words = null } = {}) {
       discipline,
       siblings: siblings.map((s) => s.title),
       words: words ?? (await defaultWordRange()),
+      facts: facts?.text ?? null,
     }),
   };
 }

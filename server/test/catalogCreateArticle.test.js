@@ -5,6 +5,7 @@ import { fakeDb } from './helpers/fakeDb.js';
 // Catalog → Articles → Add article: hand-written (no Gemini call) or written by the AI now.
 let fake;
 let state;
+vi.mock('../src/services/factsService.js', () => ({ findFacts: vi.fn(async () => null) }));
 vi.mock('../src/db.js', () => ({ db: () => fake.client }));
 vi.mock('../src/services/auditService.js', () => ({ logAudit: vi.fn(async () => {}) }));
 vi.mock('../src/services/geminiService.js', () => ({ generateJson: vi.fn() }));
@@ -20,7 +21,13 @@ const { generateJson } = await import('../src/services/geminiService.js');
 
 const CAT = '11111111-1111-4111-8111-111111111111';
 const actor = { id: 'admin1', role: 'admin' };
-const SUB = { id: '22222222-2222-4222-8222-222222222222', code: '1.26', sensitive: false, category_id: 'c01', topic_key: 'sleep' };
+const SUB = {
+  id: '22222222-2222-4222-8222-222222222222',
+  code: '1.26',
+  sensitive: false,
+  category_id: 'c01',
+  topic_key: 'sleep',
+};
 const manual = {
   summary: 'Why sleep matters for memory and mood.',
   body_md: 'Sleep helps the brain store what you learned during the day. '.repeat(3),

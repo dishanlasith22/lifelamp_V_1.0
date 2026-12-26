@@ -7,6 +7,7 @@ let fake;
 let inserted;
 let existingArticle;
 let topic;
+vi.mock('../src/services/factsService.js', () => ({ findFacts: vi.fn(async () => null) }));
 vi.mock('../src/db.js', () => ({ db: () => fake.client }));
 vi.mock('../src/services/geminiService.js', () => ({ generateJson: vi.fn() }));
 vi.mock('../src/services/settingsService.js', () => ({

@@ -12,6 +12,7 @@
     "test:db": "vitest run test/db",
     "db:explain": "node scripts/explainQueries.mjs",
     "eval:prompts": "node --env-file=.env scripts/evalPrompts.mjs",
+    "eval:articles": "node --env-file-if-exists=.env scripts/evalArticles.mjs",
     "db:import-titles": "node --env-file=.env scripts/importTitleCatalog.mjs",
     "db:import-places": "node --env-file=.env scripts/importPlaces.mjs"
   },
