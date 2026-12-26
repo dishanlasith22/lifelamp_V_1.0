@@ -4,7 +4,7 @@ import { unwrap } from '../utils/errors.js';
 import { getSetting } from '../services/settingsService.js';
 import { defaultWordRange } from '../services/catalogArticleService.js';
 import { isClaudeModel } from '../services/claudeClient.js';
-import { defaultModel, estimate, studioModels } from '../services/admin/studioV2Service.js';
+import { PAUSED_BY_ADMIN, defaultModel, estimate, studioModels } from '../services/admin/studioV2Service.js';
 import { kickStudioWorker } from '../services/admin/studioWorker.js';
 
 // Articles made ahead of readers (admin decision, 0030): the feed never calls AI, so every followed topic is
@@ -15,16 +15,43 @@ import { kickStudioWorker } from '../services/admin/studioWorker.js';
 // items per run.
 export const AUTO_TAG = 'feed_ahead';
 
-async function autoJobOpen() {
-  const rows = unwrap(
-    await db()
-      .from('generation_jobs')
-      .select('id')
-      .in('status', ['queued', 'running'])
+/**
+ * Why no new job may be queued now, or null. An automatic job the worker paused by itself (no Claude credit, model
+ * busy, daily cap) is put back in the queue, so it goes on by itself once the cause is gone; one paused by an admin
+ * stays paused. After a job in which every article failed, nothing new is queued for a day.
+ */
+async function autoJobBlock() {
+  const jobs = () =>
+    db().from('generation_jobs').select('id, status, paused_reason, done, failed, finished_at');
+  const open = unwrap(
+    await jobs().in('status', ['queued', 'running', 'paused']).eq('params->>auto', AUTO_TAG).limit(50),
+  );
+  if (open.length) {
+    const paused = open.filter((j) => j.status === 'paused' && j.paused_reason !== PAUSED_BY_ADMIN);
+    if (!paused.length || paused.length < open.length) return { skipped: 'job_open' };
+    unwrap(
+      await db()
+        .from('generation_jobs')
+        .update({ status: 'queued', paused_reason: null })
+        .in(
+          'id',
+          paused.map((j) => j.id),
+        )
+        .eq('status', 'paused'),
+    );
+    kickStudioWorker();
+    return { resumed: paused.length };
+  }
+  const [last] = unwrap(
+    await jobs()
+      .eq('status', 'completed')
       .eq('params->>auto', AUTO_TAG)
+      .order('finished_at', { ascending: false })
       .limit(1),
   );
-  return rows.length > 0;
+  if (last?.failed > 0 && !last.done && Date.now() - new Date(last.finished_at) < 24 * 3_600_000)
+    return { skipped: 'last_job_failed' };
+  return null;
 }
 
 async function createJob(type, ids, lang) {
@@ -77,7 +104,8 @@ export async function runFeedAhead() {
   ]);
   if (enabled === false) return { skipped: 'off' };
   if (kill === true) return { skipped: 'kill_switch' };
-  if (await autoJobOpen()) return { skipped: 'job_open' };
+  const block = await autoJobBlock();
+  if (block) return block;
   const plan =
     unwrap(await db().rpc('feed_ahead_plan', { p_buffer: Number(buffer) || 0, p_max: Number(max) || 0 })) ??
     [];
@@ -101,7 +129,9 @@ export async function runFeedAhead() {
 
 export function startFeedAheadJob() {
   const tick = () =>
-    runFeedAhead().catch((err) => logger.error({ err: err.message ?? err }, 'feed ahead job failed'));
+    runFeedAhead().catch((err) =>
+      logger.error({ err: err.cause?.message ?? err.message ?? err }, 'feed ahead job failed'),
+    );
   setTimeout(tick, 90_000).unref();
   setInterval(tick, 60 * 60_000).unref();
 }

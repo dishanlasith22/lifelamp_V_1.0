@@ -16,7 +16,7 @@ vi.mock('../src/services/admin/studioWorker.js', () => ({ kickStudioWorker: vi.f
 const { runFeedAhead } = await import('../src/jobs/feedAheadJob.js');
 const { kickStudioWorker } = await import('../src/services/admin/studioWorker.js');
 
-function makeDb({ open = false, plan = [] } = {}) {
+function makeDb({ open = false, last = null, plan = [] } = {}) {
   const created = [];
   const updates = [];
   fake = fakeDb({
@@ -27,7 +27,8 @@ function makeDb({ open = false, plan = [] } = {}) {
           return { data: null };
         }
         if (ops.some((o) => o[0] === 'single')) return { data: { params: { titles: 1 } } };
-        return { data: open ? [{ id: 'j0' }] : [] };
+        if (ops.some((o) => o[0] === 'order')) return { data: last ? [last] : [] };
+        return { data: open ? [{ id: 'j0', status: 'running', ...open }] : [] };
       },
       ai_call_log: () => ({ data: [] }),
       ai_model_pricing: () => ({ data: null }),
@@ -85,5 +86,30 @@ describe('feed ahead job (0030)', () => {
     const { created } = makeDb({ open: true, plan: [{ kind: 'generate', lang: 'en', item_id: 't1' }] });
     expect(await runFeedAhead()).toEqual({ skipped: 'job_open' });
     expect(created).toHaveLength(0);
+  });
+
+  it('puts a job the worker paused by itself back in the queue, but not one an admin paused', async () => {
+    const plan = [{ kind: 'generate', lang: 'en', item_id: 't1' }];
+    let d = makeDb({
+      open: { status: 'paused', paused_reason: 'Claude did not accept the batch (400)' },
+      plan,
+    });
+    expect(await runFeedAhead()).toEqual({ resumed: 1 });
+    expect(d.updates).toEqual([{ status: 'queued', paused_reason: null }]);
+    expect(d.created).toHaveLength(0);
+    d = makeDb({ open: { status: 'paused', paused_reason: 'Paused by an admin' }, plan });
+    expect(await runFeedAhead()).toEqual({ skipped: 'job_open' });
+    expect(d.updates).toHaveLength(0);
+  });
+
+  it('waits a day after a job in which every article failed', async () => {
+    const plan = [{ kind: 'generate', lang: 'en', item_id: 't1' }];
+    const ago = (h) => new Date(Date.now() - h * 3_600_000).toISOString();
+    makeDb({ last: { id: 'x', done: 0, failed: 100, finished_at: ago(2) }, plan });
+    expect(await runFeedAhead()).toEqual({ skipped: 'last_job_failed' });
+    makeDb({ last: { id: 'x', done: 0, failed: 100, finished_at: ago(25) }, plan });
+    expect((await runFeedAhead()).jobs).toHaveLength(1);
+    makeDb({ last: { id: 'x', done: 90, failed: 10, finished_at: ago(1) }, plan });
+    expect((await runFeedAhead()).jobs).toHaveLength(1);
   });
 });

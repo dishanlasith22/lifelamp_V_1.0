@@ -19,6 +19,7 @@ import {
 import {
   BATCH_PRICE_FACTOR,
   buildClaudeParams,
+  cancelClaudeBatch,
   claudeBatchResults,
   createClaudeBatch,
   getClaudeBatch,
@@ -65,6 +66,17 @@ export async function recoverStudioJobs() {
     const { data, error } = await db().rpc('studio_recover');
     if (error) throw error;
     if (data) logger.info({ items: data }, 'studio worker: items re-queued after restart');
+    // Items of a job cancelled just before the restart must not wait in a queue nobody works on.
+    const left =
+      unwrap(
+        await db()
+          .from('generation_job_items')
+          .select('job_id, job:generation_jobs!inner(status)')
+          .eq('status', 'pending')
+          .eq('job.status', 'cancelled')
+          .limit(1000),
+      ) ?? [];
+    for (const id of new Set(left.map((i) => i.job_id))) await dropIfCancelled(id);
     kickStudioWorker();
   } catch (err) {
     logger.warn({ err: err.message }, 'studio worker: could not recover (migration 0016 not applied?)');
@@ -72,6 +84,54 @@ export async function recoverStudioJobs() {
 }
 
 const update = (id, patch) => db().from('generation_jobs').update(patch).eq('id', id).then(unwrap);
+
+/**
+ * Give unfinished items back. A cancelled job has no queue any more: `studio_cancel_job` could not see items the
+ * worker was holding at that moment, so they are dropped here and their titles can be picked again.
+ */
+async function releaseItems(jobId, items, error = null) {
+  for (let i = 0; i < items.length; i += 20)
+    await Promise.all(
+      items
+        .slice(i, i + 20)
+        .map((item) => db().rpc('studio_release_item', { p_item: item.id, p_error: error }).then(unwrap)),
+    );
+  await dropIfCancelled(jobId);
+}
+
+async function dropIfCancelled(jobId) {
+  const j = unwrap(await db().from('generation_jobs').select('status').eq('id', jobId).maybeSingle());
+  if (j?.status !== 'cancelled') return;
+  for (;;) {
+    const items =
+      unwrap(
+        await db()
+          .from('generation_job_items')
+          .select('id, title_id')
+          .eq('job_id', jobId)
+          .eq('status', 'pending')
+          .limit(100),
+      ) ?? [];
+    if (!items.length) return;
+    const titles = items.map((i) => i.title_id).filter(Boolean);
+    if (titles.length) {
+      // Same rule as studio_cancel_job: a title that had failed before is "failed" again, others "pending".
+      const reset = (status) =>
+        db().from('article_titles').update({ status }).in('id', titles).eq('status', 'queued');
+      await reset('failed').not('error', 'is', null).then(unwrap);
+      await reset('pending').then(unwrap);
+    }
+    await db()
+      .from('generation_job_items')
+      .update({ status: 'cancelled', finished_at: new Date().toISOString() })
+      .in(
+        'id',
+        items.map((i) => i.id),
+      )
+      .eq('status', 'pending')
+      .then(unwrap);
+  }
+}
 
 async function loop() {
   for (;;) {
@@ -158,7 +218,7 @@ async function lane(job, ctl, index) {
     } catch (err) {
       // A database error: give the item back so it is not stuck as "running", and stop this lane.
       logger.error({ err, item: items[0].id }, 'studio worker: item crashed');
-      await db().rpc('studio_release_item', { p_item: items[0].id, p_error: 'worker error' });
+      await releaseItems(job.id, [items[0]], 'worker error');
       return;
     }
   }
@@ -221,7 +281,7 @@ async function processItem(job, item, ctl) {
     } catch (err) {
       if (err instanceof AiUnavailableError) {
         // Kill switch or daily cap: keep the item for later and pause the whole job.
-        await db().rpc('studio_release_item', { p_item: item.id, p_error: null });
+        await releaseItems(job.id, [item]);
         ctl.stop = 'pause';
         ctl.reason = `AI unavailable: ${err.reason}`;
         return;
@@ -249,7 +309,7 @@ async function processItem(job, item, ctl) {
       if (overloaded) {
         // DECISION: a busy or rate-limited model is not the title's fault: the item goes back to the queue
         // (never marked failed) and the job pauses; "Resume" continues later.
-        await db().rpc('studio_release_item', { p_item: item.id, p_error: describe(r, job.model) });
+        await releaseItems(job.id, [item], describe(r, job.model));
         ctl.stop = 'pause';
         const p = providerName(job.model);
         ctl.reason =
@@ -269,7 +329,7 @@ async function processItem(job, item, ctl) {
       await sleeper(step);
       left -= step;
       if (await shouldStop(job.id, ctl)) {
-        await db().rpc('studio_release_item', { p_item: item.id, p_error: describe(r, job.model) });
+        await releaseItems(job.id, [item], describe(r, job.model));
         return;
       }
     }
@@ -334,7 +394,12 @@ async function submitBatch(job, ctl) {
   for (;;) {
     const items = unwrap(await db().rpc('studio_claim_items', { p_job: job.id, p_n: CLAIM_CHUNK })) ?? [];
     if (!items.length) break;
-    for (const item of items) {
+    for (const [i, item] of items.entries()) {
+      // Building hundreds of prompts takes minutes: a pause or cancel meanwhile must not send (and pay) the batch.
+      if (await shouldStop(job.id, ctl)) {
+        await releaseItems(job.id, [...claimed, ...items.slice(i)]);
+        return null;
+      }
       const req =
         job.type === 'generate'
           ? await buildGenerateRequest(item.title_id, { words })
@@ -360,12 +425,17 @@ async function submitBatch(job, ctl) {
     }
   }
   if (!requests.length) return null;
+  ctl.checkedAt = 0; // look again right before paying
+  if (await shouldStop(job.id, ctl)) {
+    await releaseItems(job.id, claimed);
+    return null;
+  }
   let batch;
   try {
     batch = await createClaudeBatch(requests);
   } catch (err) {
     // Not sent: every item goes back to the queue and the job pauses.
-    for (const item of claimed) await db().rpc('studio_release_item', { p_item: item.id, p_error: null });
+    await releaseItems(job.id, claimed);
     ctl.stop = 'pause';
     ctl.reason = `Claude did not accept the batch (${err?.status ?? err?.name ?? 'error'}): paused, nothing was lost. Press Resume later.`;
     logger.warn(
@@ -381,6 +451,19 @@ async function submitBatch(job, ctl) {
     current_item: `Batch sent to Claude: ${requests.length} items`,
   });
   logger.info({ job: job.id, batch: batch.id, items: requests.length }, 'studio batch submitted');
+  const now = unwrap(await db().from('generation_jobs').select('status').eq('id', job.id).maybeSingle());
+  if (now?.status === 'cancelled') {
+    // Cancelled in the moment the batch was being sent: stop it at Anthropic too.
+    ctl.stop = 'external';
+    try {
+      await cancelClaudeBatch(batch.id);
+    } catch (err) {
+      logger.warn({ status: err?.status, batch: batch.id }, 'could not cancel the Claude batch');
+    }
+    await update(job.id, { batch_id: null, current_item: null });
+    await releaseItems(job.id, claimed);
+    return null;
+  }
   return batch.id;
 }
 

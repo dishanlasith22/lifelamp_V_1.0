@@ -22,6 +22,7 @@ vi.mock('../src/services/aiUsageService.js', () => ({
 vi.mock('../src/services/claudeClient.js', async (orig) => ({
   ...(await orig()),
   createClaudeBatch: vi.fn(),
+  cancelClaudeBatch: vi.fn(),
   getClaudeBatch: vi.fn(),
   claudeBatchResults: vi.fn(),
 }));
@@ -72,6 +73,7 @@ function setup(itemCount, jobOver = {}) {
     })),
     finished: [],
     released: [],
+    titlesReset: [],
     jobUpdates: [],
   };
   fake = fakeDb({
@@ -85,7 +87,21 @@ function setup(itemCount, jobOver = {}) {
         }
         return { data: { status: state.job.status }, error: null };
       },
+      article_titles: (ops) => {
+        const upd = ops.find((o) => o[0] === 'update');
+        if (!ops.some((o) => o[0] === 'not'))
+          state.titlesReset.push([ops.find((o) => o[0] === 'in')[2], upd[1]]);
+        return { data: null, error: null };
+      },
       generation_job_items: (ops) => {
+        const upd = ops.find((o) => o[0] === 'update');
+        if (upd) {
+          const ids = ops.find((o) => o[0] === 'in')[2];
+          state.items.filter((i) => ids.includes(i.id)).forEach((i) => Object.assign(i, upd[1]));
+          return { data: null, error: null };
+        }
+        if (ops.some((o) => o[0] === 'select' && o[1] === 'id, title_id'))
+          return { data: state.items.filter((i) => i.status === 'pending'), error: null };
         if (ops.some((o) => o[0] === 'select' && o[1] === '*'))
           return { data: state.items.filter((i) => i.status === 'running'), error: null };
         return {
@@ -240,5 +256,44 @@ describe('studio Claude batch jobs', () => {
     });
     expect(state.finished.find((f) => f.p_item === 1)).toMatchObject({ p_status: 'failed' });
     expect(cat.saveGeneratedArticle).not.toHaveBeenCalled();
+  });
+
+  it('a cancel while the prompts are being built sends nothing and frees every title', async () => {
+    setup(3);
+    vi.mocked(cat.buildGenerateRequest).mockImplementation(async (id) => {
+      if (id === 't3') state.job.status = 'cancelled';
+      return ready(id);
+    });
+    await worker.runJob({ ...state.job });
+    expect(claude.createClaudeBatch).not.toHaveBeenCalled();
+    expect(state.items.map((i) => i.status)).toEqual(['cancelled', 'cancelled', 'cancelled']);
+    expect(state.titlesReset).toEqual([[['t1', 't2', 't3'], { status: 'pending' }]]);
+    expect(state.job.status).toBe('cancelled');
+  });
+
+  it('a pause while the prompts are being built sends nothing and keeps the items for Resume', async () => {
+    setup(2);
+    vi.mocked(cat.buildGenerateRequest).mockImplementation(async (id) => {
+      state.job.status = 'paused';
+      return ready(id);
+    });
+    await worker.runJob({ ...state.job });
+    expect(claude.createClaudeBatch).not.toHaveBeenCalled();
+    expect(state.items.every((i) => i.status === 'pending')).toBe(true);
+    expect(state.titlesReset).toHaveLength(0);
+  });
+
+  it('a cancel in the moment the batch is sent cancels it at Claude too', async () => {
+    setup(2);
+    vi.mocked(claude.createClaudeBatch).mockImplementation(async () => {
+      state.job.status = 'cancelled';
+      return { id: 'b9', processing_status: 'in_progress' };
+    });
+    await worker.runJob({ ...state.job });
+    expect(claude.cancelClaudeBatch).toHaveBeenCalledWith('b9');
+    expect(claude.getClaudeBatch).not.toHaveBeenCalled();
+    expect(state.job.batch_id).toBe(null);
+    expect(state.items.every((i) => i.status === 'cancelled')).toBe(true);
+    expect(state.titlesReset).toHaveLength(1);
   });
 });

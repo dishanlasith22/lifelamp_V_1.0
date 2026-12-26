@@ -414,6 +414,8 @@ export async function getJob(id) {
   return { job, failed: failed.map(slim), recent: recent.map(slim) };
 }
 
+export const PAUSED_BY_ADMIN = 'Paused by an admin';
+
 export async function pauseJob(actor, id) {
   const j = await loadJob(id);
   if (!['queued', 'running'].includes(j.status))
@@ -421,7 +423,7 @@ export async function pauseJob(actor, id) {
   unwrap(
     await db()
       .from('generation_jobs')
-      .update({ status: 'paused', paused_reason: 'Paused by an admin', current_item: null })
+      .update({ status: 'paused', paused_reason: PAUSED_BY_ADMIN, current_item: null })
       .eq('id', j.id)
       .in('status', ['queued', 'running']),
   );
