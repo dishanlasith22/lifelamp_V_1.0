@@ -420,6 +420,7 @@ async function submitBatch(job, ctl) {
           systemPrompt: req.systemPrompt,
           contents: [{ role: 'user', parts: [{ text: req.userContent }] }],
           responseSchema: req.responseSchema,
+          noThinking: job.type === 'generate',
         }),
       });
     }

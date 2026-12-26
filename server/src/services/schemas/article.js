@@ -94,6 +94,9 @@ const { quiz: _quiz, action_step: _action, ...catalogProps } = articleResponseSc
 export const catalogArticleResponseSchema = {
   ...articleResponseSchema,
   properties: {
+    // Written first, never saved: the facts it will use and the sums of the example, so the text is not calculated
+    // while it is being written (Haiku got a savings example wrong that way, Dec 2026).
+    notes: { type: 'string' },
     ...catalogProps,
     tags: { type: 'array', maxItems: 6, items: { type: 'string' } },
     image_prompt: { type: 'string' },

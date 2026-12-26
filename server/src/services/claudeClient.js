@@ -68,9 +68,12 @@ function toMessages(contents) {
  * Throws the SDK error (with a numeric .status) on HTTP failures so the wrapper's retry rules apply.
  */
 /** Request body for one call; batch requests use exactly the same body. */
-export function buildClaudeParams({ model, systemPrompt, contents, responseSchema }) {
+export function buildClaudeParams({ model, systemPrompt, contents, responseSchema, noThinking = false }) {
   return {
     model,
+    // Haiku's hidden thinking was 2-3 times the article itself (billed as output, Dec 2026). Articles do without it:
+    // their schema has a short `notes` field for the sums. Other models keep their default.
+    ...(noThinking && /haiku/.test(model) ? { thinking: { type: 'disabled' } } : {}),
     // Long articles (up to ~800 words, si/ta translations) plus thinking need room; non-streaming
     // stays well under the SDK's HTTP timeout at this size.
     max_tokens: 16000,
@@ -100,11 +103,18 @@ export function readClaudeMessage(res) {
   };
 }
 
-export async function claudeGenerate({ model, systemPrompt, contents, responseSchema, timeoutMs }) {
+export async function claudeGenerate({
+  model,
+  systemPrompt,
+  contents,
+  responseSchema,
+  timeoutMs,
+  noThinking,
+}) {
   let res;
   try {
     res = await getClient().messages.create(
-      buildClaudeParams({ model, systemPrompt, contents, responseSchema }),
+      buildClaudeParams({ model, systemPrompt, contents, responseSchema, noThinking }),
       { timeout: timeoutMs },
     );
   } catch (err) {

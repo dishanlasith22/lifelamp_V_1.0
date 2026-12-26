@@ -70,6 +70,7 @@ async function callOnce({
   meta: metaIn,
   timeoutMs: customTimeout,
   maxOutputTokens,
+  noThinking,
 }) {
   const started = Date.now();
   // onUsage (optional) receives the call's tokens and estimated cost; it is not logged.
@@ -77,7 +78,14 @@ async function callOnce({
   const timeoutMs = customTimeout ?? getConfig().GEMINI_TIMEOUT_MS;
   try {
     if (isClaudeModel(model)) {
-      const out = await claudeGenerate({ model, systemPrompt, contents, responseSchema, timeoutMs });
+      const out = await claudeGenerate({
+        model,
+        systemPrompt,
+        contents,
+        responseSchema,
+        timeoutMs,
+        noThinking,
+      });
       const cost = await logAiCall({
         ...meta,
         model,
@@ -224,6 +232,7 @@ export async function generateJson(p) {
           meta,
           timeoutMs: p.timeoutMs,
           maxOutputTokens: p.maxOutputTokens,
+          noThinking: p.noThinking,
         },
         attempt === 0 ? p.fallbackModel : null,
       );

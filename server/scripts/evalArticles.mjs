@@ -36,6 +36,7 @@ const run = async (title) => {
     userContent: req.userContent,
     responseSchema: req.responseSchema,
     zodSchema: catalogArticleZod,
+    noThinking: true,
     timeoutMs: 60_000,
     promptVersion: PROMPT_VERSION,
   });

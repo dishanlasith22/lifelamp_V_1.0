@@ -102,6 +102,7 @@ export async function generateCatalogArticle(
       userContent: req.userContent,
       responseSchema: req.responseSchema,
       zodSchema: catalogArticleZod,
+      noThinking: true,
       timeoutMs: 60_000, // long output; a timeout + retry would pay twice
       // Studio jobs retry with backoff themselves, so they don't switch model behind the admin's back.
       fallbackModel: jobId ? undefined : getConfig().GEMINI_MODEL_CHAT,
