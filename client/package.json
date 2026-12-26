@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "i18n:check": "node scripts/checkI18n.mjs",
-    "i18n:translate": "node scripts/translateI18n.mjs"
+    "i18n:translate": "node scripts/translateI18n.mjs",
+    "legal:translate": "node scripts/translateLegal.mjs"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

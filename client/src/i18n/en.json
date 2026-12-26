@@ -175,7 +175,7 @@
     "terms": {
       "title": "Your privacy",
       "p1": "We never ask for your name, phone number, email or address.",
-      "p2": "Your chats help pick lessons for you. You can see and delete what LifeLamp learns anytime.",
+      "p2": "Your chat is sent to Google’s AI to answer you, and helps pick lessons for you. Do not write names or secrets. You can see and delete what LifeLamp learns anytime.",
       "p3": "LifeLamp gives general guidance, not medical, legal or financial advice.",
       "p4": "Tokens you buy with Pi are app credits only. They can't be withdrawn or transferred.",
       "accept": "I agree to the Terms and Privacy policy",
@@ -231,28 +231,6 @@
     "recommended": "Recommended categories",
     "seeAll": "See all",
     "todayEmpty": "Nothing due today."
-  },
-  "info": {
-    "about": {
-      "title": "About LifeLamp",
-      "body": "LifeLamp is a smart, AI-built knowledge companion. Every lesson is grounded in established theories, research, laws and safety standards, and chosen for you. It works in 20 languages and in every country, and you sign in only with Pi Network."
-    },
-    "privacy": {
-      "title": "Privacy",
-      "body": "We store only what is needed: your Pi username, age group (not your date of birth), life situation and broad field, gender, country, optional district, language and timezone. We never collect names, phone numbers, emails, addresses or exact locations. Voice is turned into text and the audio is never stored. You can see and delete what LifeLamp learns about you, export your data, or delete your account."
-    },
-    "terms": {
-      "title": "Terms",
-      "body": "LifeLamp is for adults aged 18 and over. It offers general educational guidance and is not a doctor, lawyer, therapist or financial adviser. Always consult a qualified professional for specific advice. Do not use LifeLamp to share prohibited items or harmful content."
-    },
-    "points": {
-      "title": "Tokens policy",
-      "body": "Tokens are closed-loop LifeLamp credits bought with Pi. They can be spent only inside LifeLamp, cannot be transferred between users, cannot be withdrawn or converted back to Pi, and are non-refundable. Feed lessons within the daily limit are always free, and safety and crisis support is never charged."
-    },
-    "contact": {
-      "title": "Contact",
-      "body": "Questions or problems? After signing in, use Report or the in-app contact form. We never ask for your personal email or phone number."
-    }
   },
   "chat": {
     "title": "Chat with LifeLamp",

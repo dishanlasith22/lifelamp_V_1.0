@@ -110,7 +110,7 @@
     "terms": {
       "title": "Privasi anda",
       "p1": "Kami tidak pernah meminta nama, nombor telefon, e-mel atau alamat anda.",
-      "p2": "Sembang anda membantu memilih pelajaran untuk anda. Anda boleh melihat dan memadam apa yang LifeLamp pelajari pada bila-bila masa.",
+      "p2": "Sembang anda dihantar kepada AI Google untuk menjawab anda, dan membantu memilih pelajaran untuk anda. Jangan tulis nama atau rahsia. Anda boleh melihat dan memadam perkara yang dipelajari oleh LifeLamp pada bila-bila masa.",
       "p3": "LifeLamp memberikan panduan am, bukan nasihat perubatan, undang-undang atau kewangan.",
       "p4": "Token yang anda beli dengan Pi adalah kredit aplikasi sahaja. Ia tidak boleh dikeluarkan atau dipindah milik.",
       "accept": "Saya bersetuju dengan Terma dan Dasar privasi",
@@ -213,28 +213,6 @@
     "recommended": "Kategori disyorkan",
     "seeAll": "Lihat semua",
     "todayEmpty": "Tiada yang perlu diselesaikan hari ini."
-  },
-  "info": {
-    "about": {
-      "title": "Mengenai LifeLamp",
-      "body": "LifeLamp ialah rakan pengetahuan pintar yang dibina dengan AI. Setiap pelajaran diasaskan pada teori, penyelidikan, undang-undang dan piawaian keselamatan yang mantap, serta dipilih khas untuk anda. Ia berfungsi dalam 20 bahasa dan di setiap negara, dan anda hanya log masuk menggunakan Pi Network."
-    },
-    "privacy": {
-      "title": "Privasi",
-      "body": "Kami hanya menyimpan perkara yang diperlukan: nama pengguna Pi anda, kumpulan umur (bukan tarikh lahir anda), situasi hidup dan bidang umum, jantina, negara, daerah pilihan, bahasa dan zon masa. Kami tidak pernah mengumpul nama, nombor telefon, e-mel, alamat atau lokasi tepat. Suara ditukar menjadi teks dan audio tidak pernah disimpan. Anda boleh melihat dan memadam perkara yang dipelajari LifeLamp tentang anda, mengeksport data anda atau memadam akaun anda."
-    },
-    "terms": {
-      "title": "Syarat",
-      "body": "LifeLamp adalah untuk orang dewasa berumur 18 tahun ke atas. Ia menawarkan panduan pendidikan am dan bukan doktor, peguam, ahli terapi atau penasihat kewangan. Sentiasa rujuk profesional yang berkelayakan untuk nasihat khusus. Jangan gunakan LifeLamp untuk berkongsi barangan dilarang atau kandungan berbahaya."
-    },
-    "points": {
-      "title": "Dasar token",
-      "body": "Token adalah kredit LifeLamp gelung tertutup yang dibeli dengan Pi. Ia hanya boleh dibelanjakan di dalam LifeLamp, tidak boleh dipindah milik antara pengguna, tidak boleh dikeluarkan atau ditukar kembali kepada Pi, dan tidak boleh dikembalikan. Pelajaran suapan dalam had harian sentiasa percuma, dan sokongan keselamatan serta krisis tidak pernah dicaj."
-    },
-    "contact": {
-      "title": "Hubungi",
-      "body": "Ada soalan atau masalah? Selepas log masuk, gunakan Laporkan atau borang hubungan dalam apl. Kami tidak pernah meminta e-mel peribadi atau nombor telefon anda."
-    }
   },
   "chat": {
     "title": "Berbual dengan LifeLamp",

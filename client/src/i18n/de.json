@@ -110,7 +110,7 @@
     "terms": {
       "title": "Deine Privatsphäre",
       "p1": "Wir fragen niemals nach deinem Namen, deiner Telefonnummer, E-Mail oder Adresse.",
-      "p2": "Deine Chats helfen dabei, Lektionen für dich auszuwählen. Du kannst jederzeit einsehen und löschen, was LifeLamp lernt.",
+      "p2": "Ihr Chat wird an die KI von Google gesendet, um Ihnen zu antworten, und hilft dabei, Lektionen für Sie auszuwählen. Schreiben Sie keine Namen oder Geheimnisse. Sie können jederzeit sehen und löschen, was LifeLamp lernt.",
       "p3": "LifeLamp bietet allgemeine Orientierung, keine medizinische, rechtliche oder finanzielle Beratung.",
       "p4": "Mit Pi gekaufte Token sind reine App-Guthaben. Sie können weder ausgezahlt noch übertragen werden.",
       "accept": "Ich stimme den Nutzungsbedingungen und der Datenschutzerklärung zu",
@@ -213,28 +213,6 @@
     "recommended": "Empfohlene Kategorien",
     "seeAll": "Alle anzeigen",
     "todayEmpty": "Heute ist nichts fällig."
-  },
-  "info": {
-    "about": {
-      "title": "Über LifeLamp",
-      "body": "LifeLamp ist ein intelligenter, von KI entwickelter Wissensbegleiter. Jede Lektion basiert auf bewährten Theorien, Forschung, Gesetzen und Sicherheitsstandards und wird für dich ausgewählt. Es funktioniert in 20 Sprachen und in jedem Land, und du meldest dich nur mit Pi Network an."
-    },
-    "privacy": {
-      "title": "Datenschutz",
-      "body": "Wir speichern nur das Nötigste: deinen Pi-Benutzernamen, deine Altersgruppe (nicht dein Geburtsdatum), deine Lebenssituation und deinen Fachbereich, dein Geschlecht, dein Land, einen optionalen Bezirk, deine Sprache und Zeitzone. Wir erfassen niemals Namen, Telefonnummern, E-Mails, Adressen oder genaue Standorte. Sprache wird in Text umgewandelt und das Audio wird niemals gespeichert. Du kannst einsehen und löschen, was LifeLamp über dich lernt, deine Daten exportieren oder dein Konto löschen."
-    },
-    "terms": {
-      "title": "Bedingungen",
-      "body": "LifeLamp ist für Erwachsene ab 18 Jahren. Es bietet allgemeine Bildungsberatung und ist kein Arzt, Anwalt, Therapeut oder Finanzberater. Konsultiere für eine spezifische Beratung immer einen qualifizierten Fachmann. Verwende LifeLamp nicht, um verbotene Gegenstände oder schädliche Inhalte zu teilen."
-    },
-    "points": {
-      "title": "Token-Richtlinie",
-      "body": "Token sind geschlossene LifeLamp-Guthaben, die mit Pi gekauft wurden. Sie können nur innerhalb von LifeLamp ausgegeben werden, sind nicht zwischen Nutzern übertragbar, können nicht abgehoben oder in Pi zurückverwandelt werden und sind nicht erstattungsfähig. Feed-Lektionen innerhalb des täglichen Limits sind immer kostenlos, und für Sicherheits- und Krisenunterstützung wird niemals etwas berechnet."
-    },
-    "contact": {
-      "title": "Kontakt",
-      "body": "Fragen oder Probleme? Verwende nach dem Anmelden die Berichtsfunktion oder das In-App-Kontaktformular. Wir fragen niemals nach deiner persönlichen E-Mail-Adresse oder Telefonnummer."
-    }
   },
   "chat": {
     "title": "Mit LifeLamp chatten",

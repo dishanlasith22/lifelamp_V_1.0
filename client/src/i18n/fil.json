@@ -110,7 +110,7 @@
     "terms": {
       "title": "Ang iyong privacy",
       "p1": "Hindi namin hinihingi ang iyong pangalan, numero ng telepono, email, o address.",
-      "p2": "Ang iyong mga chat ay tumutulong na pumili ng mga aralin para sa iyo. Maaari mong tingnan at tanggalin ang natutunan ng LifeLamp anumang oras.",
+      "p2": "Ang inyong chat ay ipinapadala sa AI ng Google upang masagot kayo, at nakatutulong sa pagpili ng mga aralin para sa inyo. Huwag magsulat ng mga pangalan o lihim. Makikita at matatanggal ninyo ang natututunan ng LifeLamp anumang oras.",
       "p3": "Nagbibigay ang LifeLamp ng pangkalahatang gabay, hindi medikal, legal, o pinansyal na payo.",
       "p4": "Ang mga token na binili mo gamit ang Pi ay mga kredito lamang ng app. Hindi ito ma-i-withdraw o ma-i-transfer.",
       "accept": "Sumasang-ayon ako sa Mga Tuntunin at Patakaran sa Privacy",
@@ -213,28 +213,6 @@
     "recommended": "Mga inirerekomendang kategorya",
     "seeAll": "Tingnan lahat",
     "todayEmpty": "Walang dapat gawin ngayon."
-  },
-  "info": {
-    "about": {
-      "title": "Tungkol sa LifeLamp",
-      "body": "Ang LifeLamp ay isang matalinong kasamang kaalaman na binuo ng AI. Ang bawat aralin ay nakabatay sa mga itinatag na teorya, pananaliksik, batas, at pamantayan sa kaligtasan, at pinili para sa iyo. Gumagana ito sa 20 wika at sa bawat bansa, at nag-sign in ka lamang gamit ang Pi Network."
-    },
-    "privacy": {
-      "title": "Pagkapribado",
-      "body": "Itinitipid lang namin ang kinakailangan: ang iyong Pi username, pangkat ng edad (hindi ang iyong petsa ng kapanganakan), sitwasyon sa buhay at malawak na larangan, kasarian, bansa, opsyonal na distrito, wika, at timezone. Hindi kami kailanman nangongolekta ng mga pangalan, numero ng telepono, email, address, o eksaktong lokasyon. Ang boses ay ginagawang text at ang audio ay hindi kailanman iniimbak. Maaari mong makita at matanggal ang natutunan ng LifeLamp tungkol sa iyo, i-export ang iyong data, o tanggalin ang iyong account."
-    },
-    "terms": {
-      "title": "Mga Tuntunin",
-      "body": "Ang LifeLamp ay para sa mga nasa hustong gulang na 18 pataas. Nag-aalok ito ng pangkalahatang patnubay sa edukasyon at hindi doktor, abogado, therapist, o tagapayo sa pananalapi. Palaging kumunsulta sa isang kwalipikadong propesyonal para sa tiyak na payo. Huwag gamit ang LifeLamp upang magbahagi ng mga ipinagbabawal na aytem o nakakapinsalang nilalaman."
-    },
-    "points": {
-      "title": "Patakaran sa mga token",
-      "body": "Ang mga token ay mga closed-loop na kredito ng LifeLamp na binili gamit ang Pi. Magagamit lamang ang mga ito sa loob ng LifeLamp, hindi maaaring ilipat sa ibang mga user, hindi maaaring i-withdraw o i-convert pabalik sa Pi, at hindi refundable. Ang mga aralin sa Feed sa loob ng araw-araw na limitasyon ay laging libre, at ang kaligtasan at tulong sa krisis ay hindi kailanman sinisingil."
-    },
-    "contact": {
-      "title": "Makipag-ugnayan",
-      "body": "Mga tanong o problema? Pagkatapos mag-sign in, gamitin ang I-report o ang form sa pakikipag-ugnayan sa app. Hindi namin hinihingi ang iyong personal na email o numero ng telepono."
-    }
   },
   "chat": {
     "title": "Makipag-chat sa LifeLamp",

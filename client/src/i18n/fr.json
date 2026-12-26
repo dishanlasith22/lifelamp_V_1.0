@@ -110,7 +110,7 @@
     "terms": {
       "title": "Votre confidentialité",
       "p1": "Nous ne demandons jamais votre nom, numéro de téléphone, e-mail ou adresse.",
-      "p2": "Vos discussions aident à choisir des leçons pour vous. Vous pouvez voir et supprimer ce que LifeLamp apprend à tout moment.",
+      "p2": "Votre chat est envoyé à l'AI de Google pour vous répondre et aide à choisir des leçons pour vous. N'écrivez pas de noms ou de secrets. Vous pouvez voir et supprimer ce que LifeLamp apprend à tout moment.",
       "p3": "LifeLamp donne des conseils généraux, et non des avis médicaux, juridiques ou financiers.",
       "p4": "Les jetons achetés avec Pi sont uniquement des crédits d'application. Ils ne peuvent pas être retirés ni transférés.",
       "accept": "J'accepte les conditions d'utilisation et la politique de confidentialité",
@@ -213,28 +213,6 @@
     "recommended": "Catégories recommandées",
     "seeAll": "Tout voir",
     "todayEmpty": "Rien de prévu aujourd'hui."
-  },
-  "info": {
-    "about": {
-      "title": "À propos de LifeLamp",
-      "body": "LifeLamp est un compagnon de connaissances intelligent conçu par IA. Chaque leçon repose sur des théories, recherches, lois et normes de sécurité établies, et est choisie pour vous. L'application fonctionne en 20 langues et dans tous les pays, et vous vous connectez uniquement avec Pi Network."
-    },
-    "privacy": {
-      "title": "Confidentialité",
-      "body": "Nous stockons uniquement le strict nécessaire : votre nom d'utilisateur Pi, votre tranche d'âge (pas votre date de naissance), votre situation de vie et votre domaine d'activité, votre genre, votre pays, votre quartier optionnel, votre langue et votre fuseau horaire. Nous ne collectons jamais de noms, numéros de téléphone, e-mails, adresses ou emplacements exacts. La voix est convertie en texte et l'audio n'est jamais stocké. Vous pouvez consulter et supprimer ce que LifeLamp apprend sur vous, exporter vos données ou supprimer votre compte."
-    },
-    "terms": {
-      "title": "Conditions",
-      "body": "LifeLamp est réservé aux adultes de 18 ans et plus. L'application offre des conseils éducatifs généraux et ne remplace pas un médecin, un avocat, un thérapeute ou un conseiller financier. Consultez toujours un professionnel qualifié pour des conseils spécifiques. N'utilisez pas LifeLamp pour partager des articles interdits ou du contenu nuisible."
-    },
-    "points": {
-      "title": "Politique des jetons",
-      "body": "Les jetons sont des crédits LifeLamp en circuit fermé achetés avec Pi. Ils ne peuvent être dépensés que dans LifeLamp, ne sont pas transférables entre utilisateurs, ne peuvent pas être retirés ou convertis en Pi, et ne sont pas remboursables. Les leçons du fil d'actualité dans la limite quotidienne sont toujours gratuites, et l'assistance pour la sécurité et les crises n'est jamais facturée."
-    },
-    "contact": {
-      "title": "Contact",
-      "body": "Des questions ou des problèmes ? Après vous être connecté, utilisez Signaler ou le formulaire de contact intégré. Nous ne vous demandons jamais votre e-mail personnel ou votre numéro de téléphone."
-    }
   },
   "chat": {
     "title": "Discuter avec LifeLamp",

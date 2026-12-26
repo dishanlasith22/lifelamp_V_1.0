@@ -1,0 +1,321 @@
+{
+  "updated": "2026-12-26",
+  "about": {
+    "title": "Tentang LifeLamp",
+    "intro": "LifeLamp adalah pendamping pengetahuan buatan AI untuk orang dewasa. Anda masuk hanya dengan Pi Network.",
+    "sections": [
+      {
+        "title": "Apa yang dapat Anda lakukan di sini",
+        "items": [
+          "Baca pelajaran singkat berdasarkan teori, penelitian, hukum, dan standar keselamatan yang mapan, yang dipilih untuk Anda.",
+          "Berbincang dengan pendamping AI dalam enam peran: teman, asisten, guru, orang tua, mentor karier, dan pemandu kesehatan.",
+          "Ikuti rencana hidup, atur pengingat, dan jawab refleksi mingguan yang singkat.",
+          "Berikan atau cari barang gratis dan bantuan gratis dari orang-orang di negara Anda sendiri.",
+          "Lihat Bintang Saya, bagan kelahiran tradisional opsional, jika itu diaktifkan.",
+          "Pasang iklan yang diperiksa oleh admin sebelum siapa pun melihatnya."
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Hubungi",
+    "intro": "Ada yang salah? Setelah masuk, gunakan tombol Laporkan pada artikel, iklan, pos, atau pesan obrolan. Tim kami meninjau laporan.",
+    "sections": [
+      {
+        "title": "Data Anda",
+        "items": [
+          "Anda dapat mengunduh atau menghapus data Anda sendiri kapan saja di “Apa yang LifeLamp ketahui tentang saya”.",
+          "Kami tidak pernah meminta frasa sandi dompet, kata sandi, email, atau nomor telepon Anda. Siapa pun yang memintanya bukan LifeLamp."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Kebijakan privasi",
+    "intro": "Kebijakan ini menyatakan apa yang disimpan LifeLamp tentang Anda, alasannya, siapa lagi yang menanganinya, dan apa yang dapat Anda lakukan tentang hal itu. Kebijakan ini mencakup lifelamp.pro dan test.lifelamp.pro.",
+    "sections": [
+      {
+        "title": "1. Apa yang kami simpan",
+        "items": [
+          "Akun: nama pengguna Pi dan id pengguna Pi Anda, yang diberikan oleh Pi Network saat Anda masuk. Situs utama dan situs uji menggunakan akun terpisah.",
+          "Profil: kelompok usia (bukan tanggal lahir Anda), situasi kehidupan, bidang studi atau pekerjaan secara umum, jenis kelamin, negara, kabupaten/distrik opsional, bahasa, dan zona waktu.",
+          "Penggunaan aplikasi: kategori, artikel yang ditampilkan dan dibaca, penilaian, pengulangan, langkah rencana hidup, jawaban refleksi mingguan, pengingat, pemberitahuan, dan kapan terakhir kali Anda aktif.",
+          "Obrolan: pesan Anda, jawaban AI, dan ringkasan singkat dari percakapan tersebut.",
+          "Apa yang dicatat oleh obrolan: topik yang mungkin ingin Anda pelajari, jenis pekerjaan yang Anda sukai, dan sifat-sifat yang Anda sebutkan. Anda dapat mematikan ini.",
+          "Barang dan bantuan gratis: pos, foto, permintaan, pesan obrolan dengan pasangan Anda, penilaian, blokir, dan laporan Anda.",
+          "Iklan: teks, gambar atau video, kategori, hari terakhir dan anggaran iklan Anda, serta iklan mana yang ditampilkan kepada Anda.",
+          "Pembayaran: id pembayaran Pi, jumlah, id transaksi, harga Pi yang digunakan, serta saldo token dan riwayat Anda.",
+          "Penggunaan AI: berapa banyak panggilan AI dan token yang Anda gunakan beserta biayanya, tanpa teks."
+        ]
+      },
+      {
+        "title": "2. Apa yang tidak kami minta",
+        "items": [
+          "Kami tidak meminta nama asli, nomor telepon, email, alamat jalan, dokumen identitas, atau lokasi GPS persis Anda.",
+          "Harap jangan menulis detail tersebut dalam obrolan atau pos. Kami menyembunyikan nomor telepon dan email yang kami kenali dalam obrolan dengan AI dan dalam pos, tetapi kami tidak dapat menangkap semuanya.",
+          "Kami tidak pernah melihat frasa sandi dompet Pi Anda dan tidak akan pernah memintanya."
+        ]
+      },
+      {
+        "title": "3. Suara dan foto",
+        "items": [
+          "Suara diubah menjadi teks oleh layanan ucapan peramban Anda sendiri, yang penyedianya mungkin memproses suara tersebut. Jika peramban Anda tidak dapat melakukannya, rekaman singkat akan dikirim ke AI Google. LifeLamp tidak menyimpan rekaman tersebut.",
+          "Lokasi dan data tersembunyi lainnya dihapus dari foto dan video yang Anda unggah. Foto pos diperiksa oleh AI, dan oleh tim kami bila diperlukan, sebelum orang lain dapat melihatnya."
+        ]
+      },
+      {
+        "title": "4. Bintang Saya dan QR sifat",
+        "items": [
+          "Bintang Saya bersifat opsional. Tanggal, waktu, dan tempat lahir Anda digunakan sekali untuk menghitung bagan dan tidak disimpan. Bagan tersebut disimpan, dan dapat menunjukkan secara kasar kapan Anda lahir.",
+          "Dari bagan tersebut, kami menghitung sifat, perkiraan karier, dan pekerjaan yang cocok berdasarkan aturan tradisional yang tetap. Sifat yang lebih lemah dapat menambahkan pelajaran ke umpan Anda.",
+          "Jika Anda meminta panduan tertulis, fitur bagan dan detail profil secara umum akan dikirim ke penyedia AI, tanpa nama pengguna Pi atau tanggal lahir Anda.",
+          "Hanya Anda yang dapat melihat bagan Anda. Jika Anda membuat QR sifat, orang yang Anda sebutkan dapat membaca nama pengguna Pi, tanggal lahir, dan peringkat sifat Anda darinya. Tanggal lahir hanya ada di dalam QR; kami menyimpan riwayat QR, bukan tanggalnya.",
+          "Anda dapat menghapus bagan kapan saja dan membatalkan QR yang Anda buat."
+        ]
+      },
+      {
+        "title": "5. Mengapa kami menggunakannya",
+        "items": [
+          "Untuk menjalankan aplikasi yang Anda minta: memilih pelajaran, menjawab dalam obrolan, mengingatkan Anda, mencocokkan Anda dengan orang-orang di negara Anda, menampilkan iklan, dan menerima pembayaran.",
+          "Untuk menjaga keselamatan orang-orang: memeriksa pos dan iklan, menangani laporan, menampilkan saluran bantuan, dan menghentikan penyalahgunaan.",
+          "Untuk mengendalikan biaya dan memperbaiki masalah.",
+          "Kami tidak menjual data Anda."
+        ]
+      },
+      {
+        "title": "6. Layanan AI",
+        "items": [
+          "Saat Anda mengobrol, pesan Anda, percakapan terbaru, ringkasannya, dan detail profil secara umum (kelompok usia, situasi hidup, bidang, jenis kelamin, negara, bahasa) dikirim ke Gemini AI milik Google. Nama pengguna Pi Anda tidak disertakan.",
+          "Kiriman beserta fotonya, teks rencana, dan pertanyaan \"di mana mencarinya\" juga dikirim ke AI Google. Panduan Bintang-Bintangku dapat ditulis oleh Claude AI milik Anthropic atau oleh AI Google.",
+          "Perusahaan-perusahaan ini mengelola teks berdasarkan ketentuan mereka sendiri. Bergantung pada paket layanan, Google dapat menggunakannya untuk meningkatkan produknya, dan orang-orang di Google dapat membaca sebagian darinya. Jangan menuliskan rahasia atau detail yang mengidentifikasi diri Anda atau orang lain."
+        ]
+      },
+      {
+        "title": "7. Siapa lagi yang mengelola data",
+        "items": [
+          "Pi Network: masuk dan pembayaran. Pembayaran Pi dicatat pada blockchain publik.",
+          "Perusahaan hosting: Vercel (situs web), Render (server), dan Supabase (database dan file). Log server kami berisi detail teknis seperti alamat IP Anda, jenis peramban, dan halaman yang diminta.",
+          "Gambar dan fon dimuat dari Pexels, Unsplash, dan Google Fonts, yang melihat alamat IP Anda.",
+          "Perusahaan-perusahaan ini mungkin bekerja di negara lain, sehingga data Anda mungkin dikelola di luar negara Anda sendiri.",
+          "Kami dapat memberikan data kepada pihak berwenang jika diwajibkan oleh hukum atau untuk melindungi seseorang dari bahaya serius."
+        ]
+      },
+      {
+        "title": "8. Apa yang dapat dilihat orang lain",
+        "items": [
+          "Pengguna lain dapat melihat nama pengguna Pi, kiriman, foto yang disetujui, nama kecamatan, dan peringkat dari orang-orang yang memposting barang atau membantu. Pencocokan hanya dilakukan di dalam negara Anda.",
+          "Pembaca iklan melihat nama pengguna Pi pengiklan. Pengiklan hanya melihat jumlah penayangan, bukan siapa yang melihat iklan tersebut.",
+          "Obrolan Anda dengan AI, rencana hidup, pengingat, dan diagram tidak ditampilkan kepada pengguna lain.",
+          "Tim kami dapat melihat profil, pembayaran, kiriman, iklan, dan statistik penggunaan Anda. Panel admin tidak menampilkan obrolan Anda dengan AI. Pesan dengan kecocokan hanya ditampilkan kepada tim selama laporan tentang obrolan tersebut masih terbuka."
+        ]
+      },
+      {
+        "title": "9. Pesan keselamatan",
+        "items": [
+          "Jika sebuah pesan menunjukkan bahaya, seperti niat bunuh diri, kekerasan, atau keadaan darurat medis, kami menampilkan saluran bantuan dan menambahkan catatan keselamatan yang hanya berisi jenis bahaya, bukan kata-kata Anda. Pesan itu sendiri tetap berada di obrolan Anda seperti pesan lainnya.",
+          "LifeLamp tidak menelepon layanan darurat untuk Anda."
+        ]
+      },
+      {
+        "title": "10. Berapa lama kami menyimpannya",
+        "items": [
+          "Obrolan dengan AI: dihapus secara otomatis setelah 30 hari.",
+          "Pesan dengan kecocokan: dihapus 90 hari setelah obrolan ditutup atau diselesaikan, kecuali ada laporan yang terbuka.",
+          "Notifikasi: 30 hari setelah dibaca, paling lama 180 hari.",
+          "Semua hal lainnya tetap ada hingga Anda menghapusnya atau akun Anda dihapus."
+        ]
+      },
+      {
+        "title": "11. Pilihan Anda",
+        "items": [
+          "Di \"Apa yang LifeLamp ketahui tentang saya\", Anda dapat melihat, membisukan, atau menghapus apa yang diperhatikan oleh obrolan, mematikan pembelajaran, mengunduh data Anda, dan menghapus akun Anda.",
+          "Anda dapat menghapus obrolan, menarik kembali kiriman, menghentikan iklan, dan mengubah profil Anda kapan saja.",
+          "Hukum di negara Anda mungkin memberi Anda lebih banyak hak, termasuk hak untuk mengeluh kepada otoritas perlindungan data."
+        ]
+      },
+      {
+        "title": "12. Saat Anda menghapus akun Anda",
+        "items": [
+          "Profil, obrolan, riwayat pembelajaran, pengingat, rencana hidup, diagram, iklan, dan foto kiriman Anda akan langsung dihapus.",
+          "Catatan pembayaran dan token tetap disimpan tanpa nama pengguna Pi Anda, untuk keperluan akuntansi. Pembayaran juga tetap ada di blockchain publik.",
+          "Kiriman dan pesan di bawah laporan yang terbuka akan tetap ada hingga peninjauan selesai. Salinan dalam cadangan dan log server akan hilang di kemudian hari."
+        ]
+      },
+      {
+        "title": "13. Penyimpanan di perangkat Anda",
+        "items": [
+          "Kami menyimpan pilihan masuk, bahasa, tema, dan tampilan Anda di peramban Anda. Kami tidak menggunakan koin pelacak (cookie) iklan."
+        ]
+      },
+      {
+        "title": "14. Khusus dewasa, dan perubahan",
+        "items": [
+          "LifeLamp hanya untuk orang berusia 18 tahun ke atas. Akun yang tampaknya milik seseorang yang lebih muda akan dibatasi dan ditinjau.",
+          "Saat kebijakan ini berubah, versi baru dan tanggalnya akan muncul di halaman ini."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Syarat dan ketentuan",
+    "intro": "Dengan menggunakan LifeLamp, Anda menyetujui syarat ini, Kebijakan privasi, dan Kebijakan token. Jika Anda tidak setuju, mohon jangan gunakan aplikasi ini.",
+    "sections": [
+      {
+        "title": "1. Siapa yang dapat menggunakan LifeLamp",
+        "items": [
+          "Anda harus berusia 18 tahun atau lebih.",
+          "Anda masuk menggunakan akun Pi Anda sendiri. Anda bertanggung jawab atas apa yang terjadi di akun Anda, jadi jangan bagikan akun tersebut.",
+          "Berikan detail profil yang benar, dan gunakan hanya detail tanggal lahir Anda sendiri di Bintang-Bintangku."
+        ]
+      },
+      {
+        "title": "2. Panduan umum, bukan nasihat profesional",
+        "items": [
+          "Artikel, obrolan, rencana hidup, dan ide karier adalah edukasi umum. LifeLamp adalah AI, bukan dokter, pengacara, terapis, atau penasihat keuangan, apa pun peran yang digunakannya.",
+          "AI bisa saja salah atau kedaluwarsa. Periksakan hal-hal penting kepada sumber resmi atau profesional yang berkualifikasi.",
+          "Jangan pernah menunda perawatan medis karena sesuatu yang Anda baca di sini. Dalam keadaan darurat, hubungi nomor darurat setempat Anda."
+        ]
+      },
+      {
+        "title": "3. Artikel",
+        "items": [
+          "Artikel ditulis dengan AI. Artikel tentang subjek yang sensitif seperti kesehatan, hukum, keselamatan, dan uang diperiksa oleh seseorang sebelum diterbitkan. Terjemahan mungkin dilakukan oleh mesin.",
+          "Beberapa gambar dibuat oleh AI dan diberi label. Gambar tersebut adalah ilustrasi, bukan bukti.",
+          "Anda boleh membaca dan membagikan tautan ke artikel. Jangan menyalin perpustakaan secara massal atau menggunakan robot untuk mengumpulkannya.",
+          "Harap laporkan kesalahan dengan tombol Laporkan."
+        ]
+      },
+      {
+        "title": "4. Artikel gratis dan buka kunci seumur hidup",
+        "items": [
+          "Akun gratis mendapatkan jumlah artikel baru yang terbatas setiap hari.",
+          "Satu pembayaran Pi, pada harga yang ditampilkan sebelum Anda membayar, menghapus batasan harian tersebut untuk akun Anda selama LifeLamp berjalan. Batasan keselamatan harian yang tinggi tetap berlaku untuk menghentikan penyalinan.",
+          "Pembukaan kunci adalah milik satu akun, tidak dapat dipindahkan, dan tidak termasuk token atau menghapus iklan."
+        ]
+      },
+      {
+        "title": "5. Token",
+        "items": [
+          "Akun baru mendapatkan sedikit pesan obrolan gratis satu kali. Setelah itu, obrolan dan fitur AI lainnya menggunakan token yang Anda isi ulang dengan Pi.",
+          "Kebijakan Token menjelaskan harga, biaya, dan pengembalian dana, serta merupakan bagian dari ketentuan ini."
+        ]
+      },
+      {
+        "title": "6. Barang gratis dan bantuan",
+        "items": [
+          "Fitur ini hanya untuk memberikan barang dan membantu secara gratis. Menjual, meminjamkan uang, dan meminta Pi atau uang tidak diperbolehkan.",
+          "Dilarang: senjata, narkoba, obat-obatan, alkohol, tembakau, konten seksual, hewan hidup, barang palsu atau curian, dokumen identitas, bahan berbahaya, produk tidak aman, layanan yang melibatkan anak-anak, dan apa pun yang melanggar hukum.",
+          "LifeLamp hanya memperkenalkan orang. Kami tidak memeriksa siapa mereka, atau memiliki, memeriksa, atau mengirimkan barang. Anda bertemu dan bertukar atas risiko Anda sendiri.",
+          "Bertemulah di tempat umum, ajak seseorang bersama Anda, dan jangan pernah mengirim uang, Pi, kata sandi, atau sandi lewat Anda."
+        ]
+      },
+      {
+        "title": "7. Iklan",
+        "items": [
+          "Anda hanya boleh memasang iklan yang haknya Anda miliki untuk dipasang. Iklan tersebut harus benar, legal, dan bebas dari tautan, detail kontak, dan barang yang dilarang.",
+          "Admin memeriksa setiap iklan dan dapat menolak atau menghapusnya. Token akan dikenakan saat orang melihat iklan tersebut, hingga batas anggaran Anda. Kami tidak menjanjikan jumlah penayangan atau hasil apa pun.",
+          "Iklan di beranda adalah konten berbayar dari pengguna, bukan rekomendasi oleh LifeLamp."
+        ]
+      },
+      {
+        "title": "8. Bintang Saya",
+        "items": [
+          "Bintang Saya menunjukkan tradisi budaya, bukan sains. Bagan, sifat, perkiraan karier, dan pencocokan pekerjaan tidak meramalkan masa depan Anda.",
+          "Jangan menggunakannya, atau QR sifat, untuk memutuskan tentang kesehatan, uang, pernikahan, masalah hukum, keselamatan, atau mempekerjakan seseorang.",
+          "QR sifat menunjukkan tanggal lahir dan sifat Anda kepada orang yang Anda sebutkan. Buatlah hanya jika Anda ingin mereka memilikinya."
+        ]
+      },
+      {
+        "title": "9. Hal yang dilarang",
+        "items": [
+          "Pelecehan, kebencian, ancaman, konten seksual, penipuan, spam, berpura-pura menjadi orang lain, atau membagikan detail pribadi orang lain.",
+          "Apa pun yang merugikan anak-anak. Kami dapat melaporkan konten tersebut kepada pihak berwenang.",
+          "Menyerang aplikasi, mengabaikan batasannya, menggunakan robot, atau mencoba membuat AI menghasilkan konten yang berbahaya."
+        ]
+      },
+      {
+        "title": "10. Konten Anda",
+        "items": [
+          "Apa yang Anda tulis dan unggah tetap menjadi milik Anda. Anda mengizinkan kami untuk menyimpan, memeriksa, menerjemahkan, dan menampilkannya seperlunya untuk menjalankan fitur yang Anda gunakan.",
+          "Kami dapat menolak atau menghapus konten yang melanggar ketentuan ini."
+        ]
+      },
+      {
+        "title": "11. Penangguhan dan penutupan",
+        "items": [
+          "Kami dapat membatasi, menangguhkan, atau menutup akun yang melanggar ketentuan ini, dilaporkan oleh orang lain, atau tampaknya milik seseorang yang berusia di bawah 18 tahun.",
+          "Anda dapat menghapus akun Anda kapan saja. Token yang tidak terpakai dan pembukaan kunci seumur hidup kemudian akan hilang."
+        ]
+      },
+      {
+        "title": "12. Layanan",
+        "items": [
+          "LifeLamp bergantung pada Pi Network, penyedia AI, dan perusahaan hosting. Layanan ini dapat berhenti, berubah, atau kehilangan fitur, dan kami tidak dapat menjanjikan bahwa layanan ini selalu berfungsi tanpa kesalahan.",
+          "LifeLamp adalah aplikasi independen. Aplikasi ini tidak dijalankan atau didukung oleh Pi Network.",
+          "Situs uji (test.lifelamp.pro) menggunakan Pi uji, yang tidak memiliki nilai. Saldonya dapat disetel ulang."
+        ]
+      },
+      {
+        "title": "13. Tanggung jawab",
+        "items": [
+          "Sejauh diizinkan oleh hukum, LifeLamp tidak bertanggung jawab atas kerugian yang disebabkan oleh ketergantungan pada isinya, oleh transaksi antar pengguna, atau oleh layanan yang tidak dikendalikannya.",
+          "Tidak ada dalam ketentuan ini yang mencabut hak yang diberikan oleh hukum di negara Anda kepada Anda."
+        ]
+      },
+      {
+        "title": "14. Perubahan ketentuan ini",
+        "items": [
+          "Kami dapat memperbarui ketentuan ini ketika aplikasi atau hukum berubah. Versi baru dan tanggalnya muncul di halaman ini. Jika Anda terus menggunakan LifeLamp setelah itu, ketentuan baru akan berlaku."
+        ]
+      }
+    ]
+  },
+  "points": {
+    "title": "Kebijakan token",
+    "intro": "Token adalah kredit yang digunakan di dalam LifeLamp. Kebijakan ini adalah bagian dari Syarat dan ketentuan.",
+    "sections": [
+      {
+        "title": "Apa itu token",
+        "items": [
+          "Token hanya dapat digunakan di dalam LifeLamp. Token bukan uang, mata uang kripto, atau investasi.",
+          "Token tidak dapat dikirim ke pengguna lain, ditarik, atau ditukar kembali menjadi Pi. Token tidak kedaluwarsa."
+        ]
+      },
+      {
+        "title": "Membeli token",
+        "items": [
+          "Anda membayar dengan Pi melalui dompet Pi. Jumlah token tergantung pada harga Pi dalam dolar AS saat pembayaran disetujui, yang diambil dari bursa OKX. Layar pengisian ulang menampilkan harga dan jumlah saat ini.",
+          "Jumlahnya tetap setelah pembayaran disetujui. Jika harga Pi berubah antara saat membuka layar dan membayar, Anda mungkin mendapatkan sedikit lebih banyak atau lebih sedikit token dari yang ditampilkan.",
+          "Jika tidak ada harga yang andal, pengisian ulang dijeda sementara."
+        ]
+      },
+      {
+        "title": "Menggunakan token",
+        "items": [
+          "Fitur AI (obrolan, teks rencana, “tempat menemukan”, suara, dan panduan Bintang Saya) memerlukan biaya berupa token yang benar-benar digunakan oleh AI: pesan Anda, instruksi dan percakapan yang dibacanya, serta jawabannya. Oleh karena itu, biaya berbeda dari satu pesan ke pesan lainnya.",
+          "Pencarian item, membuka obrolan dengan kecocokan, dan iklan memiliki harga tetap. Beberapa tindakan memiliki jatah gratis mingguan.",
+          "Dompet Anda menampilkan saldo dan setiap potongan biaya."
+        ]
+      },
+      {
+        "title": "Selalu gratis",
+        "items": [
+          "Pesan krisis dan keselamatan, pengingat, kategori, dan artikel harian gratis.",
+          "Jika AI gagal menjawab, Anda tidak dikenai biaya."
+        ]
+      },
+      {
+        "title": "Pengembalian dana",
+        "items": [
+          "Pengisian ulang dan pembukaan kunci seumur hidup tidak dapat dikembalikan dananya, kecuali jika diwajibkan oleh hukum.",
+          "Jika Pi keluar dari dompet Anda tetapi token tidak kunjung tiba, tunggu beberapa menit: kami memeriksa pembayaran yang belum selesai secara otomatis.",
+          "Harga dapat berubah. Pembayaran yang sudah disetujui akan tetap mempertahankan jumlahnya."
+        ]
+      }
+    ]
+  },
+  "ui": {
+    "updatedOn": "Terakhir diperbarui: {{date}}",
+    "englishPrevails": "Ini adalah terjemahan. Jika berbeda dari versi bahasa Inggris, versi bahasa Inggris yang berlaku, kecuali hukum di negara Anda menyatakan sebaliknya."
+  }
+}

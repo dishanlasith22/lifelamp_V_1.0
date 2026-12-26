@@ -1,0 +1,321 @@
+{
+  "updated": "2026-12-26",
+  "about": {
+    "title": "À propos de LifeLamp",
+    "intro": "LifeLamp est un compagnon de connaissances conçu par une IA pour les adultes. Vous vous connectez uniquement avec Pi Network.",
+    "sections": [
+      {
+        "title": "Ce que vous pouvez faire ici",
+        "items": [
+          "Lire de courtes leçons basées sur des théories établies, des recherches, des lois et des normes de sécurité, choisies pour vous.",
+          "Discuter avec un compagnon IA dans six rôles : ami, assistant, enseignant, parent, mentor professionnel et guide de santé.",
+          "Suivre un plan de vie, définir des rappels et répondre à une courte réflexion hebdomadaire.",
+          "Donner ou trouver des objets gratuits et de l'aide gratuite auprès de personnes de votre propre pays.",
+          "Consulter Mes Étoiles, un thème natal traditionnel facultatif, s'il est activé.",
+          "Publier une annonce qu'un administrateur vérifie avant que quiconque ne la voie."
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "Un problème ? Après vous être connecté, utilisez le bouton Signaler sur l'article, l'annonce, la publication ou le message de discussion. Notre équipe examine les signalements.",
+    "sections": [
+      {
+        "title": "Vos données",
+        "items": [
+          "Vous pouvez télécharger ou supprimer vos données vous-même à tout moment dans « Ce que LifeLamp sait sur moi ».",
+          "Nous ne demandons jamais votre phrase secrète de portefeuille, votre mot de passe, votre e-mail ou votre numéro de téléphone. Quiconque les demande n'est pas LifeLamp."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "intro": "Cette politique indique ce que LifeLamp stocke sur vous, pourquoi, qui d'autre le traite et ce que vous pouvez y faire. Elle couvre lifelamp.pro et test.lifelamp.pro.",
+    "sections": [
+      {
+        "title": "1. Ce que nous stockons",
+        "items": [
+          "Compte : votre nom d'utilisateur Pi et votre identifiant d'utilisateur Pi, fournis par Pi Network lorsque vous vous connectez. Le site principal et le site de test utilisent des comptes séparés.",
+          "Profil : tranche d'âge (pas votre date de naissance), situation de vie, domaine d'études ou de travail général, genre, pays, district facultatif, langue et fuseau horaire.",
+          "Utilisation de l'application : catégories, articles affichés et lus, évaluations, répétitions, étapes du plan de vie, réponses aux réflexions hebdomadaires, rappels, notifications et date de votre dernière activité.",
+          "Discussion : vos messages, les réponses de l'IA et un bref résumé de la conversation.",
+          "Ce que la discussion remarque : des sujets que vous pourriez vouloir approfondir, les types de travail que vous aimez et les qualités que vous mentionnez. Vous pouvez désactiver cela.",
+          "Objets gratuits et aide : vos publications, photos, demandes, messages de discussion avec votre correspondant, évaluations, blocages et signalements.",
+          "Annonces : le texte, l'image ou la vidéo, la catégorie, le dernier jour et le budget de vos annonces, ainsi que les annonces qui vous ont été présentées.",
+          "Paiements : identifiant de paiement Pi, montant, identifiant de transaction, prix Pi utilisé, ainsi que votre solde de tokens et votre historique.",
+          "Utilisation de l'IA : le nombre d'appels à l'IA et de tokens que vous avez utilisés ainsi que leur coût, sans le texte."
+        ]
+      },
+      {
+        "title": "2. Ce que nous ne demandons pas",
+        "items": [
+          "Nous ne demandons pas votre vrai nom, votre numéro de téléphone, votre e-mail, votre adresse postale, vos documents d'identité ou votre position GPS exacte.",
+          "Veuillez ne pas écrire de tels détails dans la discussion ou les publications. Nous masquons les numéros de téléphone et les e-mails que nous reconnaissons dans la discussion avec l'IA et dans les publications, mais nous ne pouvons pas tout attraper.",
+          "Nous ne voyons jamais la phrase secrète de votre portefeuille Pi et ne la demanderons jamais."
+        ]
+      },
+      {
+        "title": "3. Voix et photos",
+        "items": [
+          "La voix est convertie en texte par le propre service vocal de votre navigateur, dont le fournisseur peut traiter le son. Si votre navigateur ne peut pas le faire, un court enregistrement est envoyé à l'IA de Google. LifeLamp ne stocke pas l'enregistrement.",
+          "L'emplacement et les autres données cachées sont supprimés des photos et vidéos que vous téléchargez. Les photos des publications sont vérifiées par l'IA, et par notre équipe si nécessaire, avant que d'autres ne puissent les voir."
+        ]
+      },
+      {
+        "title": "4. Mes Étoiles et QR de traits",
+        "items": [
+          "Mes Étoiles est facultatif. Votre date, heure et lieu de naissance sont utilisés une seule fois pour élaborer le thème et ne sont pas stockés. Le thème est stocké et il peut indiquer approximativement quand vous êtes né.",
+          "À partir du thème, nous élaborons des traits, une estimation de carrière et des emplois correspondants selon des règles traditionnelles fixes. Les traits plus faibles peuvent ajouter des leçons à votre fil d'actualité.",
+          "Si vous demandez le guide écrit, les caractéristiques du thème et les détails généraux du profil sont envoyés à un fournisseur d'IA, sans votre nom d'utilisateur Pi ni votre date de naissance.",
+          "Vous seul pouvez voir votre thème. Si vous créez un QR de traits, la personne que vous nommez peut lire votre nom d'utilisateur Pi, votre date de naissance et vos évaluations de traits à partir de celui-ci. La date de naissance se trouve uniquement à l'intérieur du QR ; nous conservons l'historique des QR, et non la date.",
+          "Vous pouvez supprimer le thème à tout moment et annuler un QR que vous avez créé."
+        ]
+      },
+      {
+        "title": "5. Pourquoi nous les utilisons",
+        "items": [
+          "Pour faire fonctionner l'application que vous avez demandée : choisir des leçons, répondre dans la discussion, vous rappeler, vous mettre en relation avec des personnes de votre pays, afficher des annonces et accepter des paiements.",
+          "Pour assurer la sécurité des personnes : vérifier les publications et les annonces, traiter les signalements, afficher les lignes d'assistance et arrêter les abus.",
+          "Pour contrôler les coûts et résoudre les problèmes.",
+          "Nous ne vendons pas vos données."
+        ]
+      },
+      {
+        "title": "6. Services d'IA",
+        "items": [
+          "Lorsque vous discutez, votre message, la conversation récente, son résumé et les détails généraux de votre profil (tranche d'âge, situation de vie, domaine, genre, pays, langue) sont envoyés à l'IA Gemini de Google. Votre nom d'utilisateur Pi n'est pas ajouté.",
+          "Les publications et leurs photos, les textes de plan et les questions « où trouver » sont également envoyés à l'IA de Google. Le guide Mes Étoiles peut être rédigé par l'IA Claude d'Anthropic ou par l'IA de Google.",
+          "Ces entreprises gèrent le texte selon leurs propres conditions. Selon la formule de service, Google peut l'utiliser pour améliorer ses produits, et des personnes chez Google peuvent en lire une partie. N'écrivez pas de secrets ou de détails qui vous identifient ou identifient d'autres personnes."
+        ]
+      },
+      {
+        "title": "7. Qui d'autre traite les données",
+        "items": [
+          "Pi Network : connexion et paiements. Les paiements Pi sont enregistrés sur une blockchain publique.",
+          "Sociétés d'hébergement : Vercel (site web), Render (serveur) et Supabase (base de données et fichiers). Les journaux de notre serveur contiennent des détails techniques tels que votre adresse IP, le type de navigateur et les pages demandées.",
+          "Les images et les polices se chargent depuis Pexels, Unsplash et Google Fonts, qui voient votre adresse IP.",
+          "Ces entreprises peuvent travailler dans d'autres pays, de sorte que vos données peuvent être traitées en dehors de votre propre pays.",
+          "Nous pouvons transmettre des données aux autorités lorsque la loi l'exige ou pour protéger quelqu'un contre un préjudice grave."
+        ]
+      },
+      {
+        "title": "8. Ce que les autres peuvent voir",
+        "items": [
+          "Les autres utilisateurs peuvent voir le nom d'utilisateur Pi, les publications, la photo approuvée, le nom du quartier et la note des personnes qui publient des articles ou aident. La mise en relation se fait uniquement dans votre pays.",
+          "Les lecteurs d'une annonce voient le nom d'utilisateur Pi de l'annonceur. L'annonceur voit uniquement le nombre de vues, pas qui a vu l'annonce.",
+          "Votre discussion avec l'IA, votre plan de vie, vos rappels et votre graphique ne sont pas affichés aux autres utilisateurs.",
+          "Notre équipe peut voir votre profil, vos paiements, vos publications, vos annonces et vos statistiques d'utilisation. Le panneau d'administration n'affiche pas votre discussion avec l'IA. Les messages avec une mise en relation ne sont montrés à l'équipe que pendant qu'un signalement concernant cette discussion est ouvert."
+        ]
+      },
+      {
+        "title": "9. Messages de sécurité",
+        "items": [
+          "Si un message suggère un danger, tel qu'un comportement autodestructeur, des abus ou une urgence médicale, nous affichons des lignes d'assistance et ajoutons une note de sécurité mentionnant uniquement le type de danger, et non vos mots. Le message lui-même reste dans votre discussion comme n'importe quel autre message.",
+          "LifeLamp n'appelle pas les services d'urgence à votre place."
+        ]
+      },
+      {
+        "title": "10. Combien de temps nous les conservons",
+        "items": [
+          "Discussion avec l'IA : supprimée automatiquement après 30 jours.",
+          "Messages avec une mise en relation : supprimés 90 jours après la fermeture ou la fin de la discussion, sauf si un signalement est ouvert.",
+          "Notifications : 30 jours après leur lecture, au maximum 180 jours.",
+          "Tout le reste est conservé jusqu'à ce que vous le supprimiez ou que vous supprimiez votre compte."
+        ]
+      },
+      {
+        "title": "11. Vos choix",
+        "items": [
+          "Dans « Ce que LifeLamp sait de moi », vous pouvez voir, masquer ou supprimer ce que la discussion a remarqué, désactiver l'apprentissage, télécharger vos données et supprimer votre compte.",
+          "Vous pouvez effacer votre discussion, retirer vos publications, arrêter les annonces et modifier votre profil à tout moment.",
+          "La loi de votre pays peut vous accorder davantage de droits, notamment le droit de déposer une réclamation auprès d'une autorité de protection des données."
+        ]
+      },
+      {
+        "title": "12. Lorsque vous supprimez votre compte",
+        "items": [
+          "Votre profil, votre discussion, votre historique d'apprentissage, vos rappels, votre plan de vie, votre graphique, vos annonces et les photos de vos publications sont supprimés immédiatement.",
+          "Les enregistrements de paiement et de tokens sont conservés sans votre nom d'utilisateur Pi, à des fins comptables. Les paiements restent également sur la blockchain publique.",
+          "Les publications et messages faisant l'objet d'un signalement ouvert sont conservés jusqu'à la fin de l'examen. Les copies dans les sauvegardes et les journaux du serveur disparaissent plus tard."
+        ]
+      },
+      {
+        "title": "13. Stockage sur votre appareil",
+        "items": [
+          "Nous conservons vos choix de connexion, de langue, de thème et d'affichage dans votre navigateur. Nous n'utilisons pas de cookies publicitaires."
+        ]
+      },
+      {
+        "title": "14. Réservé aux adultes et modifications",
+        "items": [
+          "LifeLamp est réservé aux personnes âgées de 18 ans et plus. Les comptes qui semblent appartenir à une personne plus jeune font l'objet de restrictions et d'un examen.",
+          "Lorsque cette politique change, la nouvelle version et sa date apparaissent sur cette page."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Conditions générales",
+    "intro": "En utilisant LifeLamp, vous acceptez ces conditions, la Politique de confidentialité et la Politique relative aux tokens. Si vous n'acceptez pas, veuillez ne pas utiliser l'application.",
+    "sections": [
+      {
+        "title": "1. Qui peut utiliser LifeLamp",
+        "items": [
+          "Vous devez être âgé de 18 ans ou plus.",
+          "Vous vous connectez avec votre propre compte Pi. Vous êtes responsable de ce qui se passe dans votre compte, ne le partagez donc pas.",
+          "Fournissez des détails de profil véridiques et n'utilisez que vos propres détails de naissance dans Mes Étoiles."
+        ]
+      },
+      {
+        "title": "2. Conseils généraux, pas de conseils professionnels",
+        "items": [
+          "Les articles, la discussion, le plan de vie et les idées de carrière relèvent de l'éducation générale. LifeLamp est une IA, pas un médecin, un avocat, un thérapeute ou un conseiller financier, quel que soit le rôle qu'elle utilise.",
+          "L'IA peut se tromper ou être obsolète. Vérifiez les points importants auprès de sources officielles ou d'un professionnel qualifié.",
+          "Ne retardez jamais des soins médicaux en raison de quelque chose que vous avez lu ici. En cas d'urgence, appelez votre numéro d'urgence local."
+        ]
+      },
+      {
+        "title": "3. Articles",
+        "items": [
+          "Les articles sont rédigés par l'IA. Ceux qui traitent de sujets sensibles tels que la santé, le droit, la sécurité et l'argent sont vérifiés par une personne avant d'être publiés. Les traductions peuvent être faites par une machine.",
+          "Certaines images sont faites par l'IA et sont étiquetées. Ce sont des illustrations, pas des preuves.",
+          "Vous pouvez lire et partager des liens vers des articles. Ne copiez pas la bibliothèque en masse et n'utilisez pas de robots pour la collecter.",
+          "Veuillez signaler les erreurs à l'aide du bouton Signaler."
+        ]
+      },
+      {
+        "title": "4. Articles gratuits et déblocage à vie",
+        "items": [
+          "Un compte gratuit obtient un nombre limité de nouveaux articles chaque jour.",
+          "Un paiement en Pi, au prix affiché avant de payer, supprime cette limite quotidienne pour votre compte aussi longtemps que LifeLamp fonctionne. Une limite de sécurité quotidienne élevée est maintenue pour empêcher la copie.",
+          "Le déblocage appartient à un compte, ne peut pas être déplacé et n'inclut pas de tokens ni ne supprime les publicités."
+        ]
+      },
+      {
+        "title": "5. Tokens",
+        "items": [
+          "Les nouveaux comptes obtiennent un petit nombre de messages de chat gratuits une seule fois. Ensuite, le chat et les autres fonctionnalités de l'IA utilisent des tokens que vous rechargez avec des Pi.",
+          "La politique des tokens explique les prix, les frais et les remboursements, et fait partie de ces conditions."
+        ]
+      },
+      {
+        "title": "6. Éléments gratuits et entraide",
+        "items": [
+          "Cette fonctionnalité sert uniquement à donner des choses et à aider gratuitement. La vente, le prêt d'argent et la demande de Pi ou d'argent ne sont pas autorisés.",
+          "Interdit : armes, drogues, médicaments, alcool, tabac, contenu sexuel, animaux vivants, produits contrefaits ou volés, documents d'identité, matières dangereuses, produits dangereux, services impliquant des enfants et tout ce qui est illégal.",
+          "LifeLamp ne fait que mettre des personnes en relation. Nous ne vérifions pas qui elles sont, et nous ne possédons pas, n'inspectons pas et ne livrons pas les articles. Vous vous rencontrez et effectuez des échanges à vos propres risques.",
+          "Rencontrez-vous dans un lieu public, emmenez quelqu'un avec vous et n'envoyez jamais d'argent, de Pi, de mots de passe ou de phrase secrète."
+        ]
+      },
+      {
+        "title": "7. Publicités",
+        "items": [
+          "Vous ne pouvez publier que des publicités que vous avez le droit de publier. Elles doivent être vraies, légales et exemptes de liens, de coordonnées et de produits interdits.",
+          "Un administrateur vérifie chaque publicité et peut la refuser ou la supprimer. Des tokens sont débités au fur et à mesure que les gens voient la publicité, jusqu'à concurrence de votre budget. Nous ne promettons aucun nombre de vues ni de résultats.",
+          "Une publicité dans le fil d'actualité est un contenu payant provenant d'un utilisateur, et non une recommandation de LifeLamp."
+        ]
+      },
+      {
+        "title": "8. Mes Étoiles",
+        "items": [
+          "Mes Étoiles montre une tradition culturelle, pas de la science. Le tableau, les traits, la prédiction de carrière et la correspondance professionnelle ne prédisent pas votre avenir.",
+          "Ne l'utilisez pas, ni un QR code de trait, pour prendre des décisions concernant la santé, l'argent, le mariage, les questions juridiques, la sécurité ou l'embauche de quelqu'un.",
+          "Un QR code de trait indique votre date de naissance et vos traits à la personne que vous nommez. N'en créez un que si vous voulez qu'elle ait ces informations."
+        ]
+      },
+      {
+        "title": "9. Ce qui n'est pas autorisé",
+        "items": [
+          "Harcèlement, haine, menaces, contenu sexuel, escroqueries, spam, usurpation d'identité ou partage des informations privées d'une autre personne.",
+          "Tout ce qui nuit aux enfants. Nous pouvons signaler un tel contenu aux autorités.",
+          "Attaquer l'application, contourner ses limites, utiliser des robots ou essayer de faire produire du contenu nuisible par l'IA."
+        ]
+      },
+      {
+        "title": "10. Votre contenu",
+        "items": [
+          "Ce que vous écrivez et téléchargez reste le vôtre. Vous nous autorisez à le stocker, à le vérifier, à le traduire et à l'afficher selon les besoins pour faire fonctionner la fonctionnalité que vous avez utilisée.",
+          "Nous pouvons refuser ou supprimer du contenu qui enfreint ces conditions."
+        ]
+      },
+      {
+        "title": "11. Suspension et fermeture",
+        "items": [
+          "Nous pouvons limiter, suspendre ou fermer les comptes qui enfreignent ces conditions, sont signalés par d'autres ou semblent appartenir à une personne de moins de 18 ans.",
+          "Vous pouvez supprimer votre compte à tout moment. Les tokens inutilisés et le déblocage à vie sont alors perdus."
+        ]
+      },
+      {
+        "title": "12. Le service",
+        "items": [
+          "LifeLamp dépend de Pi Network, de fournisseurs d'IA et d'entreprises d'hébergement. Elle peut s'arrêter, changer ou perdre des fonctionnalités, et nous ne pouvons pas promettre qu'elle fonctionne toujours sans erreurs.",
+          "LifeLamp est une application indépendante. Elle n'est ni exploitée ni approuvée par Pi Network.",
+          "Le site de test (test.lifelamp.pro) utilise des Pi de test, qui n'ont aucune valeur. Ses soldes peuvent être réinitialisés."
+        ]
+      },
+      {
+        "title": "13. Responsabilité",
+        "items": [
+          "Dans la mesure permise par la loi, LifeLamp n'est pas responsable des pertes causées par la confiance accordée à son contenu, par les transactions entre utilisateurs ou par les services qu'elle ne contrôle pas.",
+          "Rien dans ces conditions ne supprime les droits que la loi de votre pays vous accorde."
+        ]
+      },
+      {
+        "title": "14. Modifications de ces conditions",
+        "items": [
+          "Nous pouvons mettre à jour ces conditions lorsque l'application ou la loi change. La nouvelle version et sa date apparaissent sur cette page. Si vous continuez à utiliser LifeLamp après cela, les nouvelles conditions s'appliquent."
+        ]
+      }
+    ]
+  },
+  "points": {
+    "title": "Politique des tokens",
+    "intro": "Les tokens sont des crédits utilisés dans LifeLamp. Cette politique fait partie des Conditions générales.",
+    "sections": [
+      {
+        "title": "Que sont les tokens",
+        "items": [
+          "Les tokens ne peuvent être utilisés que dans LifeLamp. Ils ne constituent pas de l'argent, une cryptomonnaie ou un investissement.",
+          "Ils ne peuvent pas être envoyés à un autre utilisateur, retirés ou reconvertis en Pi. Ils n'expirent pas."
+        ]
+      },
+      {
+        "title": "Achat de tokens",
+        "items": [
+          "Vous payez avec des Pi via le portefeuille Pi. Le nombre de tokens dépend du prix du Pi en dollars américains au moment où le paiement est approuvé, obtenu auprès de l'échange OKX. L'écran de rechargement indique le prix et le montant actuels.",
+          "Le montant est fixe une fois le paiement approuvé. Si le prix du Pi change entre l'ouverture de l'écran et le paiement, vous obtiendrez peut-être légèrement plus ou moins de tokens que prévu.",
+          "Si aucun prix fiable n'est disponible, les rechargements sont suspendus pendant un moment."
+        ]
+      },
+      {
+        "title": "Utilisation des tokens",
+        "items": [
+          "Les fonctionnalités de l'AI (chat, rédaction de textes, « où trouver », voix et le guide Mes Étoiles) coûtent les tokens réellement utilisés par l'AI : votre message, les instructions et la conversation qu'elle lit, ainsi que sa réponse. Le coût varie donc d'un message à l'autre.",
+          "La recherche d'articles, l'ouverture d'un chat avec une correspondance et les publicités ont des prix fixes. Certaines actions bénéficient d'un quota hebdomadaire gratuit.",
+          "Votre portefeuille affiche votre solde et chaque débit."
+        ]
+      },
+      {
+        "title": "Toujours gratuit",
+        "items": [
+          "Les messages de crise et de sécurité, les rappels, les catégories et les articles quotidiens gratuits.",
+          "Si l'AI ne parvient pas à répondre, vous n'êtes pas facturé."
+        ]
+      },
+      {
+        "title": "Remboursements",
+        "items": [
+          "Les rechargements et le déblocage à vie ne sont pas remboursables, sauf si la loi l'exige.",
+          "Si les Pi ont quitté votre portefeuille mais que les tokens ne sont pas arrivés, patientez quelques minutes : nous vérifions automatiquement les paiements en suspens.",
+          "Les prix peuvent changer. Un paiement déjà approuvé conserve son montant."
+        ]
+      }
+    ]
+  },
+  "ui": {
+    "updatedOn": "Dernière mise à jour : {{date}}",
+    "englishPrevails": "Ceci est une traduction. En cas de divergence avec la version anglaise, la version anglaise prévaut, sauf si la loi de votre pays en dispose autrement."
+  }
+}

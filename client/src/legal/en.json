@@ -1,0 +1,321 @@
+{
+  "updated": "2026-12-26",
+  "about": {
+    "title": "About LifeLamp",
+    "intro": "LifeLamp is an AI-built knowledge companion for adults. You sign in only with Pi Network.",
+    "sections": [
+      {
+        "title": "What you can do here",
+        "items": [
+          "Read short lessons based on established theories, research, laws and safety standards, chosen for you.",
+          "Chat with an AI companion in six roles: friend, assistant, teacher, parent, career mentor and health guide.",
+          "Follow a life plan, set reminders and answer a short weekly reflection.",
+          "Give away or find free items and free help from people in your own country.",
+          "Look at My Stars, an optional traditional birth chart, if it is switched on.",
+          "Post an ad that an admin checks before anyone sees it."
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "Something wrong? After signing in, use the Report button on the article, ad, post or chat message. Our team reviews reports.",
+    "sections": [
+      {
+        "title": "Your data",
+        "items": [
+          "You can download or delete your data yourself at any time in “What LifeLamp knows about me”.",
+          "We never ask for your wallet passphrase, password, email or phone number. Anyone who asks for them is not LifeLamp."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "intro": "This policy says what LifeLamp stores about you, why, who else handles it and what you can do about it. It covers lifelamp.pro and test.lifelamp.pro.",
+    "sections": [
+      {
+        "title": "1. What we store",
+        "items": [
+          "Account: your Pi username and Pi user id, given by Pi Network when you sign in. The main site and the test site use separate accounts.",
+          "Profile: age group (not your date of birth), life situation, broad field of study or work, gender, country, optional district, language and time zone.",
+          "Use of the app: categories, articles shown and read, ratings, repeats, life plan steps, weekly reflection answers, reminders, notifications and when you were last active.",
+          "Chat: your messages, the AI’s answers and a short summary of the conversation.",
+          "What the chat notices: topics you may want to learn about, the kinds of work you like and qualities you mention. You can turn this off.",
+          "Free items and help: your posts, photos, requests, chat messages with your match, ratings, blocks and reports.",
+          "Ads: the text, picture or video, category, last day and budget of your ads, and which ads you were shown.",
+          "Payments: Pi payment id, amount, transaction id, the Pi price used, and your token balance and history.",
+          "AI use: how many AI calls and tokens you used and their cost, without the text."
+        ]
+      },
+      {
+        "title": "2. What we do not ask for",
+        "items": [
+          "We do not ask for your real name, phone number, email, street address, identity documents or exact GPS location.",
+          "Please do not write such details in chat or posts. We hide phone numbers and emails we recognise in chat with the AI and in posts, but we cannot catch everything.",
+          "We never see your Pi wallet passphrase and will never ask for it."
+        ]
+      },
+      {
+        "title": "3. Voice and photos",
+        "items": [
+          "Voice is turned into text by your browser’s own speech service, whose provider may process the sound. If your browser cannot do it, a short recording goes to Google’s AI. LifeLamp does not store the recording.",
+          "Location and other hidden data are removed from the photos and videos you upload. Photos of posts are checked by AI, and by our team when needed, before others can see them."
+        ]
+      },
+      {
+        "title": "4. My Stars and trait QR",
+        "items": [
+          "My Stars is optional. Your birth date, time and place are used once to work out the chart and are not stored. The chart is stored, and it can show roughly when you were born.",
+          "From the chart we work out traits, a career guess and matching jobs by fixed traditional rules. Weaker traits can add lessons to your feed.",
+          "If you ask for the written guide, features of the chart and broad profile details go to an AI provider, without your Pi username or birth date.",
+          "Only you can see your chart. If you make a trait QR, the person you name can read your Pi username, birth date and trait ratings from it. The birth date is only inside the QR; we keep the history of QRs, not the date.",
+          "You can delete the chart at any time and cancel a QR you made."
+        ]
+      },
+      {
+        "title": "5. Why we use it",
+        "items": [
+          "To run the app you asked for: choose lessons, answer in chat, remind you, match you with people in your country, show ads and take payments.",
+          "To keep people safe: check posts and ads, handle reports, show helplines and stop abuse.",
+          "To control costs and fix problems.",
+          "We do not sell your data."
+        ]
+      },
+      {
+        "title": "6. AI services",
+        "items": [
+          "When you chat, your message, the recent conversation, its summary and broad profile details (age group, life situation, field, gender, country, language) go to Google’s Gemini AI. Your Pi username is not added.",
+          "Posts and their photos, plan texts and “where to find” questions also go to Google’s AI. The My Stars guide may be written by Anthropic’s Claude AI or by Google’s AI.",
+          "These companies handle the text under their own terms. Depending on the service plan, Google may use it to improve its products, and people at Google may read some of it. Do not write secrets or details that identify you or others."
+        ]
+      },
+      {
+        "title": "7. Who else handles data",
+        "items": [
+          "Pi Network: sign-in and payments. Pi payments are recorded on a public blockchain.",
+          "Hosting companies: Vercel (website), Render (server) and Supabase (database and files). Our server logs contain technical details such as your IP address, browser type and the pages requested.",
+          "Images and fonts load from Pexels, Unsplash and Google Fonts, which see your IP address.",
+          "These companies may work in other countries, so your data may be handled outside your own country.",
+          "We may give data to authorities when the law requires it or to protect someone from serious harm."
+        ]
+      },
+      {
+        "title": "8. What others can see",
+        "items": [
+          "Other users can see the Pi username, posts, approved photo, district name and rating of people who post items or help. Matching is only within your country.",
+          "Readers of an ad see the advertiser’s Pi username. The advertiser sees only the number of views, not who saw the ad.",
+          "Your chat with the AI, life plan, reminders and chart are not shown to other users.",
+          "Our team can see your profile, payments, posts, ads and use statistics. The admin panel does not show your chat with the AI. Messages with a match are shown to the team only while a report about that chat is open."
+        ]
+      },
+      {
+        "title": "9. Safety messages",
+        "items": [
+          "If a message suggests danger, such as self-harm, abuse or a medical emergency, we show helplines and add a safety note with only the type of danger, not your words. The message itself stays in your chat like any other message.",
+          "LifeLamp does not call the emergency services for you."
+        ]
+      },
+      {
+        "title": "10. How long we keep it",
+        "items": [
+          "Chat with the AI: deleted automatically after 30 days.",
+          "Messages with a match: deleted 90 days after the chat is closed or completed, unless a report is open.",
+          "Notifications: 30 days after they are read, at most 180 days.",
+          "Everything else stays until you delete it or your account."
+        ]
+      },
+      {
+        "title": "11. Your choices",
+        "items": [
+          "In “What LifeLamp knows about me” you can see, mute or delete what the chat noticed, turn learning off, download your data and delete your account.",
+          "You can clear your chat, withdraw posts, stop ads and change your profile at any time.",
+          "The law in your country may give you more rights, including the right to complain to a data protection authority."
+        ]
+      },
+      {
+        "title": "12. When you delete your account",
+        "items": [
+          "Your profile, chat, learning history, reminders, life plan, chart, ads and post photos are deleted at once.",
+          "Payment and token records stay without your Pi username, for accounting. Payments also stay on the public blockchain.",
+          "Posts and messages under an open report stay until the review is finished. Copies in backups and server logs disappear later."
+        ]
+      },
+      {
+        "title": "13. Storage on your device",
+        "items": [
+          "We keep your sign-in, language, theme and view choices in your browser. We do not use advertising cookies."
+        ]
+      },
+      {
+        "title": "14. Adults only, and changes",
+        "items": [
+          "LifeLamp is only for people aged 18 and over. Accounts that seem to belong to someone younger are restricted and reviewed.",
+          "When this policy changes, the new version and its date appear on this page."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms and conditions",
+    "intro": "By using LifeLamp you agree to these terms, the Privacy policy and the Tokens policy. If you do not agree, please do not use the app.",
+    "sections": [
+      {
+        "title": "1. Who can use LifeLamp",
+        "items": [
+          "You must be 18 or older.",
+          "You sign in with your own Pi account. You are responsible for what happens in your account, so do not share it.",
+          "Give true profile details, and use only your own birth details in My Stars."
+        ]
+      },
+      {
+        "title": "2. General guidance, not professional advice",
+        "items": [
+          "Articles, chat, life plan and career ideas are general education. LifeLamp is an AI, not a doctor, lawyer, therapist or financial adviser, whichever role it uses.",
+          "AI can be wrong or out of date. Check important things with official sources or a qualified professional.",
+          "Never delay medical care because of something you read here. In an emergency, call your local emergency number."
+        ]
+      },
+      {
+        "title": "3. Articles",
+        "items": [
+          "Articles are written with AI. Those on sensitive subjects such as health, law, safety and money are checked by a person before they are published. Translations may be made by a machine.",
+          "Some pictures are made by AI and are labelled. They are illustrations, not evidence.",
+          "You may read and share links to articles. Do not copy the library in bulk or use robots to collect it.",
+          "Please report mistakes with the Report button."
+        ]
+      },
+      {
+        "title": "4. Free articles and lifetime unlock",
+        "items": [
+          "A free account gets a limited number of new articles each day.",
+          "One Pi payment, at the price shown before you pay, removes that daily limit for your account for as long as LifeLamp runs. A high daily safety limit remains to stop copying.",
+          "The unlock belongs to one account, cannot be moved, and does not include tokens or remove ads."
+        ]
+      },
+      {
+        "title": "5. Tokens",
+        "items": [
+          "New accounts get a small number of free chat messages once. After that, chat and other AI features use tokens that you top up with Pi.",
+          "The Tokens policy explains prices, charges and refunds, and is part of these terms."
+        ]
+      },
+      {
+        "title": "6. Free items and help",
+        "items": [
+          "This feature is only for giving things away and helping for free. Selling, lending money and asking for Pi or money are not allowed.",
+          "Prohibited: weapons, drugs, medicines, alcohol, tobacco, sexual content, live animals, fake or stolen goods, identity documents, dangerous materials, unsafe products, services involving children and anything illegal.",
+          "LifeLamp only introduces people. We do not check who they are, or own, inspect or deliver items. You meet and exchange at your own risk.",
+          "Meet in a public place, take someone with you, and never send money, Pi, passwords or your passphrase."
+        ]
+      },
+      {
+        "title": "7. Ads",
+        "items": [
+          "You may only post ads you have the right to post. They must be true, legal and free of links, contact details and prohibited goods.",
+          "An admin checks every ad and may refuse or remove it. Tokens are charged as people see the ad, up to your budget. We do not promise any number of views or results.",
+          "An ad in the feed is paid content from a user, not a recommendation by LifeLamp."
+        ]
+      },
+      {
+        "title": "8. My Stars",
+        "items": [
+          "My Stars shows a cultural tradition, not science. The chart, traits, career guess and job matching do not predict your future.",
+          "Do not use it, or a trait QR, to decide about health, money, marriage, legal matters, safety or hiring someone.",
+          "A trait QR shows your birth date and traits to the person you name. Make one only if you want them to have this."
+        ]
+      },
+      {
+        "title": "9. What is not allowed",
+        "items": [
+          "Harassment, hate, threats, sexual content, scams, spam, pretending to be someone else, or sharing another person’s private details.",
+          "Anything that harms children. We may report such content to the authorities.",
+          "Attacking the app, getting around its limits, using robots, or trying to make the AI produce harmful content."
+        ]
+      },
+      {
+        "title": "10. Your content",
+        "items": [
+          "What you write and upload stays yours. You allow us to store, check, translate and show it as needed to run the feature you used.",
+          "We may refuse or remove content that breaks these terms."
+        ]
+      },
+      {
+        "title": "11. Suspension and closing",
+        "items": [
+          "We may limit, suspend or close accounts that break these terms, are reported by others or seem to belong to someone under 18.",
+          "You can delete your account at any time. Unused tokens and the lifetime unlock are then lost."
+        ]
+      },
+      {
+        "title": "12. The service",
+        "items": [
+          "LifeLamp depends on Pi Network, AI providers and hosting companies. It may stop, change or lose features, and we cannot promise that it always works without errors.",
+          "LifeLamp is an independent app. It is not run or endorsed by Pi Network.",
+          "The test site (test.lifelamp.pro) uses test Pi, which has no value. Its balances may be reset."
+        ]
+      },
+      {
+        "title": "13. Responsibility",
+        "items": [
+          "As far as the law allows, LifeLamp is not responsible for losses caused by relying on its content, by dealings between users or by services it does not control.",
+          "Nothing in these terms takes away rights that the law in your country gives you."
+        ]
+      },
+      {
+        "title": "14. Changes to these terms",
+        "items": [
+          "We may update these terms when the app or the law changes. The new version and its date appear on this page. If you keep using LifeLamp after that, the new terms apply."
+        ]
+      }
+    ]
+  },
+  "points": {
+    "title": "Tokens policy",
+    "intro": "Tokens are credits used inside LifeLamp. This policy is part of the Terms and conditions.",
+    "sections": [
+      {
+        "title": "What tokens are",
+        "items": [
+          "Tokens can only be used inside LifeLamp. They are not money, a cryptocurrency or an investment.",
+          "They cannot be sent to another user, withdrawn or changed back into Pi. They do not expire."
+        ]
+      },
+      {
+        "title": "Buying tokens",
+        "items": [
+          "You pay with Pi through the Pi wallet. The number of tokens depends on the price of Pi in US dollars when the payment is approved, taken from the OKX exchange. The top-up screen shows the current price and amount.",
+          "The amount is fixed once the payment is approved. If the price of Pi moves between opening the screen and paying, you may get slightly more or fewer tokens than shown.",
+          "If no reliable price is available, top-ups pause for a while."
+        ]
+      },
+      {
+        "title": "Using tokens",
+        "items": [
+          "AI features (chat, plan texts, “where to find”, voice and the My Stars guide) cost the tokens the AI really used: your message, the instructions and conversation it reads, and its answer. The cost therefore differs from message to message.",
+          "Searching for items, opening a chat with a match and ads have set prices. Some actions have a free weekly allowance.",
+          "Your wallet shows your balance and every charge."
+        ]
+      },
+      {
+        "title": "Always free",
+        "items": [
+          "Crisis and safety messages, reminders, categories and the free daily articles.",
+          "If the AI fails to answer, you are not charged."
+        ]
+      },
+      {
+        "title": "Refunds",
+        "items": [
+          "Top-ups and the lifetime unlock are not refundable, except where the law requires it.",
+          "If Pi left your wallet but the tokens did not arrive, wait a few minutes: we check unfinished payments automatically.",
+          "Prices may change. A payment that is already approved keeps its amount."
+        ]
+      }
+    ]
+  },
+  "ui": {
+    "updatedOn": "Last updated: {{date}}",
+    "englishPrevails": "This is a translation. If it differs from the English version, the English version applies, unless the law in your country says otherwise."
+  }
+}

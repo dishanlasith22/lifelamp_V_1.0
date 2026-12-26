@@ -110,7 +110,7 @@
     "terms": {
       "title": "Quyền riêng tư của bạn",
       "p1": "Chúng tôi không bao giờ hỏi tên, số điện thoại, email hay địa chỉ của bạn.",
-      "p2": "Các cuộc trò chuyện giúp chọn bài học cho bạn. Bạn có thể xem và xóa những gì LifeLamp học được bất cứ lúc nào.",
+      "p2": "Cuộc trò chuyện của bạn được gửi đến AI của Google để trả lời bạn, và giúp chọn các bài học cho bạn. Không viết tên hoặc bí mật. Bạn có thể xem và xóa những gì LifeLamp học được bất cứ lúc nào.",
       "p3": "LifeLamp cung cấp hướng dẫn chung, không phải là lời khuyên y tế, pháp lý hay tài chính.",
       "p4": "Token bạn mua bằng Pi chỉ là tín dụng trong ứng dụng. Chúng không thể được rút hay chuyển nhượng.",
       "accept": "Tôi đồng ý với Điều khoản và Chính sách quyền riêng tư",
@@ -213,28 +213,6 @@
     "recommended": "Danh mục đề xuất",
     "seeAll": "Xem tất cả",
     "todayEmpty": "Hôm nay không có gì cần làm."
-  },
-  "info": {
-    "about": {
-      "title": "Giới thiệu về LifeLamp",
-      "body": "LifeLamp là người bạn đồng hành tri thức thông minh được xây dựng bằng AI. Mọi bài học đều dựa trên các lý thuyết, nghiên cứu, luật pháp và tiêu chuẩn an toàn đã được thiết lập, đồng thời được chọn lọc dành riêng cho bạn. Ứng dụng hỗ trợ 20 ngôn ngữ và ở mọi quốc gia, bạn chỉ cần đăng nhập bằng Pi Network."
-    },
-    "privacy": {
-      "title": "Quyền riêng tư",
-      "body": "Chúng tôi chỉ lưu trữ những thông tin cần thiết: tên người dùng Pi của bạn, nhóm tuổi (không phải ngày sinh), hoàn cảnh sống và lĩnh vực chung, giới tính, quốc gia, quận/huyện tùy chọn, ngôn ngữ và múi giờ. Chúng tôi không bao giờ thu thập tên, số điện thoại, email, địa chỉ hoặc vị trí chính xác. Giọng nói được chuyển thành văn bản và tệp âm thanh không bao giờ được lưu trữ. Bạn có thể xem và xóa những gì LifeLamp tìm hiểu về bạn, xuất dữ liệu hoặc xóa tài khoản của mình."
-    },
-    "terms": {
-      "title": "Điều khoản",
-      "body": "LifeLamp dành cho người lớn từ 18 tuổi trở lên. Ứng dụng cung cấp hướng dẫn giáo dục chung và không thay thế bác sĩ, luật sư, chuyên gia tâm lý hay cố vấn tài chính. Luôn tham khảo ý kiến chuyên gia có trình độ để được tư vấn cụ thể. Không sử dụng LifeLamp để chia sẻ các mặt hàng bị cấm hoặc nội dung có hại."
-    },
-    "points": {
-      "title": "Chính sách token",
-      "body": "Token là tín dụng khép kín của LifeLamp được mua bằng Pi. Token chỉ có thể được sử dụng bên trong LifeLamp, không thể chuyển nhượng giữa những người dùng, không thể rút hoặc chuyển đổi lại thành Pi, và không được hoàn tiền. Các bài học nguồn cấp trong giới hạn hàng ngày luôn miễn phí, và hỗ trợ an toàn cùng khủng hoảng không bao giờ bị tính phí."
-    },
-    "contact": {
-      "title": "Liên hệ",
-      "body": "Bạn có câu hỏi hoặc gặp sự cố? Sau khi đăng nhập, hãy sử dụng tính năng Báo cáo hoặc biểu mẫu liên hệ trong ứng dụng. Chúng tôi không bao giờ hỏi email cá nhân hoặc số điện thoại của bạn."
-    }
   },
   "chat": {
     "title": "Trò chuyện với LifeLamp",

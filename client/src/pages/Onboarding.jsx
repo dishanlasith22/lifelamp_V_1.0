@@ -398,21 +398,27 @@ export default function Onboarding() {
           {step === 'terms' && (
             <div className="space-y-4">
               <h1 className="flex items-center gap-2 text-2xl font-bold">
-                <ShieldCheck className="size-6 text-brand-700 dark:text-brand-200" aria-hidden /> {t('onboarding.terms.title')}
+                <ShieldCheck className="size-6 text-brand-700 dark:text-brand-200" aria-hidden />{' '}
+                {t('onboarding.terms.title')}
               </h1>
               <ul className="list-disc space-y-2 ps-5 text-muted">
                 {['p1', 'p2', 'p3', 'p4'].map((k) => (
                   <li key={k}>{t(`onboarding.terms.${k}`)}</li>
                 ))}
               </ul>
-              <a
-                href="/terms"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block text-sm font-medium text-brand-700 underline dark:text-brand-200"
-              >
-                {t('onboarding.terms.readTerms')}
-              </a>
+              <p className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-brand-700 dark:text-brand-200">
+                <a href="/terms" target="_blank" rel="noreferrer" className="underline">
+                  {t('onboarding.terms.readTerms')}
+                </a>
+                {[
+                  ['/privacy-policy', 'footer.privacy'],
+                  ['/points-policy', 'footer.points'],
+                ].map(([href, key]) => (
+                  <a key={href} href={href} target="_blank" rel="noreferrer" className="underline">
+                    {t(key)}
+                  </a>
+                ))}
+              </p>
               <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line px-4 py-3">
                 <input
                   type="checkbox"

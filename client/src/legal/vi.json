@@ -1,0 +1,321 @@
+{
+  "updated": "2026-12-26",
+  "about": {
+    "title": "Giới thiệu về LifeLamp",
+    "intro": "LifeLamp là một người bạn đồng hành tri thức do AI xây dựng dành cho người lớn. Bạn chỉ đăng nhập bằng Pi Network.",
+    "sections": [
+      {
+        "title": "Những gì bạn có thể làm tại đây",
+        "items": [
+          "Đọc các bài học ngắn dựa trên các lý thuyết, nghiên cứu, định luật và tiêu chuẩn an toàn đã được thiết lập, được chọn dành riêng cho bạn.",
+          "Trò chuyện với một người bạn đồng hành AI trong sáu vai trò: bạn bè, trợ lý, giáo viên, cha mẹ, cố vấn nghề nghiệp và hướng dẫn viên sức khỏe.",
+          "Tuân theo kế hoạch cuộc sống, đặt lời nhắc và trả lời một bài suy ngẫm ngắn hàng tuần.",
+          "Tặng hoặc tìm kiếm các món đồ miễn phí và sự trợ giúp miễn phí từ những người ở chính đất nước của bạn.",
+          "Xem My Stars, một lá số tử vi truyền thống tùy chọn, nếu tính năng này được bật.",
+          "Đăng một quảng cáo được quản trị viên kiểm tra trước khi bất kỳ ai nhìn thấy quảng cáo đó."
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Liên hệ",
+    "intro": "Có gì đó không ổn? Sau khi đăng nhập, hãy sử dụng nút Báo cáo trên bài viết, quảng cáo, bài đăng hoặc tin nhắn trò chuyện. Nhóm của chúng tôi xem xét các báo cáo.",
+    "sections": [
+      {
+        "title": "Dữ liệu của bạn",
+        "items": [
+          "Bạn có thể tự tải xuống hoặc xóa dữ liệu của mình bất cứ lúc nào trong mục “What LifeLamp knows about me”.",
+          "Chúng tôi không bao giờ hỏi cụm mật khẩu ví, mật khẩu, email hoặc số điện thoại của bạn. Bất kỳ ai hỏi những thông tin đó đều không phải là LifeLamp."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Chính sách quyền riêng tư",
+    "intro": "Chính sách này nêu rõ những gì LifeLamp lưu trữ về bạn, lý do tại sao, những ai khác xử lý dữ liệu đó và những gì bạn có thể làm đối với dữ liệu đó. Chính sách này áp dụng cho lifelamp.pro và test.lifelamp.pro.",
+    "sections": [
+      {
+        "title": "1. Những gì chúng tôi lưu trữ",
+        "items": [
+          "Tài khoản: tên người dùng Pi và ID người dùng Pi của bạn, do Pi Network cung cấp khi bạn đăng nhập. Trang chính và trang thử nghiệm sử dụng các tài khoản riêng biệt.",
+          "Hồ sơ: nhóm tuổi (không phải ngày sinh của bạn), hoàn cảnh sống, lĩnh vực học tập hoặc công việc rộng, giới tính, quốc gia, quận/huyện tùy chọn, ngôn ngữ và múi giờ.",
+          "Việc sử dụng ứng dụng: các danh mục, bài viết được hiển thị và đã đọc, xếp hạng, số lần lặp lại, các bước trong kế hoạch cuộc sống, câu trả lời suy ngẫm hàng tuần, lời nhắc, thông báo và thời điểm bạn hoạt động lần cuối.",
+          "Trò chuyện: tin nhắn của bạn, câu trả lời của AI và bản tóm tắt ngắn về cuộc trò chuyện.",
+          "Những gì tính năng trò chuyện nhận biết: các chủ đề bạn có thể muốn tìm hiểu, các loại công việc bạn thích và những phẩm chất bạn đề cập. Bạn có thể tắt tính năng này.",
+          "Đồ vật và sự trợ giúp miễn phí: các bài đăng, hình ảnh, yêu cầu, tin nhắn trò chuyện với người được ghép đôi với bạn, xếp hạng, các trường hợp chặn và báo cáo của bạn.",
+          "Quảng cáo: văn bản, hình ảnh hoặc video, danh mục, ngày cuối cùng và ngân sách cho quảng cáo của bạn, và những quảng cáo nào đã hiển thị cho bạn.",
+          "Thanh toán: ID thanh toán Pi, số tiền, ID giao dịch, mức giá Pi được sử dụng, cũng như số dư token và lịch sử của bạn.",
+          "Việc sử dụng AI: số lượng lệnh gọi AI và token bạn đã sử dụng cùng với chi phí của chúng, không bao gồm nội dung văn bản."
+        ]
+      },
+      {
+        "title": "2. Những gì chúng tôi không yêu cầu",
+        "items": [
+          "Chúng tôi không yêu cầu tên thật, số điện thoại, email, địa chỉ đường phố, giấy tờ tùy thân hoặc vị trí GPS chính xác của bạn.",
+          "Vui lòng không viết các chi tiết như vậy trong phần trò chuyện hoặc bài đăng. Chúng tôi ẩn các số điện thoại và email mà chúng tôi nhận diện được trong cuộc trò chuyện với AI và trong các bài đăng, nhưng chúng tôi không thể bắt gặp mọi trường hợp.",
+          "Chúng tôi không bao giờ nhìn thấy cụm mật khẩu ví Pi của bạn và sẽ không bao giờ hỏi xin thông tin đó."
+        ]
+      },
+      {
+        "title": "3. Giọng nói và hình ảnh",
+        "items": [
+          "Giọng nói được chuyển thành văn bản bằng dịch vụ giọng nói của chính trình duyệt của bạn, nhà cung cấp dịch vụ đó có thể xử lý âm thanh. Nếu trình duyệt của bạn không thể thực hiện việc này, một bản ghi âm ngắn sẽ được chuyển đến AI của Google. LifeLamp không lưu trữ bản ghi âm.",
+          "Vị trí và dữ liệu ẩn khác được xóa khỏi ảnh và video bạn tải lên. Ảnh trong các bài đăng được kiểm tra bởi AI, và bởi nhóm của chúng tôi khi cần thiết, trước khi những người khác có thể nhìn thấy chúng."
+        ]
+      },
+      {
+        "title": "4. My Stars và mã QR đặc điểm",
+        "items": [
+          "My Stars là tùy chọn. Ngày, giờ và nơi sinh của bạn được sử dụng một lần để tính ra lá số tử vi và không được lưu trữ. Lá số tử vi được lưu trữ và nó có thể cho biết khoảng thời gian bạn sinh ra.",
+          "Từ lá số tử vi, chúng tôi tính toán các đặc điểm, dự đoán nghề nghiệp và các công việc phù hợp theo các quy tắc truyền thống cố định. Các đặc điểm yếu hơn có thể bổ sung các bài học vào nguồn cấp dữ liệu của bạn.",
+          "Nếu bạn yêu cầu hướng dẫn bằng văn bản, các tính năng của lá số và chi tiết hồ sơ rộng sẽ được chuyển đến nhà cung cấp AI, mà không có tên người dùng Pi hoặc ngày sinh của bạn.",
+          "Chỉ bạn mới có thể xem lá số của mình. Nếu bạn tạo mã QR đặc điểm, người mà bạn chỉ định có thể đọc tên người dùng Pi, ngày sinh và xếp hạng đặc điểm của bạn từ mã đó. Ngày sinh chỉ nằm bên trong mã QR; chúng tôi lưu giữ lịch sử của các mã QR, chứ không lưu ngày sinh.",
+          "Bạn có thể xóa lá số tử vi bất cứ lúc nào và hủy mã QR mà bạn đã tạo."
+        ]
+      },
+      {
+        "title": "5. Lý do chúng tôi sử dụng dữ liệu",
+        "items": [
+          "Để vận hành ứng dụng bạn yêu cầu: chọn bài học, trả lời trong phần trò chuyện, nhắc nhở bạn, ghép đôi bạn với những người ở quốc gia của bạn, hiển thị quảng cáo và thực hiện thanh toán.",
+          "Để giữ an toàn cho mọi người: kiểm tra các bài đăng và quảng cáo, xử lý báo cáo, hiển thị các đường dây trợ giúp và ngăn chặn hành vi lạm dụng.",
+          "Để kiểm soát chi phí và khắc phục sự cố.",
+          "Chúng tôi không bán dữ liệu của bạn."
+        ]
+      },
+      {
+        "title": "6. Các dịch vụ AI",
+        "items": [
+          "Khi bạn trò chuyện, tin nhắn của bạn, cuộc trò chuyện gần đây, bản tóm tắt và các chi tiết hồ sơ chung (nhóm tuổi, hoàn cảnh sống, lĩnh vực, giới tính, quốc gia, ngôn ngữ) sẽ được chuyển đến Gemini AI của Google. Tên người dùng Pi của bạn không được thêm vào.",
+          "Các bài đăng và ảnh của chúng, văn bản kế hoạch và các câu hỏi “tìm ở đâu” cũng được chuyển đến AI của Google. Hướng dẫn My Stars có thể do Claude AI của Anthropic hoặc AI của Google viết.",
+          "Các công ty này xử lý văn bản theo các điều khoản riêng của họ. Tùy thuộc vào gói dịch vụ, Google có thể sử dụng văn bản đó để cải thiện sản phẩm của mình và nhân viên tại Google có thể đọc một phần trong số đó. Không viết các thông tin bí mật hoặc chi tiết nhận dạng bạn hoặc người khác."
+        ]
+      },
+      {
+        "title": "7. Ai xử lý dữ liệu khác",
+        "items": [
+          "Pi Network: đăng nhập và thanh toán. Các khoản thanh toán bằng Pi được ghi lại trên một blockchain công khai.",
+          "Các công ty lưu trữ: Vercel (trang web), Render ( máy chủ) và Supabase (cơ sở dữ liệu và tệp). Nhật ký máy chủ của chúng tôi chứa các chi tiết kỹ thuật như địa chỉ IP, loại trình duyệt và các trang được yêu cầu.",
+          "Hình ảnh và phông chữ được tải từ Pexels, Unsplash và Google Fonts, những bên có thể nhìn thấy địa chỉ IP của bạn.",
+          "Các công ty này có thể hoạt động ở các quốc gia khác, vì vậy dữ liệu của bạn có thể được xử lý bên ngoài quốc gia của bạn.",
+          "Chúng tôi có thể cung cấp dữ liệu cho cơ quan chức năng khi pháp luật yêu cầu hoặc để bảo vệ ai đó khỏi tổn hại nghiêm trọng."
+        ]
+      },
+      {
+        "title": "8. Những gì người khác có thể thấy",
+        "items": [
+          "Những người dùng khác có thể thấy tên người dùng Pi, bài đăng, ảnh được phê duyệt, tên quận và đánh giá của những người đăng vật phẩm hoặc trợ giúp. Việc ghép nối chỉ diễn ra trong quốc gia của bạn.",
+          "Người đọc quảng cáo sẽ thấy tên người dùng Pi của nhà quảng cáo. Nhà quảng cáo chỉ thấy số lượt xem, chứ không biết ai đã xem quảng cáo.",
+          "Cuộc trò chuyện của bạn với AI, kế hoạch cuộc sống, lời nhắc và biểu đồ không được hiển thị cho người dùng khác.",
+          "Nhóm của chúng tôi có thể thấy hồ sơ, các khoản thanh toán, bài đăng, quảng cáo và số liệu thống kê sử dụng của bạn. Bảng quản trị không hiển thị cuộc trò chuyện của bạn với AI. Các tin nhắn có bản ghép nối chỉ được hiển thị cho nhóm trong khi có báo cáo về cuộc trò chuyện đó đang mở."
+        ]
+      },
+      {
+        "title": "9. Tin nhắn an toàn",
+        "items": [
+          "Nếu một tin nhắn cho thấy sự nguy hiểm, chẳng hạn như tự hại bản thân, lạm dụng hoặc tình trạng y tế khẩn cấp, chúng tôi sẽ hiển thị đường dây trợ giúp và thêm ghi chú an toàn chỉ nêu loại nguy hiểm, chứ không nêu các từ ngữ của bạn. Bản thân tin nhắn vẫn nằm trong cuộc trò chuyện của bạn giống như bất kỳ tin nhắn nào khác.",
+          "LifeLamp không gọi các dịch vụ khẩn cấp thay cho bạn."
+        ]
+      },
+      {
+        "title": "10. Thời gian chúng tôi lưu giữ dữ liệu",
+        "items": [
+          "Trò chuyện với AI: tự động xóa sau 30 ngày.",
+          "Tin nhắn có bản ghép nối: bị xóa 90 ngày sau khi cuộc trò chuyện bị đóng hoặc hoàn tất, trừ khi có báo cáo đang mở.",
+          "Thông báo: 30 ngày sau khi được đọc, tối đa là 180 ngày.",
+          "Mọi thứ khác được giữ lại cho đến khi bạn xóa dữ liệu đó hoặc xóa tài khoản của mình."
+        ]
+      },
+      {
+        "title": "11. Lựa chọn của bạn",
+        "items": [
+          "Trong mục “What LifeLamp knows about me”, bạn có thể xem, tắt tiếng hoặc xóa những gì cuộc trò chuyện đã ghi nhận, tắt tính năng học hỏi, tải xuống dữ liệu và xóa tài khoản của mình.",
+          "Bạn có thể xóa cuộc trò chuyện, rút lại bài đăng, dừng quảng cáo và thay đổi hồ sơ của mình bất cứ lúc nào.",
+          "Luật pháp tại quốc gia của bạn có thể trao cho bạn nhiều quyền hơn, bao gồm quyền khiếu nại với cơ quan bảo vệ dữ liệu."
+        ]
+      },
+      {
+        "title": "12. Khi bạn xóa tài khoản của mình",
+        "items": [
+          "Hồ sơ, cuộc trò chuyện, lịch sử học tập, lời nhắc, kế hoạch cuộc sống, biểu đồ, quảng cáo và ảnh bài đăng của bạn sẽ bị xóa ngay lập tức.",
+          "Các bản ghi thanh toán và token được giữ lại nhưng không có tên người dùng Pi của bạn, nhằm mục đích kế toán. Các khoản thanh toán cũng được giữ lại trên blockchain công khai.",
+          "Các bài đăng và tin nhắn thuộc báo cáo đang mở được giữ lại cho đến khi quá trình xem xét kết thúc. Các bản sao trong bản sao lưu và nhật ký máy chủ sẽ biến mất sau đó."
+        ]
+      },
+      {
+        "title": "13. Lưu trữ trên thiết bị của bạn",
+        "items": [
+          "Chúng tôi lưu giữ thông tin đăng nhập, ngôn ngữ, giao diện và lựa chọn hiển thị của bạn trong trình duyệt. Chúng tôi không sử dụng cookie quảng cáo."
+        ]
+      },
+      {
+        "title": "14. Chỉ dành cho người lớn và các thay đổi",
+        "items": [
+          "LifeLamp chỉ dành cho những người từ 18 tuổi trở lên. Các tài khoản có vẻ thuộc về người nhỏ tuổi hơn sẽ bị hạn chế và xem xét.",
+          "Khi chính sách này thay đổi, phiên bản mới và ngày tháng của phiên bản đó sẽ xuất hiện trên trang này."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Điều khoản và điều kiện",
+    "intro": "Bằng cách sử dụng LifeLamp, bạn đồng ý với các điều khoản này, Chính sách quyền riêng tư và Chính sách token. Nếu bạn không đồng ý, vui lòng không sử dụng ứng dụng.",
+    "sections": [
+      {
+        "title": "1. Ai có thể sử dụng LifeLamp",
+        "items": [
+          "Bạn phải từ 18 tuổi trở lên.",
+          "Bạn đăng nhập bằng tài khoản Pi của chính mình. Bạn chịu trách nhiệm về những gì xảy ra trong tài khoản của mình, vì vậy đừng chia sẻ tài khoản đó.",
+          "Cung cấp thông tin hồ sơ chính xác và chỉ sử dụng chi tiết ngày sinh của chính bạn trong My Stars."
+        ]
+      },
+      {
+        "title": "2. Hướng dẫn chung, không phải là lời khuyên chuyên môn",
+        "items": [
+          "Các bài viết, trò chuyện, kế hoạch cuộc sống và ý tưởng nghề nghiệp chỉ mang tính giáo dục chung. LifeLamp là một AI, không phải là bác sĩ, luật sư, nhà trị liệu hay cố vấn tài chính, bất kể vai trò nào mà nó đang sử dụng.",
+          "AI có thể sai hoặc lỗi thời. Hãy kiểm tra các vấn đề quan trọng với các nguồn chính thống hoặc chuyên gia có trình độ.",
+          "Không bao giờ trì hoãn việc chăm sóc y tế vì những gì bạn đọc được ở đây. Trong trường hợp khẩn cấp, hãy gọi số điện thoại khẩn cấp tại địa phương của bạn."
+        ]
+      },
+      {
+        "title": "3. Điều khoản",
+        "items": [
+          "Các bài viết được viết bằng AI. Những bài viết về các chủ đề nhạy cảm như sức khỏe, luật pháp, an toàn và tiền bạc sẽ được con người kiểm tra trước khi xuất bản. Các bản dịch có thể được thực hiện bằng máy.",
+          "Một số hình ảnh được tạo bằng AI và có nhãn. Chúng là hình ảnh minh họa, không phải là bằng chứng.",
+          "Bạn có thể đọc và chia sẻ các liên kết đến bài viết. Không sao chép thư viện hàng loạt hoặc sử dụng robot để thu thập dữ liệu.",
+          "Vui lòng báo cáo các lỗi bằng nút Báo cáo."
+        ]
+      },
+      {
+        "title": "4. Bài viết miễn phí và mở khóa trọn đời",
+        "items": [
+          "Tài khoản miễn phí nhận được số lượng bài viết mới có hạn mỗi ngày.",
+          "Một khoản thanh toán bằng Pi, theo mức giá hiển thị trước khi bạn thanh toán, sẽ xóa giới hạn hàng ngày đó cho tài khoản của bạn chừng nào LifeLamp còn hoạt động. Giới hạn an toàn hàng ngày cao vẫn được giữ nguyên để ngăn chặn việc sao chép.",
+          "Quyền mở khóa thuộc về một tài khoản, không thể chuyển nhượng và không bao gồm token hoặc xóa quảng cáo."
+        ]
+      },
+      {
+        "title": "5. Token",
+        "items": [
+          "Tài khoản mới nhận được một số lượng nhỏ tin nhắn trò chuyện miễn phí một lần. Sau đó, tính năng trò chuyện và các tính năng AI khác sử dụng token mà bạn nạp thêm bằng Pi.",
+          "Chính sách token giải thích về giá cả, các khoản phí và việc hoàn tiền, đồng thời là một phần của các điều khoản này."
+        ]
+      },
+      {
+        "title": "6. Mục miễn phí và trợ giúp",
+        "items": [
+          "Tính năng này chỉ dành cho việc cho tặng đồ vật và giúp đỡ miễn phí. Việc mua bán, cho vay tiền và yêu cầu Pi hoặc tiền đều không được phép.",
+          "Bị cấm: vũ khí, ma túy, dược phẩm, rượu, thuốc lá, nội dung khiêu dâm, động vật sống, hàng giả hoặc hàng trộm cắp, giấy tờ tùy thân, vật liệu nguy hiểm, sản phẩm không an toàn, dịch vụ liên quan đến trẻ em và bất kỳ điều gì bất hợp pháp.",
+          "LifeLamp chỉ kết nối mọi người với nhau. Chúng tôi không kiểm tra danh tính của họ, cũng như không sở hữu, kiểm tra hay giao nhận các mặt hàng. Bạn tự chịu rủi ro khi gặp gỡ và trao đổi.",
+          "Hãy gặp nhau ở nơi công cộng, đi cùng người khác, và không bao giờ gửi tiền, Pi, mật khẩu hoặc cụm từ mật khẩu của bạn."
+        ]
+      },
+      {
+        "title": "7. Quảng cáo",
+        "items": [
+          "Bạn chỉ được đăng quảng cáo mà bạn có quyền đăng. Quảng cáo phải trung thực, hợp pháp và không chứa liên kết, thông tin liên hệ cũng như hàng hóa bị cấm.",
+          "Quản trị viên kiểm tra mọi quảng cáo và có thể từ chối hoặc xóa quảng cáo đó. Token bị trừ khi mọi người xem quảng cáo, tối đa theo ngân sách của bạn. Chúng tôi không hứa hẹn bất kỳ số lượng lượt xem hoặc kết quả nào.",
+          "Quảng cáo trên bảng tin là nội dung trả phí từ người dùng, không phải là khuyến nghị từ LifeLamp."
+        ]
+      },
+      {
+        "title": "8. Ngôi sao của tôi",
+        "items": [
+          "Ngôi sao của tôi thể hiện một truyền thống văn hóa, không phải khoa học. Biểu đồ, đặc điểm, dự đoán nghề nghiệp và việc khớp nghề nghiệp không dự đoán tương lai của bạn.",
+          "Không sử dụng tính năng này, hoặc mã QR đặc điểm, để đưa ra quyết định về sức khỏe, tiền bạc, hôn nhân, vấn đề pháp lý, an toàn hoặc tuyển dụng ai đó.",
+          "Mã QR đặc điểm hiển thị ngày sinh và các đặc điểm của bạn cho người mà bạn chỉ định. Chỉ tạo mã này nếu bạn muốn họ có thông tin đó."
+        ]
+      },
+      {
+        "title": "9. Những điều không được phép",
+        "items": [
+          "Quấy rối, thù hận, đe dọa, nội dung khiêu dâm, lừa đảo, thư rác, mạo danh người khác hoặc chia sẻ thông tin riêng tư của người khác.",
+          "Bất cứ điều gì gây tổn hại cho trẻ em. Chúng tôi có thể báo cáo nội dung đó cho cơ quan chức năng.",
+          "Tấn công ứng dụng, tìm cách vượt qua các giới hạn của ứng dụng, sử dụng robot hoặc cố gắng khiến AI tạo ra nội dung có hại."
+        ]
+      },
+      {
+        "title": "10. Nội dung của bạn",
+        "items": [
+          "Những gì bạn viết và tải lên vẫn thuộc về bạn. Bạn cho phép chúng tôi lưu trữ, kiểm tra, dịch và hiển thị nội dung đó theo yêu cầu để vận hành tính năng mà bạn đã sử dụng.",
+          "Chúng tôi có thể từ chối hoặc xóa nội dung vi phạm các điều khoản này."
+        ]
+      },
+      {
+        "title": "11. Đình chỉ và đóng tài khoản",
+        "items": [
+          "Chúng tôi có thể giới hạn, đình chỉ hoặc đóng các tài khoản vi phạm các điều khoản này, bị người khác báo cáo hoặc có vẻ thuộc về người dưới 18 tuổi.",
+          "Bạn có thể xóa tài khoản của mình bất cứ lúc nào. Khi đó, các token chưa sử dụng và quyền mở khóa trọn đời sẽ bị mất."
+        ]
+      },
+      {
+        "title": "12. Dịch vụ",
+        "items": [
+          "LifeLamp phụ thuộc vào Pi Network, các nhà cung cấp AI và các công ty lưu trữ. Ứng dụng có thể dừng, thay đổi hoặc mất các tính năng và chúng tôi không thể hứa hẹn rằng ứng dụng luôn hoạt động mà không có lỗi.",
+          "LifeLamp là một ứng dụng độc lập. Ứng dụng không được vận hành hoặc chứng nhận bởi Pi Network.",
+          "Trang web thử nghiệm (test.lifelamp.pro) sử dụng Pi thử nghiệm, loại Pi này không có giá trị. Số dư trên trang này có thể được đặt lại."
+        ]
+      },
+      {
+        "title": "13. Trách nhiệm",
+        "items": [
+          "Trong phạm vi pháp luật cho phép, LifeLamp không chịu trách nhiệm đối với những tổn thất do việc dựa vào nội dung của ứng dụng, do các giao dịch giữa những người dùng hoặc do các dịch vụ mà ứng dụng không kiểm soát.",
+          "Không có nội dung nào trong các điều khoản này tước đi các quyền mà pháp luật tại quốc gia của bạn trao cho bạn."
+        ]
+      },
+      {
+        "title": "14. Thay đổi các điều khoản này",
+        "items": [
+          "Chúng tôi có thể cập nhật các điều khoản này khi ứng dụng hoặc luật pháp thay đổi. Phiên bản mới và ngày cập nhật sẽ xuất hiện trên trang này. Nếu bạn tiếp tục sử dụng LifeLamp sau đó, các điều khoản mới sẽ được áp dụng."
+        ]
+      }
+    ]
+  },
+  "points": {
+    "title": "Chính sách token",
+    "intro": "Tokens là các khoản tín dụng được sử dụng bên trong LifeLamp. Chính sách này là một phần của Điều khoản và điều kiện.",
+    "sections": [
+      {
+        "title": "Tokens là gì",
+        "items": [
+          "Tokens chỉ có thể được sử dụng bên trong LifeLamp. Chúng không phải là tiền, tiền điện tử hay khoản đầu tư.",
+          "Chúng không thể được gửi cho người dùng khác, rút ra hoặc quy đổi lại thành Pi. Chúng không hết hạn."
+        ]
+      },
+      {
+        "title": "Mua tokens",
+        "items": [
+          "Bạn thanh toán bằng Pi thông qua ví Pi. Số lượng tokens phụ thuộc vào giá của Pi tính bằng đô la Mỹ khi khoản thanh toán được phê duyệt, lấy từ sàn giao dịch OKX. Màn hình nạp tiền hiển thị giá và số lượng hiện tại.",
+          "Số lượng được cố định sau khi khoản thanh toán được phê duyệt. Nếu giá Pi thay đổi giữa lúc mở màn hình và lúc thanh toán, bạn có thể nhận được nhiều hơn hoặc ít hơn một chút số tokens so với hiển thị.",
+          "Nếu không có giá đáng tin cậy, việc nạp tiền sẽ tạm dừng một thời gian."
+        ]
+      },
+      {
+        "title": "Sử dụng tokens",
+        "items": [
+          "Các tính năng AI (trò chuyện, viết văn bản, “tìm ở đâu”, giọng nói và hướng dẫn My Stars) tốn số tokens mà AI thực sự đã sử dụng: tin nhắn của bạn, các hướng dẫn và cuộc trò chuyện mà AI đọc, cùng câu trả lời của AI. Do đó, chi phí sẽ khác nhau giữa các tin nhắn.",
+          "Tìm kiếm mặt hàng, mở cuộc trò chuyện với một người phù hợp và quảng cáo có mức giá cố định. Một số hành động có hạn mức miễn phí hàng tuần.",
+          "Ví của bạn hiển thị số dư và mọi khoản phí."
+        ]
+      },
+      {
+        "title": "Luôn miễn phí",
+        "items": [
+          "Tin nhắn khủng hoảng và an toàn, lời nhắc, danh mục và các bài viết miễn phí hàng ngày.",
+          "Nếu AI không trả lời được, bạn không bị tính phí."
+        ]
+      },
+      {
+        "title": "Hoàn tiền",
+        "items": [
+          "Các khoản nạp tiền và quyền mở khóa trọn đời không được hoàn lại tiền, trừ trường hợp pháp luật yêu cầu.",
+          "Nếu Pi đã rời khỏi ví của bạn nhưng tokens chưa đến, hãy đợi vài phút: chúng tôi tự động kiểm tra các khoản thanh toán chưa hoàn thành.",
+          "Giá cả có thể thay đổi. Khoản thanh toán đã được phê duyệt sẽ giữ nguyên số lượng của nó."
+        ]
+      }
+    ]
+  },
+  "ui": {
+    "updatedOn": "Cập nhật lần cuối: {{date}}",
+    "englishPrevails": "Đây là bản dịch. Nếu bản dịch này khác với phiên bản tiếng Anh, phiên bản tiếng Anh sẽ được áp dụng, trừ khi pháp luật tại quốc gia của bạn quy định khác."
+  }
+}

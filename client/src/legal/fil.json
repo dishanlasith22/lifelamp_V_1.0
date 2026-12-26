@@ -1,0 +1,321 @@
+{
+  "updated": "2026-12-26",
+  "about": {
+    "title": "Tungkol sa LifeLamp",
+    "intro": "Ang LifeLamp ay isang kasamang kaalaman na gawa ng AI para sa mga adulto. Nag-sign in ka lamang gamit ang Pi Network.",
+    "sections": [
+      {
+        "title": "Ang maaari mong gawin dito",
+        "items": [
+          "Magbasa ng mga maikling aralin batay sa mga itinatag na teorya, pananaliksik, batas at pamantayan sa kaligtasan, na pinili para sa iyo.",
+          "Makipag-chat sa isang kasamang AI sa anim na papel: kaibigan, katulong, guro, magulang, tagapayo sa karera at gabay sa kalusugan.",
+          "Sundin ang plano sa buhay, magtakda ng mga paalala at sagutin ang isang maikling lingguhang pagmumuni-muni.",
+          "Mamigay o humanap ng mga libreng bagay at libreng tulong mula sa mga tao sa iyong sariling bansa.",
+          "Tingnan ang My Stars, isang opsyonal na tradisyonal na birth chart, kung ito ay nakabukas.",
+          "Mag-post ng ad na sinusuri ng isang admin bago ito makita ng sinuman."
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Makipag-ugnayan",
+    "intro": "May mali ba? Pagkatapos mag-sign in, gamitin ang pindutang Report sa artikulo, ad, post o mensahe sa chat. Sinusuri ng aming koponan ang mga ulat.",
+    "sections": [
+      {
+        "title": "Ang iyong data",
+        "items": [
+          "Maaari mong i-download o tanggalin ang iyong data nang mag-isa anumang oras sa “What LifeLamp knows about me”.",
+          "Huwag kaming hihingi ng iyong wallet passphrase, password, email o numero ng telepono. Sinumang humingi ng mga ito ay hindi LifeLamp."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Patakaran sa privacy",
+    "intro": "Sinasabi ng patakarang ito kung ano ang iniimbak ng LifeLamp tungkol sa iyo, bakit, sino pa ang humahawak nito at kung ano ang maaari mong gawin tungkol dito. Saklaw nito ang lifelamp.pro at test.lifelamp.pro.",
+    "sections": [
+      {
+        "title": "1. Ang aming iniimbak",
+        "items": [
+          "Account: ang iyong Pi username at Pi user id, na ibinigay ng Pi Network kapag nag-sign in ka. Gumagamit ang pangunahing site at test site ng magkahiwalay na account.",
+          "Profile: grupo ng edad (hindi ang iyong petsa ng kapanganakan), sitwasyon sa buhay, malawak na larangan ng pag-aaral o trabaho, kasarian, bansa, opsyonal na distrito, wika at time zone.",
+          "Paggamit ng app: mga kategorya, mga artikulong ipinakita at binasa, mga rating, mga pag-ulit, mga hakbang sa plano sa buhay, mga sagot sa lingguhang pagmumuni-muni, mga paalala, mga abiso at kung kailan ka huling naging aktibo.",
+          "Chat: iyong mga mensahe, ang mga sagot ng AI at isang maikling buod ng pag-uusap.",
+          "Ang napapansin ng chat: mga paksang maaaring gusto mong pag-aralan, ang mga uri ng gawaing gusto mo at mga katangiang binabanggit mo. Maaari mo dyong i-off.",
+          "Mga libreng bagay at tulong: iyong mga post, larawan, kahilingan, mga mensahe sa chat sa iyong kapares, mga rating, mga pagharang at mga ulat.",
+          "Mga ad: ang teksto, larawan o video, kategorya, huling araw at badyet ng iyong mga ad, at kung aling mga ad ang ipinakita sa iyo.",
+          "Mga pagbabayad: Pi payment id, halaga, transaction id, ang ginamit na presyo sa Pi, at ang iyong balanse ng token at kasaysayan.",
+          "Paggamit ng AI: kung ilang tawag sa AI at token ang ginamit mo at ang halaga nito, nang walang teksto."
+        ]
+      },
+      {
+        "title": "2. Ang hindi namin hinihingi",
+        "items": [
+          "Hindi kami humihingi ng iyong totoong pangalan, numero ng telepono, email, address sa kalye, mga dokumento ng pagkakakilanlan o eksaktong lokasyon sa GPS.",
+          "Mangyaring huwag isulat ang mga naturang detalye sa chat o mga post. Itinatago namin ang mga numero ng telepono at email na kinikilala namin sa chat sa AI at sa mga post, ngunit hindi namin mahuli ang lahat.",
+          "Hindi namin kailanman nakikita ang iyong Pi wallet passphrase at hinding-hindi ito hihingin."
+        ]
+      },
+      {
+        "title": "3. Boses at mga larawan",
+        "items": [
+          "Ang boses ay ginagawang teksto ng sariling serbisyo sa pagsasalita ng iyong browser, na ang tagapagbigay nito ay maaaring magproseso ng tunog. Kung hindi ito magawa ng iyong browser, ang isang maikling pag-record ay mapupunta sa AI ng Google. Hindi iniimbak ng LifeLamp ang pag-record.",
+          "Ang lokasyon at iba pang nakatagong data ay inaalis sa mga larawan at video na ina-upload mo. Ang mga larawan ng mga post ay sinusuri ng AI, at ng aming koponan kung kinakailangan, bago ito makita ng iba."
+        ]
+      },
+      {
+        "title": "4. My Stars at trait QR",
+        "items": [
+          "Ang My Stars ay opsyonal. Ang iyong petsa ng kapanganakan, oras at lugar ay ginagamit nang isang beses upang malaman ang chart at hindi iniimbak. Ang chart ay iniimbak, at maaari nitong ipakita nang humigit-kumulang kung kailan ka ipinanganak.",
+          "Mula sa chart ay inaalam namin ang mga katatagan, hula sa karera at mga katugmang trabaho ayon sa mga nakapirming tradisyonal na tuntunin. Ang mga mas mahihinang katangian ay maaaring magdagdag ng mga aralin sa iyong feed.",
+          "Kung hihilingin mo ang nakasulat na gabay, ang mga tampok ng chart at malawak na detalye ng profile ay mapupunta sa isang tagapagbigay ng AI, nang walang iyong Pi username o petsa ng kapanganakan.",
+          "Ikaw lamang ang makakakita ng iyong chart. Kung gagawa ka ng isang trait QR, ang taong pinangalanan mo ay maaaring magbasa ng iyong Pi username, petsa ng kapanganakan at mga rating ng katangian mula rito. Ang petsa ng kapanganakan ay nasa loob lamang ng QR; pinapanatili namin ang kasaysayan ng mga QR, hindi ang petsa.",
+          "Maaari mong tanggalin ang chart anumang oras at kanselahin ang isang QR na ginawa mo."
+        ]
+      },
+      {
+        "title": "5. Bakit namin ginagamit ito",
+        "items": [
+          "Upang patakbuhin ang app na hiniling mo: pumili ng mga aralin, sumagot sa chat, paalalahanan ka, i-pares ka sa mga tao sa iyong bansa, magpakita ng mga ad at kumuha ng mga pagbabayad.",
+          "Upang mapanatiling ligtas ang mga tao: suriin ang mga post at ad, pangasiwaan ang mga ulat, magpakita ng mga helpline at itigil ang pang-aabuso.",
+          "Upang makontrol ang mga gastos at ayusin ang mga problema.",
+          "Hindi namin ipinagbibili ang iyong data."
+        ]
+      },
+      {
+        "title": "6. Mga serbisyo ng AI",
+        "items": [
+          "Kapag nakikipag-chat kayo, ang inyong mensahe, ang kamakailang usapan, ang buod nito at ang malawak na detalye ng profile (pangkat ng edad, sitwasyon sa buhay, larangan, kasarian, bansa, wika) ay napupunta sa Gemini AI ng Google. Ang inyong username sa Pi ay hindi idinaragdag.",
+          "Ang mga post at ang kanilang mga larawan, mga text ng plano at mga tanong na “saan mahahanap” ay napupunta rin sa AI ng Google. Ang gabay na Ang Aking mga Bituin ay maaaring isulat ng Claude AI ng Anthropic o ng AI ng Google.",
+          "Pinangangasiwaan ng mga kumpanyang ito ang text sa ilalim ng kanilang sariling mga tuntunin. Depende sa plano ng serbisyo, maaaring gamitin ito ng Google para pahusayin ang mga produkto nito, at ang mga tao sa Google ay maaaring magbasa ng ilan dito. Huwag magsulat ng mga sikreto o detalye na nagpapakilala sa inyo o sa iba."
+        ]
+      },
+      {
+        "title": "7. Sino pa ang humahawak ng data",
+        "items": [
+          "Pi Network: pag-sign in at mga pagbabayad. Ang mga pagbabayad sa Pi ay naitatala sa isang pampublikong blockchain.",
+          "Mga kumpanya ng hosting: Vercel (website), Render (server) at Supabase (database at mga file). Ang aming mga log ng server ay naglalaman ng mga teknikal na detalye gaya ng inyong IP address, uri ng browser at ang mga pahinang hiniling.",
+          "Ang mga larawan at font ay nagloload mula sa Pexels, Unsplash at Google Fonts, na nakikita ang inyong IP address.",
+          "Ang mga kumpanyang ito ay maaaring gumana sa ibang mga bansa, kaya ang inyong data ay maaaring hawakan sa labas ng inyong sariling bansa.",
+          "Maaari kaming magbigay ng data sa mga awtoridad kapag iniaatas ng batas o para protektahan ang isang tao mula sa malubhang pinsala."
+        ]
+      },
+      {
+        "title": "8. Ang makikita ng iba",
+        "items": [
+          "Makikita ng ibang mga user ang Pi username, mga post, inaprubahang larawan, pangalan ng distrito at rating ng mga taong nag-a-upload ng mga item o tumutulong. Ang pagtutugma ay nasa loob lamang ng inyong bansa.",
+          "Makikita ng mga mambasa ng ad ang Pi username ng advertiser. Makikita lamang ng advertiser ang bilang ng mga view, hindi kung sino ang nanood ng ad.",
+          "Ang inyong chat sa AI, plano sa buhay, mga paalala at tsart ay hindi ipinapakita sa ibang mga user.",
+          "Makikita ng aming koponan ang inyong profile, mga pagbabayad, post, ad at mga istatistika ng paggamit. Hindi ipinapakita ng admin panel ang inyong chat sa AI. Ang mga mensaheng may katugma ay ipinapakita lamang sa koponan habang bukas ang isang ulat tungkol sa chat na iyon."
+        ]
+      },
+      {
+        "title": "9. Mga mensahe sa kaligtasan",
+        "items": [
+          "Kung ang isang mensahe ay nagmumungkahi ng panganib, tulad ng pananakit sa sarili, pang-aabuso o medikal na emerhensiya, nagpapakita kami ng mga hotline at nagdaragdag ng tala sa kaligtasan na mayroon lamang na uri ng panganib, hindi ang inyong mga salita. Ang mismong mensahe ay nananatili sa inyong chat tulad ng alinmang iba pang mensahe.",
+          "Ang LifeLamp ay hindi tumatawag sa mga serbisyong pang-emerhensiya para sa inyo."
+        ]
+      },
+      {
+        "title": "10. Gaano katagal namin itong itinatago",
+        "items": [
+          "Chat sa AI: awtomatikong tinatanggal pagkalipas ng 30 araw.",
+          "Mga mensaheng may katugma: tinatanggal 90 araw pagkatapos maisara o matapos ang chat, maliban kung bukas ang isang ulat.",
+          "Mga abiso: 30 araw pagkatapos silang mabasa, pinakamaragal na 180 araw.",
+          "Ang lahat ng iba pa ay nananatili hanggang sa tanggalin ninyo ito o ang inyong account."
+        ]
+      },
+      {
+        "title": "11. Ang inyong mga pagpipilian",
+        "items": [
+          "Sa “Ano ang alam ng LifeLamp tungkol sa akin” maaari ninyong makita, i-mute o tanggalin ang napansin ng chat, i-off ang pag-aaral, i-download ang inyong data at tanggalin ang inyong account.",
+          "Maaari ninyong i-clear ang inyong chat, bawiin ang mga post, ihinto ang mga ad at baguhin ang inyong profile anumang oras.",
+          "Ang batas sa inyong bansa ay maaaring magbigay sa inyo ng higit pang mga karapatan, kabilang ang karapatang magreklamo sa isang awtoridad sa proteksyon ng data."
+        ]
+      },
+      {
+        "title": "12. Kapag tinanggal ninyo ang inyong account",
+        "items": [
+          "Ang inyong profile, chat, kasaysayan ng pag-aaral, mga paalala, plano sa buhay, tsart, mga ad at mga larawan ng post ay tinatanggal nang sabay-sabay.",
+          "Ang mga rekord ng pagbabayad at token ay nananatili nang walang Pi username ninyo, para sa accounting. Ang mga pagbabayad ay nananatili rin sa pampublikong blockchain.",
+          "Ang mga post at mensahe sa ilalim ng bukas na ulat ay nananatili hanggang sa matapos ang pagsusuri. Ang mga kopya sa mga backup at log ng server ay mawawala mamaya."
+        ]
+      },
+      {
+        "title": "13. Pag-iimbak sa inyong device",
+        "items": [
+          "Itinatago namin ang inyong pag-sign in, wika, tema at mga pagpipilian sa pagtingin sa inyong browser. Hindi kami gumagamit ng mga cookie para sa pagpapatalastas."
+        ]
+      },
+      {
+        "title": "14. Para sa mga nasa hustong gulang lamang, at mga pagbabago",
+        "items": [
+          "Ang LifeLamp ay para lamang sa mga taong may edad na 18 pataas. Ang mga account na mukhang pagmamay-ari ng mas bata ay nililimitahan at sinusuri.",
+          "Kapag nagbago ang patakarang ito, ang bagong bersyon at ang petsa nito ay lumilitaw sa pahinang ito."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Mga tuntunin at kundisyon",
+    "intro": "Sa paggamit ng LifeLamp, sumasang-ayon kayo sa mga tuntuning ito, sa Patakaran sa privacy at sa Patakaran sa mga token. Kung hindi kayo sumasang-ayon, mangyaring huwag gamitin ang app.",
+    "sections": [
+      {
+        "title": "1. Sino ang maaaring gumamit ng LifeLamp",
+        "items": [
+          "Dapat kayong 18 pataas.",
+          "Nag-sign in kayo gamit ang sarili ninyong Pi account. Kayo ang pananagutan sa nangyayari sa inyong account, kaya huwag itong ibahagi.",
+          "Magbigay ng mga totoong detalye ng profile, at gamitin lamang ang sarili ninyong mga detalye ng kapanganakan sa Aking mga Bituin."
+        ]
+      },
+      {
+        "title": "2. Pangkalahatang gabay, hindi propesyonal na payo",
+        "items": [
+          "Ang mga artikulo, chat, plano sa buhay at mga ideya sa karera ay pangkalahatang edukasyon. Ang LifeLamp ay isang AI, hindi doktor, abogado, therapist o tagapayo sa pananalapi, anuman ang papel na ginagamit nito.",
+          "Ang AI ay maaaring magkamali o luma na. Suriin ang mga mahahalagang bagay sa mga opisyal na mapagkukunan o isang kwalipikadong propesyonal.",
+          "Huwag kailanman ipagpaliban ang pangangalagang medikal dahil sa isang bagay na nabasa ninyo rito. Sa isang emerhensiya, tawagan ang inyong lokal na numero para sa emerhensiya."
+        ]
+      },
+      {
+        "title": "3. Mga Artikulo",
+        "items": [
+          "Ang mga artikulo ay isinusulat gamit ang AI. Ang mga nasa sensitibong paksa tulad ng kalusugan, batas, kaligtasan at pera ay sinusuri ng isang tao bago ito ipalimbag. Ang mga pagsasalin ay maaaring gawin ng isang makina.",
+          "Ang ilang mga larawan ay ginawa ng AI at may tatak. Ang mga ito ay mga ilustrasyon, hindi ebidensya.",
+          "Maaari mong basahin at ibahagi ang mga link sa mga artikulo. Huwag kopyahin ang aklat-bayan nang maramihan o gumamit ng mga robot upang kolektahin ito.",
+          "Mangyaring iulat ang mga pagkakamali gamit ang pindutan ng Pag-ulat."
+        ]
+      },
+      {
+        "title": "4. Mga libreng artikulo at panghabambuhay na pag-unlock",
+        "items": [
+          "Ang isang libreng account ay nakakakuha ng limitadong bilang ng mga bagong artikulo bawat araw.",
+          "Ang isang pagbabayad sa Pi, sa presyong ipinapakita bago ka magbayad, ay nag-aalis ng pang-araw-araw na limitasyong iyon para sa iyong account hangga't tumatakbo ang LifeLamp. Ang isang mataas na pang-araw-araw na limitasyon sa kaligtasan ay nananatili upang pigilan ang pagkopya.",
+          "Ang pag-unlock ay sa isang account lamang, hindi maaaring ilipat, at hindi kasama ang mga token o nag-aalis ng mga ad."
+        ]
+      },
+      {
+        "title": "5. Mga Token",
+        "items": [
+          "Ang mga bagong account ay nakakakuha ng maliit na bilang ng mga libreng mensahe sa chat nang isang beses. Pagkatapos noon, ang chat at iba pang mga tampok ng AI ay gumagamit ng mga token na iyong pinupunan ng Pi.",
+          "Ang patakaran sa Mga Token ay nagpapaliwanag ng mga presyo, bayarin at refund, at bahagi ng mga tuntuning ito."
+        ]
+      },
+      {
+        "title": "6. Mga libreng gamit at tulong",
+        "items": [
+          "Ang tampok na ito ay para lamang sa pamimigay ng mga bagay at pagtulong nang libre. Ang pagbebenta, pagpapautang ng pera at paghingi ng Pi o pera ay hindi pinapayagan.",
+          "Ipinagbabawal: mga armas, droga, gamot, alak, tabako, nilalamang sekswal, mga buhay na hayop, pekeng o nakaw na mga kalakal, mga dokumento ng pagkakakilanlan, mga mapanganib na materyales, mga hindi ligtas na produkto, mga serbisyong kinasasangkutan ng mga bata at anumang ilegal.",
+          "Ang LifeLamp ay nagpapakilala lamang ng mga tao. Hindi namin tinitingnan kung sino sila, o nagmamay-ari, sumusuri o naghahatid ng mga gamit. Nakikipagkita ka at nagpapalitan sa iyong sariling peligro.",
+          "Makipagkita sa pampublikong lugar, magsama ng iba, at huwag kailanman magpadala ng pera, Pi, mga password o ang iyong passphrase."
+        ]
+      },
+      {
+        "title": "7. Mga Ad",
+        "items": [
+          "Maaari mo lamang i-post ang mga ad na may karapatan kang i-post. Ang mga ito ay dapat na totoo, legal at walang mga link, detalye ng pakikipag-ugnayan at mga ipinagbabawal na kalakal.",
+          "Sinusuri ng isang admin ang bawat ad at maaaring tanggihan o alisin ito. Ang mga token ay sinisingil habang nakikita ng mga tao ang ad, hanggang sa iyong badyet. Hindi kami nangangako ng anumang bilang ng mga pagtingin o resulta.",
+          "Ang isang ad sa feed ay bayad na nilalaman mula sa isang gumagamit, hindi isang rekomendasyon ng LifeLamp."
+        ]
+      },
+      {
+        "title": "8. Aking Mga Bituin",
+        "items": [
+          "Ang Aking Mga Bituin ay nagpapakita ng isang tradisyong kultural, hindi agham. Ang tsart, mga katangian, hula sa karera at pagtutugma ng trabaho ay hindi humuhula sa iyong kinabukasan.",
+          "Huwag itong gamitin, o ang isang QR ng katangian, upang magpasya tungkol sa kalusugan, pera, kasal, mga bagay na legal, kaligtasan o pag-upa ng isang tao.",
+          "Ang isang QR ng katangian ay nagpapakita ng iyong petsa ng kapanganakan at mga katangian sa taong binanggit mo. Gumawa lamang nito kung gusto mong magkaroon sila nito."
+        ]
+      },
+      {
+        "title": "9. Ang hindi pinapayagan",
+        "items": [
+          "Pang-aapi, poot, mga banta, nilalamang sekswal, mga scam, spam, pagpapanggap bilang ibang tao, o pagbabahagi ng mga pribadong detalye ng ibang tao.",
+          "Anumang bagay na nakakasakit sa mga bata. Maaari naming iulat ang gayong nilalaman sa mga awtoridad.",
+          "Pag-atake sa app, pag-iwas sa mga limitasyon nito, paggamit ng mga robot, o pagtatangkang ipagawa sa AI ang nakakapinsalang nilalaman."
+        ]
+      },
+      {
+        "title": "10. Ang iyong nilalaman",
+        "items": [
+          "Ang iyong isinusulat at ia-upload ay nananatiling sa iyo. Pinahihintulutan mo kaming mag-imbak, sumuri, magsalin at magpakita nito kung kinakailangan upang patakbuhin ang tampok na ginamit mo.",
+          "Maaari naming tanggihan o alisin ang nilalaman na lumalabag sa mga tuntuning ito."
+        ]
+      },
+      {
+        "title": "11. Pagsususpinde at pagsasara",
+        "items": [
+          "Maaari naming limitahan, suspindihin o isara ang mga account na lumalabag sa mga tuntuning ito, iniulat ng iba o mukhang pagmamay-ari ng isang taong wala pang 18 taong gulang.",
+          "Maaari mong tanggalin ang iyong account anumang oras. Ang mga hindi nagamit na token at ang panghabambuhay na pag-unlock ay mawawala pagkatapos."
+        ]
+      },
+      {
+        "title": "12. Ang serbisyo",
+        "items": [
+          "Ang LifeLamp ay nakasalalay sa Pi Network, mga tagapagbigay ng AI at mga kumpanya ng pagho-host. Maaari itong huminto, magbago o mawalan ng mga tampok, at hindi kami nangangako na palaging gumagana ito nang walang mga error.",
+          "Ang LifeLamp ay isang independiyenteng app. Hindi ito pinatatakbo o itinataguyod ng Pi Network.",
+          "Ang site ng pagsubok (test.lifelamp.pro) ay gumagamit ng pagsubok na Pi, na walang halaga. Ang mga balanse nito ay maaaring i-reset."
+        ]
+      },
+      {
+        "title": "13. Pananagutan",
+        "items": [
+          "Sa abot ng pinapayagan ng batas, ang LifeLamp ay hindi panagot para sa mga pagkawala na dulot ng pag-asa sa nilalaman nito, sa mga pakikitungo sa pagitan ng mga gumagamit o sa mga serbisyong hindi nito kinokontrol.",
+          "Walang anuman sa mga tuntuning ito ang nag-aalis ng mga karapatang ibinibigay sa iyo ng batas sa iyong bansa."
+        ]
+      },
+      {
+        "title": "14. Mga pagbabago sa mga tuntuning ito",
+        "items": [
+          "Maaari naming i-update ang mga tuntuning ito kapag nagbago ang app o ang batas. Ang bagong bersyon at ang petsa nito ay lumilitaw sa pahinang ito. Kung patuloy mong ginagamit ang LifeLamp pagkatapos noon, nalalapat ang mga bagong tuntunin."
+        ]
+      }
+    ]
+  },
+  "points": {
+    "title": "Patakaran sa mga Token",
+    "intro": "Ang mga token ay mga credit na ginagamit sa loob ng LifeLamp. Ang patakarang ito ay bahagi ng Mga Tuntunin at Kundisyon.",
+    "sections": [
+      {
+        "title": "Ano ang mga token",
+        "items": [
+          "Ang mga token ay magagamit lamang sa loob ng LifeLamp. Hindi ito pera, cryptocurrency, o investment.",
+          "Hindi ito maaaring ipadala sa ibang user, i-withdraw, o palitan pabalik sa Pi. Hindi ito nag-e-expire."
+        ]
+      },
+      {
+        "title": "Pagbili ng mga token",
+        "items": [
+          "Nagbabayad kayo gamit ang Pi sa pamamagitan ng Pi wallet. Ang dami ng mga token ay nakasalalay sa presyo ng Pi sa US dollar kapag naaprubahan ang bayad, na kinukuha mula sa OKX exchange. Ipinapakita ng screen ng pag-top-up ang kasalukuyang presyo at dami.",
+          "Ang dami ay naging pinal kapag naaprubahan na ang pagbabayad. Kung gumalaw ang presyo ng Pi sa pagitan ng pagbubukas ng screen at pagbabayad, maaari kayong makakuha ng medyo mas marami o mas kaunting mga token kaysa sa ipinakita.",
+          "Kung walang mapagkakatiwalaang presyo, pansamantalang hihinto ang mga pag-top-up."
+        ]
+      },
+      {
+        "title": "Paggamit ng mga token",
+        "items": [
+          "Ang mga feature ng AI (chat, teksto ng plano, “saan mahahanap”, boses, at gabay na My Stars) ay nagkakahalaga ng mga token na talagang ginamit ng AI: ang inyong mensahe, ang mga tagubilin at usapan na binabasa nito, at ang sagot nito. Kaya naman nagkakaiba ang halaga sa bawat mensahe.",
+          "Ang paghanap ng mga item, pagbubukas ng chat sa isang match, at mga ad ay may nakatakdang presyo. Ang ilang aksyon ay may libreng lingguhang alawans.",
+          "Ipinapakita ng inyong wallet ang inyong balanse at bawat bawas."
+        ]
+      },
+      {
+        "title": "Laging libre",
+        "items": [
+          "Mga mensahe para sa krisis at kaligtasan, mga paalala, mga kategorya, at mga libreng pang-araw-araw na artikulo.",
+          "Kung mabigo ang AI na sumagot, hindi kayo sisingilin."
+        ]
+      },
+      {
+        "title": "Mga refund",
+        "items": [
+          "Ang mga pag-top-up at ang lifetime unlock ay hindi nire-refund, maliban kung kinakailangan ng batas.",
+          "Kung umalis ang Pi sa inyong wallet ngunit hindi dumating ang mga token, maghintay ng ilang minuto: awtomatiko naming tinitingnan ang mga hindi tapos na pagbabayad.",
+          "Maaaring magbago ang mga presyo. Ang pagbabayad na naaprubahan na ay mananatili ang dami."
+        ]
+      }
+    ]
+  },
+  "ui": {
+    "updatedOn": "Huling na-update: {{date}}",
+    "englishPrevails": "Ito ay isang salin. Kung ito ay magkakaiba sa bersyon sa Ingles, ang bersyon sa Ingles ang aapply, maliban kung sinasabi ng batas sa inyong bansa ang iba."
+  }
+}
