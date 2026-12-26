@@ -462,7 +462,14 @@ export const RESOURCES = {
         list: true,
         filter: true,
       },
-      { name: 'source', type: 'enum', options: ['seed', 'admin', 'ai'], immutable: true, list: true, filter: true },
+      {
+        name: 'source',
+        type: 'enum',
+        options: ['seed', 'admin', 'ai'],
+        immutable: true,
+        list: true,
+        filter: true,
+      },
       { name: 'sort_order', type: 'int', min: 0, max: 100000 },
     ],
   },
@@ -505,6 +512,8 @@ export const RESOURCES = {
 // Option lists for ref fields: resource → how to read {value, label}.
 export const REF_SOURCES = {
   categories: { table: 'life_categories', value: 'id', labels: 'labels', key: 'key' },
+  // Settings store category keys, and only categories in use can be chosen there.
+  life_category_keys: { table: 'life_categories', value: 'key', labels: 'labels', key: 'key', inUse: true },
   taxonomy: { table: 'taxonomy_topics', value: 'topic_key', labels: 'labels', key: 'topic_key' },
   age_groups: { table: 'age_groups', value: 'id', labels: 'labels', key: 'key' },
   life_situations: { table: 'life_situations', value: 'key', labels: 'labels', key: 'key' },
@@ -562,11 +571,11 @@ function fieldSchema(f) {
       s = f.schema
         ? f.schema
         : z
-        .unknown()
-        .refine(
-          (v) => v !== null && typeof v === 'object' && JSON.stringify(v).length <= 20000,
-          'JSON object required',
-        );
+            .unknown()
+            .refine(
+              (v) => v !== null && typeof v === 'object' && JSON.stringify(v).length <= 20000,
+              'JSON object required',
+            );
       break;
     case 'tags':
       s = f.options

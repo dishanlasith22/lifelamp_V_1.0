@@ -55,6 +55,22 @@ describe('Landing page', () => {
     expect(fetchMock.mock.calls.every(([u]) => String(u).includes('/public/feed'))).toBe(true);
   });
 
+  it('has the policy links in the first card, above the articles', async () => {
+    mockFetch({ '/public/feed': { articles: [1].map(article) } });
+    renderWithProviders(<Landing />);
+    const first = await screen.findByText('Lesson 1');
+    for (const [name, href] of [
+      ['Privacy', '/privacy-policy'],
+      ['Terms', '/terms'],
+      ['Tokens policy', '/points-policy'],
+    ]) {
+      const above = screen
+        .getAllByRole('link', { name })
+        .filter((a) => a.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(above.map((a) => a.getAttribute('href'))).toContain(href);
+    }
+  });
+
   it('shows an empty state when there are no articles yet', async () => {
     mockFetch({ '/public/feed': { articles: [] } });
     renderWithProviders(<Landing />);

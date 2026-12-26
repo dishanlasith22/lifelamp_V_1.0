@@ -9,6 +9,26 @@ const LINKS = [
   ['/contact', 'footer.contact'],
 ];
 
+/** Privacy, Terms and Tokens policy in one small row (landing hero card, profile menu). */
+export function PolicyLinks({ className = '', onNavigate }) {
+  const { t } = useTranslation();
+  return (
+    <ul className={`flex flex-wrap gap-x-4 text-sm ${className}`}>
+      {LINKS.slice(1, 4).map(([to, key]) => (
+        <li key={to}>
+          <Link
+            to={to}
+            onClick={onNavigate}
+            className="inline-flex min-h-10 items-center text-brand-700 underline dark:text-brand-200"
+          >
+            {t(key)}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Footer() {
   const { t } = useTranslation();
   return (

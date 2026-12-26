@@ -878,13 +878,23 @@ export const ADMIN_EN = {
     },
     superOnly: 'super admin only',
     defaultOption: 'Default',
+    search: 'Search settings (e.g. photos, ads, limit)',
+    nothingFound: 'Nothing found.',
+    noneChosen: 'None chosen',
+    addTo: 'Add to {{name}}',
+    removeItem: 'Remove {{name}}',
+    searchIn: 'Search: {{name}}',
+    typeToSearch: 'Type a name…',
+    done: 'Done',
+    listFailed: 'The list could not be loaded.',
+    addLanguage: 'Add a language',
     labels: {
       pi_mainnet_payments_enabled: 'Mainnet payments (lifelamp.pro)',
       pi_testnet_payments_enabled: 'Testnet payments (test.lifelamp.pro)',
       daily_feed_limit: 'Free articles per user per day',
       feed_unlocked_daily_max: 'Most articles a day for unlocked accounts',
       feed_skill_every: 'One skill development article at every Nth place (0 = none)',
-      feed_skill_categories: 'Skill development categories (category keys)',
+      feed_skill_categories: 'Skill development categories',
       feed_lifetime_pi: 'Lifetime unlock price (Pi)',
       feed_unlock_message: 'Unlock popup text, per language',
       feed_ahead_enabled: 'Write articles ahead of readers automatically',
@@ -968,7 +978,7 @@ export const ADMIN_EN = {
         'Tokens = Pi × OKX price in USD ÷ "US dollars for 1,000,000 tokens" × 1,000,000 + bonus, fixed when the payment is approved. Package ids: lowercase letters, digits, - or _.',
       weekly_free: "Resets every Monday in the user's timezone.",
       horoscope_trait_topics:
-        'For each trait, the topic keys whose lessons a weak rating adds to the feed (very weak: the first 2, weak: the first 1; at most 4 per person). Traits: intelligence, speech, courage, patience, emotional_balance, focus, leadership, discipline, skill, creativity, kindness, social, money. Topics that are not active are skipped.',
+        'For each trait, the topics whose lessons a weak rating adds to the feed (very weak: the first 2, weak: the first 1; at most 4 per person). Topics that are not active are skipped.',
       horoscope_guide_model:
         'Empty = the default (Claude Sonnet 5.5 when the Claude key is set). Sonnet ≈ $0.045 a guide, Haiku ≈ $0.003 (less accurate). The guide is paid with the tokens the AI uses; the balance needed to start is under Tokens & pricing.',
       point_costs:
@@ -988,11 +998,11 @@ export const ADMIN_EN = {
       feed_skill_every:
         'Example: 5 = places 5, 10, 15 … of each day are skill development articles (when one is ready in the user’s language).',
       feed_skill_categories:
-        'JSON list of category keys, e.g. ["attitude_discipline_and_personal_development", "careers_and_jobs"]. Used whether or not the user follows them.',
+        'Skill development articles come from these categories, whether or not the user follows them.',
       feed_lifetime_pi:
-        'One Pi payment unlocks the account for life: unlimited articles and every category free. A new price applies to payments started after the change.',
+        'One Pi payment unlocks unlimited articles for life (categories are free for everyone). A new price applies to payments started after the change.',
       feed_unlock_message:
-        'JSON: {"en": "...", "si": "...", "ta": "..."}. English is required; other languages fall back to it. {{pi}} = the price, {{free}} = free articles a day.',
+        'English is required; a language without a text shows the English one. Keep {{pi}} (the price) and {{free}} (free articles a day) as they are: the app fills them in.',
       feed_ahead_enabled:
         'Every hour, a Content studio job is queued so each followed topic stays ahead of its furthest reader, in every language users read (English masters first, then translations). Claude jobs run as half-price batches. Sensitive articles still wait in Article review.',
       feed_ahead_articles: 'Example: 20 = when a reader has read 7 articles of a topic, keep 27 ready.',

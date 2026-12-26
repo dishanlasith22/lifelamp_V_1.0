@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestDb } from '../helpers/pgliteDb.js';
+import { loadSqlFiles } from '../../../scripts/bundleSql.mjs';
 
 let db;
 const q = async (sql, p) => (await db.query(sql, p)).rows;
@@ -50,6 +51,39 @@ describe('categories are free (0032)', () => {
     expect(await statusOf(u, 'travel_culture')).toEqual({ status: 'active', slot_source: 'free' });
     await db.query(`select bill_week($1, current_date)`, [u]);
     expect(await balance(u)).toBe(100);
+  });
+
+  it('0040 puts the no-limit rules back when 0030 (with its change limit) was run again later', async () => {
+    const files = loadSqlFiles();
+    const sql = (n) => files.find((f) => f.name.includes(n)).sql;
+    const fns = sql('/0030_').slice(sql('/0030_').indexOf('create or replace function add_user_category'));
+    await db.exec(fns);
+    const u = await makeUser(0);
+    // An old account: the 24 hour grace of new accounts does not apply.
+    await db.query(`update users set created_at = now() - interval '60 days' where id = $1`, [u]);
+    const keys = [
+      'health',
+      'financial_literacy',
+      'vehicles',
+      'cooking_nutrition',
+      'travel_culture',
+      'engineering',
+    ];
+    await expect(
+      (async () => {
+        for (const k of keys) await addCat(u, k, false);
+      })(),
+    ).rejects.toThrow(/CATEGORY_(CHANGE_)?LIMIT/);
+    await db.exec(sql('/0040_'));
+    await db.query(`delete from user_categories where user_id = $1`, [u]);
+    for (let round = 0; round < 3; round++)
+      for (const k of keys) {
+        await addCat(u, k, false);
+        await db.query(
+          `select remove_user_category($1, (select id from life_categories where key = $2 and deleted_at is null))`,
+          [u, k],
+        );
+      }
   });
 });
 

@@ -197,6 +197,63 @@ describe('Admin console', () => {
     ]);
   });
 
+  it('settings: categories, texts and trait lessons are real forms (no JSON), and the search finds them', async () => {
+    const base = { type: 'json', editable: true, role: 'admin' };
+    const fetch = mockFetch({
+      '/admin/options/life_category_keys': {
+        options: [
+          { value: 'careers', label: 'Careers and jobs (careers)' },
+          { value: 'health', label: 'Health (health)' },
+        ],
+      },
+      '/admin/options/taxonomy': {
+        options: [{ value: 'goal_setting', label: 'Goal setting (goal_setting)' }],
+      },
+      '/admin/settings/': (_u, init) => ({ key: 'x', value: JSON.parse(init.body).value }),
+      '/admin/settings': {
+        settings: [
+          { ...base, key: 'feed_skill_categories', group: 'feed', value: ['careers'] },
+          { ...base, key: 'feed_unlock_message', group: 'unlock', value: { en: 'Read on', si: 'කියවන්න' } },
+          {
+            ...base,
+            key: 'horoscope_trait_topics',
+            group: 'stars',
+            value: {},
+            defaults: { patience: ['goal_setting'] },
+          },
+        ],
+      },
+      '/me': session('super_admin'),
+    });
+    renderWithProviders(<AdminApp />, { path: '/admin/settings', routePath: '/admin/*' });
+    expect(await screen.findByText('Careers and jobs')).toBeInTheDocument();
+    expect(await screen.findByText('Goal setting')).toBeInTheDocument();
+    expect(screen.queryByText(/[[{]"/)).toBeNull();
+    expect(screen.getByText(/Keep \{\{pi\}\}/)).toBeInTheDocument();
+
+    const saved = (key) => {
+      const c = fetch.mock.calls.find(
+        ([u, i]) => String(u).includes(`/settings/${key}`) && i?.method === 'PUT',
+      );
+      return c && JSON.parse(c[1].body).value;
+    };
+    await userEvent.click(screen.getByRole('button', { name: 'Add to Skill development categories' }));
+    await userEvent.type(screen.getByRole('searchbox', { name: /Search: Skill/ }), 'heal');
+    await userEvent.click(screen.getByRole('button', { name: 'Health' }));
+    const skill = screen.getByText('Skill development categories').closest('form');
+    await userEvent.click(within(skill).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(saved('feed_skill_categories')).toEqual(['careers', 'health']));
+
+    await userEvent.clear(screen.getByLabelText('සිංහල')); // an emptied language is left out
+    const texts = screen.getByLabelText('English').closest('form');
+    await userEvent.click(within(texts).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(saved('feed_unlock_message')).toEqual({ en: 'Read on' }));
+
+    await userEvent.type(screen.getByRole('searchbox', { name: /Search settings/ }), 'unlock popup');
+    expect(screen.getByText('Unlock popup text, per language')).toBeInTheDocument();
+    expect(screen.queryByText('Skill development categories')).toBeNull();
+  });
+
   it('CSV export quotes cells and neutralises formulas', () => {
     const csv = toCsv([{ a: '=HYPERLINK("x")', b: 'he said "hi"' }], ['a', 'b']);
     expect(csv).toBe('"a","b"\r\n"\'=HYPERLINK(""x"")","he said ""hi"""');

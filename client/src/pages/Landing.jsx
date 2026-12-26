@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Infinity as InfinityIcon, Lock, ShieldCheck } from 'lucide-react';
-import { Footer } from '../components/Footer.jsx';
+import { Footer, PolicyLinks } from '../components/Footer.jsx';
 import { AppShell } from '../components/layout/AppShell.jsx';
 import { GuestProvider, useGuest } from '../components/layout/guest.jsx';
 import { PiSignInButton } from '../components/PiSignInButton.jsx';
@@ -93,6 +93,8 @@ function Hero() {
         <ShieldCheck className="size-4 shrink-0 text-brand-700 dark:text-brand-200" aria-hidden />{' '}
         {t('landing.privacyNote')}
       </p>
+      {/* At the top too: the footer is below 20 articles on phones. */}
+      <PolicyLinks className="border-t border-line pt-1" />
       <DevSignIn />
     </Card>
   );

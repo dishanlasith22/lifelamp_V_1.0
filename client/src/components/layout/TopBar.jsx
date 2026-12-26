@@ -13,6 +13,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { ReminderBell } from '../ReminderBell.jsx';
+import { PolicyLinks } from '../Footer.jsx';
 import { Logo } from '../Logo.jsx';
 import { ThemeToggle } from '../ThemeToggle.jsx';
 import { CompactLanguageButton, LanguageSwitcher } from '../LanguageSwitcher.jsx';
@@ -263,6 +264,10 @@ export function TopBar() {
                       >
                         <LogOut className="size-4" aria-hidden /> {t('nav.signOut')}
                       </button>
+                      <PolicyLinks
+                        className="mt-1 border-t border-line px-3 pt-1"
+                        onNavigate={() => setMenuOpen(false)}
+                      />
                     </div>
                   )}
                 </div>

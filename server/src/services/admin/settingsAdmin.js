@@ -6,7 +6,7 @@ import { logAudit } from '../auditService.js';
 import { clearSettingsCache } from '../settingsService.js';
 import { hasRole } from './resources.js';
 import { guideModelOptions } from '../astro/guideModels.js';
-import { TRAIT_KEYS } from '../astro/traits.js';
+import { DEFAULT_TRAIT_TOPICS, TRAIT_KEYS } from '../astro/traits.js';
 
 const int = (min, max) => z.number().int().min(min).max(max);
 const intMap = (keys, max) => z.object(Object.fromEntries(keys.map((k) => [k, int(0, max)]))).strict();
@@ -96,7 +96,6 @@ export const SETTINGS = {
   // User ads in the feed (0029): the price is pricing (super_admin); how often ads appear is a feed choice.
   ad_points_per_1000: { group: 'ads', role: 'super_admin', type: 'int', schema: int(1, 1_000_000_000) },
   ad_every_n_articles: { group: 'ads', role: 'admin', type: 'int', schema: int(0, 100) },
-  // Categories
   // Retention & safety
   companion_chat_retention_days: { group: 'retention', role: 'admin', type: 'int', schema: int(1, 3650) },
   match_chat_retention_days: { group: 'retention', role: 'admin', type: 'int', schema: int(7, 3650) },
@@ -151,6 +150,7 @@ export const SETTINGS = {
     group: 'stars',
     role: 'admin',
     type: 'json',
+    defaults: DEFAULT_TRAIT_TOPICS,
     schema: z
       .object(
         Object.fromEntries(
@@ -251,6 +251,7 @@ export async function listSettings(role) {
         editable: hasRole(role, d.role),
         role: d.role,
         ...(d.options ? { options: d.options() } : {}),
+        ...(d.defaults ? { defaults: d.defaults } : {}),
         value: byKey.get(key)?.value ?? null,
         updated_at: byKey.get(key)?.updated_at ?? null,
       })),

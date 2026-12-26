@@ -362,12 +362,12 @@ export async function refOptions(role, ref) {
   }
   const cols = [src.value, src.key, src.labels].filter(Boolean);
   // Paged: the taxonomy has more rows than one Supabase response returns (max rows 1000).
-  const data = await selectAll(() =>
-    db()
+  const data = await selectAll(() => {
+    const q = db()
       .from(src.table)
-      .select([...new Set(cols)].join(', '))
-      .order(src.value),
-  );
+      .select([...new Set(cols)].join(', '));
+    return (src.inUse ? q.eq('active', true).is('deleted_at', null) : q).order(src.value);
+  });
   return data
     .map((row) => ({
       value: row[src.value],
