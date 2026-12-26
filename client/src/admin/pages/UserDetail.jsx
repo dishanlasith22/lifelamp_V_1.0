@@ -42,7 +42,12 @@ export default function UserDetail({ role }) {
           <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
             {[
               ['band', u.age_band],
-              ['situation', [u.life_situation, u.study_field, u.work_field].filter(Boolean).join(' · ')],
+              [
+                'situation',
+                [(u.life_situations ?? [u.life_situation]).join(' + '), u.study_field, u.work_field]
+                  .filter(Boolean)
+                  .join(' · '),
+              ],
               ['language', u.preferred_language],
             ].map(([k, v]) => (
               <Row key={k} label={t(`users.${k}`)} value={v} />

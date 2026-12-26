@@ -83,6 +83,7 @@
     },
     "situation": {
       "title": "Qu'est-ce qui décrit le mieux votre vie en ce moment ?",
+      "multi": "Choisissez toutes les réponses qui conviennent.",
       "subtitle": "Vous pouvez modifier cela à tout moment."
     },
     "field": {

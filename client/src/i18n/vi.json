@@ -83,6 +83,7 @@
     },
     "situation": {
       "title": "Điều gì mô tả đúng nhất cuộc sống của bạn lúc này?",
+      "multi": "Chọn tất cả các mục phù hợp.",
       "subtitle": "Bạn có thể thay đổi điều này bất cứ lúc nào."
     },
     "field": {

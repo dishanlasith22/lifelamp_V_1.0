@@ -21,12 +21,17 @@ const browserTimezone = () => {
   }
 };
 
-/** Large-tap-target radio group. */
-function ChoiceList({ name, options, value, onChange, columns = 1 }) {
+/** Large-tap-target choices: one (radio), or several with `multiple` (check boxes; `value` is then a list). */
+function ChoiceList({ name, options, value, onChange, columns = 1, multiple = false, label }) {
+  const toggle = (v) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
   return (
-    <div role="radiogroup" className={`grid gap-2 ${columns === 2 ? 'sm:grid-cols-2' : ''}`}>
+    <div
+      role={multiple ? 'group' : 'radiogroup'}
+      aria-label={label}
+      className={`grid gap-2 ${columns === 2 ? 'sm:grid-cols-2' : ''}`}
+    >
       {options.map((o) => {
-        const checked = value === o.value;
+        const checked = multiple ? value.includes(o.value) : value === o.value;
         return (
           <label
             key={o.value}
@@ -37,11 +42,11 @@ function ChoiceList({ name, options, value, onChange, columns = 1 }) {
             }`}
           >
             <input
-              type="radio"
+              type={multiple ? 'checkbox' : 'radio'}
               name={name}
               value={o.value}
               checked={checked}
-              onChange={() => onChange(o.value)}
+              onChange={() => (multiple ? toggle(o.value) : onChange(o.value))}
               className="size-4 accent-brand-700"
             />
             <span className="font-medium">{o.label}</span>
@@ -81,6 +86,10 @@ function FieldSelect({ label, fields, scope, value, onChange, lang, noneLabel })
   );
 }
 
+const BOTH = 'studying_and_working';
+/** The old combined choice is the same as ticking both, so it is not offered on its own. */
+const splitBoth = (keys) => [...new Set(keys.flatMap((k) => (k === BOTH ? ['studying', 'working'] : [k])))];
+
 export default function Onboarding() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -109,7 +118,7 @@ export default function Onboarding() {
   const [termsChecked, setTermsChecked] = useState(Boolean(user?.termsAccepted));
   const [form, setForm] = useState(() => ({
     ageGroupId: session?.ageBandRepick ? null : (user?.ageGroupId ?? null),
-    lifeSituation: user?.lifeSituation ?? null,
+    lifeSituations: splitBoth(user?.lifeSituations ?? (user?.lifeSituation ? [user.lifeSituation] : [])),
     studyFieldId: user?.studyFieldId ?? null,
     workFieldId: user?.workFieldId ?? null,
     gender: user?.gender ?? null,
@@ -119,7 +128,9 @@ export default function Onboarding() {
   }));
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
-  const situation = options.data?.lifeSituations.find((s) => s.key === form.lifeSituation);
+  const chosen = options.data?.lifeSituations.filter((s) => form.lifeSituations.includes(s.key)) ?? [];
+  const asksStudy = chosen.some((s) => s.asks_study_field);
+  const asksWork = chosen.some((s) => s.asks_work_field);
   const regions = useQuery({
     queryKey: ['regions', form.country],
     queryFn: () => endpoints.regions(form.country),
@@ -134,11 +145,11 @@ export default function Onboarding() {
         !user?.adultConfirmed && 'gate',
         'band',
         'situation',
-        (situation?.asks_study_field || situation?.asks_work_field) && 'field',
+        (asksStudy || asksWork) && 'field',
         'about',
         !user?.termsAccepted && 'terms',
       ].filter(Boolean),
-    [user?.adultConfirmed, user?.termsAccepted, situation],
+    [user?.adultConfirmed, user?.termsAccepted, asksStudy, asksWork],
   );
   const [stepIndex, setStepIndex] = useState(0);
   const step = steps[Math.min(stepIndex, steps.length - 1)];
@@ -163,6 +174,7 @@ export default function Onboarding() {
         adultConfirmed: true,
         termsAccepted: true,
         ...form,
+        lifeSituations: chosen.map((s) => s.key),
         region: form.region || null,
         timezone: browserTimezone(),
       }),
@@ -177,7 +189,8 @@ export default function Onboarding() {
   const canContinue = {
     gate: adultChecked,
     band: Boolean(form.ageGroupId),
-    situation: Boolean(form.lifeSituation),
+    // Counted from the list on screen, so a choice an admin has switched off does not count.
+    situation: chosen.length > 0,
     field: true, // field is optional
     about: Boolean(form.gender && form.country && form.language),
     terms: termsChecked,
@@ -282,16 +295,19 @@ export default function Onboarding() {
           {step === 'situation' && (
             <div className="space-y-4">
               <h1 className="text-2xl font-bold">{t('onboarding.situation.title')}</h1>
-              <p className="text-muted">{t('onboarding.situation.subtitle')}</p>
+              <p className="text-muted">
+                {t('onboarding.situation.multi')} {t('onboarding.situation.subtitle')}
+              </p>
               <ChoiceList
                 name="situation"
+                label={t('onboarding.situation.title')}
+                multiple
                 columns={2}
-                value={form.lifeSituation}
-                onChange={(v) => set({ lifeSituation: v })}
-                options={options.data.lifeSituations.map((s) => ({
-                  value: s.key,
-                  label: pickLabel(s.labels, lang),
-                }))}
+                value={form.lifeSituations}
+                onChange={(v) => set({ lifeSituations: v })}
+                options={options.data.lifeSituations
+                  .filter((s) => s.key !== BOTH)
+                  .map((s) => ({ value: s.key, label: pickLabel(s.labels, lang) }))}
               />
             </div>
           )}
@@ -299,12 +315,10 @@ export default function Onboarding() {
           {step === 'field' && (
             <div className="space-y-4">
               <h1 className="text-2xl font-bold">
-                {situation?.asks_study_field
-                  ? t('onboarding.field.titleStudy')
-                  : t('onboarding.field.titleWork')}
+                {asksStudy ? t('onboarding.field.titleStudy') : t('onboarding.field.titleWork')}
               </h1>
               <p className="text-muted">{t('onboarding.field.subtitle')}</p>
-              {situation?.asks_study_field && (
+              {asksStudy && (
                 <FieldSelect
                   label={t('onboarding.field.titleStudy')}
                   fields={options.data.fields}
@@ -315,7 +329,7 @@ export default function Onboarding() {
                   noneLabel={t('onboarding.field.skip')}
                 />
               )}
-              {situation?.asks_work_field && (
+              {asksWork && (
                 <FieldSelect
                   label={t('onboarding.field.titleWork')}
                   fields={options.data.fields}

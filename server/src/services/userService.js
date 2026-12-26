@@ -4,7 +4,7 @@ import { logger } from '../logger.js';
 import { AppError, unwrap } from '../utils/errors.js';
 
 const USER_COLUMNS =
-  'id, network, pi_uid, pi_username, age_group_id, life_situation, study_field_id, work_field_id, gender, country, region, ' +
+  'id, network, pi_uid, pi_username, age_group_id, life_situation, life_situations, study_field_id, work_field_id, gender, country, region, ' +
   'preferred_language, timezone, role, auto_tagging_enabled, terms_accepted_at, adult_confirmed_at, ' +
   'reputation_score, status, suspended_until, created_at';
 
@@ -112,6 +112,7 @@ export function toPublicUser(user) {
     status: user.status,
     ageGroupId: user.age_group_id,
     lifeSituation: user.life_situation,
+    lifeSituations: user.life_situations ?? (user.life_situation ? [user.life_situation] : []),
     studyFieldId: user.study_field_id,
     workFieldId: user.work_field_id,
     gender: user.gender,

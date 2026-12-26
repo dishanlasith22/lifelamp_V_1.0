@@ -168,6 +168,37 @@ describe('add_user_category / remove_user_category', () => {
       vehicles: 'available',
     });
   });
+
+  it('several life situations (0042): rules match any of them, and the two columns stay together', async () => {
+    const u = await makeUser({ situation: 'working' });
+    const list = async () => (await one(`select life_situations l from users where id = $1`, [u])).l;
+    expect(await list()).toEqual(['working']);
+    const mode = async () =>
+      (
+        await one(
+          `select m.mode from user_category_modes($1) m join life_categories c on c.id = m.category_id
+           where c.key = 'vehicles'`,
+          [u],
+        )
+      ).mode;
+    await db.query(
+      `insert into category_audience_rules (category_id, life_situation, mode, priority)
+       values ($1, 'homemaker', 'recommended', 50), ($1, 'retired', 'hidden', 50)`,
+      [await catId('vehicles')],
+    );
+    try {
+      await db.query(`update users set life_situations = '{working,retired}' where id = $1`, [u]);
+      expect(await mode()).toBe('hidden');
+      await db.query(`update users set life_situations = '{working,homemaker,retired}' where id = $1`, [u]);
+      expect(await mode()).toBe('recommended');
+    } finally {
+      await db.query(`delete from category_audience_rules where priority = 50`);
+    }
+    await db.query(`update users set life_situation = 'studying_and_working' where id = $1`, [u]);
+    expect(await list()).toEqual(['studying', 'working']);
+    await db.query(`update users set life_situation = null where id = $1`, [u]);
+    expect(await list()).toBeNull();
+  });
 });
 
 describe('demo content', () => {

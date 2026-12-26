@@ -83,6 +83,7 @@
     },
     "situation": {
       "title": "Ano ang pinakamahusay na naglalarawan sa iyong buhay ngayon?",
+      "multi": "Piliin ang lahat ng naaangkop.",
       "subtitle": "Maaari mo itong baguhin anumang oras."
     },
     "field": {

@@ -108,8 +108,12 @@ export async function listUsers(q) {
 }
 
 export async function userDetail(userId) {
-  const d = await rpc('admin_user_detail', { p_user_id: userId });
+  const [d, picked] = await Promise.all([
+    rpc('admin_user_detail', { p_user_id: userId }),
+    db().from('users').select('life_situations').eq('id', userId).maybeSingle(),
+  ]);
   if (!d) throw new AppError(404, 'USER_NOT_FOUND', 'User not found');
+  if (d.user && picked.data?.life_situations?.length) d.user.life_situations = picked.data.life_situations;
   return d;
 }
 

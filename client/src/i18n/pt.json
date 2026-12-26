@@ -83,6 +83,7 @@
     },
     "situation": {
       "title": "O que melhor descreve a tua vida neste momento?",
+      "multi": "Escolhe todas as opções que se aplicam.",
       "subtitle": "Podes alterar isto quando quiseres."
     },
     "field": {

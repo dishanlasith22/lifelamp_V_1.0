@@ -148,6 +148,7 @@
     },
     "situation": {
       "title": "What best describes your life right now?",
+      "multi": "Choose all that apply.",
       "subtitle": "You can change this anytime."
     },
     "field": {

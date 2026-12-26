@@ -83,6 +83,7 @@
     },
     "situation": {
       "title": "Apa yang paling menggambarkan hidup Anda saat ini?",
+      "multi": "Pilih semua yang sesuai.",
       "subtitle": "Anda dapat mengubahnya kapan saja."
     },
     "field": {

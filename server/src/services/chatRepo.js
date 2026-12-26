@@ -99,11 +99,16 @@ export async function getProfileContext(user) {
     getLanguages(),
   ]);
   const en = (labels) => labels?.en ?? '';
+  const picked = user.life_situations?.length ? user.life_situations : [user.life_situation];
   const fieldIds = [user.study_field_id, user.work_field_id].filter(Boolean);
   return {
     profile: {
       ageBand: en(bands.find((b) => b.id === user.age_group_id)?.labels) || 'unknown',
-      lifeSituation: en(situations.find((s) => s.key === user.life_situation)?.labels) || 'unknown',
+      lifeSituation:
+        situations
+          .filter((s) => picked.includes(s.key))
+          .map((s) => en(s.labels))
+          .join(' + ') || 'unknown',
       field: fieldIds
         .map((id) => en(fields.find((f) => f.id === id)?.labels))
         .filter(Boolean)

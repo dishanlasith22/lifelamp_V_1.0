@@ -83,6 +83,7 @@
     },
     "situation": {
       "title": "Was beschreibt dein Leben im Moment am besten?",
+      "multi": "Wähle alles aus, was zutrifft.",
       "subtitle": "Du kannst das jederzeit ändern."
     },
     "field": {

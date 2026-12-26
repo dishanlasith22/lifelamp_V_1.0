@@ -28,7 +28,12 @@ vi.mock('../src/services/lookupService.js', () => ({
   getCountries: vi.fn(async () => [{ code: 'LK', names: { en: 'Sri Lanka' } }]),
   getRegions: vi.fn(async () => []),
   getAgeGroups: vi.fn(async () => [{ id: '22222222-2222-4222-8222-222222222222' }]),
-  getLifeSituations: vi.fn(async () => [{ key: 'working', asks_study_field: false, asks_work_field: true }]),
+  getLifeSituations: vi.fn(async () => [
+    { key: 'studying', asks_study_field: true, asks_work_field: false },
+    { key: 'working', asks_study_field: false, asks_work_field: true },
+    { key: 'studying_and_working', asks_study_field: true, asks_work_field: true },
+    { key: 'homemaker', asks_study_field: false, asks_work_field: false },
+  ]),
   getFields: vi.fn(async () => []),
   getRoles: vi.fn(async () => []),
 }));
@@ -264,6 +269,43 @@ describe('profile & categories', () => {
       });
     expect(res.status).toBe(200);
     expect(res.body.user.preferredLanguage).toBe('si');
+  });
+
+  it('PUT /api/me/profile saves several life situations with one main one', async () => {
+    const app = await makeApp();
+    const save = (body) =>
+      request(app)
+        .put('/api/me/profile')
+        .set('Authorization', auth())
+        .send({
+          adultConfirmed: true,
+          termsAccepted: true,
+          ageGroupId: '22222222-2222-4222-8222-222222222222',
+          gender: 'female',
+          country: 'LK',
+          language: 'en',
+          ...body,
+        });
+    const saved = async (body) => {
+      const { user: u } = (await save(body)).body;
+      return [u.lifeSituation, u.lifeSituations];
+    };
+    expect(await saved({ lifeSituations: ['homemaker', 'working', 'studying'] })).toEqual([
+      'studying_and_working',
+      ['studying', 'working', 'homemaker'],
+    ]);
+    expect(await saved({ lifeSituations: ['homemaker', 'working'] })).toEqual([
+      'working',
+      ['working', 'homemaker'],
+    ]);
+    // The app from before 0042 sends one.
+    expect(await saved({ lifeSituation: 'studying_and_working' })).toEqual([
+      'studying_and_working',
+      ['studying', 'working'],
+    ]);
+    expect((await save({ lifeSituations: [] })).status).toBe(400);
+    expect((await save({})).status).toBe(400);
+    expect((await save({ lifeSituations: ['working', 'astronaut'] })).status).toBe(400);
   });
 
   it('POST /api/me/categories maps the limit to 402 with the weekly cost', async () => {
