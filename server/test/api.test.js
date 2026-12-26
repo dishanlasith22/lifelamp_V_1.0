@@ -99,6 +99,28 @@ describe('health & public', () => {
       .set('Authorization', 'Bearer abc.def.ghi');
     expect(res.status).toBe(401);
   });
+
+  it('GET /me renews a sign-in that is a day old, not a new or an expired one', async () => {
+    const app = await makeApp({ JWT_TTL_MINUTES: '43200' });
+    const { verifyAppToken } = await import('../src/services/tokenService.js');
+    const tokenFromDaysAgo = (days) => {
+      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() - days * 86_400_000 });
+      try {
+        return signAppToken(user);
+      } finally {
+        vi.useRealTimers();
+      }
+    };
+    const me = (t) => request(app).get('/api/me').set('Authorization', `Bearer ${t}`);
+    const fresh = await me(tokenFromDaysAgo(0));
+    expect(fresh.status).toBe(200);
+    expect(fresh.body.token).toBeUndefined();
+    const old = await me(tokenFromDaysAgo(29));
+    expect(old.status).toBe(200);
+    expect(verifyAppToken(old.body.token).sub).toBe(user.id);
+    expect(verifyAppToken(old.body.token).exp).toBeGreaterThan(Date.now() / 1000 + 29 * 86_400);
+    expect((await me(tokenFromDaysAgo(31))).status).toBe(401);
+  });
 });
 
 describe('POST /api/auth/pi', () => {

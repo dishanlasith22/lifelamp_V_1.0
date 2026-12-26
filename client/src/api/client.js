@@ -58,7 +58,8 @@ export async function api(path, { method = 'GET', body, raw, signal } = {}) {
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     const e = data?.error ?? {};
-    if (res.status === 401 && token) {
+    // Only when the refused token is still the current one: a late answer must not drop a renewed sign-in.
+    if (res.status === 401 && token && tokenStore.get() === token) {
       tokenStore.set(null);
       window.dispatchEvent(new Event('ll:unauthorized'));
     }

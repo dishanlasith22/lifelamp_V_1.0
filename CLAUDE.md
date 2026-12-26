@@ -305,7 +305,7 @@ This loop is the unique value for the hackathon demo. Build it first and make it
 - **Frontend**: React 18 + Vite (SPA), React Router, TanStack Query for server state, Tailwind CSS, mobile-first layout (the app runs inside the Pi Browser). Flowchart via **React Flow** (`@xyflow/react`). i18n via `react-i18next` (`si`, `ta`, `en`). Use a Sinhala/Tamil-capable font (e.g. Noto Sans Sinhala / Noto Sans Tamil).
 - **Backend**: Node.js 20+ LTS, **Express** (keep it simple), ES modules. `@google/genai` for Gemini, `@supabase/supabase-js` with the service-role key, `zod` for validation, `pino` for logging, `helmet`, `cors`, `express-rate-limit`.
 - **Database**: Supabase PostgreSQL with extensions `pgcrypto`, `pg_trgm`, `vector` (pgvector), `citext`. Storage bucket `intent-photos` (private; served via signed URLs).
-- **Auth model**: users sign in with **Pi SDK** (`Pi.authenticate`). The backend verifies the Pi access token with `GET https://api.minepi.com/v2/me`, upserts the user, and issues its **own short-lived JWT** (HTTP-only cookie or bearer). The client never talks to Supabase tables directly with write access; all writes go through the Node API. RLS is still enabled on every table as defence in depth.
+- **Auth model**: users sign in with **Pi SDK** (`Pi.authenticate`). The backend verifies the Pi access token with `GET https://api.minepi.com/v2/me`, upserts the user, and issues its **own JWT** (30 days, renewed while the app is used) (HTTP-only cookie or bearer). The client never talks to Supabase tables directly with write access; all writes go through the Node API. RLS is still enabled on every table as defence in depth.
 
 ```text
 lifelamp/
@@ -444,7 +444,7 @@ NODE_ENV=development
 PORT=8080
 APP_BASE_URL=http://localhost:5173          # allowed CORS origin
 JWT_SECRET=change-me-long-random
-JWT_TTL_MINUTES=60
+JWT_TTL_MINUTES=43200                       # 30 days, renewed while the app is used
 
 SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=                  # server only, never in client
@@ -1602,7 +1602,7 @@ Commit after each step. Each milestone ends with tests passing and a short manua
 - **Change limit**: (removed in 0031) adds within 24h of account creation (onboarding picks) did not count toward `category_change_limit_per_30d`.
 - **Audience rules**: highest `priority` wins, ties go to the most specific rule; no matching rule = `available`. `hidden` categories cannot be added.
 - **Age bands**: editing `min_age`/`max_age` of a band used by users or articles raises `AGE_GROUP_IN_USE` (trigger).
-- **Auth token**: bearer JWT (Authorization header, stored in localStorage), not a cookie: cross-site cookies are unreliable in the Pi Browser webview. Roles are re-read from the DB on admin routes.
+- **Auth token**: bearer JWT (Authorization header, stored in localStorage), not a cookie: cross-site cookies are unreliable in the Pi Browser webview. Roles are re-read from the DB on admin routes. A sign-in lasts 30 days (`JWT_TTL_MINUTES`) and `GET /me` sends a fresh token once the current one is a day old, so an active user is not signed out (it was a fixed 60 minutes until Dec 2026); bans and deleted accounts still take effect at once (`requireActiveAccount`).
 - **Pi sign-in reliability**: the client waits for `Pi.init` (it may return a promise) before `Pi.authenticate`, retries `authenticate` once after 1 s when it rejects (not after a timeout), and retries `POST /auth/pi` once on a network error or 5xx. The authenticate timeout is 120 s inside the Pi Browser (first sign-in shows a consent screen) and 20 s elsewhere. Only the SDK's own `PI_UNAVAILABLE` (no HTTP status) opens the "Open in Pi Browser" panel; the server's `PI_UNAVAILABLE` (Pi API unreachable) shows the normal "try again" error.
 - **Same Pi account, new Pi app**: Pi gives each Developer Portal app its own uid, so a user known from the sandbox / another app arrives with a new uid. `upsertPiUser` then re-links the live account with the same Pi username (taken from `/v2/me`, never the client) to the new uid (it used to fail with `DUPLICATE`). A dev-login account (`dev-…` uid) holding that name is renamed aside, never handed over; a dev login never takes over a real account.
 - **18+ decline**: the client calls `POST /me/decline-adult`, which deletes the user row, then shows `/age-blocked`.

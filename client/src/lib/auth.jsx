@@ -7,6 +7,15 @@ import { flushIncompletePayments, piAuthenticate } from '../pi/piSdk.js';
 
 const AuthContext = createContext(null);
 
+/** GET /me; once a day it brings a fresh token, which keeps an active user signed in. */
+async function fetchMe() {
+  const before = tokenStore.get();
+  const { token: fresh, ...me } = await endpoints.me();
+  // Not after a sign-out (or another sign-in) that happened meanwhile.
+  if (fresh && before && tokenStore.get() === before) tokenStore.set(fresh);
+  return me;
+}
+
 export function AuthProvider({ children }) {
   const qc = useQueryClient();
   const { i18n } = useTranslation();
@@ -14,7 +23,7 @@ export function AuthProvider({ children }) {
 
   const session = useQuery({
     queryKey: ['me'],
-    queryFn: endpoints.me,
+    queryFn: fetchMe,
     enabled: Boolean(token),
     staleTime: 60_000,
     retry: (count, err) => err?.status !== 401 && count < 2,

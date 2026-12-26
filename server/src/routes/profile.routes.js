@@ -18,13 +18,13 @@ async function currentUser(req) {
   return user;
 }
 
-// GET /api/me → profile + onboarding state + wallet summary
+// GET /api/me → profile + onboarding state + wallet summary (+ a fresh token when the current one is a day old)
 router.get(
   '/me',
   ah(async (req, res) => {
     const user = await currentUser(req);
     touchLastSeen(user.id);
-    res.json(await buildSession(user));
+    res.json(await buildSession(user, { withToken: req.auth.renew }));
   }),
 );
 

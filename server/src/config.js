@@ -20,7 +20,7 @@ const schema = z
     PORT: z.coerce.number().int().positive().default(8080),
     APP_BASE_URL: z.string().min(1),
     JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
-    JWT_TTL_MINUTES: z.coerce.number().int().positive().default(60),
+    JWT_TTL_MINUTES: z.coerce.number().int().positive().default(43200), // 30 days, renewed while the app is used
 
     SUPABASE_URL: z.string().url(),
     SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
