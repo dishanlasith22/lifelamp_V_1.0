@@ -37,6 +37,9 @@ describe('Categories page: every category is free (0032)', () => {
     expect(posts).toHaveLength(1);
     expect(JSON.parse(posts[0][1].body).paid).toBeUndefined();
     expect(screen.queryByRole('dialog')).toBeNull();
+    // The row changes at once, without loading the whole catalog again.
+    expect(await screen.findByRole('button', { name: 'Remove: Cat b' })).toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([u]) => /\/api\/categories$/.test(String(u)))).toHaveLength(1);
   });
 });
 

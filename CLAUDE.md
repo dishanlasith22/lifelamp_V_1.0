@@ -1363,7 +1363,7 @@ AI action (chat, plan step, where to find, voice, My Stars guide)      Other act
 - Points policy text: points are app credits only, non-refundable, non-transferable, not withdrawable.
 
 ### 10.4 Rate limits and safety rules
-- HTTP rate limits (express-rate-limit, keyed by user id, fallback IP): general 60 req/min; `/api/chat` 10 req/min; `/api/auth` 10 req/min; `/api/payments/*` 20 req/min.
+- HTTP rate limits (express-rate-limit, keyed by user id, fallback IP): general 60 req/min; category picking (`/categories`, `/me/categories`) 240 req/min on its own counter (one request per tap, 60+ categories); `/api/chat` 10 req/min; `/api/auth` 10 req/min; `/api/payments/*` 20 req/min.
 - Per-user AI safety cap: `default_ai_daily_cap_per_user` Gemini calls per day even with points (protects against abuse/bots); admin can raise it per user.
 - Errors: `402 { code: 'INSUFFICIENT_POINTS', needed, balance, packages }` opens the top-up modal; `402 { code: 'CATEGORY_LIMIT_REACHED' }` explains the weekly cost of an extra category.
 - Payments never unlock bypassing safety or moderation.

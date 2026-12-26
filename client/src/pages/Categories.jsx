@@ -184,9 +184,24 @@ export default function Categories() {
 
   const catalog = useQuery({ queryKey: ['catalog'], queryFn: endpoints.catalog });
 
-  const onDone = () => {
-    qc.invalidateQueries({ queryKey: ['catalog'] });
-    qc.invalidateQueries({ queryKey: ['categoryTopics'] });
+  // The tapped row is updated here instead of loading the whole catalog again after every tap
+  // (people add many categories in a row); the next visit to the page loads it fresh.
+  const onDone = (added) => (res, c) => {
+    qc.setQueryData(['catalog'], (d) =>
+      d
+        ? {
+            ...d,
+            usage: res?.usage ?? d.usage,
+            categories: d.categories.map((x) =>
+              x.id === c.id ? { ...x, added, status: added ? 'active' : null } : x,
+            ),
+          }
+        : d,
+    );
+    qc.setQueryData(['categoryTopics', c.id], (d) => (d ? { ...d, added } : d));
+    qc.invalidateQueries({ queryKey: ['catalog'], refetchType: 'none' });
+    qc.invalidateQueries({ queryKey: ['categoryTopics'], refetchType: 'none' });
+    qc.invalidateQueries({ queryKey: ['feedToday'] });
   };
   const onError = (err) => {
     setNotice(err.message || t('common.error'));
@@ -194,14 +209,14 @@ export default function Categories() {
   const add = useMutation({
     mutationFn: (c) => endpoints.addCategory(c.id),
     onMutate: (c) => (setBusyId(c.id), setNotice(null)),
-    onSuccess: onDone,
+    onSuccess: onDone(true),
     onError,
     onSettled: () => setBusyId(null),
   });
   const remove = useMutation({
     mutationFn: (c) => endpoints.removeCategory(c.id),
     onMutate: (c) => (setBusyId(c.id), setNotice(null)),
-    onSuccess: onDone,
+    onSuccess: onDone(false),
     onError,
     onSettled: () => setBusyId(null),
   });

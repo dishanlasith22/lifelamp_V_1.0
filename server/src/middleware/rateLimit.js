@@ -17,6 +17,8 @@ const make = (limit, windowMs = 60_000) =>
   });
 
 export const generalLimiter = make(60);
+// Picking categories: one request per tap and there are 60+ categories, so it has its own, larger counter.
+export const categoriesLimiter = make(240);
 export const publicLimiter = make(60); // separate counter for unauthenticated routes (keyed by IP)
 export const authLimiter = make(10);
 export const chatLimiter = make(10);

@@ -5,7 +5,7 @@ import { pinoHttp } from 'pino-http';
 import { getConfig } from './config.js';
 import { logger } from './logger.js';
 import { requireAuth } from './middleware/auth.js';
-import { authLimiter, generalLimiter } from './middleware/rateLimit.js';
+import { authLimiter, categoriesLimiter, generalLimiter } from './middleware/rateLimit.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
 import publicRoutes from './routes/public.routes.js';
@@ -84,7 +84,10 @@ export async function createApp() {
   api.use(publicRoutes); // per-route IP limiter inside
 
   // --- Auth required ---
-  api.use(requireAuth, requireActiveAccount, generalLimiter);
+  api.use(requireAuth, requireActiveAccount);
+  api.use((req, res, next) =>
+    (/^\/(me\/)?categories(\/|$)/i.test(req.path) ? categoriesLimiter : generalLimiter)(req, res, next),
+  );
   api.use(profileRoutes);
   api.use(categoriesRoutes);
   api.use(rolesRoutes);

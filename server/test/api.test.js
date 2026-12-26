@@ -252,4 +252,21 @@ describe('profile & categories', () => {
     expect(res.status).toBe(402);
     expect(res.body.error).toMatchObject({ code: 'CATEGORY_LIMIT_REACHED', weeklyCost: 20 });
   });
+
+  it('adding every category in a row is not rate limited and does not use up the general limit', async () => {
+    const app = await makeApp();
+    const { signAppToken: sign } = await import('../src/services/tokenService.js');
+    const token = `Bearer ${sign({ id: '99999999-9999-4999-8999-999999999999', role: 'user' })}`;
+    const statuses = [];
+    for (let i = 0; i < 100; i++) {
+      const res = await request(app)
+        .post('/api/me/categories')
+        .set('Authorization', token)
+        .send({ categoryId: '33333333-3333-4333-8333-333333333333' });
+      statuses.push(res.status);
+    }
+    expect(statuses).not.toContain(429);
+    const other = await request(app).get('/api/me').set('Authorization', token);
+    expect(other.status).not.toBe(429);
+  });
 });
